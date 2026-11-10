@@ -1,0 +1,31 @@
+# --- Gradle / bouwresultaten ---
+.gradle/
+build/
+.kotlin/
+.externalNativeBuild/
+.cxx/
+/captures
+
+# --- Android Studio ---
+.idea/
+*.iml
+.DS_Store
+
+# --- Lokaal / geheim (nooit committen) ---
+local.properties
+*.jks
+*.keystore
+backup-user-path-*.txt
+
+# --- App-bestanden ---
+*.apk
+*.aab
+
+# --- AI-modellen (te groot, eigen licentie) ---
+*.litertlm
+*.task
+*.tflite
+*.gguf
+
+# --- Persoonlijke testbestanden ---
+testdata/prive/

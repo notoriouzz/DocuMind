@@ -1,0 +1,17 @@
+# Git kiest zelf de regeleindes voor tekstbestanden
+* text=auto
+
+# Windows-scripts altijd met Windows-regeleindes (CRLF)
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Unix-script altijd met Unix-regeleindes (LF)
+gradlew text eol=lf
+
+# Binaire bestanden: nooit aanpassen
+*.jar   binary
+*.png   binary
+*.webp  binary
+*.jpg   binary
+*.pdf   binary
