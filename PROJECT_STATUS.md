@@ -1,6 +1,6 @@
 # PROJECT_STATUS – DocuMind
 
-Laatst bijgewerkt: 10-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
+Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
 
 ## Kernbeslissingen
 - Kotlin + Jetpack Compose (Material 3), MVVM, één app-module, handmatige DI (`AppContainer`)
@@ -39,9 +39,9 @@ Laatst bijgewerkt: 10-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 1.8 `CLAUDE.md` gemaakt; project via wizard + overstap naar Claude Code
 
 ## Fase 2 – stappen
-- [x] 2.1 Wizard-project gebouwd (AGP 9.5.1, Gradle 9.6.0, Kotlin 2.2.10, compileSdk/targetSdk 37, minSdk 36); debug-APK (28 MB) geïnstalleerd en gestart op de S22+ ("Hello Android!" zichtbaar). Wacht op bevestiging Tartaruzz
-- [ ] 2.2 Git + GitHub
-- [ ] 2.3 Thema
+- [x] 2.1 Wizard-project gebouwd (AGP 9.5.1, Gradle 9.6.0, Kotlin 2.2.10, compileSdk/targetSdk 37, minSdk 36); debug-APK (28 MB) geïnstalleerd en gestart op de S22+ ("Hello Android!" zichtbaar). Bevestigd
+- [x] 2.2 `.gitignore`, `.gitattributes`, `README.md`; eerste commit `70e3898`; privé-repo https://github.com/notoriouzz/DocuMind (branch `main`)
+- [x] 2.3 Thema: eigen palet (blauwgrijs + saliegroen accent), licht/donker, typografie (systeemlettertype, koppen semibold, ruimere regelafstand), venster-achtergrond per modus (geen witte flits), dynamische kleuren standaard uit. Tijdelijk themavoorbeeldscherm. Licht en donker getest op de S22+, bevestigd
 - [ ] 2.4 Navigatie + placeholderschermen
 - [ ] 2.5 Pakketstructuur + `AppContainer`
 - [ ] 2.6 Scripts
@@ -53,7 +53,7 @@ Laatst bijgewerkt: 10-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - Kotlin-daemon start niet (Kotlin 2.2.10 + JDK 25); Gradle compileert dan zonder daemon. Niet blokkerend, wel trager. Later bekijken (Kotlin-versie bijwerken = overleg)
 
 ## Volgende taak
-Fase 2, stap 2.2: `.gitignore`, `.gitattributes`, `README.md`, `git init`, eerste commit, privé-repo op GitHub (na bevestiging 2.1).
+Fase 2, stap 2.4: Navigation Compose, startscherm met 7 onderdelen + placeholderschermen + Instellingen (nieuwe bibliotheek `navigation-compose` eerst voorleggen).
 
 ## Aandachtspunten
 - `git user.name` staat op "DocuMind" (zelf gekozen); aanpassen kan met `git config --global user.name "..."`
