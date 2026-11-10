@@ -1,0 +1,47 @@
+package nl.documind.app.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import nl.documind.app.R
+import nl.documind.app.ui.placeholder.PlaceholderScherm
+import nl.documind.app.ui.start.StartScherm
+
+/**
+ * De "kaart" van de app: welke route bij welk scherm hoort.
+ * De NavController onthoudt de schermgeschiedenis, zodat "terug" werkt.
+ */
+@Composable
+fun DocuMindNavHost(navController: NavHostController = rememberNavController()) {
+    val terug: () -> Unit = { navController.navigateUp() }
+
+    NavHost(navController = navController, startDestination = Start) {
+        composable<Start> {
+            StartScherm(
+                onOpen = { route -> navController.navigate(route) { launchSingleTop = true } }
+            )
+        }
+
+        // Lege schermen tot het onderdeel gebouwd wordt (getal = fase).
+        placeholder<Documenten>(R.string.documenten, fase = 3, terug)
+        placeholder<Bibliotheek>(R.string.bibliotheek, fase = 3, terug)
+        placeholder<AiChat>(R.string.ai_chat, fase = 5, terug)
+        placeholder<Samenvattingen>(R.string.samenvattingen, fase = 6, terug)
+        placeholder<Mindmaps>(R.string.mindmaps, fase = 6, terug)
+        placeholder<Flashcards>(R.string.flashcards, fase = 6, terug)
+        placeholder<Quiz>(R.string.quiz, fase = 6, terug)
+        placeholder<Instellingen>(R.string.instellingen, fase = 8, terug)
+    }
+}
+
+// Hulpfunctie zodat elk placeholderscherm maar één regel kost.
+private inline fun <reified T : Any> androidx.navigation.NavGraphBuilder.placeholder(
+    @StringRes titel: Int,
+    fase: Int,
+    noinline onTerug: () -> Unit
+) {
+    composable<T> { PlaceholderScherm(titel = titel, fase = fase, onTerug = onTerug) }
+}
