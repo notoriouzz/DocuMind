@@ -54,7 +54,7 @@ if ($nieuwsteBron -and $nieuwsteBron.LastWriteTime -gt $apk.LastWriteTime) {
 
 # 3. Installeren
 if (-not $Ja) {
-    if (-not (Confirm-Step "DocuMind installeren/bijwerken op $model?")) { Write-Info 'Niets gedaan.'; exit 0 }
+    if (-not (Confirm-Step "DocuMind installeren/bijwerken op ${model}?")) { Write-Info 'Niets gedaan.'; exit 0 }
 }
 $uit = (& $adb -s $serie install -r $ApkPad 2>&1 | Out-String)
 if ($uit -match 'Success') {
