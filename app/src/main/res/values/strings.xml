@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">DocuMind</string>
 
     <!-- Startscherm -->
@@ -25,4 +25,23 @@
 
     <!-- Placeholder -->
     <string name="placeholder_komt">Dit onderdeel komt in fase %1$d.</string>
+
+    <!-- Documenten / importeren -->
+    <string name="pdf_importeren">PDF importeren</string>
+    <string name="documenten_leeg">Nog geen documenten.\nTik op „PDF importeren” om te beginnen.</string>
+    <string name="importeren_voortgang" tools:ignore="PluralsCandidate">Importeren… %1$d van %2$d</string>
+    <plurals name="aantal_paginas">
+        <item quantity="one">%d pagina</item>
+        <item quantity="other">%d pagina\'s</item>
+    </plurals>
+    <plurals name="import_gelukt">
+        <item quantity="one">%d document geïmporteerd</item>
+        <item quantity="other">%d documenten geïmporteerd</item>
+    </plurals>
+    <string name="import_al_aanwezig">„%1$s” staat er al</string>
+    <string name="import_mislukt">„%1$s” niet geïmporteerd: %2$s</string>
+    <string name="import_reden_beveiligd">beveiligd met een wachtwoord</string>
+    <string name="import_reden_onleesbaar">geen geldige of een beschadigde PDF</string>
+    <string name="import_reden_geen_ruimte">te weinig opslagruimte</string>
+    <string name="import_reden_niet_te_openen">bestand kon niet worden gelezen</string>
 </resources>

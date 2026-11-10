@@ -30,7 +30,7 @@ class DocumentRepositoryTest {
     fun maakDatabase() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db = Room.inMemoryDatabaseBuilder(context, DocuMindDatabase::class.java).build()
-        repo = DocumentRepository(db)
+        repo = DocumentRepository(db, DocumentOpslag(context.cacheDir.resolve("test-opslag")))
     }
 
     @After

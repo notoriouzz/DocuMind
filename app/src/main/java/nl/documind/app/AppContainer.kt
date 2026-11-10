@@ -3,6 +3,8 @@ package nl.documind.app
 import android.content.Context
 import nl.documind.app.ai.LlmEngine
 import nl.documind.app.ai.NoModelEngine
+import nl.documind.app.data.DocumentImporter
+import nl.documind.app.data.DocumentOpslag
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.db.DocuMindDatabase
@@ -17,14 +19,19 @@ import nl.documind.app.data.db.DocuMindDatabase
 interface AppContainer {
     val llmEngine: LlmEngine
     val documentRepository: DocumentRepository
+    val documentImporter: DocumentImporter
     val instellingenRepository: InstellingenRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
 
     private val database: DocuMindDatabase by lazy { DocuMindDatabase.maak(context) }
+    private val opslag: DocumentOpslag by lazy {
+        DocumentOpslag(context.filesDir, DocumentOpslag.androidRuimteMeter(context, context.filesDir))
+    }
 
     override val llmEngine: LlmEngine by lazy { NoModelEngine() }
-    override val documentRepository: DocumentRepository by lazy { DocumentRepository(database) }
+    override val documentRepository: DocumentRepository by lazy { DocumentRepository(database, opslag) }
+    override val documentImporter: DocumentImporter by lazy { DocumentImporter(context, database.documentDao(), opslag) }
     override val instellingenRepository: InstellingenRepository by lazy { InstellingenRepository(context) }
 }

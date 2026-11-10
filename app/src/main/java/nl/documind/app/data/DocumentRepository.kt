@@ -10,9 +10,9 @@ import nl.documind.app.data.db.TagEntity
 /**
  * Eén ingang voor alles rond documenten, mappen en tags.
  * Schermen (via hun ViewModel) praten met de repository, niet direct met de database.
- * Importeren en bestanden beheren komt erbij in stap 3.3.
+ * Importeren gebeurt in [DocumentImporter].
  */
-class DocumentRepository(private val db: DocuMindDatabase) {
+class DocumentRepository(private val db: DocuMindDatabase, private val opslag: DocumentOpslag) {
 
     private val documenten = db.documentDao()
     private val mappen = db.mapDao()
@@ -29,6 +29,16 @@ class DocumentRepository(private val db: DocuMindDatabase) {
     suspend fun verplaatsNaarMap(id: Long, mapId: Long?) = documenten.zetMap(id, mapId)
     suspend fun bewaarLeespositie(id: Long, pagina: Int) =
         documenten.zetLeespositie(id, pagina, System.currentTimeMillis())
+
+    /** Het PDF-bestand van een document (in de app-privé map). */
+    fun bestandVan(document: DocumentEntity): java.io.File = opslag.bestand(document.bestandspad)
+
+    /** Verwijdert het document uit de database én het PDF-bestand. Kan niet ongedaan worden gemaakt. */
+    suspend fun verwijderDocument(id: Long) {
+        val document = documenten.haal(id) ?: return
+        documenten.verwijder(document)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { opslag.verwijder(document.bestandspad) }
+    }
 
     // ---------- Mappen ----------
     fun volgMappen(): Flow<List<MapEntity>> = mappen.volgAlle()
