@@ -50,7 +50,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 ## Fase 3 – stappen (plan in `CLAUDE.md`; zelfstandig, commit + push per stap)
 - [x] 3.1 Logo: adaptief pictogram (document met mindmap, blauwgrijs + saliegroen), monochrome laag voor themapictogrammen, `docs/logo.svg`; 12 ongebruikte wizard-.webp's verwijderd. Gecontroleerd in het app-overzicht van de S22+, goedgekeurd
 - [x] 3.0 Kotlin 2.2.10 → 2.4.21 (via `buildscript`-classpath, want AGP 9 heeft Kotlin ingebouwd), Compose BOM 2026.09.00, core-ktx 1.19.1, activity-compose 1.13.0, lifecycle 2.11.0, kotlinx.serialization 1.12.0, test-libs; overbodig activity-label weg. Lint 0 waarschuwingen, Kotlin-daemon-melding weg. test-alles + alle schermen OK. (Gradle 9.6.0 gelaten; 9.9.1 bestaat, niet nodig)
-- [ ] 3.2 Opslag (Room, DataStore, repository)
+- [x] 3.2 Room 2.8.5 + KSP 2.3.13, DataStore 1.3.0, lifecycle-viewmodel/runtime-compose 2.11.0. Database `documind.db` v1: `documenten` (unieke SHA-256-hash, leespositie, favoriet, map), `mappen`, `tags`, `document_tags`; schema in `app/schemas/`. `DocumentRepository`, `InstellingenRepository` (thema, dynamische kleuren) in `AppContainer`. 5 databasetests op de telefoon (in-memory) OK; `test-alles.ps1` draait nu ook de telefoontests (app blijft geïnstalleerd)
 - [ ] 3.3 PDF importeren
 - [ ] 3.4 Documentenscherm
 - [ ] 3.5 PDF-viewer
@@ -64,7 +64,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - ~~Kotlin-daemon start niet~~ en ~~10 lint-waarschuwingen~~: opgelost in stap 3.0
 
 ## Volgende taak
-Fase 3, stap 3.2: opslag (Room + KSP, DataStore, lifecycle-viewmodel-compose), database, repository.
+Fase 3, stap 3.3: PDF importeren (bestandskiezer, kopie in app-privé map, pagina's tellen, dubbele herkennen).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

@@ -7,7 +7,9 @@
       2. Vraagt om bevestiging, installeert de app en start hem (installeer-app.ps1)
       3. Starttest: draait de app na 5 seconden nog, en is er geen crash gemeld?
          (Hiervoor wordt het crash-logboek van de telefoon eerst leeggemaakt.)
-      4. Overzicht met OK / PROBLEEM per onderdeel
+      4. Tests op de telefoon (androidTest, o.a. de database). Gebruikt een tijdelijke
+         testdatabase; de app en je gegevens blijven staan.
+      5. Overzicht met OK / PROBLEEM per onderdeel
     Opnieuw uitvoeren is veilig.
 
     Opties:
@@ -57,6 +59,20 @@ if ($LASTEXITCODE -eq 0) {
     else {
         Add-Result 'Starttest op telefoon' 'PROBLEEM'
         if ($crashes.Trim()) { Write-Host $crashes }
+    }
+
+    # 4. Tests op de telefoon. leaveApksInstalledAfterRun: anders verwijdert Gradle de app (en je gegevens) na afloop.
+    Write-Kop 'Tests op de telefoon'
+    [void](Initialize-Omgeving)
+    & (Join-Path $ProjectRoot 'gradlew.bat') -p $ProjectRoot connectedDebugAndroidTest '-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true' --console=plain -q
+    $resultaatMap = Join-Path $ProjectRoot 'app\build\outputs\androidTest-results\connected\debug'
+    $xmlBestand = Get-ChildItem -LiteralPath $resultaatMap -Filter 'TEST-*.xml' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($LASTEXITCODE -eq 0 -and $xmlBestand) {
+        $t = ([xml](Get-Content -LiteralPath $xmlBestand.FullName -Raw)).testsuites
+        Add-Result "Tests op telefoon ($($t.tests))" 'OK'
+    } else {
+        Add-Result 'Tests op telefoon' 'PROBLEEM'
+        Write-Info 'Rapport: app\build\reports\androidTests\connected\debug\index.html'
     }
 }
 
