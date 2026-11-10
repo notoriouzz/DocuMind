@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DocuMind-logo, monochrome laag voor "pictogrammen in themakleur" (Android 13+).
+    Android kleurt dit zelf in; alleen de vorm telt. Daarom omtrekken in plaats van vlakken.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+  <!-- Zelfde vergroting als de voorgrondlaag -->
+  <group android:pivotX="54" android:pivotY="54" android:scaleX="1.12" android:scaleY="1.12" android:translateX="-1">
+
+    <!-- Document-omtrek + vouw -->
+    <path
+        android:pathData="M42,28H60L72,40V76Q72,80 68,80H42Q38,80 38,76V32Q38,28 42,28ZM60,28V36Q60,40 64,40H72"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineJoin="round" />
+
+    <!-- Titelregel -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M45.5,35H54.5A1.5,1.5 0,0 1,54.5 38H45.5A1.5,1.5 0,0 1,45.5 35Z" />
+
+    <!-- Mindmap -->
+    <path
+        android:pathData="M55,61L45,51M55,61L65,51M55,61L45,71M55,61L65,71"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42,51a3,3 0,1 0,6 0a3,3 0,1 0,-6 0ZM62,51a3,3 0,1 0,6 0a3,3 0,1 0,-6 0ZM42,71a3,3 0,1 0,6 0a3,3 0,1 0,-6 0ZM62,71a3,3 0,1 0,6 0a3,3 0,1 0,-6 0ZM50,61a5,5 0,1 0,10 0a5,5 0,1 0,-10 0Z" />
+  </group>
+</vector>

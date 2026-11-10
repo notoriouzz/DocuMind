@@ -1,5 +1,7 @@
 # DocuMind
 
+<img src="docs/logo.svg" alt="DocuMind-logo" width="96">
+
 Offline Android-app voor documentanalyse en studiemateriaal: PDF's importeren, doorzoeken, en met een lokaal AI-model samenvattingen, mindmaps, flashcards en quizzen maken. Alles draait op de telefoon, zonder cloud of account.
 
 ## Status

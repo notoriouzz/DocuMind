@@ -21,7 +21,9 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - **Verboden:** Google Play-services, Firebase, betaalde API's, verplichte accounts of cloud. Elke nieuwe bibliotheek eerst voorleggen (licentie, onderhoud, geschikt voor Android 16).
 
 ## Werkwijze
-- Kleine stappen. Per stap: doel in 1–2 zinnen → wijzigingen → bouwen → testen op de telefoon → wachten op bevestiging van Tartaruzz.
+- Kleine stappen. Per stap: doel in 1–2 zinnen → wijzigingen → bouwen → testen op de telefoon → korte status.
+- **Vanaf fase 3 (besluit Tartaruzz 11-11-2026): zelfstandig doorwerken.** Alleen stoppen en vragen bij: nieuwe bibliotheek buiten de goedgekeurde lijst, downloads, verwijderen, ontwerp-/productkeuzes, problemen die een beslissing vragen, of iets dat Tartaruzz zelf op de telefoon moet doen.
+- Goedgekeurde bibliotheken fase 3: Room 2.8.x + KSP, DataStore Preferences, Lifecycle ViewModel/Runtime Compose (+ bijwerken van bestaande versies, stap 3.0).
 - Zeg nooit dat iets werkt als het niet gebouwd en getest is.
 - Modi: BUILD (standaard), DEBUG (gerichte fix, geen herhaling), REVIEW (alleen relevante bevindingen).
 - Bestaande code eerst lezen; alleen wijzigen wat nodig is. Leg nieuwe begrippen kort uit.
@@ -35,16 +37,19 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 
 ## Git en GitHub
 - Repo `DocuMind` op GitHub, **privé**. Branch `main` moet altijd bouwen.
-- Vóór elke commit: `git status` + korte samenvatting tonen → Tartaruzz bevestigt → commit. Push alleen na aparte bevestiging.
+- Na elke geteste stap: zelf committen en pushen (besluit 11-11-2026), daarna korte samenvatting in de chat. Nooit force-push of geschiedenis herschrijven.
 - Commitberichten: `faseN: korte omschrijving`. Tag per afgeronde fase (`v0.N.0`).
 - Nooit committen: `local.properties`, `*.jks`/`*.keystore`, modelbestanden (`*.litertlm`, `*.task`, `*.tflite`, `*.gguf`), APK's, persoonlijke PDF's, `backup-user-path-*.txt`.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
 
-## Fase 2 – plan
-1. 2.1 Bestaand project (gemaakt met de wizard) bouwen en de debug-APK op de telefoon installeren.
-2. 2.2 `.gitignore`, `.gitattributes`, `README.md`; `git init`, eerste commit, `gh repo create DocuMind --private --source . --push`.
-3. 2.3 Thema: rustig kleurenpalet, licht/donker, typografie, edge-to-edge.
-4. 2.4 Navigation Compose: startscherm met 7 onderdelen (Documenten, AI-chat, Mindmaps, Flashcards, Quiz, Samenvattingen, Bibliotheek) + lege placeholderschermen + Instellingen.
-5. 2.5 Pakketstructuur + `AppContainer`.
-6. 2.6 Scripts: `build.ps1` (build + tests + lint), `installeer-app.ps1`, `test-alles.ps1`, `backup.ps1`.
-7. 2.7 Testen op de telefoon, status bijwerken, tag `v0.2.0`.
+## Fase 3 – plan (documentbeheer)
+Fase 2 is afgerond (tag `v0.2.0`). Tekst uitlezen, OCR en zoeken in de inhoud horen bij fase 4.
+1. 3.0 Onderhoud: Kotlin en bibliotheken bijwerken (lint-waarschuwingen), overbodig `android:label` weg, Kotlin-daemon controleren.
+2. 3.1 App-logo: adaptief pictogram (document met mindmap) + monochroom, kopie in `docs/logo.svg`.
+3. 3.2 Opslag: Room (+KSP), DataStore, lifecycle-viewmodel-compose. Database met documenten, mappen, tags (+koppeltabel); DAO's, `DocumentRepository` via `AppContainer`; tests.
+4. 3.3 PDF importeren: bestandskiezer (SAF, meerdere tegelijk), kopie in app-privé map, aantal pagina's (`PdfRenderer`), dubbele herkennen (SHA-256), vrije ruimte controleren, duidelijke fout bij beveiligde/beschadigde PDF.
+5. 3.4 Documentenscherm (ViewModel + StateFlow): lijst met miniatuur van pagina 1, titel, pagina's, datum; sorteren, hernoemen, verwijderen met bevestiging.
+6. 3.5 PDF-viewer: pagina's renderen, scrollen, zoomen, naar pagina springen, laatst gelezen pagina onthouden, beperkt geheugengebruik.
+7. 3.6 Bibliotheek: mappen, tags, favorieten, zoeken op titel, filteren.
+8. 3.7 Instellingen (DataStore): thema systeem/licht/donker, dynamische kleuren aan/uit, opslaggebruik.
+9. 3.8 Eindtest met openbare test-PDF's (wetten.overheid.nl, ook één groot document), status bijwerken, tag `v0.3.0`.

@@ -21,7 +21,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 ## Fases
 - [x] 1 Ontwikkelomgeving (alleen 1.7 open, optioneel vóór fase 5)
 - [x] 2 Projectbasis (tag `v0.2.0`, 11-11-2026)
-- [ ] 3 Documentbeheer ← **volgende**
+- [ ] 3 Documentbeheer ← **bezig**
 - [ ] 4 Documentverwerking
 - [ ] 5 Lokale AI
 - [ ] 6 Studiefuncties
@@ -47,6 +47,17 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 2.6 Scripts in `scripts\` (UTF-8 met BOM, PS 5.1 + 7): `_hulp.ps1` (gedeeld), `build.ps1` (build + unit tests + lint, `-ZonderLint`), `installeer-app.ps1` (`-Ja`), `test-alles.ps1` (build + installeren + starttest, `-Ja`), `backup.ps1` (zip naar `Desktop\app\backups`, `-Ja`, `-Doelmap`). Getest: build (PS 5.1), test-alles -Ja (PS 5.1, alles OK), backup -Ja (PS 7, testmap). Bevestigd
 - [x] 2.7 Eindtest: `test-alles.ps1 -Ja` OK (build, 3 unit tests, lint 0 fouten, installeren, starttest); app-versie 0.2.0 (versionCode 2) op de S22+; alle 8 schermen openen en terug (knop + gebaar) OK, geen crashes; J/N-vragen van `installeer-app.ps1` door Tartaruzz getest in PS 5.1 (N en J). Bugfix: `$model?` → `${model}?` in de vraag. Tag `v0.2.0`
 
+## Fase 3 – stappen (plan in `CLAUDE.md`; zelfstandig, commit + push per stap)
+- [x] 3.1 Logo: adaptief pictogram (document met mindmap, blauwgrijs + saliegroen), monochrome laag voor themapictogrammen, `docs/logo.svg`; 12 ongebruikte wizard-.webp's verwijderd. Gecontroleerd in het app-overzicht van de S22+, goedgekeurd
+- [ ] 3.0 Kotlin + bibliotheken bijwerken
+- [ ] 3.2 Opslag (Room, DataStore, repository)
+- [ ] 3.3 PDF importeren
+- [ ] 3.4 Documentenscherm
+- [ ] 3.5 PDF-viewer
+- [ ] 3.6 Bibliotheek
+- [ ] 3.7 Instellingen
+- [ ] 3.8 Eindtest + tag `v0.3.0`
+
 ## Bekende problemen
 - `03-configureer-sdk.ps1` kon `sdkmanager --list` niet lezen (Build-Tools-versie onbekend); niet blokkerend, AGP downloadt Build-Tools zelf
 - Claude Code-sessie zag `JAVA_HOME` niet (app gestart vóór het instellen). Opgelost door het per commando mee te geven; na herstart van de Claude-app niet meer nodig
@@ -54,7 +65,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - Lint: 0 fouten, 10 waarschuwingen: 9× nieuwere versie beschikbaar (o.a. Kotlin 2.4.21, Compose BOM 2026.09.00, core-ktx, activity-compose), 1× overbodig `android:label` op de activity in het manifest. Bijwerken = overleg, voorstel: in één aparte stap
 
 ## Volgende taak
-Fase 3 (documentbeheer) voorbereiden: stappenplan maken en in `CLAUDE.md` zetten (vervangt het fase 2-plan). Eerst beslissen: bibliotheekversies bijwerken (zie lint) als aparte stap vooraf, ja/nee.
+Fase 3, stap 3.0: Kotlin 2.2.10 → 2.4.21 en bibliotheken bijwerken (goedgekeurd).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <!-- DocuMind-logo (zelfde ontwerp als het app-pictogram) -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D7091"/><stop offset="1" stop-color="#28536C"/></linearGradient></defs>
+  <rect width="108" height="108" rx="24" fill="url(#bg)"/>
+  <g transform="translate(-1 0) translate(54 54) scale(1.12) translate(-54 -54)">
+  <path fill="#000" fill-opacity="0.2" d="M43,30H61L73,42V78Q73,82 69,82H43Q39,82 39,78V34Q39,30 43,30Z"/>
+  <path fill="#fff" d="M42,28H60L72,40V76Q72,80 68,80H42Q38,80 38,76V32Q38,28 42,28Z"/>
+  <path fill="#CAE6FF" d="M60,28V36Q60,40 64,40H72Z"/>
+  <path fill="#9DCBEB" d="M45.5,35H54.5A1.5,1.5 0,0 1,54.5 38H45.5A1.5,1.5 0,0 1,45.5 35Z"/>
+  <path d="M55,61L45,51M55,61L65,51M55,61L45,71M55,61L65,71" stroke="#9DB59B" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#4F6B4F"><circle cx="45" cy="51" r="3"/><circle cx="65" cy="51" r="3"/><circle cx="45" cy="71" r="3"/><circle cx="65" cy="71" r="3"/></g>
+  <circle cx="55" cy="61" r="5" fill="#33617D"/>
+  </g>
+</svg>
