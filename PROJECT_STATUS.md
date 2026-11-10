@@ -43,7 +43,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 2.2 `.gitignore`, `.gitattributes`, `README.md`; eerste commit `70e3898`; privé-repo https://github.com/notoriouzz/DocuMind (branch `main`)
 - [x] 2.3 Thema: eigen palet (blauwgrijs + saliegroen accent), licht/donker, typografie (systeemlettertype, koppen semibold, ruimere regelafstand), venster-achtergrond per modus (geen witte flits), dynamische kleuren standaard uit. Tijdelijk themavoorbeeldscherm. Licht en donker getest op de S22+, bevestigd
 - [x] 2.4 Navigation Compose 2.10.2 + kotlinx.serialization 1.9.0 (goedgekeurd). Startscherm met 7 tegels + tandwiel naar Instellingen, placeholderschermen ("komt in fase X") met terugknop, eigen pictogrammen (vector, geen icon-bibliotheek), teksten in `strings.xml`. Getest op de S22+: tegel openen, systeem-terug en terugknop werken, geen crashes. Bevestigd
-- [ ] 2.5 Pakketstructuur + `AppContainer`
+- [x] 2.5 Pakketten `data`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work` (met uitlegbestand); `AppContainer` + `DefaultAppContainer`, `DocuMindApp` (Application, in manifest); `LlmEngine` + `NoModelEngine`; unit test `NoModelEngineTest`. Build + 3 unit tests OK, app start op de S22+ (0,66 s, geen crashes). Bevestigd
 - [ ] 2.6 Scripts
 - [ ] 2.7 Test + tag `v0.2.0`
 
@@ -53,7 +53,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - Kotlin-daemon start niet (Kotlin 2.2.10 + JDK 25); Gradle compileert dan zonder daemon. Niet blokkerend, wel trager. Later bekijken (Kotlin-versie bijwerken = overleg)
 
 ## Volgende taak
-Fase 2, stap 2.5: pakketstructuur (`data`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work`) + `AppContainer` (handmatige DI).
+Fase 2, stap 2.6: scripts `build.ps1`, `installeer-app.ps1`, `test-alles.ps1`, `backup.ps1` in `scripts\`.
 
 ## Aandachtspunten
 - `git user.name` staat op "DocuMind" (zelf gekozen); aanpassen kan met `git config --global user.name "..."`
