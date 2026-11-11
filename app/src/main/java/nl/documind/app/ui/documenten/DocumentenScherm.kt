@@ -1,6 +1,7 @@
 package nl.documind.app.ui.documenten
 
 import android.content.res.Resources
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -27,16 +28,19 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
 import nl.documind.app.data.ImportResultaat
+import nl.documind.app.data.Lijstvorm
 import nl.documind.app.data.Sortering
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,9 +64,24 @@ fun DocumentenScherm(
     val mappen by viewModel.mappen.collectAsStateWithLifecycle()
     val tags by viewModel.tags.collectAsStateWithLifecycle()
     val melding by viewModel.melding.collectAsStateWithLifecycle()
+    val lijstvorm by viewModel.lijstvorm.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     var sorteerMenu by remember { mutableStateOf(false) }
+
+    // Selecteren: lang drukken op een document start het; leeg = niet aan het selecteren
+    var selectie by rememberSaveable { mutableStateOf(emptyList<Long>()) }
+    var selectieVerwijderen by rememberSaveable { mutableStateOf(false) }
+    val selecteerModus = selectie.isNotEmpty()
+    fun wissel(id: Long) { selectie = if (id in selectie) selectie - id else selectie + id }
+    fun startSelectie(id: Long) { if (id !in selectie) selectie = selectie + id }
+    // Verwijderde documenten uit de selectie halen
+    LaunchedEffect(documenten) {
+        val bestaand = documenten?.map { it.document.id }?.toSet() ?: return@LaunchedEffect
+        if (selectie.any { it !in bestaand }) selectie = selectie.filter { it in bestaand }
+    }
+    // Terug-gebaar stopt eerst het selecteren
+    BackHandler(enabled = selecteerModus) { selectie = emptyList() }
 
     // Android-bestandskiezer, alleen PDF's, meerdere tegelijk
     val kiezer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -83,7 +103,25 @@ fun DocumentenScherm(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
+            if (selecteerModus) {
+                TopAppBar(
+                    title = { Text(pluralStringResource(R.plurals.aantal_geselecteerd, selectie.size, selectie.size)) },
+                    navigationIcon = {
+                        IconButton(onClick = { selectie = emptyList() }) {
+                            Icon(painterResource(R.drawable.ic_sluiten), contentDescription = stringResource(R.string.selecteren_stoppen))
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { selectieVerwijderen = true }) {
+                            Icon(
+                                painterResource(R.drawable.ic_prullenbak), contentDescription = stringResource(R.string.geselecteerde_verwijderen),
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                )
+            } else TopAppBar(
                 title = { Text(stringResource(R.string.documenten)) },
                 navigationIcon = {
                     IconButton(onClick = onTerug) {
@@ -91,6 +129,16 @@ fun DocumentenScherm(
                     }
                 },
                 actions = {
+                    // Wisselen tussen kaarten en lijst; het pictogram toont de weergave waar je naartoe gaat
+                    if (lijstvorm == Lijstvorm.KAARTEN) {
+                        IconButton(onClick = { viewModel.zetLijstvorm(Lijstvorm.LIJST) }) {
+                            Icon(painterResource(R.drawable.ic_weergave_lijst), contentDescription = stringResource(R.string.als_lijst))
+                        }
+                    } else {
+                        IconButton(onClick = { viewModel.zetLijstvorm(Lijstvorm.KAARTEN) }) {
+                            Icon(painterResource(R.drawable.ic_weergave_kaarten), contentDescription = stringResource(R.string.als_kaarten))
+                        }
+                    }
                     Box {
                         IconButton(onClick = { sorteerMenu = true }) {
                             Icon(painterResource(R.drawable.ic_sorteren), contentDescription = stringResource(R.string.sorteren))
@@ -101,7 +149,7 @@ fun DocumentenScherm(
             )
         },
         floatingActionButton = {
-            if (!import.bezig) {
+            if (!import.bezig && !selecteerModus) {
                 ExtendedFloatingActionButton(
                     onClick = { kiezer.launch(arrayOf("application/pdf")) },
                     icon = { Icon(painterResource(R.drawable.ic_toevoegen), contentDescription = null) },
@@ -124,16 +172,47 @@ fun DocumentenScherm(
             when {
                 lijst == null -> Unit // nog aan het laden
                 lijst.isEmpty() && !import.bezig -> LegeTekst(stringResource(R.string.documenten_leeg))
+                lijstvorm == Lijstvorm.LIJST -> DocumentTabel(
+                    lijst = lijst,
+                    selecteerModus = selecteerModus,
+                    geselecteerd = selectie.toSet(),
+                    onOpen = onOpen,
+                    onLangDrukken = ::startSelectie,
+                    onWisselSelectie = ::wissel,
+                )
                 else -> LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(lijst, key = { it.document.id }) { w ->
-                        DocumentKaart(w, mappen, tags, viewModel, onOpen = { onOpen(w.document.id) })
+                        val id = w.document.id
+                        DocumentKaart(
+                            w, mappen, tags, viewModel,
+                            onOpen = { onOpen(id) },
+                            selecteerModus = selecteerModus,
+                            geselecteerd = id in selectie,
+                            onLangDrukken = { startSelectie(id) },
+                            onWisselSelectie = { wissel(id) },
+                        )
                     }
                 }
             }
         }
+    }
+
+    if (selectieVerwijderen && selecteerModus) {
+        val teVerwijderen = documenten.orEmpty().filter { it.document.id in selectie }.map { it.document }
+        BevestigDialoog(
+            titel = pluralStringResource(R.plurals.documenten_verwijderen_titel, teVerwijderen.size, teVerwijderen.size),
+            tekst = stringResource(R.string.documenten_verwijderen_uitleg),
+            knop = stringResource(R.string.verwijderen),
+            onBevestig = {
+                viewModel.verwijderAlle(teVerwijderen)
+                selectieVerwijderen = false
+                selectie = emptyList()
+            },
+            onAnnuleer = { selectieVerwijderen = false }
+        )
     }
 }
 

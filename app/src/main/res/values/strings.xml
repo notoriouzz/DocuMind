@@ -28,7 +28,7 @@
 
     <!-- Documenten / importeren -->
     <string name="pdf_importeren">PDF importeren</string>
-    <string name="documenten_leeg">Nog geen documenten.\nTik op „PDF importeren” om te beginnen.</string>
+    <string name="documenten_leeg">Nog geen documenten.\nTik op “PDF importeren” om te beginnen.</string>
     <string name="importeren_voortgang" tools:ignore="PluralsCandidate">Importeren… %1$d van %2$d</string>
     <plurals name="aantal_paginas">
         <item quantity="one">%d pagina</item>
@@ -38,8 +38,8 @@
         <item quantity="one">%d document geïmporteerd</item>
         <item quantity="other">%d documenten geïmporteerd</item>
     </plurals>
-    <string name="import_al_aanwezig">„%1$s” staat er al</string>
-    <string name="import_mislukt">„%1$s” niet geïmporteerd: %2$s</string>
+    <string name="import_al_aanwezig">“%1$s” staat er al</string>
+    <string name="import_mislukt">“%1$s” niet geïmporteerd: %2$s</string>
     <string name="import_reden_beveiligd">beveiligd met een wachtwoord</string>
     <string name="import_reden_onleesbaar">geen geldige of een beschadigde PDF</string>
     <string name="import_reden_geen_ruimte">te weinig opslagruimte</string>
@@ -87,9 +87,9 @@
     <string name="hernoemen_van">%1$s hernoemen</string>
     <string name="verwijderen_van">%1$s verwijderen</string>
     <string name="map_verwijderen_titel">Map verwijderen?</string>
-    <string name="map_verwijderen_uitleg">De map „%1$s” wordt verwijderd. De documenten erin blijven bestaan, zonder map.</string>
+    <string name="map_verwijderen_uitleg">De map “%1$s” wordt verwijderd. De documenten erin blijven bestaan, zonder map.</string>
     <string name="tag_verwijderen_titel">Tag verwijderen?</string>
-    <string name="tag_verwijderen_uitleg">De tag „#%1$s” wordt bij alle documenten weggehaald. De documenten zelf blijven bestaan.</string>
+    <string name="tag_verwijderen_uitleg">De tag “#%1$s” wordt bij alle documenten weggehaald. De documenten zelf blijven bestaan.</string>
 
     <!-- Instellingen -->
     <string name="weergave">Weergave</string>
@@ -121,5 +121,26 @@
     <string name="ga">Ga</string>
     <string name="viewer_fout_niet_gevonden">Dit document bestaat niet meer.</string>
     <string name="viewer_fout_bestand_weg">Het PDF-bestand van dit document ontbreekt. Verwijder het document en importeer het opnieuw.</string>
-    <string name="verwijderen_uitleg">„%1$s” wordt uit DocuMind verwijderd. Het originele bestand op je telefoon blijft bestaan. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="verwijderen_uitleg">“%1$s” wordt uit DocuMind verwijderd. Het originele bestand op je telefoon blijft bestaan.</string>
+
+    <!-- Lijstweergave en selecteren -->
+    <string name="als_lijst">Als lijst tonen</string>
+    <string name="als_kaarten">Als kaarten tonen</string>
+    <string name="kolom_naam">Naam</string>
+    <string name="kolom_paginas">Pagina\'s</string>
+    <string name="kolom_grootte">Grootte</string>
+    <string name="kolom_toegevoegd">Toegevoegd op</string>
+    <string name="geselecteerd">Geselecteerd</string>
+    <string name="niet_geselecteerd">Niet geselecteerd</string>
+    <string name="selecteren_stoppen">Selecteren stoppen</string>
+    <string name="geselecteerde_verwijderen">Geselecteerde documenten verwijderen</string>
+    <plurals name="aantal_geselecteerd">
+        <item quantity="one">%d geselecteerd</item>
+        <item quantity="other">%d geselecteerd</item>
+    </plurals>
+    <plurals name="documenten_verwijderen_titel">
+        <item quantity="one">%d document verwijderen?</item>
+        <item quantity="other">%d documenten verwijderen?</item>
+    </plurals>
+    <string name="documenten_verwijderen_uitleg">De geselecteerde documenten worden uit DocuMind verwijderd. De originele bestanden op je telefoon blijven bestaan.</string>
 </resources>

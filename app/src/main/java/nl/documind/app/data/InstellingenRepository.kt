@@ -16,10 +16,14 @@ enum class ThemaKeuze { SYSTEEM, LICHT, DONKER }
 /** Volgorde van de documentenlijst. */
 enum class Sortering { NIEUWSTE, TITEL, LAATST_GEOPEND }
 
+/** Hoe de documentenlijst eruitziet: kaarten met miniatuur, of een compacte lijst met kolommen. */
+enum class Lijstvorm { KAARTEN, LIJST }
+
 data class Instellingen(
     val thema: ThemaKeuze = ThemaKeuze.SYSTEEM,
     val dynamischeKleuren: Boolean = false,
     val sortering: Sortering = Sortering.NIEUWSTE,
+    val lijstvorm: Lijstvorm = Lijstvorm.KAARTEN,
 )
 
 // Eén DataStore-bestand per app (instellingen.preferences_pb in de app-privé map).
@@ -35,6 +39,7 @@ class InstellingenRepository(private val context: Context) {
         val THEMA = stringPreferencesKey("thema")
         val DYNAMISCHE_KLEUREN = booleanPreferencesKey("dynamische_kleuren")
         val SORTERING = stringPreferencesKey("sortering")
+        val LIJSTVORM = stringPreferencesKey("lijstvorm")
     }
 
     val instellingen: Flow<Instellingen> = context.instellingenStore.data.map { p ->
@@ -42,7 +47,12 @@ class InstellingenRepository(private val context: Context) {
             thema = p[Sleutels.THEMA]?.let { runCatching { ThemaKeuze.valueOf(it) }.getOrNull() } ?: ThemaKeuze.SYSTEEM,
             dynamischeKleuren = p[Sleutels.DYNAMISCHE_KLEUREN] ?: false,
             sortering = p[Sleutels.SORTERING]?.let { runCatching { Sortering.valueOf(it) }.getOrNull() } ?: Sortering.NIEUWSTE,
+            lijstvorm = p[Sleutels.LIJSTVORM]?.let { runCatching { Lijstvorm.valueOf(it) }.getOrNull() } ?: Lijstvorm.KAARTEN,
         )
+    }
+
+    suspend fun zetLijstvorm(vorm: Lijstvorm) {
+        context.instellingenStore.edit { it[Sleutels.LIJSTVORM] = vorm.name }
     }
 
     suspend fun zetSortering(sortering: Sortering) {

@@ -6,6 +6,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import nl.documind.app.ui.theme.SelectieGroenDonker
+import nl.documind.app.ui.theme.SelectieGroenLicht
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,14 +84,31 @@ fun DocumentKaart(
     alleTags: List<TagEntity>,
     acties: DocumentLijstViewModel,
     onOpen: () -> Unit,
+    selecteerModus: Boolean = false,
+    geselecteerd: Boolean = false,
+    /** Lang drukken: selecteren starten. null = selecteren kan hier niet. */
+    onLangDrukken: (() -> Unit)? = null,
+    onWisselSelectie: () -> Unit = {},
 ) {
     val document = weergave.document
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     var dialoog by rememberSaveable { mutableStateOf<Dialoog?>(null) }
 
-    ElevatedCard(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CardDefaults.elevatedShape)
+            .combinedClickable(
+                onClick = { if (selecteerModus) onWisselSelectie() else onOpen() },
+                onLongClick = onLangDrukken,
+            )
+    ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (selecteerModus) {
+                SelectieBolletje(geselecteerd)
+                Spacer(Modifier.width(12.dp))
+            }
             Miniatuur(document.hash) { acties.miniatuur(document) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -112,7 +138,7 @@ fun DocumentKaart(
                     )
                 }
             }
-            Box {
+            if (!selecteerModus) Box {
                 IconButton(onClick = { menu = true }) {
                     Icon(painterResource(R.drawable.ic_meer), contentDescription = stringResource(R.string.meer_opties, document.titel))
                 }
@@ -174,6 +200,33 @@ fun DocumentKaart(
         null -> Unit
     }
 }
+
+/** Rond selectiebolletje: leeg rondje, of groen met een vinkje als het document geselecteerd is. */
+@Composable
+fun SelectieBolletje(geselecteerd: Boolean) {
+    val groen = selectieGroen()
+    val beschrijving = stringResource(if (geselecteerd) R.string.geselecteerd else R.string.niet_geselecteerd)
+    Box(
+        Modifier
+            .size(24.dp)
+            .clip(CircleShape)
+            .then(
+                if (geselecteerd) Modifier.background(groen)
+                else Modifier.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            )
+            .semantics { contentDescription = beschrijving },
+        contentAlignment = Alignment.Center
+    ) {
+        if (geselecteerd) {
+            Icon(painterResource(R.drawable.ic_vinkje), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/** Vast groen (licht/donker), onafhankelijk van dynamische kleuren. */
+@Composable
+fun selectieGroen(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) SelectieGroenDonker else SelectieGroenLicht
 
 /** Miniatuur van pagina 1; grijs vlak zolang hij nog getekend wordt. */
 @Composable

@@ -50,6 +50,16 @@ abstract class DocumentLijstViewModel(
         }
     }
 
+    /** Meerdere documenten tegelijk verwijderen (database + PDF + miniatuur). */
+    fun verwijderAlle(documenten: List<DocumentEntity>) {
+        viewModelScope.launch {
+            documenten.forEach {
+                repository.verwijderDocument(it.id)
+                miniaturen.verwijder(it.hash)
+            }
+        }
+    }
+
     fun zetFavoriet(id: Long, favoriet: Boolean) {
         viewModelScope.launch { repository.zetFavoriet(id, favoriet) }
     }

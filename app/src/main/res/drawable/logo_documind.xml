@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DocuMind-logo als los plaatje (zelfde ontwerp als het app-pictogram), voor in de app zelf -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M24,0H84A24,24 0,0 1,108 24V84A24,24 0,0 1,84 108H24A24,24 0,0 1,0 84V24A24,24 0,0 1,24 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="108"
+                android:startColor="#FF3D7091" android:endColor="#FF28536C" />
+        </aapt:attr>
+    </path>
+  <group android:pivotX="54" android:pivotY="54" android:scaleX="1.25" android:scaleY="1.25" android:translateX="-1">
+    <path android:fillColor="#33000000" android:pathData="M43,30H61L73,42V78Q73,82 69,82H43Q39,82 39,78V34Q39,30 43,30Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M42,28H60L72,40V76Q72,80 68,80H42Q38,80 38,76V32Q38,28 42,28Z" />
+    <path android:fillColor="#FFCAE6FF" android:pathData="M60,28V36Q60,40 64,40H72Z" />
+    <path android:fillColor="#FF9DCBEB" android:pathData="M45.5,35H54.5A1.5,1.5 0,0 1,54.5 38H45.5A1.5,1.5 0,0 1,45.5 35Z" />
+    <path android:pathData="M55,61L45,51M55,61L65,51M55,61L45,71M55,61L65,71" android:strokeWidth="2" android:strokeColor="#FF9DB59B" android:strokeLineCap="round" />
+    <path android:fillColor="#FF4F6B4F" android:pathData="M42,51a3,3 0,1 0,6 0a3,3 0,1 0,-6 0ZM62,51a3,3 0,1 0,6 0a3,3 0,1 0,-6 0ZM42,71a3,3 0,1 0,6 0a3,3 0,1 0,-6 0ZM62,71a3,3 0,1 0,6 0a3,3 0,1 0,-6 0Z" />
+    <path android:fillColor="#FF33617D" android:pathData="M50,61a5,5 0,1 0,10 0a5,5 0,1 0,-10 0Z" />
+  </group>
+</vector>

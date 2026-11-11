@@ -60,6 +60,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
   - [x] Stresstest 600 pagina's (zelf gemaakt): import 3 s, viewer open < 1 s (paginamaten nu op de achtergrond), ga-naar 500 en snel scrollen OK, geen crash
   - [x] Echte wetteksten (Staatsblad; wetten.overheid.nl biedt alleen RTF): Omgevingsbesluit (417 p., 1,7 MB) en Aanvullingsbesluit (2087 p., 12,8 MB) samen geïmporteerd in < 3 s, ga-naar 250 / 1252 en scrollen OK, tekst scherp, geen crash. Bronnen in `testdata/BRONNEN.md`
   - [x] Knijp-zoom en dubbeltik: door Tartaruzz getest, werkt
+- [x] 3.9 Wensen Tartaruzz (na v0.3.0): pictogram per onderdeel op het startscherm (gekleurd vlak), DocuMind-logo naast de titel, Documenten als kaarten óf lijst met kolommen Naam/Pagina's/Grootte/Toegevoegd op (keuze bewaard), meerdere selecteren (lang drukken → groen bolletje, terug-gebaar stopt) en samen verwijderen via prullenbak, hoge aanhalingstekens “…”, verwijdervraag zonder "kan niet ongedaan". Getest op de S22+
 
 ## Bekende problemen
 - `03-configureer-sdk.ps1` kon `sdkmanager --list` niet lezen (Build-Tools-versie onbekend); niet blokkerend, AGP downloadt Build-Tools zelf

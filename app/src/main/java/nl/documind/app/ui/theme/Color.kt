@@ -41,6 +41,11 @@ val LightSurfaceContainer = Color(0xFFEBEEF1)
 val LightSurfaceContainerHigh = Color(0xFFE6E8EB)
 val LightSurfaceContainerHighest = Color(0xFFE0E3E6)
 
+// ---------- Vaste kleuren (gelijk bij dynamische kleuren) ----------
+/** Groen van het selectiebolletje: altijd groen, ook als de kleuren van de achtergrond gebruikt worden. */
+val SelectieGroenLicht = Color(0xFF2E7D32)
+val SelectieGroenDonker = Color(0xFF66BB6A)
+
 // ---------- Donker ----------
 val DarkPrimary = Color(0xFF9DCBEB)
 val DarkOnPrimary = Color(0xFF003350)

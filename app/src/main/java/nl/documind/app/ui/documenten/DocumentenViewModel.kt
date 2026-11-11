@@ -20,6 +20,7 @@ import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.DocumentWeergave
 import nl.documind.app.data.ImportResultaat
 import nl.documind.app.data.InstellingenRepository
+import nl.documind.app.data.Lijstvorm
 import nl.documind.app.data.Sortering
 import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.pdf.Miniaturen
@@ -75,6 +76,13 @@ class DocumentenViewModel(
 
     fun zetSortering(nieuw: Sortering) {
         viewModelScope.launch { instellingen.zetSortering(nieuw) }
+    }
+
+    val lijstvorm: StateFlow<Lijstvorm> = instellingen.instellingen.map { it.lijstvorm }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Lijstvorm.KAARTEN)
+
+    fun zetLijstvorm(vorm: Lijstvorm) {
+        viewModelScope.launch { instellingen.zetLijstvorm(vorm) }
     }
 
     companion object {
