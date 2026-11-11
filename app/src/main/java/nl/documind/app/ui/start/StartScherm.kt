@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -51,7 +50,6 @@ import nl.documind.app.ui.theme.DocuMindTheme
 /** Eén tegel op het startscherm. */
 private data class Onderdeel(
     @param:StringRes val titel: Int,
-    @param:StringRes val omschrijving: Int,
     @param:DrawableRes val icoon: Int,
     val kleur: Accent,
     val route: Any
@@ -61,13 +59,13 @@ private data class Onderdeel(
 private enum class Accent { BLAUW, GROEN, GRIJS }
 
 private val onderdelen = listOf(
-    Onderdeel(R.string.documenten, R.string.documenten_omschrijving, R.drawable.ic_onderdeel_documenten, Accent.BLAUW, Documenten),
-    Onderdeel(R.string.ai_chat, R.string.ai_chat_omschrijving, R.drawable.ic_onderdeel_chat, Accent.GROEN, AiChat),
-    Onderdeel(R.string.mindmaps, R.string.mindmaps_omschrijving, R.drawable.ic_onderdeel_mindmap, Accent.GRIJS, Mindmaps),
-    Onderdeel(R.string.flashcards, R.string.flashcards_omschrijving, R.drawable.ic_onderdeel_flashcards, Accent.BLAUW, Flashcards),
-    Onderdeel(R.string.quiz, R.string.quiz_omschrijving, R.drawable.ic_onderdeel_quiz, Accent.GROEN, Quiz),
-    Onderdeel(R.string.samenvattingen, R.string.samenvattingen_omschrijving, R.drawable.ic_onderdeel_samenvatting, Accent.GRIJS, Samenvattingen),
-    Onderdeel(R.string.bibliotheek, R.string.bibliotheek_omschrijving, R.drawable.ic_onderdeel_bibliotheek, Accent.BLAUW, Bibliotheek),
+    Onderdeel(R.string.documenten, R.drawable.ic_onderdeel_documenten, Accent.BLAUW, Documenten),
+    Onderdeel(R.string.ai_chat, R.drawable.ic_onderdeel_chat, Accent.GROEN, AiChat),
+    Onderdeel(R.string.mindmaps, R.drawable.ic_onderdeel_mindmap, Accent.GRIJS, Mindmaps),
+    Onderdeel(R.string.flashcards, R.drawable.ic_onderdeel_flashcards, Accent.BLAUW, Flashcards),
+    Onderdeel(R.string.quiz, R.drawable.ic_onderdeel_quiz, Accent.GROEN, Quiz),
+    Onderdeel(R.string.samenvattingen, R.drawable.ic_onderdeel_samenvatting, Accent.GRIJS, Samenvattingen),
+    Onderdeel(R.string.bibliotheek, R.drawable.ic_onderdeel_bibliotheek, Accent.BLAUW, Bibliotheek),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,11 +122,9 @@ fun StartScherm(onOpen: (route: Any) -> Unit) {
 private fun OnderdeelTegel(onderdeel: Onderdeel, onClick: () -> Unit) {
     ElevatedCard(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 120.dp)
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val (achtergrond, voorgrond) = when (onderdeel.kleur) {
                 Accent.BLAUW -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
                 Accent.GROEN -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
@@ -144,11 +140,6 @@ private fun OnderdeelTegel(onderdeel: Onderdeel, onClick: () -> Unit) {
                 stringResource(onderdeel.titel),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                stringResource(onderdeel.omschrijving),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
