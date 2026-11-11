@@ -53,3 +53,12 @@ Fase 3 is afgerond (tag `v0.3.0`). Doel: de tekst van elk document beschikbaar e
 6. 4.5 Structuur: koppen herkennen (Boek, Hoofdstuk, Titel, Afdeling, Paragraaf/§, Artikel) → inhoudsopgave per document; in de viewer "Inhoud" om naar een onderdeel te springen. Valt terug op paginabereiken als er niets herkend wordt.
 7. 4.6 Tekststukken voor de AI (fase 5): stukken van ± 400 woorden met paginanummer in tabel `stukken`.
 8. 4.7 Eindtest: Omgevingsbesluit (417 p.), Aanvullingsbesluit (2087 p.), zelfgemaakte gescande PDF; verwerkingstijd, geheugen, zoeken; status, tag `v0.4.0`.
+
+## Fase 4b – plan (lezen, luisteren, delen, gamificatie; zonder AI) — na v0.4.0
+Besluit Tartaruzz 11-11-2026: opties A + C + eigen wensen. Geen code van GPL-apps overnemen (MJ PDF, piper1-gpl, SherpaTTS zijn GPL-3.0); alleen ideeën.
+1. 4b.1 Voorlezen via de officiële Android-voorleesfunctie (`TextToSpeech`), werkt met elk geïnstalleerd voorleesprogramma (Google Spraakservices, SherpaTTS, eSpeak, RHVoice). Is er geen programma (zoals nu op de S22+), dan uitleg + knoppen naar Android-instellingen/installatie. Voorlezen vanaf huidige pagina, pauze, snelheid, pagina loopt mee.
+2. 4b.2 Leesmodus: PDF-viewer met oogvriendelijke achtergrond (beige/sepia, nacht) via kleurfilter, vloeiend doorlopende pagina's; plus tekstweergave met instelbare lettergrootte.
+3. 4b.3 Bladwijzers, notities per pagina, woorden markeren (eigen woordenlijst, gekleurd over de pagina via tekstposities).
+4. 4b.4 Delen via het Android-deelmenu (FileProvider): PDF's nu, samenvattingen/notities zodra die bestaan.
+5. 4b.5 Gamificatie (aan/uit in Instellingen, standaard aan): XP per actie in Room (bijv. 1/pagina gelezen, 10 notitie, 25 flashcard, 50 samenvatting), levels met XP-balk in de kop en "Level omhoog"-melding, beloningen per level (extra kleurenpaletten/thema's, badge-plekken), dagelijkse uitdagingen uit een JSON-lijst in de app ("Lees 1/5/20 pagina's"), reset per dag, voortgangsbalk, streak-badge.
+6. Later: kruiswoordpuzzel uit belangrijke woorden (eigen generator; woorden handmatig/flashcards, in fase 5/6 ook door AI) en AI-kleurtags voor belangrijke woorden (fase 5/6), XP voor quiz/flashcards/samenvattingen (fase 6).

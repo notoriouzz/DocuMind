@@ -81,6 +81,14 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 
 Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-services-base/basement/tasks` en `firebase-components/encoders` mee (hulpbibliotheken; de Play-services-app is niet nodig, werkt offline). Botst met de regel "geen Play-services/Firebase" → keuze Tartaruzz. Alternatief: Tesseract4Android 4.8.0 (Apache-2.0, via JitPack) + Nederlands taalbestand in de app. WorkManager 2.12.0 (AndroidX, Apache-2.0).
 
+## Fase 4b – stappen (plan in `CLAUDE.md`; na v0.4.0)
+- [ ] 4b.1 Voorlezen (Android `TextToSpeech`). Let op: op de S22+ staat nu **geen** voorleesprogramma (gecontroleerd 11-11-2026) → app moet uitleg geven
+- [ ] 4b.2 Leesmodus (beige/nacht, tekstweergave)
+- [ ] 4b.3 Bladwijzers, notities, woorden markeren
+- [ ] 4b.4 Delen
+- [ ] 4b.5 Gamificatie (XP, levels, dagelijkse uitdagingen, badges; aan/uit)
+- Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
+
 ## Volgende taak
 Fase 4, stap 4.2: achtergrondverwerking met WorkManager (+ melding, voortgang in de lijst).
 
