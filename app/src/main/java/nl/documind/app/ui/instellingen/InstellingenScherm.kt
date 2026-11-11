@@ -169,7 +169,7 @@ fun InstellingenScherm(
 
             // ---------- AI-model ----------
             Sectie(stringResource(R.string.ai_model)) {
-                Text(stringResource(R.string.ai_model_nog_niet), style = MaterialTheme.typography.bodyMedium)
+                AiModelBlok()
             }
 
             // ---------- Over ----------

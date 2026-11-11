@@ -37,6 +37,10 @@
             </intent-filter>
         </activity>
 
+        <!-- AI-model op de GPU (LiteRT-LM): deze systeembibliotheken gebruiken als ze er zijn -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+
         <!-- Delen: geeft andere apps tijdelijk leesrecht op een gedeelde kopie van een PDF -->
         <provider
             android:name="androidx.core.content.FileProvider"

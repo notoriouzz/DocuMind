@@ -1,5 +1,31 @@
 package nl.documind.app.ai
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+
+/** Hoe het met het AI-model staat. */
+enum class ModelStand {
+    /** Er is geen modelbestand geïmporteerd. */
+    GEEN_MODEL,
+    /** Bestand is er, maar nog niet in het geheugen geladen (gebeurt bij het eerste gebruik). */
+    NIET_GELADEN,
+    LADEN,
+    KLAAR,
+    /** Laden mislukt; zie [ModelToestand.fout]. */
+    FOUT,
+}
+
+data class ModelToestand(
+    val stand: ModelStand = ModelStand.GEEN_MODEL,
+    /** "GPU" of "CPU": waar het model op rekent (als het geladen is). */
+    val rekenaar: String? = null,
+    val laadtijdMs: Long? = null,
+    val fout: String? = null,
+)
+
+/** Eén bericht uit een eerder deel van het gesprek. */
+data class ChatBericht(val vanGebruiker: Boolean, val tekst: String)
+
 /**
  * Gemeenschappelijke ingang voor een taalmodel.
  *
@@ -8,12 +34,29 @@ package nl.documind.app.ai
  * een ander model of een andere engine kiezen zonder de schermen aan te passen.
  */
 interface LlmEngine {
-    /** `true` als er een model geladen is en de AI-functies te gebruiken zijn. */
-    val isBeschikbaar: Boolean
+    val toestand: StateFlow<ModelToestand>
+
+    /** `true` als er een modelbestand is (geladen wordt het vanzelf bij het eerste gebruik). */
+    val isBeschikbaar: Boolean get() = toestand.value.stand != ModelStand.GEEN_MODEL
 
     /** Korte uitleg voor de gebruiker als [isBeschikbaar] `false` is. */
     val redenNietBeschikbaar: String?
 
-    /** Laat het model een antwoord schrijven op [prompt]. */
-    suspend fun genereer(prompt: String): String
+    /** Laadt het model in het geheugen (duurt enkele seconden). Geeft `true` als het gelukt is. */
+    suspend fun laad(): Boolean
+
+    /** Haalt het model uit het geheugen (geeft ± 1–2 GB vrij). */
+    suspend fun ontlaad()
+
+    /**
+     * Antwoord op [vraag], in stukjes zodra het model ze schrijft.
+     * [systeem] = vaste instructie (bijv. "antwoord in het Nederlands"), [eerder] = het gesprek tot nu toe.
+     */
+    fun antwoord(vraag: String, systeem: String? = null, eerder: List<ChatBericht> = emptyList()): Flow<String>
+
+    /** Stopt een antwoord dat nog bezig is. */
+    fun stop()
+
+    /** Opnieuw kijken of er een modelbestand is (na importeren of verwijderen). */
+    suspend fun modelGewijzigd()
 }

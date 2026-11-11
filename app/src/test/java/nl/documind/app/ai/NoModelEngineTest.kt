@@ -20,7 +20,7 @@ class NoModelEngineTest {
     @Test
     fun genereerGeeftDuidelijkeFout() {
         assertThrows(IllegalStateException::class.java) {
-            runBlocking { engine.genereer("Hallo") }
+            runBlocking { engine.antwoord("Hallo").collect { } }
         }
     }
 }

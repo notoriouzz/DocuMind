@@ -90,8 +90,17 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 4b.5 Gamificatie (aan/uit in Instellingen, standaard aan; `study/Spel.kt` = regels, `study/GamificatieRepository.kt`, `ui/spel/SpelUi.kt`): XP in Room-tabel `xp` (database v6, AutoMigration 5→6 + test) met unieke sleutel per actie: pagina 4 s in beeld of beluisterd 1 XP (per pagina 1× per dag), bladwijzer 2, markeerwoord 3, notitie 10, document 20 (flashcard 25 / samenvatting 50 klaar voor fase 6). Levels (drempels 0/100/300/600/1000 …), XP-balk in de kop van het startscherm (level, balk, 🔥 reeks, badge-plekken, ✅ uitdagingen), scherm Prestaties (uitdagingen met voortgang, 10 badges, paletten, uitleg). Dagelijkse uitdagingen uit `assets/uitdagingen.json` (1 lees- + 2 andere per dag, vast per dag, bonus-XP, nieuw om middernacht). "Level omhoog!"-melding bovenaan met wat er vrijkwam. 7 kleurenpaletten (Standaard, Oceaan 2, Bos 3, Koraal 4, Lavendel 5, Robijn 7, Goud 10), gaan ook voor dynamische kleuren. 42 unit + 26 telefoontests; op de S22+ getest (XP lezen, uitdaging + bonus, level omhoog, palet, aan/uit). Let op: 20 XP van de test (7 pagina's Omgevingsbesluit) staan in de telefoon
 - Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
 
+
+## Fase 5 – stappen (plan in `CLAUDE.md`)
+- [x] 5.1 Model (11-11-2026): LiteRT-LM 0.19.1 (`ai/LiteRtLmEngine.kt` achter `LlmEngine`; eerst GPU, anders CPU; `maxNumTokens` 4096; cache in `cacheDir`). `ai/ModelOpslag.kt`: import via bestandskiezer naar `no_backup/model/model.litertlm` (eerst `.deel`, controle op kop "LITERTLM", ruimtecontrole + 500 MB marge, voortgang, annuleren). Instellingen → AI-model: status, importeren/vervangen, testen met snelheidsmeting, uit geheugen halen, verwijderen (met bevestiging). Model `gemma-4-E2B-it.litertlm` (2 588 147 712 bytes, sha256 1819381…a63c) staat op de pc in `Desktop\app\modellen` en in de app op de telefoon. **Metingen S22+:** laadt op de **GPU** (Xclipse 920): 1e keer 16,1 s, daarna 4,3 s; eerste woord na 1,1–1,4 s; 7,7–9,7 woorden/s; geheugen 2,2 GB PSS met model, 0,4 GB zonder. Import via kiezer getest (2,6 GB in ± 6 s) en weigering van een niet-model. APK 45 → 71 MB. Fase 1.7 hiermee vervangen
+- [ ] 5.2 AI-chat
+- [ ] 5.3 Vragen over documenten (RAG)
+- [ ] 5.4 Vanuit de viewer
+- [ ] 5.5 Geheugen en snelheid
+- [ ] 5.6 Eindtest, `v0.6.0`
+
 ## Volgende taak
-Fase 5, stap 5.1: LiteRT-LM toevoegen, model laden en importeren (plan in `CLAUDE.md`).
+Fase 5, stap 5.2: AI-chat (gesprekken in Room, antwoord woord voor woord, stoppen).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

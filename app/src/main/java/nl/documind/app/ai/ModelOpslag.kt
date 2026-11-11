@@ -1,0 +1,83 @@
+package nl.documind.app.ai
+
+import android.content.Context
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.coroutines.coroutineContext
+
+/**
+ * Het modelbestand (.litertlm) in de app-privé map `no_backup/model/` (niet in back-ups: 2,6 GB).
+ * Het model zit nooit in de APK of in Git; de gebruiker importeert het zelf.
+ */
+class ModelOpslag(private val context: Context) {
+
+    private val map: File get() = File(context.noBackupFilesDir, "model").apply { mkdirs() }
+
+    /** Het geïmporteerde model, of null. */
+    val bestand: File? get() = File(map, NAAM).takeIf { it.isFile && it.length() > 0 }
+
+    /** Vrije ruimte op de telefoon (bytes). */
+    fun vrijeRuimte(): Long = nl.documind.app.data.DocumentOpslag.androidRuimteMeter(context, map)()
+
+    sealed interface Resultaat {
+        data object Gelukt : Resultaat
+        data class TeWeinigRuimte(val nodig: Long, val vrij: Long) : Resultaat
+        data object GeenModel : Resultaat
+        data class Fout(val melding: String) : Resultaat
+    }
+
+    /**
+     * Kopieert het gekozen bestand naar de app. Eerst naar een tijdelijk bestand; pas als alles goed
+     * is, wordt het het model (een afgebroken import laat zo nooit een half model achter).
+     * [voortgang] krijgt (gekopieerd, totaal) in bytes; totaal kan 0 zijn als Android het niet weet.
+     */
+    suspend fun importeer(uri: Uri, voortgang: (Long, Long) -> Unit): Resultaat = withContext(Dispatchers.IO) {
+        val totaal = context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length.coerceAtLeast(0) } ?: 0L
+        val vrij = vrijeRuimte() + (bestand?.length() ?: 0)
+        if (totaal > 0 && totaal + MARGE > vrij) return@withContext Resultaat.TeWeinigRuimte(totaal + MARGE, vrij)
+        val tijdelijk = File(map, "$NAAM.deel")
+        try {
+            context.contentResolver.openInputStream(uri)?.use { invoer ->
+                // Een .litertlm begint met de tekst "LITERTLM"; anders is het geen model
+                val kop = ByteArray(8)
+                val gelezen = invoer.readNBytes(kop, 0, 8)
+                if (gelezen < 8 || String(kop, Charsets.US_ASCII) != KOP) return@withContext Resultaat.GeenModel
+                tijdelijk.outputStream().use { uit ->
+                    uit.write(kop)
+                    val buffer = ByteArray(1 shl 20)
+                    var klaar = 8L
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val n = invoer.read(buffer)
+                        if (n < 0) break
+                        uit.write(buffer, 0, n)
+                        klaar += n
+                        voortgang(klaar, totaal)
+                    }
+                }
+            } ?: return@withContext Resultaat.Fout("Bestand kan niet geopend worden")
+            File(map, NAAM).delete()
+            if (!tijdelijk.renameTo(File(map, NAAM))) return@withContext Resultaat.Fout("Opslaan mislukt")
+            Resultaat.Gelukt
+        } catch (e: Exception) {
+            tijdelijk.delete()
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Resultaat.Fout(e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    fun verwijder() {
+        File(map, NAAM).delete()
+        File(map, "$NAAM.deel").delete()
+    }
+
+    companion object {
+        const val NAAM = "model.litertlm"
+        private const val KOP = "LITERTLM"
+        /** Extra ruimte die vrij moet blijven naast het model (500 MB). */
+        private const val MARGE = 500L * 1024 * 1024
+    }
+}

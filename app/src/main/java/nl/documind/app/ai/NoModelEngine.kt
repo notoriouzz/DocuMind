@@ -1,16 +1,24 @@
 package nl.documind.app.ai
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
+
 /**
- * Engine voor als er (nog) geen AI-model is geïmporteerd.
- * AI-knoppen tonen dan [redenNietBeschikbaar] in plaats van te werken.
- * Wordt in fase 5 aangevuld met een echte LiteRT-LM-engine.
+ * Engine zonder model: AI-knoppen tonen dan [redenNietBeschikbaar] in plaats van te werken.
+ * Gebruikt in tests en als vangnet.
  */
 class NoModelEngine : LlmEngine {
-    override val isBeschikbaar: Boolean = false
+    override val toestand: StateFlow<ModelToestand> = MutableStateFlow(ModelToestand(ModelStand.GEEN_MODEL))
 
     override val redenNietBeschikbaar: String =
         "Er is nog geen AI-model geïmporteerd. Importeer een model via Instellingen."
 
-    override suspend fun genereer(prompt: String): String =
-        throw IllegalStateException(redenNietBeschikbaar)
+    override suspend fun laad(): Boolean = false
+    override suspend fun ontlaad() = Unit
+    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>): Flow<String> =
+        flow { throw IllegalStateException(redenNietBeschikbaar) }
+    override fun stop() = Unit
+    override suspend fun modelGewijzigd() = Unit
 }
