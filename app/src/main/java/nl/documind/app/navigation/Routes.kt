@@ -16,3 +16,6 @@ import kotlinx.serialization.Serializable
 @Serializable object Samenvattingen
 @Serializable object Bibliotheek
 @Serializable object Instellingen
+
+/** PDF-viewer voor één document. */
+@Serializable data class Viewer(val documentId: Long)

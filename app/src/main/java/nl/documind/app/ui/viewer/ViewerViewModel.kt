@@ -1,0 +1,99 @@
+package nl.documind.app.ui.viewer
+
+import android.graphics.Bitmap
+import android.util.LruCache
+import android.util.Size
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.toRoute
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import nl.documind.app.DocuMindApp
+import nl.documind.app.data.DocumentRepository
+import nl.documind.app.navigation.Viewer
+import nl.documind.app.pdf.PdfLezer
+
+sealed interface ViewerStatus {
+    data object Laden : ViewerStatus
+    data class Fout(val reden: Reden) : ViewerStatus
+    data class Klaar(val titel: String, val maten: List<Size>, val startPagina: Int) : ViewerStatus
+
+    enum class Reden { NIET_GEVONDEN, BESTAND_WEG, ONLEESBAAR }
+}
+
+class ViewerViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repository: DocumentRepository,
+) : ViewModel() {
+
+    private val documentId = savedStateHandle.toRoute<Viewer>().documentId
+
+    private val _status = MutableStateFlow<ViewerStatus>(ViewerStatus.Laden)
+    val status: StateFlow<ViewerStatus> = _status.asStateFlow()
+
+    private var lezer: PdfLezer? = null
+
+    /** Getekende pagina's in het geheugen; maximaal ± 1/6 van wat de app mag gebruiken (hoogstens 96 MB). */
+    private val cache = object : LruCache<String, Bitmap>(
+        (Runtime.getRuntime().maxMemory() / 6).coerceAtMost(96L * 1024 * 1024).toInt()
+    ) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+
+    init {
+        viewModelScope.launch { open() }
+    }
+
+    private suspend fun open() {
+        val document = repository.haalDocument(documentId)
+            ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.NIET_GEVONDEN) }
+        val bestand = repository.bestandVan(document)
+        if (!bestand.exists()) return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.BESTAND_WEG) }
+
+        val geopend = withContext(Dispatchers.IO) { runCatching { PdfLezer.open(bestand) }.getOrNull() }
+            ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.ONLEESBAAR) }
+        lezer = geopend
+        val maten = geopend.paginaMaten()
+        val start = document.laatstePagina.coerceIn(0, (maten.size - 1).coerceAtLeast(0))
+        _status.value = ViewerStatus.Klaar(document.titel, maten, start)
+        repository.bewaarLeespositie(documentId, start) // markeert ook "laatst geopend"
+    }
+
+    /** Pagina als afbeelding, uit de cache of nieuw getekend. */
+    suspend fun pagina(index: Int, breedtePx: Int): Bitmap? {
+        val sleutel = "$index@$breedtePx"
+        cache.get(sleutel)?.let { return it }
+        return lezer?.teken(index, breedtePx)?.also { cache.put(sleutel, it) }
+    }
+
+    fun bewaarPositie(pagina: Int) {
+        viewModelScope.launch { repository.bewaarLeespositie(documentId, pagina) }
+    }
+
+    override fun onCleared() {
+        val l = lezer ?: return
+        // viewModelScope is nu al gestopt; sluiten in een eigen, niet-afbreekbare taak
+        CoroutineScope(Dispatchers.IO + NonCancellable).launch { l.sluit() }
+        cache.evictAll()
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val c = (this[APPLICATION_KEY] as DocuMindApp).container
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository)
+            }
+        }
+    }
+}

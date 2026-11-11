@@ -10,6 +10,7 @@ import nl.documind.app.R
 import nl.documind.app.ui.documenten.DocumentenScherm
 import nl.documind.app.ui.placeholder.PlaceholderScherm
 import nl.documind.app.ui.start.StartScherm
+import nl.documind.app.ui.viewer.ViewerScherm
 
 /**
  * De "kaart" van de app: welke route bij welk scherm hoort.
@@ -26,7 +27,10 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             )
         }
 
-        composable<Documenten> { DocumentenScherm(onTerug = terug, onOpen = { /* PDF-viewer volgt in stap 3.5 */ }) }
+        composable<Documenten> {
+            DocumentenScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) })
+        }
+        composable<Viewer> { ViewerScherm(onTerug = terug) }
 
         // Lege schermen tot het onderdeel gebouwd wordt (getal = fase).
         placeholder<Bibliotheek>(R.string.bibliotheek, fase = 3, terug)

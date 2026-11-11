@@ -58,5 +58,14 @@
     <string name="annuleren">Annuleren</string>
     <string name="verwijderen">Verwijderen</string>
     <string name="verwijderen_titel">Document verwijderen?</string>
+
+    <!-- PDF-viewer -->
+    <string name="pagina_van" tools:ignore="PluralsCandidate">Pagina %1$d van %2$d</string>
+    <string name="pagina_nummer">Pagina %1$d</string>
+    <string name="ga_naar_pagina">Ga naar pagina</string>
+    <string name="paginanummer">Paginanummer (1–%1$d)</string>
+    <string name="ga">Ga</string>
+    <string name="viewer_fout_niet_gevonden">Dit document bestaat niet meer.</string>
+    <string name="viewer_fout_bestand_weg">Het PDF-bestand van dit document ontbreekt. Verwijder het document en importeer het opnieuw.</string>
     <string name="verwijderen_uitleg">„%1$s” wordt uit DocuMind verwijderd. Het originele bestand op je telefoon blijft bestaan. Dit kan niet ongedaan worden gemaakt.</string>
 </resources>
