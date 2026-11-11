@@ -44,4 +44,19 @@
     <string name="import_reden_onleesbaar">geen geldige of een beschadigde PDF</string>
     <string name="import_reden_geen_ruimte">te weinig opslagruimte</string>
     <string name="import_reden_niet_te_openen">bestand kon niet worden gelezen</string>
+
+    <!-- Documentenlijst -->
+    <string name="sorteren">Sorteren</string>
+    <string name="sorteren_nieuwste">Nieuwste eerst</string>
+    <string name="sorteren_titel">Titel (A–Z)</string>
+    <string name="sorteren_laatst_geopend">Laatst geopend</string>
+    <string name="toegevoegd_op">Toegevoegd %1$s</string>
+    <string name="meer_opties">Meer opties voor %1$s</string>
+    <string name="hernoemen">Hernoemen</string>
+    <string name="titel">Titel</string>
+    <string name="opslaan">Opslaan</string>
+    <string name="annuleren">Annuleren</string>
+    <string name="verwijderen">Verwijderen</string>
+    <string name="verwijderen_titel">Document verwijderen?</string>
+    <string name="verwijderen_uitleg">„%1$s” wordt uit DocuMind verwijderd. Het originele bestand op je telefoon blijft bestaan. Dit kan niet ongedaan worden gemaakt.</string>
 </resources>

@@ -26,7 +26,7 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             )
         }
 
-        composable<Documenten> { DocumentenScherm(onTerug = terug) }
+        composable<Documenten> { DocumentenScherm(onTerug = terug, onOpen = { /* PDF-viewer volgt in stap 3.5 */ }) }
 
         // Lege schermen tot het onderdeel gebouwd wordt (getal = fase).
         placeholder<Bibliotheek>(R.string.bibliotheek, fase = 3, terug)

@@ -8,6 +8,7 @@ import nl.documind.app.data.DocumentOpslag
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.db.DocuMindDatabase
+import nl.documind.app.pdf.Miniaturen
 
 /**
  * Handmatige "dependency injection" (DI): hier worden de onderdelen van de app
@@ -21,6 +22,7 @@ interface AppContainer {
     val documentRepository: DocumentRepository
     val documentImporter: DocumentImporter
     val instellingenRepository: InstellingenRepository
+    val miniaturen: Miniaturen
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -34,4 +36,5 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val documentRepository: DocumentRepository by lazy { DocumentRepository(database, opslag) }
     override val documentImporter: DocumentImporter by lazy { DocumentImporter(context, database.documentDao(), opslag) }
     override val instellingenRepository: InstellingenRepository by lazy { InstellingenRepository(context) }
+    override val miniaturen: Miniaturen by lazy { Miniaturen(java.io.File(context.cacheDir, "miniaturen")) }
 }
