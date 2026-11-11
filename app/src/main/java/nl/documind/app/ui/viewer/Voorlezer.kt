@@ -1,0 +1,197 @@
+package nl.documind.app.ui.viewer
+
+import android.content.Context
+import android.content.Intent
+import kotlinx.coroutines.delay
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/** Wat de voorleesbalk moet tonen. */
+data class VoorleesStatus(
+    val stand: Stand = Stand.UIT,
+    /** Pagina die nu voorgelezen wordt (0-based); -1 = geen. */
+    val pagina: Int = -1,
+    val snelheid: Float = 1f,
+) {
+    enum class Stand {
+        UIT,
+        /** Voorleesprogramma wordt gestart. */
+        STARTEN,
+        LEZEN,
+        GEPAUZEERD,
+        /** Er staat geen voorleesprogramma op de telefoon. */
+        GEEN_PROGRAMMA,
+        /** Wel een programma, maar zonder Nederlandse stem. */
+        GEEN_NEDERLANDS,
+        /** Einde van het document bereikt. */
+        KLAAR,
+    }
+}
+
+/**
+ * Leest de tekst van een document voor met de officiële Android-voorleesfunctie (TextToSpeech).
+ * Werkt met elk geïnstalleerd voorleesprogramma (Google Spraakservices, SherpaTTS, eSpeak, RHVoice …).
+ * Leest pagina voor pagina; zo kan de viewer meescrollen en kun je pauzeren en verdergaan.
+ *
+ * @param paginaTekst geeft de opgeslagen tekst van een pagina (null/leeg = overslaan).
+ */
+class Voorlezer(
+    context: Context,
+    private val scope: CoroutineScope,
+    private val aantalPaginas: Int,
+    private val paginaTekst: suspend (Int) -> String?,
+) {
+    private val _status = MutableStateFlow(VoorleesStatus())
+    val status: StateFlow<VoorleesStatus> = _status.asStateFlow()
+
+    private val appContext = context.applicationContext
+    private var tts: TextToSpeech? = null
+    private var klaarVoorGebruik = false
+    private var wachtendeStart: Int? = null
+
+    /** Start (of hervat) bij [vanafPagina]. Start het voorleesprogramma als dat nog niet loopt. */
+    fun start(vanafPagina: Int) {
+        val t = tts
+        if (t == null) {
+            // Geen enkel voorleesprogramma? Dan antwoordt Android nooit; vooraf controleren.
+            if (!heeftVoorleesprogramma()) {
+                _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_PROGRAMMA) }
+                return
+            }
+            _status.update { it.copy(stand = VoorleesStatus.Stand.STARTEN) }
+            wachtendeStart = vanafPagina
+            tts = TextToSpeech(appContext) { resultaat -> opgestart(resultaat) }
+            // Extra zekerheid: na 5 seconden nog niets gehoord → uitleg tonen
+            scope.launch {
+                delay(5_000)
+                if (_status.value.stand == VoorleesStatus.Stand.STARTEN && !klaarVoorGebruik) {
+                    sluit()
+                    _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_PROGRAMMA) }
+                }
+            }
+            return
+        }
+        if (!klaarVoorGebruik) { wachtendeStart = vanafPagina; return }
+        leesPagina(vanafPagina)
+    }
+
+    fun pauzeer() {
+        tts?.stop()
+        _status.update { if (it.stand == VoorleesStatus.Stand.LEZEN) it.copy(stand = VoorleesStatus.Stand.GEPAUZEERD) else it }
+    }
+
+    fun zetSnelheid(snelheid: Float) {
+        _status.update { it.copy(snelheid = snelheid) }
+        tts?.setSpeechRate(snelheid)
+        // Lopende pagina opnieuw beginnen op de nieuwe snelheid
+        val s = _status.value
+        if (s.stand == VoorleesStatus.Stand.LEZEN && s.pagina >= 0) leesPagina(s.pagina)
+    }
+
+    /** Helemaal stoppen; het voorleesprogramma blijft klaarstaan tot [sluit]. */
+    fun stop() {
+        tts?.stop()
+        _status.update { it.copy(stand = VoorleesStatus.Stand.UIT, pagina = -1) }
+    }
+
+    /** Opruimen (bij het verlaten van de viewer). */
+    fun sluit() {
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        klaarVoorGebruik = false
+    }
+
+    /** Staat er minstens één voorleesprogramma (TTS-dienst) op de telefoon? */
+    private fun heeftVoorleesprogramma(): Boolean =
+        appContext.packageManager.queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0).isNotEmpty()
+
+    private fun opgestart(resultaat: Int) {
+        val t = tts ?: return
+        if (resultaat != TextToSpeech.SUCCESS || t.engines.isEmpty()) {
+            _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_PROGRAMMA) }
+            return
+        }
+        val taal = t.setLanguage(Locale.forLanguageTag("nl-NL"))
+        if (taal == TextToSpeech.LANG_MISSING_DATA || taal == TextToSpeech.LANG_NOT_SUPPORTED) {
+            _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_NEDERLANDS) }
+            return
+        }
+        t.setSpeechRate(_status.value.snelheid)
+        t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String) = Unit
+            override fun onDone(utteranceId: String) {
+                // Laatste stuk van een pagina klaar → volgende pagina
+                if (utteranceId.endsWith(LAATSTE)) {
+                    val volgende = utteranceId.substringBefore('-').toInt() + 1
+                    if (_status.value.stand == VoorleesStatus.Stand.LEZEN) leesPagina(volgende)
+                }
+            }
+            @Deprecated("Verplicht voor oudere Android-versies")
+            override fun onError(utteranceId: String) = Unit
+            override fun onError(utteranceId: String, errorCode: Int) = Unit
+        })
+        klaarVoorGebruik = true
+        wachtendeStart?.let { wachtendeStart = null; leesPagina(it) }
+    }
+
+    /** Leest pagina [nr]; pagina's zonder tekst worden overgeslagen. */
+    private fun leesPagina(nr: Int) {
+        scope.launch {
+            var p = nr
+            var tekst: String? = null
+            while (p < aantalPaginas) {
+                tekst = paginaTekst(p)?.takeIf { it.isNotBlank() }
+                if (tekst != null) break
+                p++
+            }
+            val t = tts ?: return@launch
+            if (tekst == null) {
+                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1) }
+                return@launch
+            }
+            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p) }
+            val stukken = knip(tekst, t.let { TextToSpeech.getMaxSpeechInputLength() - 100 })
+            stukken.forEachIndexed { i, stuk ->
+                val id = if (i == stukken.lastIndex) "$p-$i$LAATSTE" else "$p-$i"
+                t.speak(stuk, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, id)
+            }
+        }
+    }
+
+    companion object {
+        private const val LAATSTE = "-einde"
+
+        /** Snelheden in de voorleesbalk. */
+        val SNELHEDEN = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+
+        /**
+         * Knipt lange tekst in stukken van hoogstens [max] tekens, bij voorkeur na een zin.
+         * Regeleinden binnen een zin (uit de PDF) worden spaties, zodat de stem niet hapert.
+         */
+        fun knip(tekst: String, max: Int): List<String> {
+            val schoon = tekst.replace(Regex("-\\n(?=\\p{Ll})"), "").replace(Regex("\\s*\\n\\s*"), " ").trim()
+            if (schoon.length <= max) return listOf(schoon)
+            val uit = mutableListOf<String>()
+            var rest = schoon
+            while (rest.length > max) {
+                val stuk = rest.take(max)
+                val knip = maxOf(stuk.lastIndexOf(". "), stuk.lastIndexOf("? "), stuk.lastIndexOf("! "))
+                    .takeIf { it > max / 3 }?.plus(1)
+                    ?: stuk.lastIndexOf(' ').takeIf { it > 0 }
+                    ?: max
+                uit += rest.take(knip).trim()
+                rest = rest.drop(knip).trim()
+            }
+            if (rest.isNotEmpty()) uit += rest
+            return uit
+        }
+    }
+}

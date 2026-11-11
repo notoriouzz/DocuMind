@@ -127,6 +127,13 @@ fun ViewerScherm(
     // Inhoudsopgave
     val koppen by viewModel.koppen.collectAsStateWithLifecycle()
     var inhoudOpen by rememberSaveable { mutableStateOf(false) }
+
+    // Voorlezen: de pagina die voorgelezen wordt, komt vanzelf in beeld
+    val voorlezen by viewModel.voorlezen.collectAsStateWithLifecycle()
+    LaunchedEffect(voorlezen.pagina) {
+        val p = voorlezen.pagina
+        if (voorlezen.stand == VoorleesStatus.Stand.LEZEN && p >= 0 && p != paginaInHetMidden(lijst)) lijst.animateScrollToItem(p)
+    }
     BackHandler(enabled = zoekbalk) { zoekbalk = false; viewModel.zoek("") }
 
     Scaffold(
@@ -157,6 +164,9 @@ fun ViewerScherm(
                 },
                 actions = {
                     if (klaar != null) {
+                        IconButton(onClick = { viewModel.startVoorlezen(huidigePagina) }) {
+                            Icon(painterResource(R.drawable.ic_luisteren), contentDescription = stringResource(R.string.voorlezen))
+                        }
                         IconButton(onClick = { inhoudOpen = true }) {
                             Icon(painterResource(R.drawable.ic_inhoud), contentDescription = stringResource(R.string.inhoud))
                         }
@@ -166,6 +176,17 @@ fun ViewerScherm(
                     }
                 }
             )
+        },
+        bottomBar = {
+            if (voorlezen.stand in listOf(VoorleesStatus.Stand.STARTEN, VoorleesStatus.Stand.LEZEN, VoorleesStatus.Stand.GEPAUZEERD, VoorleesStatus.Stand.KLAAR)) {
+                VoorleesBalk(
+                    status = voorlezen,
+                    onAfspelen = { viewModel.startVoorlezen(if (voorlezen.stand == VoorleesStatus.Stand.GEPAUZEERD && voorlezen.pagina >= 0) voorlezen.pagina else huidigePagina) },
+                    onPauze = viewModel::pauzeerVoorlezen,
+                    onSnelheid = viewModel::zetVoorleesSnelheid,
+                    onStop = viewModel::stopVoorlezen,
+                )
+            }
         }
     ) { innerPadding ->
         Box(
@@ -195,6 +216,13 @@ fun ViewerScherm(
                 )
             }
         }
+    }
+
+    if (voorlezen.stand == VoorleesStatus.Stand.GEEN_PROGRAMMA || voorlezen.stand == VoorleesStatus.Stand.GEEN_NEDERLANDS) {
+        GeenVoorleesprogrammaDialoog(
+            geenNederlands = voorlezen.stand == VoorleesStatus.Stand.GEEN_NEDERLANDS,
+            onSluit = viewModel::stopVoorlezen,
+        )
     }
 
     if (inhoudOpen && klaar != null) {
@@ -415,6 +443,67 @@ private fun InhoudRegel(titel: String, pagina: Int, inspringen: Int, huidig: Boo
         )
         Text(pagina.toString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/** Balk onderin tijdens het voorlezen: afspelen/pauze, pagina, snelheid en stoppen. */
+@Composable
+private fun VoorleesBalk(
+    status: VoorleesStatus,
+    onAfspelen: () -> Unit,
+    onPauze: () -> Unit,
+    onSnelheid: (Float) -> Unit,
+    onStop: () -> Unit,
+) {
+    androidx.compose.material3.BottomAppBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        when (status.stand) {
+            VoorleesStatus.Stand.LEZEN -> IconButton(onClick = onPauze) {
+                Icon(painterResource(R.drawable.ic_pauze), contentDescription = stringResource(R.string.pauzeren))
+            }
+            VoorleesStatus.Stand.STARTEN -> CircularProgressIndicator(Modifier.padding(12.dp).height(24.dp))
+            else -> IconButton(onClick = onAfspelen) {
+                Icon(painterResource(R.drawable.ic_afspelen), contentDescription = stringResource(R.string.afspelen))
+            }
+        }
+        Text(
+            when (status.stand) {
+                VoorleesStatus.Stand.STARTEN -> stringResource(R.string.voorlezen_starten)
+                VoorleesStatus.Stand.KLAAR -> stringResource(R.string.voorlezen_klaar)
+                else -> stringResource(R.string.voorlezen_pagina, status.pagina + 1)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+        )
+        // Snelheid: elke tik de volgende stap (0,75× → 1× → … → 2× → 0,75×)
+        TextButton(onClick = {
+            val i = Voorlezer.SNELHEDEN.indexOf(status.snelheid)
+            onSnelheid(Voorlezer.SNELHEDEN[(i + 1) % Voorlezer.SNELHEDEN.size])
+        }) {
+            Text(stringResource(R.string.snelheid_x, status.snelheid.toString().removeSuffix(".0").replace('.', ',')))
+        }
+        IconButton(onClick = onStop) {
+            Icon(painterResource(R.drawable.ic_sluiten), contentDescription = stringResource(R.string.voorlezen_stoppen))
+        }
+    }
+}
+
+/** Uitleg als er geen (Nederlands) voorleesprogramma op de telefoon staat, met knoppen naar Android. */
+@Composable
+private fun GeenVoorleesprogrammaDialoog(geenNederlands: Boolean, onSluit: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    AlertDialog(
+        onDismissRequest = onSluit,
+        title = { Text(stringResource(if (geenNederlands) R.string.tts_geen_nl_titel else R.string.tts_geen_titel)) },
+        text = { Text(stringResource(if (geenNederlands) R.string.tts_geen_nl_uitleg else R.string.tts_geen_uitleg)) },
+        confirmButton = {
+            TextButton(onClick = {
+                val intent = if (geenNederlands) android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+                else android.content.Intent("com.android.settings.TTS_SETTINGS")
+                runCatching { context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                onSluit()
+            }) { Text(stringResource(if (geenNederlands) R.string.tts_stem_installeren else R.string.tts_naar_instellingen)) }
+        },
+        dismissButton = { TextButton(onClick = onSluit) { Text(stringResource(R.string.sluiten)) } }
+    )
 }
 
 /** Zoekbalk bovenin de viewer: zoekveld, "3 van 12" en pijltjes naar de vorige/volgende pagina met een treffer. */

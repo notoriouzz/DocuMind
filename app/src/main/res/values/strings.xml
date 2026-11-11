@@ -172,4 +172,21 @@
     <string name="artikelen_tonen">Artikelen</string>
     <string name="geen_inhoud">Geen inhoudsopgave gevonden in dit document. Spring naar een deel van de pagina\'s:</string>
     <string name="paginas_van_tot">Pagina %1$d – %2$d</string>
+
+    <!-- Voorlezen -->
+    <string name="voorlezen">Voorlezen</string>
+    <string name="afspelen">Afspelen</string>
+    <string name="pauzeren">Pauzeren</string>
+    <string name="voorlezen_stoppen">Voorlezen stoppen</string>
+    <string name="voorlezen_starten">Voorlezen starten…</string>
+    <string name="voorlezen_pagina">Voorlezen · pagina %1$d</string>
+    <string name="voorlezen_klaar">Einde van het document</string>
+    <string name="snelheid_x">%1$s×</string>
+    <string name="sluiten">Sluiten</string>
+    <string name="tts_geen_titel">Geen voorleesprogramma</string>
+    <string name="tts_geen_uitleg">Om voor te lezen heeft Android een voorleesprogramma nodig, en op deze telefoon staat er nog geen.\n\nInstalleer er één, bijvoorbeeld:\n• “Spraakservices van Google” (via Aurora Store)\n• “SherpaTTS” (F-Droid, open source, natuurlijke stemmen)\n\nKies het daarna in de Android-instellingen bij Tekst-naar-spraak en zet de taal op Nederlands.</string>
+    <string name="tts_naar_instellingen">Naar instellingen</string>
+    <string name="tts_geen_nl_titel">Geen Nederlandse stem</string>
+    <string name="tts_geen_nl_uitleg">Het voorleesprogramma op je telefoon heeft (nog) geen Nederlandse stem. Installeer een Nederlandse stem in het voorleesprogramma en probeer het opnieuw.</string>
+    <string name="tts_stem_installeren">Stem installeren</string>
 </resources>

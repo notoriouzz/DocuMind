@@ -83,7 +83,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-services-base/basement/tasks` en `firebase-components/encoders` mee (hulpbibliotheken; de Play-services-app is niet nodig, werkt offline). Botst met de regel "geen Play-services/Firebase" → keuze Tartaruzz. Alternatief: Tesseract4Android 4.8.0 (Apache-2.0, via JitPack) + Nederlands taalbestand in de app. WorkManager 2.12.0 (AndroidX, Apache-2.0).
 
 ## Fase 4b – stappen (plan in `CLAUDE.md`; na v0.4.0)
-- [ ] 4b.1 Voorlezen (Android `TextToSpeech`). Let op: op de S22+ staat nu **geen** voorleesprogramma (gecontroleerd 11-11-2026) → app moet uitleg geven
+- [x] 4b.1 Voorlezen (`Voorlezer`, Android `TextToSpeech`, nl-NL): vanaf huidige pagina, pagina voor pagina (lege overslaan), viewer scrolt mee, pauze/hervat, snelheid 0,75–2×, balk onderin. Vooraf controle op voorleesprogramma (manifest `<queries>` TTS_SERVICE) + 5 s-vangnet; zonder programma of Nederlandse stem: uitleg + knop naar Android-instellingen. Getest op de S22+: uitleg zonder programma. **Nog door Tartaruzz: voorleesprogramma installeren (Google Spraakservices of SherpaTTS) en echt voorlezen testen**
 - [ ] 4b.2 Leesmodus (beige/nacht, tekstweergave)
 - [ ] 4b.3 Bladwijzers, notities, woorden markeren
 - [ ] 4b.4 Delen
@@ -91,7 +91,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
 
 ## Volgende taak
-Fase 4b, stap 4b.1: voorlezen met de Android-voorleesfunctie (plan in `CLAUDE.md`).
+Fase 4b, stap 4b.2: leesmodus (beige/nacht in de viewer, tekstweergave met lettergrootte).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

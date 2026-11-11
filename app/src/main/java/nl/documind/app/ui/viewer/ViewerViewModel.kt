@@ -1,5 +1,6 @@
 package nl.documind.app.ui.viewer
 
+import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.RectF
 import kotlinx.coroutines.Job
@@ -44,10 +45,29 @@ class ViewerViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: DocumentRepository,
     private val zoeken: ZoekRepository,
+    private val app: Application,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
     private val documentId = route.documentId
+
+    // ---------- Voorlezen ----------
+    private var voorlezer: Voorlezer? = null
+    private val _voorlezen = MutableStateFlow(VoorleesStatus())
+    val voorlezen: StateFlow<VoorleesStatus> = _voorlezen.asStateFlow()
+
+    fun startVoorlezen(vanafPagina: Int) {
+        val aantal = (status.value as? ViewerStatus.Klaar)?.maten?.size ?: return
+        val v = voorlezer ?: Voorlezer(app, viewModelScope, aantal) { repository.paginaTekst(documentId, it) }.also { nieuw ->
+            voorlezer = nieuw
+            viewModelScope.launch { nieuw.status.collect { _voorlezen.value = it } }
+        }
+        v.start(vanafPagina)
+    }
+
+    fun pauzeerVoorlezen() = voorlezer?.pauzeer()
+    fun stopVoorlezen() = voorlezer?.stop()
+    fun zetVoorleesSnelheid(snelheid: Float) = voorlezer?.zetSnelheid(snelheid)
 
     /** Inhoudsopgave (koppen); leeg zolang het document nog niet ingedeeld is of als er geen koppen zijn. */
     val koppen: StateFlow<List<KopEntity>> = repository.volgKoppen(documentId)
@@ -130,6 +150,8 @@ class ViewerViewModel(
     }
 
     override fun onCleared() {
+        voorlezer?.sluit()
+        voorlezer = null
         val l = lezer ?: return
         // viewModelScope is nu al gestopt; sluiten in een eigen, niet-afbreekbare taak
         CoroutineScope(Dispatchers.IO + NonCancellable).launch { l.sluit() }
@@ -140,7 +162,8 @@ class ViewerViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository)
+                val app = this[APPLICATION_KEY] as DocuMindApp
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app)
             }
         }
     }

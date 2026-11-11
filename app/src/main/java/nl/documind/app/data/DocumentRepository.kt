@@ -33,6 +33,9 @@ class DocumentRepository(private val db: DocuMindDatabase, private val opslag: D
     /** Documenten waarvan de tekst nog (verder) gelezen moet worden. */
     suspend fun nogTeVerwerken(): List<Long> = documenten.nogTeVerwerken()
 
+    /** Opgeslagen tekst van één pagina (null als die nog niet gelezen is). */
+    suspend fun paginaTekst(documentId: Long, paginaNr: Int): String? = db.paginaDao().pagina(documentId, paginaNr)?.tekst
+
     /** Alle klaar-documenten opnieuw laten indelen (inhoudsopgave + tekststukken). */
     suspend fun allesOpnieuwIndelen(): Int = documenten.allesOpnieuwIndelen()
 
