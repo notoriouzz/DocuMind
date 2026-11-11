@@ -60,6 +60,11 @@ abstract class DocumentLijstViewModel(
         }
     }
 
+    /** Mislukt document opnieuw laten lezen (de achtergrondtaak start het scherm zelf). */
+    fun opnieuwLezen(id: Long) {
+        viewModelScope.launch { repository.opnieuwLezen(id) }
+    }
+
     fun zetFavoriet(id: Long, favoriet: Boolean) {
         viewModelScope.launch { repository.zetFavoriet(id, favoriet) }
     }

@@ -136,4 +136,15 @@
         <item quantity="other">%d documenten verwijderen?</item>
     </plurals>
     <string name="documenten_verwijderen_uitleg">De geselecteerde documenten worden uit DocuMind verwijderd. De originele bestanden op je telefoon blijven bestaan.</string>
+
+    <!-- Tekst lezen (achtergrond) -->
+    <string name="melding_kanaal">Documenten verwerken</string>
+    <string name="melding_kanaal_uitleg">Voortgang tijdens het lezen van de tekst van documenten.</string>
+    <string name="melding_titel">DocuMind leest documenten</string>
+    <string name="melding_starten">Bezig met starten…</string>
+    <string name="melding_voortgang" tools:ignore="PluralsCandidate">%1$s: %2$d van %3$d pagina\'s</string>
+    <string name="verwerking_wacht">Wacht op tekst lezen</string>
+    <string name="verwerking_bezig">Tekst lezen… %1$d/%2$d</string>
+    <string name="verwerking_fout">Tekst lezen mislukt</string>
+    <string name="opnieuw_proberen">Opnieuw proberen</string>
 </resources>

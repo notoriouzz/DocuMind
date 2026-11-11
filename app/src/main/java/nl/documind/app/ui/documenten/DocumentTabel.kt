@@ -3,6 +3,7 @@ package nl.documind.app.ui.documenten
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -52,6 +53,7 @@ fun DocumentTabel(
     onOpen: (Long) -> Unit,
     onLangDrukken: (Long) -> Unit,
     onWisselSelectie: (Long) -> Unit,
+    onOpnieuwLezen: (Long) -> Unit,
 ) {
     val context = LocalContext.current
     LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -86,14 +88,17 @@ fun DocumentTabel(
                     SelectieBolletje(gekozen)
                     Spacer(Modifier.width(8.dp))
                 }
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    if (d.favoriet) {
-                        Icon(
-                            painterResource(R.drawable.ic_ster), contentDescription = stringResource(R.string.favoriet),
-                            tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(end = 4.dp).width(16.dp)
-                        )
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (d.favoriet) {
+                            Icon(
+                                painterResource(R.drawable.ic_ster), contentDescription = stringResource(R.string.favoriet),
+                                tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(end = 4.dp).width(16.dp)
+                            )
+                        }
+                        Text(d.titel, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(d.titel, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    VerwerkRegel(d, onOpnieuw = { onOpnieuwLezen(d.id) })
                 }
                 Cel(d.aantalPaginas.toString(), BREEDTE_PAGINAS)
                 Cel(Formatter.formatShortFileSize(context, d.grootteBytes), BREEDTE_GROOTTE)

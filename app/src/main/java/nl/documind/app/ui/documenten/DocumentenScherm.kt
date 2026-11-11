@@ -1,6 +1,11 @@
 package nl.documind.app.ui.documenten
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.res.Resources
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.LocalContext
+import nl.documind.app.work.TekstLeesWorker
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -83,14 +88,26 @@ fun DocumentenScherm(
     // Terug-gebaar stopt eerst het selecteren
     BackHandler(enabled = selecteerModus) { selectie = emptyList() }
 
+    val context = LocalContext.current
+
     // Android-bestandskiezer, alleen PDF's, meerdere tegelijk
     val kiezer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.importeer(uris)
     }
+    // Toestemming voor de voortgangsmelding; daarna (ja of nee) gewoon de bestandskiezer openen
+    val meldingToestemming = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        kiezer.launch(arrayOf("application/pdf"))
+    }
+    fun importeren() {
+        val heeftToestemming = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (heeftToestemming) kiezer.launch(arrayOf("application/pdf"))
+        else meldingToestemming.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
-    // Uitkomst van een import één keer tonen
+    // Uitkomst van een import één keer tonen, en de nieuwe documenten laten lezen
     LaunchedEffect(import.resultaten) {
         val resultaten = import.resultaten ?: return@LaunchedEffect
+        if (resultaten.any { it is ImportResultaat.Gelukt }) TekstLeesWorker.start(context)
         snackbar.showSnackbar(importMelding(resources, resultaten), withDismissAction = true, duration = SnackbarDuration.Long)
         viewModel.resultatenGetoond()
     }
@@ -151,7 +168,7 @@ fun DocumentenScherm(
         floatingActionButton = {
             if (!import.bezig && !selecteerModus) {
                 ExtendedFloatingActionButton(
-                    onClick = { kiezer.launch(arrayOf("application/pdf")) },
+                    onClick = ::importeren,
                     icon = { Icon(painterResource(R.drawable.ic_toevoegen), contentDescription = null) },
                     text = { Text(stringResource(R.string.pdf_importeren)) }
                 )
@@ -179,6 +196,7 @@ fun DocumentenScherm(
                     onOpen = onOpen,
                     onLangDrukken = ::startSelectie,
                     onWisselSelectie = ::wissel,
+                    onOpnieuwLezen = { id -> viewModel.opnieuwLezen(id); TekstLeesWorker.start(context) },
                 )
                 else -> LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),

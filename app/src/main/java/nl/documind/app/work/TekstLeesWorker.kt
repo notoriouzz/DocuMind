@@ -1,0 +1,89 @@
+package nl.documind.app.work
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.ServiceInfo
+import androidx.core.app.NotificationCompat
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ForegroundInfo
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import nl.documind.app.DocuMindApp
+import nl.documind.app.R
+
+/**
+ * Leest op de achtergrond de tekst van alle documenten die nog niet klaar zijn.
+ * - Draait als "voorgronddienst" met een melding, zodat Android hem niet halverwege stopt.
+ * - Pakt ook documenten op die tijdens het werk geïmporteerd worden.
+ * - Afgebroken (telefoon herstart, app gestopt)? WorkManager start hem opnieuw; de verwerker gaat verder waar hij was.
+ */
+class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val container = (applicationContext as DocuMindApp).container
+        val verwerker = container.documentVerwerker
+        val repository = container.documentRepository
+        val geprobeerd = mutableSetOf<Long>()
+
+        // Niets te doen? Dan meteen klaar, zonder melding.
+        if (repository.nogTeVerwerken().isEmpty()) return Result.success()
+
+        setForeground(foregroundInfo(applicationContext.getString(R.string.melding_starten), 0, 0))
+        while (true) {
+            val volgende = repository.nogTeVerwerken().firstOrNull { it !in geprobeerd } ?: break
+            geprobeerd += volgende
+            val titel = repository.haalDocument(volgende)?.titel ?: continue
+            verwerker.leesTekst(volgende) { klaar, totaal ->
+                setForeground(foregroundInfo(titel, klaar, totaal))
+            }
+        }
+        return Result.success()
+    }
+
+    override suspend fun getForegroundInfo(): ForegroundInfo =
+        foregroundInfo(applicationContext.getString(R.string.melding_starten), 0, 0)
+
+    private fun foregroundInfo(titel: String, klaar: Int, totaal: Int): ForegroundInfo {
+        val ctx = applicationContext
+        val melding: Notification = NotificationCompat.Builder(ctx, KANAAL)
+            .setSmallIcon(R.drawable.ic_onderdeel_documenten)
+            .setContentTitle(ctx.getString(R.string.melding_titel))
+            .setContentText(if (totaal > 0) ctx.getString(R.string.melding_voortgang, titel, klaar, totaal) else titel)
+            .setProgress(totaal, klaar, totaal == 0)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .build()
+        return ForegroundInfo(MELDING_ID, melding, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+    }
+
+    companion object {
+        private const val WERK_NAAM = "tekst-lezen"
+        private const val KANAAL = "verwerking"
+        private const val MELDING_ID = 1001
+
+        /** Meldingskanaal aanmaken (één keer; daarna doet Android niets). */
+        fun maakKanaal(context: Context) {
+            val kanaal = NotificationChannel(KANAAL, context.getString(R.string.melding_kanaal), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.melding_kanaal_uitleg)
+            }
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(kanaal)
+        }
+
+        /**
+         * Start het tekst lezen (of zet het achter een lopende ronde).
+         * Veilig om vaak aan te roepen: is er niets te doen, dan stopt de taak meteen.
+         */
+        fun start(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                WERK_NAAM,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                OneTimeWorkRequestBuilder<TekstLeesWorker>().build(),
+            )
+        }
+    }
+}

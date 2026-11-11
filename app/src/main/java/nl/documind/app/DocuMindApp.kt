@@ -1,6 +1,7 @@
 package nl.documind.app
 
 import android.app.Application
+import nl.documind.app.work.TekstLeesWorker
 
 /**
  * Start als eerste wanneer de app opent (nog vóór MainActivity) en blijft bestaan
@@ -15,5 +16,8 @@ class DocuMindApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = DefaultAppContainer(applicationContext)
+        TekstLeesWorker.maakKanaal(this)
+        // Documenten die nog niet (helemaal) gelezen zijn, verder verwerken
+        TekstLeesWorker.start(this)
     }
 }

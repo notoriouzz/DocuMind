@@ -26,6 +26,15 @@ class DocumentRepository(private val db: DocuMindDatabase, private val opslag: D
     fun volgDocumenten(): Flow<List<DocumentEntity>> = documenten.volgAlle()
     fun volgDocument(id: Long): Flow<DocumentEntity?> = documenten.volg(id)
     suspend fun haalDocument(id: Long): DocumentEntity? = documenten.haal(id)
+
+    /** Documenten waarvan de tekst nog (verder) gelezen moet worden. */
+    suspend fun nogTeVerwerken(): List<Long> = documenten.nogTeVerwerken()
+
+    /** Zet een (mislukt) document terug op "wacht", zodat de achtergrondtaak het opnieuw probeert. */
+    suspend fun opnieuwLezen(id: Long) {
+        val doc = documenten.haal(id) ?: return
+        documenten.zetVerwerking(id, nl.documind.app.data.db.VerwerkStatus.WACHT.name, doc.verwerktePaginas)
+    }
     fun volgTotaleGrootte(): Flow<Long> = documenten.volgTotaleGrootte()
 
     /** Alle documenten met hun mapnaam en tags; werkt zich vanzelf bij. */

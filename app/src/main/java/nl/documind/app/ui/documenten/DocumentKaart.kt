@@ -66,7 +66,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import nl.documind.app.R
 import nl.documind.app.data.DocumentWeergave
+import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.data.db.MapEntity
+import nl.documind.app.data.db.VerwerkStatus
+import nl.documind.app.work.TekstLeesWorker
+import androidx.compose.material3.LinearProgressIndicator
 import nl.documind.app.data.db.TagEntity
 import java.text.DateFormat
 import java.util.Date
@@ -137,6 +141,7 @@ fun DocumentKaart(
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
+                VerwerkRegel(document, onOpnieuw = { acties.opnieuwLezen(document.id); TekstLeesWorker.start(context) })
             }
             if (!selecteerModus) Box {
                 IconButton(onClick = { menu = true }) {
@@ -198,6 +203,35 @@ fun DocumentKaart(
             onKlaar = sluit
         )
         null -> Unit
+    }
+}
+
+/** Stand van het tekst lezen; niets als het klaar is. */
+@Composable
+fun VerwerkRegel(document: DocumentEntity, onOpnieuw: () -> Unit) {
+    when (document.verwerkStatus) {
+        VerwerkStatus.KLAAR.name -> Unit
+        VerwerkStatus.FOUT.name -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.verwerking_fout), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = onOpnieuw) { Text(stringResource(R.string.opnieuw_proberen)) }
+        }
+        else -> Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val bezig = document.verwerkStatus == VerwerkStatus.BEZIG.name
+            Text(
+                if (bezig) stringResource(R.string.verwerking_bezig, document.verwerktePaginas, document.aantalPaginas)
+                else stringResource(R.string.verwerking_wacht),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (bezig) {
+                LinearProgressIndicator(
+                    progress = { document.verwerktePaginas / document.aantalPaginas.coerceAtLeast(1).toFloat() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        }
     }
 }
 
