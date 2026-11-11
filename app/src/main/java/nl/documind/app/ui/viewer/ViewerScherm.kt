@@ -157,6 +157,7 @@ fun ViewerScherm(
 
     // Voorlezen: de pagina die voorgelezen wordt, komt vanzelf in beeld
     val voorlezen by viewModel.voorlezen.collectAsStateWithLifecycle()
+    val voorleesVlakken by viewModel.voorleesVlakken.collectAsStateWithLifecycle()
     LaunchedEffect(voorlezen.pagina) {
         val p = voorlezen.pagina
         if (voorlezen.stand == VoorleesStatus.Stand.LEZEN && p >= 0 && p != paginaInHetMidden(actieveLijst)) actieveLijst.animateScrollToItem(p)
@@ -262,6 +263,8 @@ fun ViewerScherm(
                     lijst = tekstLijst,
                     grootte = lees.tekstGrootte,
                     laad = viewModel::paginaTekst,
+                    voorleesPagina = voorlezen.pagina,
+                    voorleesZin = voorlezen.zin,
                 ) else Paginas(
                     s.maten, pdfLijst, laad = viewModel::pagina,
                     // Markeren alleen op pagina's met een treffer
@@ -271,6 +274,7 @@ fun ViewerScherm(
                     markeerSleutel = (if (zoekbalk) "$zoekterm|${trefferPaginas.size}" else "") + "|" + markeerwoorden.joinToString { "${it.woord}:${it.kleur}" },
                     bladwijzers = bladwijzers,
                     notitiePaginas = notitieLijst.map { it.paginaNr }.toSet(),
+                    voorleesVlakken = voorleesVlakken,
                 )
             }
         } }
@@ -353,6 +357,7 @@ private fun Paginas(
     markeerSleutel: String,
     bladwijzers: Set<Int>,
     notitiePaginas: Set<Int>,
+    voorleesVlakken: Pair<Int, List<RectF>>,
 ) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var verschuiving by remember { mutableStateOf(Offset.Zero) }
@@ -416,7 +421,10 @@ private fun Paginas(
                 }
         ) {
             items(maten.size, key = { it }) { index ->
-                Pagina(index, maten[index], paginaBreedtePx, laad, markeringen, markeerSleutel, index in bladwijzers, index in notitiePaginas)
+                Pagina(
+                    index, maten[index], paginaBreedtePx, laad, markeringen, markeerSleutel, index in bladwijzers, index in notitiePaginas,
+                    voorlezen = if (voorleesVlakken.first == index) voorleesVlakken.second else emptyList(),
+                )
             }
         }
     }
@@ -432,6 +440,7 @@ private fun Pagina(
     markeerSleutel: String,
     bladwijzer: Boolean,
     notitie: Boolean,
+    voorlezen: List<RectF>,
 ) {
     // Vorige afbeelding blijft staan tot de scherpere klaar is (geen wit flitsen bij zoomen)
     var bitmap by remember(index) { mutableStateOf<Bitmap?>(null) }
@@ -455,6 +464,15 @@ private fun Pagina(
                 val schaal = size.width / maat.width
                 vlakken.forEach { (r, kleur) ->
                     drawRect(Color(kleur), topLeft = Offset(r.left * schaal, r.top * schaal), size = androidx.compose.ui.geometry.Size(r.width() * schaal, r.height() * schaal))
+                }
+            }
+        }
+        // Zin die nu voorgelezen wordt: lichtblauw
+        if (voorlezen.isNotEmpty()) {
+            Canvas(Modifier.fillMaxSize()) {
+                val schaal = size.width / maat.width
+                voorlezen.forEach { r ->
+                    drawRect(Color(VOORLEES_KLEUR), topLeft = Offset(r.left * schaal, r.top * schaal), size = androidx.compose.ui.geometry.Size(r.width() * schaal, r.height() * schaal))
                 }
             }
         }

@@ -25,6 +25,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,7 +120,14 @@ fun LeesMenu(
  * Eén item per pagina, zodat paginanummers, inhoudsopgave, zoeken en voorlezen gewoon blijven werken.
  */
 @Composable
-fun TekstWeergave(aantal: Int, lijst: LazyListState, grootte: Int, laad: suspend (Int) -> String?) {
+fun TekstWeergave(
+    aantal: Int,
+    lijst: LazyListState,
+    grootte: Int,
+    laad: suspend (Int) -> String?,
+    voorleesPagina: Int = -1,
+    voorleesZin: String = "",
+) {
     val (papier, inkt) = Leesmodus.kleuren(LocalLeesKleur.current)
     LazyColumn(
         state = lijst,
@@ -133,8 +148,18 @@ fun TekstWeergave(aantal: Int, lijst: LazyListState, grootte: Int, laad: suspend
                     t.isBlank() -> Text(stringResource(R.string.geen_tekst_op_pagina), color = inkt.copy(alpha = 0.55f), fontSize = (grootte - 2).sp)
                     else -> Leesmodus.alineas(t).forEach { alinea ->
                         val kop = KopHerkenner.herken(alinea) != null
+                        val zichtbaar = if (kop) KopHerkenner.netjes(alinea) else alinea
+                        // Zin die nu voorgelezen wordt: lichtblauwe achtergrond
+                        val bereik = if (nr == voorleesPagina && voorleesZin.isNotBlank()) zinBereik(alinea, voorleesZin) else null
+                        // Gemarkeerde alinea vanzelf in beeld schuiven (een pagina kan langer zijn dan het scherm)
+                        val inBeeld = remember { BringIntoViewRequester() }
+                        if (bereik != null) LaunchedEffect(voorleesZin) { inBeeld.bringIntoView() }
                         Text(
-                            if (kop) KopHerkenner.netjes(alinea) else alinea,
+                            modifier = Modifier.bringIntoViewRequester(inBeeld),
+                            text = if (bereik == null || kop) AnnotatedString(zichtbaar) else buildAnnotatedString {
+                                append(zichtbaar)
+                                addStyle(SpanStyle(background = Color(VOORLEES_KLEUR)), bereik.first, bereik.last + 1)
+                            },
                             color = inkt,
                             fontSize = if (kop) (grootte + 2).sp else grootte.sp,
                             lineHeight = (grootte * 1.5f).sp,

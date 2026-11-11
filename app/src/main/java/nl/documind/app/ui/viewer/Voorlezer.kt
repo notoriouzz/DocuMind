@@ -19,6 +19,8 @@ data class VoorleesStatus(
     /** Pagina die nu voorgelezen wordt (0-based); -1 = geen. */
     val pagina: Int = -1,
     val snelheid: Float = 1f,
+    /** Zin die nu uitgesproken wordt (leeg = geen), om te markeren. */
+    val zin: String = "",
 ) {
     enum class Stand {
         UIT,
@@ -55,6 +57,8 @@ class Voorlezer(
     private var tts: TextToSpeech? = null
     private var klaarVoorGebruik = false
     private var wachtendeStart: Int? = null
+    /** Zinnen van de pagina die nu gelezen wordt (index = nummer in het utterance-id). */
+    @Volatile private var paginaZinnen: Pair<Int, List<String>> = -1 to emptyList()
 
     /** Start (of hervat) bij [vanafPagina]. Start het voorleesprogramma als dat nog niet loopt. */
     fun start(vanafPagina: Int) {
@@ -98,7 +102,7 @@ class Voorlezer(
     /** Helemaal stoppen; het voorleesprogramma blijft klaarstaan tot [sluit]. */
     fun stop() {
         tts?.stop()
-        _status.update { it.copy(stand = VoorleesStatus.Stand.UIT, pagina = -1) }
+        _status.update { it.copy(stand = VoorleesStatus.Stand.UIT, pagina = -1, zin = "") }
     }
 
     /** Opruimen (bij het verlaten van de viewer). */
@@ -126,7 +130,14 @@ class Voorlezer(
         }
         t.setSpeechRate(_status.value.snelheid)
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String) = Unit
+            override fun onStart(utteranceId: String) {
+                // Deze zin begint nu → doorgeven, zodat de viewer hem kan markeren
+                val delen = utteranceId.removeSuffix(LAATSTE).split('-')
+                val p = delen.getOrNull(0)?.toIntOrNull() ?: return
+                val i = delen.getOrNull(1)?.toIntOrNull() ?: return
+                val (zp, zinnen) = paginaZinnen
+                if (zp == p) zinnen.getOrNull(i)?.let { zin -> _status.update { it.copy(zin = zin) } }
+            }
             override fun onDone(utteranceId: String) {
                 // Laatste stuk van een pagina klaar → volgende pagina
                 if (utteranceId.endsWith(LAATSTE)) {
@@ -154,11 +165,13 @@ class Voorlezer(
             }
             val t = tts ?: return@launch
             if (tekst == null) {
-                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1) }
+                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "") }
                 return@launch
             }
-            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p) }
-            val stukken = knip(tekst, t.let { TextToSpeech.getMaxSpeechInputLength() - 100 })
+            // Zin voor zin uitspreken: zo weten we steeds welke zin klinkt
+            val stukken = zinnen(tekst, TextToSpeech.getMaxSpeechInputLength() - 100)
+            paginaZinnen = p to stukken
+            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "") }
             stukken.forEachIndexed { i, stuk ->
                 val id = if (i == stukken.lastIndex) "$p-$i$LAATSTE" else "$p-$i"
                 t.speak(stuk, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, id)
@@ -172,12 +185,37 @@ class Voorlezer(
         /** Snelheden in de voorleesbalk. */
         val SNELHEDEN = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
 
+        /** Korter dan dit is meestal geen echte zin ("art.", "a.", "1.") en gaat samen met de volgende. */
+        private const val KORTSTE_ZIN = 40
+
+        /**
+         * Verdeelt de tekst van een pagina in zinnen (ook na ; en :), elk hoogstens [max] tekens.
+         * Heel korte stukjes worden samengevoegd met de volgende zin.
+         */
+        fun zinnen(tekst: String, max: Int): List<String> {
+            val schoon = maakSchoon(tekst)
+            if (schoon.isEmpty()) return emptyList()
+            val uit = mutableListOf<String>()
+            val buffer = StringBuilder()
+            for (deel in schoon.split(Regex("(?<=[.!?;:])\\s+"))) {
+                if (buffer.isNotEmpty()) buffer.append(' ')
+                buffer.append(deel)
+                if (buffer.length >= KORTSTE_ZIN) { uit += knip(buffer.toString(), max); buffer.clear() }
+            }
+            if (buffer.isNotEmpty()) uit += knip(buffer.toString(), max)
+            return uit
+        }
+
+        /** Afbrekingen herstellen en regeleinden binnen een zin (uit de PDF) vervangen door spaties. */
+        private fun maakSchoon(tekst: String) =
+            tekst.replace(Regex("-\\n(?=\\p{Ll})"), "").replace(Regex("\\s*\\n\\s*"), " ").trim()
+
         /**
          * Knipt lange tekst in stukken van hoogstens [max] tekens, bij voorkeur na een zin.
          * Regeleinden binnen een zin (uit de PDF) worden spaties, zodat de stem niet hapert.
          */
         fun knip(tekst: String, max: Int): List<String> {
-            val schoon = tekst.replace(Regex("-\\n(?=\\p{Ll})"), "").replace(Regex("\\s*\\n\\s*"), " ").trim()
+            val schoon = maakSchoon(tekst)
             if (schoon.length <= max) return listOf(schoon)
             val uit = mutableListOf<String>()
             var rest = schoon

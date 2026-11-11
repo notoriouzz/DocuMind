@@ -83,6 +83,64 @@ class PdfLezer private constructor(
         }
     }
 
+    /**
+     * Plek van een voorgelezen [zin] op pagina [index] (in PDF-punten), voor het markeren tijdens voorlezen.
+     * De zin wordt in groepjes van hoogstens 4 woorden gezocht, steeds ná het vorige stukje (leesvolgorde);
+     * lukt een groepje niet (bijv. over een regeleinde heen), dan met minder woorden. [vanaf] = einde van de vorige zin.
+     */
+    suspend fun zinVlakken(index: Int, zin: String, vanaf: RectF?): List<RectF> = withContext(Dispatchers.IO) {
+        val woorden = zin.split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (woorden.isEmpty()) return@withContext emptyList()
+        slot.withLock {
+            if (gesloten) return@withLock emptyList()
+            runCatching {
+                renderer.openPage(index).use { pagina ->
+                    val uit = mutableListOf<RectF>()
+                    var vorige = vanaf
+                    var i = 0
+                    while (i < woorden.size) {
+                        var n = minOf(4, woorden.size - i)
+                        while (n >= 1) {
+                            val term = woorden.subList(i, i + n).joinToString(" ")
+                            val treffer = pagina.searchText(term).firstOrNull { m ->
+                                m.bounds.isNotEmpty() && naVorige(m.bounds.first(), vorige, alleenDichtbij = n == 1 && vorige != null)
+                            }
+                            if (treffer != null) {
+                                uit += treffer.bounds
+                                vorige = treffer.bounds.last()
+                                break
+                            }
+                            n--
+                        }
+                        i += maxOf(n, 1) // niet gevonden → woord overslaan
+                    }
+                    voegRegelsSamen(uit)
+                }
+            }.getOrDefault(emptyList())
+        }
+    }
+
+    /** Vlakken op dezelfde regel worden één vlak, zodat er geen gaatjes tussen de woorden zitten. */
+    private fun voegRegelsSamen(vlakken: List<RectF>): List<RectF> {
+        val uit = mutableListOf<RectF>()
+        for (r in vlakken) {
+            val v = uit.lastOrNull()
+            if (v != null && kotlin.math.abs(r.centerY() - v.centerY()) < v.height() / 2 && r.left >= v.left) {
+                v.union(r)
+            } else uit += RectF(r)
+        }
+        return uit
+    }
+
+    /** Komt [r] in leesvolgorde na [v]? Losse woorden ("de") alleen als ze vlak erna staan (hoogstens 3 regels). */
+    private fun naVorige(r: RectF, v: RectF?, alleenDichtbij: Boolean): Boolean {
+        if (v == null) return true
+        val regel = v.height().coerceAtLeast(1f)
+        val zelfdeRegel = kotlin.math.abs(r.centerY() - v.centerY()) < regel / 2
+        val later = (zelfdeRegel && r.left >= v.right - 2f) || r.top > v.centerY()
+        return later && (!alleenDichtbij || r.top - v.bottom < 3 * regel)
+    }
+
     /** Sluit de PDF; wacht tot een lopende tekenopdracht klaar is. */
     suspend fun sluit() = slot.withLock {
         if (!gesloten) {

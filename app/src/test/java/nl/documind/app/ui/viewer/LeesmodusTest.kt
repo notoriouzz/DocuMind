@@ -33,4 +33,12 @@ class LeesmodusTest {
             Leesmodus.alineas(tekst)
         )
     }
+
+    @Test
+    fun voorgelezenZinWordtInAlineaGevonden() {
+        val alinea = "Eerste zin hier. Rijkswateren zijn de  watersystemen of onderdelen daarvan. Slot."
+        val bereik = zinBereik(alinea, "Rijkswateren zijn de watersystemen of onderdelen daarvan.")
+        assertEquals("Rijkswateren zijn de  watersystemen of onderdelen daarvan.", alinea.substring(bereik!!.first, bereik.last + 1))
+        assertEquals(null, zinBereik(alinea, "Deze zin staat er niet in."))
+    }
 }

@@ -78,5 +78,22 @@ object Leesmodus {
     }
 }
 
+/** Kleur van de zin die voorgelezen wordt (lichtblauw, doorzichtig). */
+const val VOORLEES_KLEUR = 0x6640A0FFL
+
+/**
+ * Waar staat de voorgelezen [zin] in [alinea]? Zoekt het begin (eerste 3 woorden) en het eind (laatste 3 woorden),
+ * waarbij witruimte niet uitmaakt. Begint de zin hier niet, dan null. Loopt de zin door naar de volgende alinea,
+ * dan tot het eind van deze alinea.
+ */
+fun zinBereik(alinea: String, zin: String): IntRange? {
+    val woorden = zin.split(Regex("\\s+")).filter { it.isNotEmpty() }
+    if (woorden.isEmpty()) return null
+    fun patroon(w: List<String>) = Regex(w.joinToString("\\s+") { Regex.escape(it) })
+    val begin = patroon(woorden.take(3)).find(alinea) ?: return null
+    val eind = patroon(woorden.takeLast(3)).find(alinea, begin.range.first)
+    return begin.range.first..(eind?.range?.last ?: alinea.lastIndex)
+}
+
 /** Een gekleurd vlak over de pagina (in PDF-punten), bijv. een zoektreffer of eigen markeerwoord. */
 data class Markering(val vlak: android.graphics.RectF, val kleur: Long)

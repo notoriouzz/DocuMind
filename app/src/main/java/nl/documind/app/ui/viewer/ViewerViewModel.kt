@@ -15,6 +15,8 @@ import nl.documind.app.data.NotitieRepository
 import nl.documind.app.data.db.MarkeerwoordEntity
 import nl.documind.app.data.db.NotitieEntity
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import nl.documind.app.data.db.KopEntity
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -84,8 +86,29 @@ class ViewerViewModel(
         val v = voorlezer ?: Voorlezer(app, viewModelScope, aantal) { repository.paginaTekst(documentId, it) }.also { nieuw ->
             voorlezer = nieuw
             viewModelScope.launch { nieuw.status.collect { _voorlezen.value = it } }
+            viewModelScope.launch { volgVoorleesZin(nieuw) }
         }
         v.start(vanafPagina)
+    }
+
+    /** Vlakken van de zin die nu voorgelezen wordt: pagina (0-based, -1 = geen) en plekken in PDF-punten. */
+    private val _voorleesVlakken = MutableStateFlow(-1 to emptyList<RectF>())
+    val voorleesVlakken: StateFlow<Pair<Int, List<RectF>>> = _voorleesVlakken.asStateFlow()
+
+    /** Zoekt bij elke nieuwe zin de plek op de pagina; de volgende zin wordt ná de vorige gezocht. */
+    private suspend fun volgVoorleesZin(v: Voorlezer) {
+        var laatste: Pair<Int, RectF?> = -1 to null
+        v.status.map { it.pagina to it.zin }.distinctUntilChanged().collectLatest { (pagina, zin) ->
+            // Lege zin = (opnieuw) begonnen aan een pagina, of gestopt → bij het begin van de pagina zoeken
+            if (pagina < 0 || zin.isBlank()) { laatste = -1 to null; _voorleesVlakken.value = -1 to emptyList(); return@collectLatest }
+            val l = lezer ?: return@collectLatest
+            val vanaf = laatste.takeIf { it.first == pagina }?.second
+            var vlakken = l.zinVlakken(pagina, zin, vanaf)
+            // Niets gevonden na de vorige zin (bijv. teruggesprongen)? Dan op de hele pagina zoeken
+            if (vlakken.isEmpty() && vanaf != null) vlakken = l.zinVlakken(pagina, zin, null)
+            if (vlakken.isNotEmpty()) laatste = pagina to vlakken.last()
+            _voorleesVlakken.value = pagina to vlakken
+        }
     }
 
     fun pauzeerVoorlezen() = voorlezer?.pauzeer()

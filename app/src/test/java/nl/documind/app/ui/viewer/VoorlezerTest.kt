@@ -19,6 +19,20 @@ class VoorlezerTest {
     }
 
     @Test
+    fun tekstWordtInZinnenVerdeeld() {
+        val tekst = "Artikel 1.\nDit is de eerste zin van dit artikel over water. Dit is de tweede zin, ook lang genoeg hier;\nen dit is het derde deel van de opsomming hier."
+        assertEquals(
+            listOf(
+                "Artikel 1. Dit is de eerste zin van dit artikel over water.", // "Artikel 1." is te kort: samen met de volgende
+                "Dit is de tweede zin, ook lang genoeg hier;",
+                "en dit is het derde deel van de opsomming hier.",
+            ),
+            Voorlezer.zinnen(tekst, 4000)
+        )
+        assertTrue(Voorlezer.zinnen("  \n ", 4000).isEmpty())
+    }
+
+    @Test
     fun langeTekstWordtBijZinseindeGeknipt() {
         val zin = "Dit is een zin van precies tien woorden lang hier. "
         val stukken = Voorlezer.knip(zin.repeat(100), 1000)
