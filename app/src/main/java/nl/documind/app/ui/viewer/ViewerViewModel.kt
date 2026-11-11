@@ -44,9 +44,9 @@ class ViewerViewModel(
 
     private var lezer: PdfLezer? = null
 
-    /** Getekende pagina's in het geheugen; maximaal ± 1/6 van wat de app mag gebruiken (hoogstens 96 MB). */
+    /** Getekende pagina's in het geheugen; hoogstens 48 MB (± 8 pagina's op normale grootte). */
     private val cache = object : LruCache<String, Bitmap>(
-        (Runtime.getRuntime().maxMemory() / 6).coerceAtMost(96L * 1024 * 1024).toInt()
+        (Runtime.getRuntime().maxMemory() / 8).coerceAtMost(48L * 1024 * 1024).toInt()
     ) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
@@ -64,10 +64,19 @@ class ViewerViewModel(
         val geopend = withContext(Dispatchers.IO) { runCatching { PdfLezer.open(bestand) }.getOrNull() }
             ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.ONLEESBAAR) }
         lezer = geopend
-        val maten = geopend.paginaMaten()
-        val start = document.laatstePagina.coerceIn(0, (maten.size - 1).coerceAtLeast(0))
-        _status.value = ViewerStatus.Klaar(document.titel, maten, start)
+        val aantal = geopend.aantalPaginas
+        val eerste = geopend.paginaMaat(0)
+            ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.ONLEESBAAR) }
+        // Snel openen: eerst aannemen dat alle pagina's even groot zijn als pagina 1 ...
+        val start = document.laatstePagina.coerceIn(0, (aantal - 1).coerceAtLeast(0))
+        _status.value = ViewerStatus.Klaar(document.titel, List(aantal) { eerste }, start)
         repository.bewaarLeespositie(documentId, start) // markeert ook "laatst geopend"
+
+        // ... en daarna op de achtergrond de echte maten meten (meestal allemaal gelijk)
+        val echte = (0 until aantal).map { geopend.paginaMaat(it) ?: eerste }
+        if (echte.any { it != eerste }) {
+            (_status.value as? ViewerStatus.Klaar)?.let { _status.value = it.copy(maten = echte) }
+        }
     }
 
     /** Pagina als afbeelding, uit de cache of nieuw getekend. */

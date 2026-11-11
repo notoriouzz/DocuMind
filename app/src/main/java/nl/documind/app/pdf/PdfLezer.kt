@@ -27,10 +27,13 @@ class PdfLezer private constructor(
 
     val aantalPaginas: Int get() = renderer.pageCount
 
-    /** Breedte en hoogte (in PDF-punten) van elke pagina, voor de juiste verhoudingen in de lijst. */
-    suspend fun paginaMaten(): List<Size> = withContext(Dispatchers.IO) {
+    /**
+     * Breedte en hoogte (in PDF-punten) van één pagina, voor de juiste verhoudingen in de lijst.
+     * Het slot geldt per pagina, zodat tekenen tussendoor gewoon door kan gaan.
+     */
+    suspend fun paginaMaat(index: Int): Size? = withContext(Dispatchers.IO) {
         slot.withLock {
-            (0 until renderer.pageCount).map { i -> renderer.openPage(i).use { Size(it.width, it.height) } }
+            if (gesloten) null else runCatching { renderer.openPage(index).use { Size(it.width, it.height) } }.getOrNull()
         }
     }
 

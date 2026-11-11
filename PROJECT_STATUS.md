@@ -57,6 +57,9 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 3.6 Bibliotheek: zoeken op titel (alle woorden, zonder hoofdletter-/accentverschil), filters Alles/Favorieten/map/tag, beheren (map maken/hernoemen/verwijderen, tag verwijderen; documenten blijven), mapnamen uniek zonder hoofdletterverschil (melding in het venster). Gedeelde `DocumentKaart` (ster, ▸ map, #tags; menu: favoriet, naar map/nieuwe map, tags, hernoemen, verwijderen) op Documenten + Bibliotheek. 15 unit tests, 12 telefoontests; op de S22+ getest
 - [x] 3.7 Instellingen (DataStore): thema systeem/licht/donker (ook statusbalk-iconen), dynamische kleuren, opslag (aantal + grootte documenten, miniatuur-cache met "Wissen"), AI-model-vak (fase 5), versie. Getest op de S22+ (licht, donker, dynamisch, wissen + opnieuw maken); teruggezet op standaard
 - [ ] 3.8 Eindtest + tag `v0.3.0`
+  - [x] Stresstest 600 pagina's (zelf gemaakt): import 3 s, viewer open < 1 s (paginamaten nu op de achtergrond), ga-naar 500 en snel scrollen OK, geen crash. Geheugen viewer ± 330 MB PSS (native 102 MB na cache 96 → 48 MB). Verder optimaliseren in fase 7
+  - [ ] Tartaruzz: echte wettekst-PDF downloaden op de telefoon en importeren
+  - [ ] Tartaruzz: knijp-zoom en dubbeltik in de viewer
 
 ## Bekende problemen
 - `03-configureer-sdk.ps1` kon `sdkmanager --list` niet lezen (Build-Tools-versie onbekend); niet blokkerend, AGP downloadt Build-Tools zelf
