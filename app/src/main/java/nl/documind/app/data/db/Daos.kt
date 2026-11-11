@@ -48,6 +48,32 @@ interface DocumentDao {
 
     @Query("SELECT COALESCE(SUM(grootteBytes), 0) FROM documenten")
     fun volgTotaleGrootte(): Flow<Long>
+
+    @Query("UPDATE documenten SET verwerkStatus = :status, verwerktePaginas = :aantal WHERE id = :id")
+    suspend fun zetVerwerking(id: Long, status: String, aantal: Int)
+
+    /** Documenten die nog (verder) gelezen moeten worden. */
+    @Query("SELECT id FROM documenten WHERE verwerkStatus != 'KLAAR' ORDER BY toegevoegdOp")
+    suspend fun nogTeVerwerken(): List<Long>
+}
+
+@Dao
+interface PaginaDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun bewaar(paginas: List<PaginaEntity>)
+
+    @Query("SELECT COUNT(*) FROM paginas WHERE documentId = :documentId")
+    suspend fun aantal(documentId: Long): Int
+
+    /** Hoogste opgeslagen paginanummer, of -1 als er nog niets is (om te hervatten). */
+    @Query("SELECT COALESCE(MAX(paginaNr), -1) FROM paginas WHERE documentId = :documentId")
+    suspend fun laatstePagina(documentId: Long): Int
+
+    @Query("SELECT * FROM paginas WHERE documentId = :documentId AND paginaNr = :paginaNr")
+    suspend fun pagina(documentId: Long, paginaNr: Int): PaginaEntity?
+
+    @Query("SELECT paginaNr FROM paginas WHERE documentId = :documentId AND bron = 'LEEG' ORDER BY paginaNr")
+    suspend fun legePaginas(documentId: Long): List<Int>
 }
 
 @Dao

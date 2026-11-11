@@ -4,11 +4,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     // KSP: genereert tijdens het bouwen de databasecode voor Room
     alias(libs.plugins.ksp)
+    // Room-plugin: bewaart elk databaseschema en stelt het beschikbaar voor migratietests
+    alias(libs.plugins.room)
 }
 
-// Room bewaart hier een beschrijving van elke databaseversie (nodig voor latere migraties; gaat mee in Git)
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
+// Room bewaart hier een beschrijving van elke databaseversie (nodig voor migraties; gaat mee in Git)
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -67,6 +69,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

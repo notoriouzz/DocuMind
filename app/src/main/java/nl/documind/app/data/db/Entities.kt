@@ -39,6 +39,40 @@ data class DocumentEntity(
     val laatstePagina: Int = 0,
     val favoriet: Boolean = false,
     val mapId: Long? = null,
+    /** Stand van het tekst lezen (zie [VerwerkStatus]); als tekst opgeslagen. */
+    @ColumnInfo(defaultValue = "WACHT") val verwerkStatus: String = VerwerkStatus.WACHT.name,
+    /** Aantal pagina's waarvan de tekst al gelezen is. */
+    @ColumnInfo(defaultValue = "0") val verwerktePaginas: Int = 0,
+)
+
+/** Stand van het tekst lezen van een document. */
+enum class VerwerkStatus { WACHT, BEZIG, KLAAR, FOUT }
+
+/** Waar de tekst van een pagina vandaan komt. */
+enum class TekstBron {
+    /** Echte tekst uit de PDF. */
+    PDF,
+    /** Herkend met OCR (gescande pagina). */
+    OCR,
+    /** Nog geen tekst gevonden; kandidaat voor OCR. */
+    LEEG,
+}
+
+/** De tekst van één pagina. Wordt verwijderd als het document verwijderd wordt. */
+@Entity(
+    tableName = "paginas",
+    primaryKeys = ["documentId", "paginaNr"],
+    foreignKeys = [
+        ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class PaginaEntity(
+    val documentId: Long,
+    /** 0 = eerste pagina. */
+    val paginaNr: Int,
+    val tekst: String,
+    /** Zie [TekstBron]. */
+    val bron: String,
 )
 
 @Entity(tableName = "mappen", indices = [Index(value = ["naam"], unique = true)])
