@@ -5,6 +5,15 @@ import android.graphics.RectF
 import android.util.Size
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ModalBottomSheet
+import nl.documind.app.data.db.KopEntity
 import androidx.compose.foundation.Image
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -115,6 +124,9 @@ fun ViewerScherm(
     val zoekterm by viewModel.zoekterm.collectAsStateWithLifecycle()
     val trefferPaginas by viewModel.trefferPaginas.collectAsStateWithLifecycle()
     var zoekbalk by rememberSaveable { mutableStateOf(viewModel.zoekterm.value.isNotBlank()) }
+    // Inhoudsopgave
+    val koppen by viewModel.koppen.collectAsStateWithLifecycle()
+    var inhoudOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = zoekbalk) { zoekbalk = false; viewModel.zoek("") }
 
     Scaffold(
@@ -144,8 +156,13 @@ fun ViewerScherm(
                     }
                 },
                 actions = {
-                    if (klaar != null) IconButton(onClick = { zoekbalk = true }) {
-                        Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_in_document))
+                    if (klaar != null) {
+                        IconButton(onClick = { inhoudOpen = true }) {
+                            Icon(painterResource(R.drawable.ic_inhoud), contentDescription = stringResource(R.string.inhoud))
+                        }
+                        IconButton(onClick = { zoekbalk = true }) {
+                            Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_in_document))
+                        }
                     }
                 }
             )
@@ -178,6 +195,16 @@ fun ViewerScherm(
                 )
             }
         }
+    }
+
+    if (inhoudOpen && klaar != null) {
+        InhoudPaneel(
+            koppen = koppen,
+            aantalPaginas = klaar.maten.size,
+            huidig = huidigePagina,
+            onGa = { pagina -> inhoudOpen = false; scope.launch { lijst.scrollToItem(pagina) } },
+            onSluit = { inhoudOpen = false },
+        )
     }
 
     if (gaNaarOpen && klaar != null) {
@@ -311,6 +338,82 @@ private fun Pagina(
                 }
             }
         }
+    }
+}
+
+/**
+ * Inhoudsopgave als paneel van onderen. Koppen ingesprongen per niveau; het onderdeel waar je nu bent is gemarkeerd.
+ * Artikelen (vaak honderden) staan standaard uit, tenzij er geen andere koppen zijn.
+ * Geen koppen gevonden? Dan pagina's in blokken van 50.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InhoudPaneel(
+    koppen: List<KopEntity>,
+    aantalPaginas: Int,
+    huidig: Int,
+    onGa: (Int) -> Unit,
+    onSluit: () -> Unit,
+) {
+    val heeftAndereKoppen = koppen.any { it.niveau < NIVEAU_ARTIKEL }
+    var artikelen by rememberSaveable { mutableStateOf(!heeftAndereKoppen) }
+    val zichtbaar = if (artikelen) koppen else koppen.filter { it.niveau < NIVEAU_ARTIKEL }
+    val minNiveau = zichtbaar.minOfOrNull { it.niveau } ?: 1
+    // Huidig onderdeel: laatste kop die op of vóór de huidige pagina begint
+    val huidigeKop = zichtbaar.lastOrNull { it.paginaNr <= huidig }?.id
+    val startIndex = zichtbaar.indexOfFirst { it.id == huidigeKop }.coerceAtLeast(0)
+    val lijst = rememberLazyListState(initialFirstVisibleItemIndex = (startIndex - 2).coerceAtLeast(0))
+
+    ModalBottomSheet(onDismissRequest = onSluit) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.inhoud), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (heeftAndereKoppen && koppen.any { it.niveau == NIVEAU_ARTIKEL }) {
+                FilterChip(selected = artikelen, onClick = { artikelen = !artikelen }, label = { Text(stringResource(R.string.artikelen_tonen)) })
+            }
+        }
+        if (koppen.isEmpty()) {
+            Text(
+                stringResource(R.string.geen_inhoud),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+        LazyColumn(state = lijst, modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
+            if (koppen.isEmpty()) {
+                items((0 until aantalPaginas step 50).toList()) { van ->
+                    val tot = (van + 49).coerceAtMost(aantalPaginas - 1)
+                    InhoudRegel(stringResource(R.string.paginas_van_tot, van + 1, tot + 1), van + 1, 0, huidig in van..tot) { onGa(van) }
+                }
+            } else {
+                items(zichtbaar, key = { it.id }) { k ->
+                    InhoudRegel(k.titel, k.paginaNr + 1, k.niveau - minNiveau, k.id == huidigeKop) { onGa(k.paginaNr) }
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+private const val NIVEAU_ARTIKEL = 7
+
+@Composable
+private fun InhoudRegel(titel: String, pagina: Int, inspringen: Int, huidig: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .background(if (huidig) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .padding(start = 16.dp + 16.dp * inspringen.coerceAtMost(4), end = 16.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            titel,
+            style = if (inspringen == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+            maxLines = 2,
+            modifier = Modifier.weight(1f)
+        )
+        Text(pagina.toString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

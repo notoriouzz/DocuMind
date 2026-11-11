@@ -52,8 +52,46 @@ enum class VerwerkStatus {
     WACHT, BEZIG,
     /** PDF-tekst gelezen; pagina's zonder tekst worden nu met OCR herkend. */
     OCR,
+    /** Alle tekst is er; nu inhoudsopgave en tekststukken maken. */
+    STRUCTUUR,
     KLAAR, FOUT,
 }
+
+/** Een kop uit de inhoudsopgave van een document (bijv. "Afdeling 10.3 Omgevingsvisies"). */
+@Entity(
+    tableName = "koppen",
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("documentId")],
+)
+data class KopEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val documentId: Long,
+    /** Volgorde in het document. */
+    val volgorde: Int,
+    /** 1 = Boek … 6 = Artikel (zie KopHerkenner). */
+    val niveau: Int,
+    val titel: String,
+    /** 0-based. */
+    val paginaNr: Int,
+)
+
+/** Een stuk tekst van ± 400 woorden, voor de AI (fase 5), met de pagina's waar het staat. */
+@Entity(
+    tableName = "stukken",
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("documentId")],
+)
+data class StukEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val documentId: Long,
+    val volgorde: Int,
+    /** Eerste en laatste pagina (0-based) waar dit stuk op staat. */
+    val paginaVan: Int,
+    val paginaTot: Int,
+    /** Kop-context, bijv. "Hoofdstuk 10 › Afdeling 10.3 › Artikel 10.7"; leeg als er geen kop is. */
+    val context: String,
+    val tekst: String,
+)
 
 /** Waar de tekst van een pagina vandaan komt. */
 enum class TekstBron {

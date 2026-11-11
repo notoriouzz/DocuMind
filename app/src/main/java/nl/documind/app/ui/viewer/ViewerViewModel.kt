@@ -6,6 +6,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import nl.documind.app.data.ZoekRepository
 import nl.documind.app.data.ZoekVraag
+import nl.documind.app.data.db.KopEntity
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import android.util.LruCache
 import android.util.Size
 import androidx.lifecycle.SavedStateHandle
@@ -45,6 +48,10 @@ class ViewerViewModel(
 
     private val route = savedStateHandle.toRoute<Viewer>()
     private val documentId = route.documentId
+
+    /** Inhoudsopgave (koppen); leeg zolang het document nog niet ingedeeld is of als er geen koppen zijn. */
+    val koppen: StateFlow<List<KopEntity>> = repository.volgKoppen(documentId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // ---------- Zoeken binnen dit document ----------
     /** Zoekterm; leeg = niet aan het zoeken. Begint met de term uit het zoekscherm (als die er is). */

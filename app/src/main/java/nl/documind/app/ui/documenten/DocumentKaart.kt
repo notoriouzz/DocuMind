@@ -221,6 +221,7 @@ fun VerwerkRegel(document: DocumentEntity, onOpnieuw: () -> Unit) {
                 when (document.verwerkStatus) {
                     VerwerkStatus.BEZIG.name -> stringResource(R.string.verwerking_bezig, document.verwerktePaginas, document.aantalPaginas)
                     VerwerkStatus.OCR.name -> stringResource(R.string.verwerking_ocr)
+                    VerwerkStatus.STRUCTUUR.name -> stringResource(R.string.verwerking_structuur)
                     else -> stringResource(R.string.verwerking_wacht)
                 },
                 style = MaterialTheme.typography.labelSmall,

@@ -9,8 +9,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import androidx.room.withTransaction
 import nl.documind.app.data.db.DocuMindDatabase
+import nl.documind.app.data.db.KopEntity
 import nl.documind.app.data.db.PaginaEntity
+import nl.documind.app.data.db.StukEntity
+import nl.documind.app.rag.StructuurBouwer
 import nl.documind.app.data.db.TekstBron
 import nl.documind.app.data.db.VerwerkStatus
 import kotlin.coroutines.cancellation.CancellationException
@@ -27,6 +31,7 @@ class DocumentVerwerker(
 ) {
     private val documenten = db.documentDao()
     private val paginas = db.paginaDao()
+    private val structuur = db.structuurDao()
 
     /**
      * @param voortgang wordt na elk blok aangeroepen met (klaar, totaal).
@@ -57,7 +62,7 @@ class DocumentVerwerker(
                         }
                     }
                     // Pagina's zonder tekst? Dan volgt OCR (zie [herkenLegePaginas]).
-                    val volgende = if (paginas.legePaginas(documentId).isEmpty()) VerwerkStatus.KLAAR else VerwerkStatus.OCR
+                    val volgende = if (paginas.legePaginas(documentId).isEmpty()) VerwerkStatus.STRUCTUUR else VerwerkStatus.OCR
                     documenten.zetVerwerking(documentId, volgende.name, totaal)
                 }
             }
@@ -98,7 +103,40 @@ class DocumentVerwerker(
                     }
                 }
             }
-            documenten.zetVerwerking(documentId, VerwerkStatus.KLAAR.name, document.aantalPaginas)
+            documenten.zetVerwerking(documentId, VerwerkStatus.STRUCTUUR.name, document.aantalPaginas)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            documenten.zetVerwerking(documentId, VerwerkStatus.FOUT.name, paginas.aantal(documentId))
+            false
+        }
+    }
+
+    /**
+     * Laatste stap: inhoudsopgave (koppen) en tekststukken voor de AI maken uit de opgeslagen paginatekst.
+     * Leest de pagina's in porties van [BLOK] en vervangt eerdere koppen/stukken van dit document.
+     */
+    suspend fun bouwStructuur(documentId: Long): Boolean = withContext(Dispatchers.IO) {
+        val document = documenten.haal(documentId) ?: return@withContext false
+        try {
+            val bouwer = StructuurBouwer()
+            var vanaf = 0
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val portie = structuur.paginas(documentId, vanaf, BLOK * 4)
+                if (portie.isEmpty()) break
+                portie.forEach { bouwer.voegPaginaToe(it.paginaNr, it.tekst) }
+                vanaf = portie.last().paginaNr + 1
+            }
+            val (koppen, stukken) = bouwer.resultaat()
+            db.withTransaction {
+                structuur.wisKoppen(documentId)
+                structuur.wisStukken(documentId)
+                structuur.voegKoppenToe(koppen.mapIndexed { i, k -> KopEntity(documentId = documentId, volgorde = i, niveau = k.niveau, titel = k.titel, paginaNr = k.paginaNr) })
+                structuur.voegStukkenToe(stukken.mapIndexed { i, s -> StukEntity(documentId = documentId, volgorde = i, paginaVan = s.paginaVan, paginaTot = s.paginaTot, context = s.context, tekst = s.tekst) })
+                documenten.zetVerwerking(documentId, VerwerkStatus.KLAAR.name, document.aantalPaginas)
+            }
             true
         } catch (e: CancellationException) {
             throw e

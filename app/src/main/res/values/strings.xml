@@ -148,6 +148,8 @@
     <string name="verwerking_fout">Tekst lezen mislukt</string>
     <string name="verwerking_ocr">Tekst herkennen (OCR)…</string>
     <string name="melding_ocr">%1$s (tekst herkennen)</string>
+    <string name="melding_structuur">%1$s (inhoud indelen)</string>
+    <string name="verwerking_structuur">Inhoud indelen…</string>
     <string name="opnieuw_proberen">Opnieuw proberen</string>
 
     <!-- Zoeken in de inhoud -->
@@ -163,4 +165,10 @@
     <string name="zoeken_stoppen">Zoeken stoppen</string>
     <string name="vorige_treffer">Vorige pagina met treffer</string>
     <string name="volgende_treffer">Volgende pagina met treffer</string>
+
+    <!-- Inhoudsopgave -->
+    <string name="inhoud">Inhoud</string>
+    <string name="artikelen_tonen">Artikelen</string>
+    <string name="geen_inhoud">Geen inhoudsopgave gevonden in dit document. Spring naar een deel van de pagina\'s:</string>
+    <string name="paginas_van_tot">Pagina %1$d – %2$d</string>
 </resources>

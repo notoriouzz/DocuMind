@@ -1,6 +1,11 @@
 package nl.documind.app
 
 import android.app.Application
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import nl.documind.app.rag.StructuurBouwer
 import nl.documind.app.work.TekstLeesWorker
 
 /**
@@ -17,7 +22,16 @@ class DocuMindApp : Application() {
         super.onCreate()
         container = DefaultAppContainer(applicationContext)
         TekstLeesWorker.maakKanaal(this)
-        // Documenten die nog niet (helemaal) gelezen zijn, verder verwerken
-        TekstLeesWorker.start(this)
+        achtergrond.launch {
+            // Betere koppen-/stukkenherkenning in deze versie? Dan alle documenten opnieuw indelen.
+            if (container.instellingenRepository.structuurVerouderd(StructuurBouwer.VERSIE)) {
+                container.documentRepository.allesOpnieuwIndelen()
+            }
+            // Documenten die nog niet (helemaal) verwerkt zijn, verder verwerken
+            TekstLeesWorker.start(this@DocuMindApp)
+        }
     }
+
+    /** Korte taken bij het starten van de app; leeft zo lang als de app. */
+    private val achtergrond = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 }

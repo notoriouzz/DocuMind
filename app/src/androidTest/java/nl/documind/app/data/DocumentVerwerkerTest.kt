@@ -12,6 +12,7 @@ import android.net.Uri
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import nl.documind.app.data.db.DocuMindDatabase
 import nl.documind.app.data.db.PaginaEntity
@@ -102,7 +103,27 @@ class DocumentVerwerkerTest {
         assertEquals(TekstBron.OCR.name, pagina.bron)
         val tekst = pagina.tekst.lowercase()
         assertTrue("OCR-tekst was: ${pagina.tekst}", "burgerlijk" in tekst && "wetboek" in tekst)
+        assertEquals(VerwerkStatus.STRUCTUUR.name, db.documentDao().haal(id)!!.verwerkStatus)
+    }
+
+    @Test
+    fun bouwStructuurMaaktKoppenEnStukken() = runBlocking {
+        val id = importeer(paginas = 4, leeg = -1) // elke pagina begint met "Artikel N"
+        assertTrue(verwerker.leesTekst(id))
+        assertEquals(VerwerkStatus.STRUCTUUR.name, db.documentDao().haal(id)!!.verwerkStatus)
+
+        assertTrue(verwerker.bouwStructuur(id))
+        val koppen = db.structuurDao().volgKoppen(id).first()
+        assertEquals(listOf("Artikel 1", "Artikel 2", "Artikel 3", "Artikel 4"), koppen.map { it.titel })
+        assertEquals(listOf(0, 1, 2, 3), koppen.map { it.paginaNr })
+        val stukken = db.structuurDao().stukken(id)
+        assertTrue(stukken.isNotEmpty())
+        assertTrue(stukken.joinToString(" ") { it.tekst }.contains("pagina 4"))
         assertEquals(VerwerkStatus.KLAAR.name, db.documentDao().haal(id)!!.verwerkStatus)
+
+        // Nog een keer: vervangt, verdubbelt niet
+        assertTrue(verwerker.bouwStructuur(id))
+        assertEquals(4, db.structuurDao().volgKoppen(id).first().size)
     }
 
     /** "Gescande" PDF: de tekst staat alleen als afbeelding op de pagina, er is geen echte tekst. */

@@ -39,7 +39,23 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie3Naar4ZetKlaarTerugOpStructuur() {
+        helper.createDatabase(DB4, 3).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (2, 'Nieuw', 'n.pdf', 'y', 'g', 1, 1, 1, 0, 0, 'WACHT', 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB4, 4, true, DocuMindDatabase.MIGRATIE_3_4)
+        db.query("SELECT verwerkStatus FROM documenten ORDER BY id").use { c ->
+            c.moveToFirst(); assertEquals("STRUCTUUR", c.getString(0))
+            c.moveToNext(); assertEquals("WACHT", c.getString(0))
+        }
+        db.close()
+    }
+
     private companion object {
+        const val DB4 = "migratie-test-4.db"
         const val DB = "migratie-test.db"
     }
 }

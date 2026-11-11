@@ -15,8 +15,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * zodat bestaande gegevens bewaard blijven. Room bewaart elke versie in app/schemas/.
  */
 @Database(
-    entities = [DocumentEntity::class, MapEntity::class, TagEntity::class, DocumentTagEntity::class, PaginaEntity::class, PaginaFts::class],
-    version = 3,
+    entities = [
+        DocumentEntity::class, MapEntity::class, TagEntity::class, DocumentTagEntity::class,
+        PaginaEntity::class, PaginaFts::class, KopEntity::class, StukEntity::class,
+    ],
+    version = 4,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
@@ -26,6 +29,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao
     abstract fun paginaDao(): PaginaDao
     abstract fun zoekDao(): ZoekDao
+    abstract fun structuurDao(): StructuurDao
     abstract fun mapDao(): MapDao
     abstract fun tagDao(): TagDao
 
@@ -34,7 +38,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
 
         fun maak(context: Context): DocuMindDatabase =
             Room.databaseBuilder(context, DocuMindDatabase::class.java, BESTANDSNAAM)
-                .addMigrations(MIGRATIE_2_3)
+                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4)
                 .build()
 
         /**
@@ -49,6 +53,20 @@ abstract class DocuMindDatabase : RoomDatabase() {
                 db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_paginas_fts_AFTER_UPDATE AFTER UPDATE ON `paginas` BEGIN INSERT INTO `paginas_fts`(`docid`, `tekst`) VALUES (NEW.`rowid`, NEW.`tekst`); END")
                 db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_paginas_fts_AFTER_INSERT AFTER INSERT ON `paginas` BEGIN INSERT INTO `paginas_fts`(`docid`, `tekst`) VALUES (NEW.`rowid`, NEW.`tekst`); END")
                 db.execSQL("INSERT INTO `paginas_fts`(`paginas_fts`) VALUES('rebuild')")
+            }
+        }
+
+        /**
+         * Versie 3 → 4: tabellen "koppen" (inhoudsopgave) en "stukken" (tekst voor de AI).
+         * Documenten die al klaar waren gaan terug naar STRUCTUUR, zodat de achtergrondtaak ze aanvult.
+         */
+        val MIGRATIE_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `koppen` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `volgorde` INTEGER NOT NULL, `niveau` INTEGER NOT NULL, `titel` TEXT NOT NULL, `paginaNr` INTEGER NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_koppen_documentId` ON `koppen` (`documentId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `stukken` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `volgorde` INTEGER NOT NULL, `paginaVan` INTEGER NOT NULL, `paginaTot` INTEGER NOT NULL, `context` TEXT NOT NULL, `tekst` TEXT NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_stukken_documentId` ON `stukken` (`documentId`)")
+                db.execSQL("UPDATE `documenten` SET `verwerkStatus` = 'STRUCTUUR' WHERE `verwerkStatus` = 'KLAAR'")
             }
         }
     }

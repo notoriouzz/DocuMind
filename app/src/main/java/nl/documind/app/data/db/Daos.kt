@@ -50,11 +50,15 @@ interface DocumentDao {
     @Query("SELECT COALESCE(SUM(grootteBytes), 0) FROM documenten")
     fun volgTotaleGrootte(): Flow<Long>
 
+    /** Alle klaar-documenten opnieuw laten indelen (na een betere koppen-/stukkenherkenning). */
+    @Query("UPDATE documenten SET verwerkStatus = 'STRUCTUUR' WHERE verwerkStatus = 'KLAAR'")
+    suspend fun allesOpnieuwIndelen(): Int
+
     @Query("UPDATE documenten SET verwerkStatus = :status, verwerktePaginas = :aantal WHERE id = :id")
     suspend fun zetVerwerking(id: Long, status: String, aantal: Int)
 
     /** Documenten die nog (verder) gelezen moeten worden. Mislukte (FOUT) niet automatisch opnieuw. */
-    @Query("SELECT id FROM documenten WHERE verwerkStatus IN ('WACHT', 'BEZIG', 'OCR') ORDER BY toegevoegdOp")
+    @Query("SELECT id FROM documenten WHERE verwerkStatus IN ('WACHT', 'BEZIG', 'OCR', 'STRUCTUUR') ORDER BY toegevoegdOp")
     suspend fun nogTeVerwerken(): List<Long>
 }
 
@@ -76,6 +80,31 @@ interface PaginaDao {
 
     @Query("SELECT paginaNr FROM paginas WHERE documentId = :documentId AND bron = 'LEEG' ORDER BY paginaNr")
     suspend fun legePaginas(documentId: Long): List<Int>
+}
+
+@Dao
+interface StructuurDao {
+    @Query("SELECT * FROM koppen WHERE documentId = :documentId ORDER BY volgorde")
+    fun volgKoppen(documentId: Long): Flow<List<KopEntity>>
+
+    @Query("SELECT * FROM stukken WHERE documentId = :documentId ORDER BY volgorde")
+    suspend fun stukken(documentId: Long): List<StukEntity>
+
+    @Insert
+    suspend fun voegKoppenToe(koppen: List<KopEntity>)
+
+    @Insert
+    suspend fun voegStukkenToe(stukken: List<StukEntity>)
+
+    @Query("DELETE FROM koppen WHERE documentId = :documentId")
+    suspend fun wisKoppen(documentId: Long)
+
+    @Query("DELETE FROM stukken WHERE documentId = :documentId")
+    suspend fun wisStukken(documentId: Long)
+
+    /** Pagina's in volgorde, in porties (om geheugen te sparen bij grote documenten). */
+    @Query("SELECT * FROM paginas WHERE documentId = :documentId AND paginaNr >= :vanaf ORDER BY paginaNr LIMIT :aantal")
+    suspend fun paginas(documentId: Long, vanaf: Int, aantal: Int): List<PaginaEntity>
 }
 
 /** Eén zoektreffer: een pagina met een stukje tekst eromheen (treffers tussen [Zoektreffer.BEGIN] en [Zoektreffer.EIND]). */

@@ -1,0 +1,194 @@
+package nl.documind.app.rag
+
+/** Een herkende kop: [niveau] 1 = Boek … 7 = Artikel. */
+data class Kop(val niveau: Int, val titel: String, val paginaNr: Int)
+
+/** Een stuk tekst van ± [StructuurBouwer.DOEL_WOORDEN] woorden met de pagina's en de kop-context. */
+data class Stuk(val paginaVan: Int, val paginaTot: Int, val context: String, val tekst: String)
+
+/**
+ * Herkent koppen in Nederlandse (wet)teksten op basis van het begin van een regel.
+ * Bewust voorzichtig: liever een kop missen dan lopende tekst als kop zien.
+ */
+object KopHerkenner {
+    // Volgorde = niveau. Koppen beginnen met een hoofdletter; lopende tekst ("artikel 5 van…") niet.
+    private val NUMMER = """(?:\d+[a-z]?(?:\.\d+[a-z]?)*|[IVXLC]+)"""
+    // Na het nummer: niets, of een spatie + naam, of een punt gevolgd door spatie/einde ("Titel 1. Naam").
+    // Dus niet ", tweede lid" of ".15," (lopende tekst).
+    private val NA = """(?:\s.*|\.(?:\s.*)?)?"""
+    private val patronen: List<Pair<Int, Regex>> = listOf(
+        1 to Regex("""^(?:Boek|BOEK)\s+$NUMMER$NA$"""),
+        2 to Regex("""^(?:Deel|DEEL)\s+$NUMMER$NA$"""),
+        3 to Regex("""^(?:Hoofdstuk|HOOFDSTUK)\s+$NUMMER$NA$"""),
+        4 to Regex("""^(?:Titel|TITEL)\s+$NUMMER$NA$"""),
+        5 to Regex("""^(?:Afdeling|AFDELING)\s+$NUMMER$NA$"""),
+        6 to Regex("""^(?:Paragraaf\s+|PARAGRAAF\s+|§\s*)$NUMMER$NA$"""),
+        7 to Regex("""^(?:Artikel|ARTIKEL)\s+$NUMMER(?:\s*\(.*)?$NA$"""),
+    )
+
+    /** De kop in deze regel, of null. Het paginanummer vult de aanroeper in. */
+    fun herken(regel: String): Pair<Int, String>? {
+        val r = regel.trim().replace(Regex("\\s+"), " ")
+        if (r.length !in 5..140) return null
+        // Wijzigingsopdrachten en lopende zinnen: "Artikel 10.7 wordt als volgt gewijzigd:"
+        if (r.endsWith(":") || r.endsWith(",") || r.endsWith(";")) return null
+        if (r.contains(" wordt ") || r.contains(" komt te luiden")) return null
+        for ((niveau, patroon) in patronen) {
+            if (patroon.matches(r)) return niveau to netjes(r)
+        }
+        return null
+    }
+
+    /** Alleen een label en nummer ("HOOFDSTUK 1")? Dan staat de naam meestal op de volgende regel. */
+    fun isKaal(titel: String): Boolean = titel.split(' ').size <= 2
+
+    /** Alles in hoofdletters (en er zijn letters)? */
+    fun alleenHoofdletters(tekst: String): Boolean =
+        tekst.filter { it.isLetter() }.let { it.isNotEmpty() && it.none { c -> c.isLowerCase() } }
+
+    private val LABELS = setOf("boek", "deel", "hoofdstuk", "titel", "afdeling", "paragraaf", "artikel")
+
+    /**
+     * Alleen bij tekst in hoofdletters: gewone zinsopbouw.
+     * "AFDELING 3.1 AANWIJZING VAN RIJKSWATEREN" → "Afdeling 3.1 Aanwijzing van rijkswateren".
+     */
+    fun netjes(titel: String): String {
+        val kort = titel.take(120)
+        if (!alleenHoofdletters(kort)) return kort
+        val w = kort.lowercase().split(' ').toMutableList()
+        val label = w[0] in LABELS
+        for (i in w.indices) {
+            val romeins = w[i].isNotEmpty() && w[i].all { it in "ivxlc" } && w[i] != "ill"
+            // Romeinse cijfers: altijd direct na een label ("Artikel I"), elders vanaf 2 letters
+            if (romeins && (w[i].length > 1 || (label && i == 1))) w[i] = w[i].uppercase()
+        }
+        w[0] = w[0].replaceFirstChar { it.uppercase() }
+        // Na "Afdeling 3.1" begint de naam ook met een hoofdletter
+        if (w[0].lowercase() in LABELS && w.size > 2) w[2] = w[2].replaceFirstChar { it.uppercase() }
+        return w.joinToString(" ")
+    }
+}
+
+/**
+ * Leest de pagina's van een document één voor één en maakt:
+ * - een inhoudsopgave ([Kop]);
+ * - tekststukken ([Stuk]) van ± 400 woorden, afgebroken bij een zinseinde of vóór een nieuwe kop.
+ */
+class StructuurBouwer {
+    private val koppen = mutableListOf<Kop>()
+    private val stukken = mutableListOf<Stuk>()
+
+    // Huidige kop-context: niveau → titel (bijv. 3 → "Hoofdstuk 10", 5 → "Afdeling 10.3")
+    private val pad = sortedMapOf<Int, String>()
+
+    // Stuk in opbouw
+    private val woorden = mutableListOf<String>()
+    private var stukVan = -1
+    private var stukTot = -1
+    private var stukContext = ""
+
+    /** Laatste kop + de ruwe regel(s), als de naam mogelijk op de volgende regel doorloopt. */
+    private var wachtOpVervolg: Pair<Kop, String>? = null
+
+    fun voegPaginaToe(paginaNr: Int, tekst: String) {
+        val koppenVoorPagina = koppen.size
+        var gewoneWoorden = 0
+
+        for (ruweRegel in tekst.lines()) {
+            val regel = ruweRegel.trim()
+            if (regel.isEmpty()) continue
+
+            // Kop loopt door op de volgende regel:
+            //  "HOOFDSTUK 1" + "ALGEMENE BEPALINGEN", of "AFDELING 3.2 … BEPERKINGENGE-" + "BIEDEN"
+            val vorige = wachtOpVervolg
+            if (vorige != null) {
+                wachtOpVervolg = null
+                val (kopVorige, ruw) = vorige
+                val afgebroken = ruw.endsWith("-")
+                val past = KopHerkenner.herken(regel) == null && regel.length <= 80 && !regel.endsWith(".") &&
+                    (KopHerkenner.isKaal(kopVorige.titel) || afgebroken ||
+                        (KopHerkenner.alleenHoofdletters(ruw) && KopHerkenner.alleenHoofdletters(regel)))
+                if (past) {
+                    val samenRuw = if (afgebroken) ruw.dropLast(1) + regel else "$ruw $regel"
+                    val samen = kopVorige.copy(titel = KopHerkenner.netjes(samenRuw).take(120))
+                    koppen[koppen.lastIndex] = samen
+                    pad[samen.niveau] = kort(samen.titel)
+                    if (woorden.size < MIN_WOORDEN) stukContext = pad.values.joinToString(" › ")
+                    if (samenRuw.endsWith("-")) wachtOpVervolg = samen to samenRuw
+                    voegWoordenToe(regel, paginaNr)
+                    continue
+                }
+            }
+
+            val kop = KopHerkenner.herken(regel)
+            if (kop != null) {
+                val (niveau, titel) = kop
+                if (koppen.lastOrNull()?.titel != titel) { // herhaalde kop (bijv. bovenaan elke pagina) overslaan
+                    // Nieuwe kop: lopend stuk afsluiten als het al redelijk groot is
+                    if (woorden.size >= MIN_WOORDEN) sluitStuk()
+                    val k = Kop(niveau, titel, paginaNr)
+                    koppen += k
+                    pad.keys.filter { it >= niveau }.forEach { pad.remove(it) }
+                    pad[niveau] = kort(titel)
+                    // Stuk bevat nog bijna niets (alleen koppen)? Dan hoort het bij deze, diepere kop.
+                    if (woorden.isNotEmpty()) stukContext = pad.values.joinToString(" › ")
+                    val ruw = regel.replace(Regex("\\s+"), " ")
+                    if (KopHerkenner.isKaal(titel) || ruw.endsWith("-") || KopHerkenner.alleenHoofdletters(ruw)) {
+                        wachtOpVervolg = k to ruw
+                    }
+                }
+            } else {
+                gewoneWoorden += regel.split(' ').count { it.isNotBlank() }
+            }
+            voegWoordenToe(regel, paginaNr)
+        }
+
+        // Pagina met (bijna) alleen koppen = de inhoudsopgave in het document zelf → niet meetellen
+        val nieuw = koppen.size - koppenVoorPagina
+        if (nieuw >= INHOUD_MIN_KOPPEN && gewoneWoorden < nieuw * INHOUD_MAX_WOORDEN_PER_KOP) {
+            repeat(nieuw) { koppen.removeAt(koppen.lastIndex) }
+            wachtOpVervolg = null
+        }
+    }
+
+    private fun voegWoordenToe(regel: String, paginaNr: Int) {
+        for (w in regel.split(' ')) {
+            if (w.isBlank()) continue
+            if (woorden.isEmpty()) {
+                stukVan = paginaNr
+                stukContext = pad.values.joinToString(" › ")
+            }
+            woorden += w
+            stukTot = paginaNr
+            val zinsEinde = w.endsWith('.') || w.endsWith('?') || w.endsWith('!')
+            if ((woorden.size >= DOEL_WOORDEN && zinsEinde) || woorden.size >= MAX_WOORDEN) sluitStuk()
+        }
+    }
+
+    private fun sluitStuk() {
+        if (woorden.isEmpty()) return
+        stukken += Stuk(stukVan, stukTot, stukContext, woorden.joinToString(" "))
+        woorden.clear()
+    }
+
+    /** Klaar: rondt het laatste stuk af en geeft alles terug. */
+    fun resultaat(): Pair<List<Kop>, List<Stuk>> {
+        sluitStuk()
+        return koppen.toList() to stukken.toList()
+    }
+
+    private fun kort(titel: String) = if (titel.length <= 60) titel else titel.take(57) + "…"
+
+    companion object {
+        /** Ophogen als de herkenning verbetert: dan deelt de app alle documenten opnieuw in. */
+        const val VERSIE = 2
+
+        const val DOEL_WOORDEN = 400
+        const val MAX_WOORDEN = 550
+        const val MIN_WOORDEN = 150
+
+        /** Inhoudsopgave-pagina: minstens zoveel koppen, met weinig gewone tekst ertussen. */
+        const val INHOUD_MIN_KOPPEN = 8
+        const val INHOUD_MAX_WOORDEN_PER_KOP = 4
+    }
+}

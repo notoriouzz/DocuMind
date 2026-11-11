@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +41,22 @@ class InstellingenRepository(private val context: Context) {
         val DYNAMISCHE_KLEUREN = booleanPreferencesKey("dynamische_kleuren")
         val SORTERING = stringPreferencesKey("sortering")
         val LIJSTVORM = stringPreferencesKey("lijstvorm")
+        val STRUCTUUR_VERSIE = intPreferencesKey("structuur_versie")
+    }
+
+    /**
+     * Is de koppen-/stukkenherkenning verbeterd sinds de laatste keer ([huidige] hoger dan opgeslagen)?
+     * Dan wordt de nieuwe versie meteen opgeslagen en geeft dit `true` (één keer).
+     */
+    suspend fun structuurVerouderd(huidige: Int): Boolean {
+        var verouderd = false
+        context.instellingenStore.edit { p ->
+            if ((p[Sleutels.STRUCTUUR_VERSIE] ?: 0) < huidige) {
+                verouderd = true
+                p[Sleutels.STRUCTUUR_VERSIE] = huidige
+            }
+        }
+        return verouderd
     }
 
     val instellingen: Flow<Instellingen> = context.instellingenStore.data.map { p ->

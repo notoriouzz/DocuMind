@@ -27,8 +27,14 @@ class DocumentRepository(private val db: DocuMindDatabase, private val opslag: D
     fun volgDocument(id: Long): Flow<DocumentEntity?> = documenten.volg(id)
     suspend fun haalDocument(id: Long): DocumentEntity? = documenten.haal(id)
 
+    /** Inhoudsopgave van een document (leeg als er geen koppen herkend zijn). */
+    fun volgKoppen(documentId: Long): Flow<List<nl.documind.app.data.db.KopEntity>> = db.structuurDao().volgKoppen(documentId)
+
     /** Documenten waarvan de tekst nog (verder) gelezen moet worden. */
     suspend fun nogTeVerwerken(): List<Long> = documenten.nogTeVerwerken()
+
+    /** Alle klaar-documenten opnieuw laten indelen (inhoudsopgave + tekststukken). */
+    suspend fun allesOpnieuwIndelen(): Int = documenten.allesOpnieuwIndelen()
 
     /** Zet een (mislukt) document terug op "wacht", zodat de achtergrondtaak het opnieuw probeert. */
     suspend fun opnieuwLezen(id: Long) {

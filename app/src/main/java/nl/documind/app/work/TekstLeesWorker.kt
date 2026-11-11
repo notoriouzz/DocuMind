@@ -45,7 +45,7 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 val titel = document.titel
 
                 // 1. Echte PDF-tekst lezen
-                if (document.verwerkStatus != VerwerkStatus.OCR.name) {
+                if (document.verwerkStatus in listOf(VerwerkStatus.WACHT.name, VerwerkStatus.BEZIG.name)) {
                     verwerker.leesTekst(volgende) { klaar, totaal -> setForeground(foregroundInfo(titel, klaar, totaal)) }
                 }
                 // 2. Pagina's zonder tekst met OCR herkennen
@@ -54,6 +54,11 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     verwerker.herkenLegePaginas(volgende, herken = { ocr.value.herken(it) }) { klaar, totaal ->
                         setForeground(foregroundInfo(ocrTitel, klaar, totaal))
                     }
+                }
+                // 3. Inhoudsopgave en tekststukken
+                if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.STRUCTUUR.name) {
+                    setForeground(foregroundInfo(applicationContext.getString(R.string.melding_structuur, titel), 0, 0))
+                    verwerker.bouwStructuur(volgende)
                 }
             }
         } finally {
