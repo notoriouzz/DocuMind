@@ -19,12 +19,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DocumentEntity::class, MapEntity::class, TagEntity::class, DocumentTagEntity::class,
         PaginaEntity::class, PaginaFts::class, KopEntity::class, StukEntity::class,
         BladwijzerEntity::class, NotitieEntity::class, MarkeerwoordEntity::class,
+        XpEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // Versie 6: tabel "xp" voor de gamificatie (alleen een nieuwe tabel: Room doet het zelf).
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6)],
 )
 abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao
@@ -34,6 +36,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun notitieDao(): NotitieDao
     abstract fun mapDao(): MapDao
     abstract fun tagDao(): TagDao
+    abstract fun xpDao(): XpDao
 
     companion object {
         const val BESTANDSNAAM = "documind.db"

@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.spel.PaletKiezer
 import nl.documind.app.data.ThemaKeuze
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +52,7 @@ fun InstellingenScherm(
     val instellingen by viewModel.huidig.collectAsStateWithLifecycle()
     val opslag by viewModel.opslag.collectAsStateWithLifecycle()
     val bezigMetWissen by viewModel.bezigMetWissen.collectAsStateWithLifecycle()
+    val spel by viewModel.spel.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // Opslag opnieuw meten als het scherm weer zichtbaar wordt
@@ -113,6 +115,31 @@ fun InstellingenScherm(
                         )
                     }
                     Switch(checked = dynamisch, onCheckedChange = null)
+                }
+            }
+
+            // ---------- Gamificatie ----------
+            Sectie(stringResource(R.string.gamificatie)) {
+                val spelAan = instellingen?.gamificatie != false
+                Row(
+                    Modifier.fillMaxWidth()
+                        .toggleable(value = spelAan, onValueChange = viewModel::zetGamificatie, role = Role.Switch)
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.gamificatie), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.gamificatie_uitleg),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(checked = spelAan, onCheckedChange = null)
+                }
+                val inst = instellingen
+                if (spelAan && inst != null) {
+                    Text(stringResource(R.string.kleurenpaletten), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
+                    PaletKiezer(level = spel.level, gekozen = inst.palet, onKies = viewModel::zetPalet)
                 }
             }
 

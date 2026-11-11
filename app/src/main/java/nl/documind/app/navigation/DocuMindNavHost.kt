@@ -6,7 +6,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import nl.documind.app.DocuMindApp
 import nl.documind.app.R
+import nl.documind.app.ui.spel.PrestatiesScherm
 import nl.documind.app.ui.bibliotheek.BibliotheekScherm
 import nl.documind.app.ui.documenten.DocumentenScherm
 import nl.documind.app.ui.instellingen.InstellingenScherm
@@ -25,10 +30,15 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
 
     NavHost(navController = navController, startDestination = Start) {
         composable<Start> {
+            val spel = (LocalContext.current.applicationContext as DocuMindApp).container.gamificatie
+            val spelAan by spel.aan.collectAsStateWithLifecycle(initialValue = false)
+            val stand by spel.stand.collectAsStateWithLifecycle(initialValue = null)
             StartScherm(
-                onOpen = { route -> navController.navigate(route) { launchSingleTop = true } }
+                onOpen = { route -> navController.navigate(route) { launchSingleTop = true } },
+                spel = stand.takeIf { spelAan },
             )
         }
+        composable<Prestaties> { PrestatiesScherm(onTerug = terug) }
 
         val zoeken: () -> Unit = { navController.navigate(Zoeken) { launchSingleTop = true } }
         composable<Documenten> {

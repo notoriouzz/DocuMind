@@ -71,7 +71,23 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie5Naar6MaaktXpTabel() {
+        helper.createDatabase(DB6, 5).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB6, 6, true)
+        db.execSQL("INSERT OR IGNORE INTO xp (sleutel, soort, punten, dag, tijd) VALUES ('pagina:1:0:1', 'PAGINA_GELEZEN', 1, 1, 0)")
+        db.execSQL("INSERT OR IGNORE INTO xp (sleutel, soort, punten, dag, tijd) VALUES ('pagina:1:0:1', 'PAGINA_GELEZEN', 1, 1, 0)") // zelfde sleutel telt niet twee keer
+        db.query("SELECT COUNT(*), (SELECT COUNT(*) FROM documenten) FROM xp").use { c ->
+            c.moveToFirst(); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1))
+        }
+        db.close()
+    }
+
     private companion object {
+        const val DB6 = "migratie-test-6.db"
         const val DB5 = "migratie-test-5.db"
         const val DB4 = "migratie-test-4.db"
         const val DB = "migratie-test.db"

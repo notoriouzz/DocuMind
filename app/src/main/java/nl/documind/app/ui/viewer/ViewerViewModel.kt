@@ -3,6 +3,8 @@ package nl.documind.app.ui.viewer
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.RectF
+import nl.documind.app.study.GamificatieRepository
+import nl.documind.app.study.XpSoort
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import nl.documind.app.data.ZoekRepository
@@ -58,6 +60,7 @@ class ViewerViewModel(
     private val app: Application,
     private val instellingen: InstellingenRepository,
     private val notities: NotitieRepository,
+    private val spel: GamificatieRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
@@ -87,8 +90,21 @@ class ViewerViewModel(
             voorlezer = nieuw
             viewModelScope.launch { nieuw.status.collect { _voorlezen.value = it } }
             viewModelScope.launch { volgVoorleesZin(nieuw) }
+            viewModelScope.launch { volgBeluisterd(nieuw) }
         }
         v.start(vanafPagina)
+    }
+
+    /** XP voor elke pagina die helemaal voorgelezen is (de voorlezer gaat door naar een volgende pagina of is klaar). */
+    private suspend fun volgBeluisterd(v: Voorlezer) {
+        var vorige = VoorleesStatus()
+        v.status.collect { s ->
+            val p = vorige.pagina
+            if (vorige.stand == VoorleesStatus.Stand.LEZEN && p >= 0 && s.pagina != p &&
+                (s.stand == VoorleesStatus.Stand.LEZEN || s.stand == VoorleesStatus.Stand.KLAAR)
+            ) spel.verdien(XpSoort.PAGINA_BELUISTERD, "$documentId:$p", perDag = true)
+            vorige = s
+        }
     }
 
     /** Vlakken van de zin die nu voorgelezen wordt: pagina (0-based, -1 = geen) en plekken in PDF-punten. */
@@ -163,11 +179,16 @@ class ViewerViewModel(
     val markeerwoorden: StateFlow<List<MarkeerwoordEntity>> = notities.volgMarkeerwoorden(documentId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun zetBladwijzer(pagina: Int, aan: Boolean) { viewModelScope.launch { notities.zetBladwijzer(documentId, pagina, aan) } }
-    fun voegNotitieToe(pagina: Int, tekst: String) { viewModelScope.launch { notities.voegNotitieToe(documentId, pagina, tekst) } }
+    fun zetBladwijzer(pagina: Int, aan: Boolean) { viewModelScope.launch { notities.zetBladwijzer(documentId, pagina, aan)
+        if (aan) spel.verdien(XpSoort.BLADWIJZER, "$documentId:$pagina") } }
+    fun voegNotitieToe(pagina: Int, tekst: String) { viewModelScope.launch {
+        val id = notities.voegNotitieToe(documentId, pagina, tekst)
+        if (id > 0) spel.verdien(XpSoort.NOTITIE, id.toString()) } }
     fun werkNotitieBij(id: Long, tekst: String) { viewModelScope.launch { notities.werkNotitieBij(id, tekst) } }
     fun verwijderNotitie(id: Long) { viewModelScope.launch { notities.verwijderNotitie(id) } }
-    fun voegMarkeerwoordToe(woord: String, kleur: Markeerkleur) { viewModelScope.launch { notities.voegMarkeerwoordToe(documentId, woord, kleur) } }
+    fun voegMarkeerwoordToe(woord: String, kleur: Markeerkleur) { viewModelScope.launch {
+        notities.voegMarkeerwoordToe(documentId, woord, kleur)
+        if (woord.trim().length >= 2) spel.verdien(XpSoort.MARKEERWOORD, "$documentId:${woord.trim().lowercase()}") } }
     fun verwijderMarkeerwoord(id: Long) { viewModelScope.launch { notities.verwijderMarkeerwoord(id) } }
 
     private val _status = MutableStateFlow<ViewerStatus>(ViewerStatus.Laden)
@@ -223,8 +244,16 @@ class ViewerViewModel(
         return lezer?.teken(index, breedtePx)?.also { cache.put(sleutel, it) }
     }
 
+    private var leesTaak: Job? = null
+
     fun bewaarPositie(pagina: Int) {
         viewModelScope.launch { repository.bewaarLeespositie(documentId, pagina) }
+        // XP: een pagina telt als gelezen als hij minstens 4 seconden in beeld is (één keer per dag)
+        leesTaak?.cancel()
+        leesTaak = viewModelScope.launch {
+            delay(LEESTIJD_MS)
+            spel.verdien(XpSoort.PAGINA_GELEZEN, "$documentId:$pagina", perDag = true)
+        }
     }
 
     override fun onCleared() {
@@ -237,11 +266,13 @@ class ViewerViewModel(
     }
 
     companion object {
+        private const val LEESTIJD_MS = 4_000L
+
         val Factory = viewModelFactory {
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
                 val app = this[APPLICATION_KEY] as DocuMindApp
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository)
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository, c.gamificatie)
             }
         }
     }

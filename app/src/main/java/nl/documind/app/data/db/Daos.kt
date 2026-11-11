@@ -226,3 +226,19 @@ interface NotitieDao {
     @Query("DELETE FROM markeerwoorden WHERE id = :id")
     suspend fun verwijderMarkeerwoord(id: Long)
 }
+
+/** Totaal per soort en dag (klein: een paar regels per dag). */
+data class XpDagTelling(val soort: String, val dag: Int, val aantal: Int, val punten: Int)
+
+@Dao
+interface XpDao {
+    /** Bestaat de sleutel al, dan gebeurt er niets (-1). */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun voegToe(xp: XpEntity): Long
+
+    @Query("SELECT soort, dag, COUNT(*) AS aantal, SUM(punten) AS punten FROM xp GROUP BY soort, dag")
+    fun volgTellingen(): Flow<List<XpDagTelling>>
+
+    @Query("SELECT soort, dag, COUNT(*) AS aantal, SUM(punten) AS punten FROM xp WHERE dag = :dag GROUP BY soort")
+    suspend fun tellingenVan(dag: Int): List<XpDagTelling>
+}

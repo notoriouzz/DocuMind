@@ -1,0 +1,11 @@
+[
+  { "id": "lees1",  "titel": "Lees 1 pagina",          "soort": "PAGINA_GELEZEN",    "doel": 1,  "xp": 5,  "groep": "lezen" },
+  { "id": "lees5",  "titel": "Lees 5 pagina's",        "soort": "PAGINA_GELEZEN",    "doel": 5,  "xp": 15, "groep": "lezen" },
+  { "id": "lees20", "titel": "Lees 20 pagina's",       "soort": "PAGINA_GELEZEN",    "doel": 20, "xp": 40, "groep": "lezen" },
+  { "id": "luister3",  "titel": "Luister 3 pagina's",  "soort": "PAGINA_BELUISTERD", "doel": 3,  "xp": 15 },
+  { "id": "luister10", "titel": "Luister 10 pagina's", "soort": "PAGINA_BELUISTERD", "doel": 10, "xp": 30 },
+  { "id": "notitie1",  "titel": "Maak een notitie",    "soort": "NOTITIE",           "doel": 1,  "xp": 10 },
+  { "id": "notitie3",  "titel": "Maak 3 notities",     "soort": "NOTITIE",           "doel": 3,  "xp": 25 },
+  { "id": "bladwijzer1", "titel": "Zet een bladwijzer", "soort": "BLADWIJZER",       "doel": 1,  "xp": 5 },
+  { "id": "markeer1",  "titel": "Markeer een woord",   "soort": "MARKEERWOORD",      "doel": 1,  "xp": 5 }
+]

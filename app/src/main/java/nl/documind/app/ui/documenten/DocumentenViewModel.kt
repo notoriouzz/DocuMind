@@ -46,6 +46,7 @@ class DocumentenViewModel(
     private val importer: DocumentImporter,
     private val instellingen: InstellingenRepository,
     miniaturen: Miniaturen,
+    private val spel: nl.documind.app.study.GamificatieRepository,
 ) : DocumentLijstViewModel(repository, miniaturen) {
 
     val sortering: StateFlow<Sortering> = instellingen.instellingen.map { it.sortering }
@@ -66,7 +67,9 @@ class DocumentenViewModel(
         viewModelScope.launch {
             _import.value = ImportStatus(bezig = true, klaar = 0, totaal = uris.size)
             val resultaten = uris.mapIndexed { i, uri ->
-                importer.importeer(uri).also { _import.update { s -> s.copy(klaar = i + 1) } }
+                importer.importeer(uri).also { _import.update { s -> s.copy(klaar = i + 1) }
+                    // XP voor elk nieuw document (sleutel = document-id: één keer per document)
+                    if (it is ImportResultaat.Gelukt) spel.verdien(nl.documind.app.study.XpSoort.DOCUMENT, it.documentId.toString()) }
             }
             _import.value = ImportStatus(resultaten = resultaten)
         }
@@ -102,7 +105,7 @@ class DocumentenViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                DocumentenViewModel(c.documentRepository, c.documentImporter, c.instellingenRepository, c.miniaturen)
+                DocumentenViewModel(c.documentRepository, c.documentImporter, c.instellingenRepository, c.miniaturen, c.gamificatie)
             }
         }
     }

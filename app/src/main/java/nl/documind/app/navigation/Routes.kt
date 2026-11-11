@@ -26,3 +26,6 @@ import kotlinx.serialization.Serializable
 
 /** Zoeken in de tekst van alle documenten. */
 @Serializable object Zoeken
+
+/** XP, level, dagelijkse uitdagingen, badges en kleurenpaletten. */
+@Serializable object Prestaties

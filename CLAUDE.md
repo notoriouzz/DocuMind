@@ -54,7 +54,7 @@ Fase 3 is afgerond (tag `v0.3.0`). Doel: de tekst van elk document beschikbaar e
 7. 4.6 Tekststukken voor de AI (fase 5): stukken van ± 400 woorden met paginanummer in tabel `stukken`.
 8. 4.7 Eindtest: Omgevingsbesluit (417 p.), Aanvullingsbesluit (2087 p.), zelfgemaakte gescande PDF; verwerkingstijd, geheugen, zoeken; status, tag `v0.4.0`.
 
-## Fase 4b – plan (lezen, luisteren, delen, gamificatie; zonder AI) — na v0.4.0
+## Fase 4b – plan (lezen, luisteren, delen, gamificatie; zonder AI) — afgerond, tag `v0.5.0`
 Besluit Tartaruzz 11-11-2026: opties A + C + eigen wensen. Geen code van GPL-apps overnemen (MJ PDF, piper1-gpl, SherpaTTS zijn GPL-3.0); alleen ideeën.
 1. 4b.1 Voorlezen via de officiële Android-voorleesfunctie (`TextToSpeech`), werkt met elk geïnstalleerd voorleesprogramma (Google Spraakservices, SherpaTTS, eSpeak, RHVoice). Is er geen programma (zoals nu op de S22+), dan uitleg + knoppen naar Android-instellingen/installatie. Voorlezen vanaf huidige pagina, pauze, snelheid, pagina loopt mee.
 2. 4b.2 Leesmodus: PDF-viewer met oogvriendelijke achtergrond (beige/sepia, nacht) via kleurfilter, vloeiend doorlopende pagina's; plus tekstweergave met instelbare lettergrootte.

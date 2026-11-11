@@ -95,15 +95,17 @@ private val DarkColorScheme = darkColorScheme(
 fun DocuMindTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    palet: nl.documind.app.study.Palet = nl.documind.app.study.Palet.STANDAARD,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
         dynamicColor -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            // Een gekozen kleurenpalet gaat voor; "Standaard" laat de dynamische kleuren zien
+            (if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).metPalet(palet, darkTheme)
         }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        darkTheme -> DarkColorScheme.metPalet(palet, true)
+        else -> LightColorScheme.metPalet(palet, false)
     }
 
     MaterialTheme(
