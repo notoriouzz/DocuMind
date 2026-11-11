@@ -321,4 +321,8 @@
     <string name="chat_zoekt">Zoeken in je documenten…</string>
     <string name="chat_leest">Fragmenten lezen…</string>
     <string name="chat_vraag_documenten">Vraag iets over je documenten…</string>
+    <string name="chat_dit_document">Alleen „%1$s”</string>
+    <string name="chat_alle_documenten">Alle documenten</string>
+    <string name="chat_label_document">Antwoorden uit „%1$s”</string>
+    <string name="vraag_over_document">Vraag de AI over dit document</string>
 </resources>

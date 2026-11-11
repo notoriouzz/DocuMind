@@ -97,6 +97,7 @@ private const val MAX_ZOOM = 4f
 @Composable
 fun ViewerScherm(
     onTerug: () -> Unit,
+    onVraagAi: (documentId: Long) -> Unit,
     viewModel: ViewerViewModel = viewModel(factory = ViewerViewModel.Factory),
 ) {
     val status by viewModel.status.collectAsStateWithLifecycle()
@@ -224,6 +225,7 @@ fun ViewerScherm(
                                     menuOpen = false
                                     scope.launch { viewModel.teDelen()?.let { Delen.pdfs(context, listOf(it)) } }
                                 },
+                                onVraagAi = { menuOpen = false; onVraagAi(viewModel.documentId) },
                             )
                         }
                     }

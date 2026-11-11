@@ -46,7 +46,7 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
         composable<Documenten> {
             DocumentenScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) }, onZoeken = zoeken)
         }
-        composable<Viewer> { ViewerScherm(onTerug = terug) }
+        composable<Viewer> { ViewerScherm(onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) }) }
         composable<Bibliotheek> {
             BibliotheekScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) }, onZoeken = zoeken)
         }

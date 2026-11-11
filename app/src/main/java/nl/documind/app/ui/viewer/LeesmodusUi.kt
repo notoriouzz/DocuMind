@@ -60,8 +60,15 @@ fun LeesMenu(
     onOverzicht: () -> Unit,
     onMarkeren: () -> Unit,
     onDelen: () -> Unit,
+    onVraagAi: () -> Unit,
 ) {
     DropdownMenu(expanded = open, onDismissRequest = onSluit) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.vraag_over_document)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_chat), null) },
+            onClick = onVraagAi
+        )
+        HorizontalDivider()
         DropdownMenuItem(
             text = { Text(stringResource(if (bladwijzerAan) R.string.bladwijzer_weg else R.string.bladwijzer_zetten)) },
             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_bladwijzer), null) },

@@ -182,7 +182,10 @@ fun ChatScherm(
     val berichten by viewModel.berichten.collectAsStateWithLifecycle()
     val gesprek by viewModel.gesprek.collectAsStateWithLifecycle()
     val titels by viewModel.titels.collectAsStateWithLifecycle()
-    val metDocumenten by viewModel.metDocumenten.collectAsStateWithLifecycle()
+    val bereik by viewModel.bereik.collectAsStateWithLifecycle()
+    val documentId by viewModel.documentId.collectAsStateWithLifecycle()
+    val metDocumenten = bereik != Bereik.ALGEMEEN
+    val documentTitel = titels[documentId]
     val lopend by viewModel.lopend.collectAsStateWithLifecycle()
     val fout by viewModel.fout.collectAsStateWithLifecycle()
     val model by viewModel.model.collectAsStateWithLifecycle()
@@ -215,8 +218,13 @@ fun ChatScherm(
                     Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.chat_waarover), style = MaterialTheme.typography.titleSmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = metDocumenten, onClick = { viewModel.zetMetDocumenten(true) }, label = { Text(stringResource(R.string.chat_mijn_documenten)) })
-                            FilterChip(selected = !metDocumenten, onClick = { viewModel.zetMetDocumenten(false) }, label = { Text(stringResource(R.string.chat_algemeen)) })
+                            if (documentTitel != null) FilterChip(
+                                selected = bereik == Bereik.DOCUMENT, onClick = { viewModel.zetBereik(Bereik.DOCUMENT) },
+                                label = { Text(stringResource(R.string.chat_dit_document, documentTitel), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                modifier = Modifier.widthIn(max = 300.dp),
+                            )
+                            FilterChip(selected = bereik == Bereik.ALLE, onClick = { viewModel.zetBereik(Bereik.ALLE) }, label = { Text(stringResource(if (documentTitel != null) R.string.chat_alle_documenten else R.string.chat_mijn_documenten)) })
+                            FilterChip(selected = bereik == Bereik.ALGEMEEN, onClick = { viewModel.zetBereik(Bereik.ALGEMEEN) }, label = { Text(stringResource(R.string.chat_algemeen)) })
                         }
                         Text(
                             stringResource(if (metDocumenten) R.string.chat_uitleg_documenten else R.string.chat_uitleg),
@@ -225,7 +233,9 @@ fun ChatScherm(
                     }
                 }
                 if (!nieuw && metDocumenten) item {
-                    Text(stringResource(R.string.chat_label_documenten), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        if (bereik == Bereik.DOCUMENT && documentTitel != null) stringResource(R.string.chat_label_document, documentTitel)
+                        else stringResource(R.string.chat_label_documenten), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 items(berichten, key = { it.id }) { b ->
                     val bronnen = Bronvraag.lees(b.bronnen)

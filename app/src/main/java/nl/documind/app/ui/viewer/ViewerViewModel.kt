@@ -64,7 +64,7 @@ class ViewerViewModel(
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
-    private val documentId = route.documentId
+    val documentId = route.documentId
 
     // ---------- Leesmodus (paginakleur, tekstweergave, lettergrootte) ----------
     val leesInstellingen: StateFlow<Instellingen> = instellingen.instellingen

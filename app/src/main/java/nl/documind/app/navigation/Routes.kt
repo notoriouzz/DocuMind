@@ -30,5 +30,8 @@ import kotlinx.serialization.Serializable
 /** XP, level, dagelijkse uitdagingen, badges en kleurenpaletten. */
 @Serializable object Prestaties
 
-/** Eén AI-gesprek; [gesprekId] 0 = nieuw gesprek (wordt gemaakt bij de eerste vraag). */
-@Serializable data class Chat(val gesprekId: Long = 0)
+/**
+ * Eén AI-gesprek; [gesprekId] 0 = nieuw gesprek (wordt gemaakt bij de eerste vraag).
+ * [documentId] ≠ 0: nieuw gesprek over dat ene document (vanuit de viewer).
+ */
+@Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0)

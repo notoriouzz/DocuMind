@@ -38,6 +38,9 @@ import nl.documind.app.rag.Fragment
 import nl.documind.app.rag.Ophalen
 import nl.documind.app.rag.Ophaler
 
+/** Waar de antwoorden vandaan komen: één document, alle documenten of algemene kennis van het model. */
+enum class Bereik { DOCUMENT, ALLE, ALGEMEEN }
+
 /** Het antwoord dat nu geschreven wordt: tekst tot nu toe en de fragmenten die het model kreeg. */
 data class LopendAntwoord(val tekst: String, val bronnen: List<Bron>, val zoekt: Boolean = false)
 
@@ -73,10 +76,14 @@ class ChatViewModel(
         .map { l -> l.associate { it.id to it.titel } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** Keuze voor een nieuw gesprek: antwoorden uit de documenten (standaard aan) of algemeen. */
-    private val _metDocumenten = MutableStateFlow(true)
-    val metDocumenten: StateFlow<Boolean> = _metDocumenten.asStateFlow()
-    fun zetMetDocumenten(aan: Boolean) { if (gesprekId.value == 0L) _metDocumenten.value = aan }
+    /** Document waar het gesprek over gaat (vanuit de viewer of uit een bestaand gesprek); 0 = geen. */
+    private val _documentId = MutableStateFlow(route.documentId)
+    val documentId: StateFlow<Long> = _documentId.asStateFlow()
+
+    /** Waar de antwoorden vandaan komen. Nieuw gesprek: vanuit de viewer dat document, anders alle documenten. */
+    private val _bereik = MutableStateFlow(if (route.documentId != 0L) Bereik.DOCUMENT else Bereik.ALLE)
+    val bereik: StateFlow<Bereik> = _bereik.asStateFlow()
+    fun zetBereik(b: Bereik) { if (gesprekId.value == 0L) _bereik.value = b }
 
     val model: StateFlow<ModelToestand> = llm.toestand
 
@@ -93,7 +100,14 @@ class ChatViewModel(
     init {
         // Bestaand gesprek: de keuze komt uit het gesprek zelf
         if (route.gesprekId != 0L) viewModelScope.launch {
-            chat.gesprek(route.gesprekId)?.let { _metDocumenten.value = it.metDocumenten }
+            chat.gesprek(route.gesprekId)?.let { g ->
+                _documentId.value = g.documentId ?: 0L
+                _bereik.value = when {
+                    !g.metDocumenten -> Bereik.ALGEMEEN
+                    g.documentId != null -> Bereik.DOCUMENT
+                    else -> Bereik.ALLE
+                }
+            }
         }
     }
 
@@ -102,9 +116,11 @@ class ChatViewModel(
         if (tekst.isEmpty() || taak?.isActive == true) return
         _fout.value = null
         taak = viewModelScope.launch {
-            val opDocumenten = _metDocumenten.value
+            val b = _bereik.value
+            val opDocumenten = b != Bereik.ALGEMEEN
+            val doc = _documentId.value.takeIf { b == Bereik.DOCUMENT && it != 0L }
             val id = gesprekId.value.takeIf { it != 0L }
-                ?: chat.nieuwGesprek(tekst, metDocumenten = opDocumenten).also { gesprekId.value = it }
+                ?: chat.nieuwGesprek(tekst, metDocumenten = opDocumenten, documentId = doc).also { gesprekId.value = it }
             val vorige = chat.berichten(id)
             chat.voegToe(id, vanGebruiker = true, tekst = tekst)
             if (opDocumenten) beantwoordUitDocumenten(id, tekst, vorige) else beantwoordAlgemeen(id, tekst, vorige)
@@ -121,7 +137,7 @@ class ChatViewModel(
         // Korte vervolgvraag ("en artikel 5?")? Dan ook met de vorige vraag zoeken
         val vorigeVraag = vorige.lastOrNull { it.vanGebruiker }?.tekst
         val zoekvraag = if (Ophalen.termen(tekst).size < 3 && vorigeVraag != null) "$vorigeVraag $tekst" else tekst
-        val fragmenten: List<Fragment> = ophaler.fragmenten(zoekvraag, gesprek.value?.documentId)
+        val fragmenten: List<Fragment> = ophaler.fragmenten(zoekvraag, _documentId.value.takeIf { _bereik.value == Bereik.DOCUMENT && it != 0L })
         if (fragmenten.isEmpty()) {
             chat.voegToe(id, vanGebruiker = false, tekst = NIETS_GEVONDEN)
             _lopend.value = null
