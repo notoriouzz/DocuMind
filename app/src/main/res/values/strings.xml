@@ -146,5 +146,7 @@
     <string name="verwerking_wacht">Wacht op tekst lezen</string>
     <string name="verwerking_bezig">Tekst lezen… %1$d/%2$d</string>
     <string name="verwerking_fout">Tekst lezen mislukt</string>
+    <string name="verwerking_ocr">Tekst herkennen (OCR)…</string>
+    <string name="melding_ocr">%1$s (tekst herkennen)</string>
     <string name="opnieuw_proberen">Opnieuw proberen</string>
 </resources>

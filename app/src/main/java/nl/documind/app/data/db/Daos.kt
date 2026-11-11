@@ -53,7 +53,7 @@ interface DocumentDao {
     suspend fun zetVerwerking(id: Long, status: String, aantal: Int)
 
     /** Documenten die nog (verder) gelezen moeten worden. Mislukte (FOUT) niet automatisch opnieuw. */
-    @Query("SELECT id FROM documenten WHERE verwerkStatus IN ('WACHT', 'BEZIG') ORDER BY toegevoegdOp")
+    @Query("SELECT id FROM documenten WHERE verwerkStatus IN ('WACHT', 'BEZIG', 'OCR') ORDER BY toegevoegdOp")
     suspend fun nogTeVerwerken(): List<Long>
 }
 

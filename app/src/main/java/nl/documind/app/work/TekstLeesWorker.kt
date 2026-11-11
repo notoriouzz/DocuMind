@@ -14,6 +14,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import nl.documind.app.DocuMindApp
 import nl.documind.app.R
+import nl.documind.app.data.db.VerwerkStatus
+import nl.documind.app.ocr.TesseractOcr
 
 /**
  * Leest op de achtergrond de tekst van alle documenten die nog niet klaar zijn.
@@ -33,13 +35,29 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
         if (repository.nogTeVerwerken().isEmpty()) return Result.success()
 
         setForeground(foregroundInfo(applicationContext.getString(R.string.melding_starten), 0, 0))
-        while (true) {
-            val volgende = repository.nogTeVerwerken().firstOrNull { it !in geprobeerd } ?: break
-            geprobeerd += volgende
-            val titel = repository.haalDocument(volgende)?.titel ?: continue
-            verwerker.leesTekst(volgende) { klaar, totaal ->
-                setForeground(foregroundInfo(titel, klaar, totaal))
+        // OCR-motor pas starten als hij nodig is, en na afloop altijd weer opruimen (geheugen)
+        val ocr = lazy { TesseractOcr(applicationContext) }
+        try {
+            while (true) {
+                val volgende = repository.nogTeVerwerken().firstOrNull { it !in geprobeerd } ?: break
+                geprobeerd += volgende
+                val document = repository.haalDocument(volgende) ?: continue
+                val titel = document.titel
+
+                // 1. Echte PDF-tekst lezen
+                if (document.verwerkStatus != VerwerkStatus.OCR.name) {
+                    verwerker.leesTekst(volgende) { klaar, totaal -> setForeground(foregroundInfo(titel, klaar, totaal)) }
+                }
+                // 2. Pagina's zonder tekst met OCR herkennen
+                if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.OCR.name) {
+                    val ocrTitel = applicationContext.getString(R.string.melding_ocr, titel)
+                    verwerker.herkenLegePaginas(volgende, herken = { ocr.value.herken(it) }) { klaar, totaal ->
+                        setForeground(foregroundInfo(ocrTitel, klaar, totaal))
+                    }
+                }
             }
+        } finally {
+            if (ocr.isInitialized()) ocr.value.close()
         }
         return Result.success()
     }

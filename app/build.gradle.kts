@@ -28,6 +28,11 @@ android {
         versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Alleen 64-bit ARM (de S22+): native onderdelen (Tesseract) niet voor elke processorsoort meeleveren
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     buildTypes {
@@ -44,6 +49,10 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    lint {
+        // De app is alleen voor de S22+ (arm64); Chromebook-ondersteuning (x86_64) is niet nodig
+        disable += "ChromeOsAbiSupport"
     }
 }
 
@@ -65,6 +74,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.tesseract4android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

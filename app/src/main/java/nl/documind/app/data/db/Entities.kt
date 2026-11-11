@@ -46,7 +46,12 @@ data class DocumentEntity(
 )
 
 /** Stand van het tekst lezen van een document. */
-enum class VerwerkStatus { WACHT, BEZIG, KLAAR, FOUT }
+enum class VerwerkStatus {
+    WACHT, BEZIG,
+    /** PDF-tekst gelezen; pagina's zonder tekst worden nu met OCR herkend. */
+    OCR,
+    KLAAR, FOUT,
+}
 
 /** Waar de tekst van een pagina vandaan komt. */
 enum class TekstBron {

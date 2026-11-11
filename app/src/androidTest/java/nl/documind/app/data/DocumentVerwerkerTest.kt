@@ -1,7 +1,12 @@
 package nl.documind.app.data
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import nl.documind.app.ocr.TesseractOcr
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.room.Room
@@ -80,8 +85,42 @@ class DocumentVerwerkerTest {
         assertEquals(listOf(2), dao.legePaginas(id))
 
         val doc = db.documentDao().haal(id)!!
-        assertEquals(VerwerkStatus.KLAAR.name, doc.verwerkStatus)
+        assertEquals(VerwerkStatus.OCR.name, doc.verwerkStatus) // lege pagina → eerst OCR
         assertEquals(4, doc.verwerktePaginas)
+    }
+
+    @Test
+    fun ocrHerkentGescandePagina() = runBlocking {
+        val id = (importer.importeer(Uri.fromFile(maakGescandePdf())) as ImportResultaat.Gelukt).documentId
+        assertTrue(verwerker.leesTekst(id))
+        assertEquals(VerwerkStatus.OCR.name, db.documentDao().haal(id)!!.verwerkStatus)
+
+        TesseractOcr(context).use { ocr ->
+            assertTrue(verwerker.herkenLegePaginas(id, herken = ocr::herken))
+        }
+        val pagina = db.paginaDao().pagina(id, 0)!!
+        assertEquals(TekstBron.OCR.name, pagina.bron)
+        val tekst = pagina.tekst.lowercase()
+        assertTrue("OCR-tekst was: ${pagina.tekst}", "burgerlijk" in tekst && "wetboek" in tekst)
+        assertEquals(VerwerkStatus.KLAAR.name, db.documentDao().haal(id)!!.verwerkStatus)
+    }
+
+    /** "Gescande" PDF: de tekst staat alleen als afbeelding op de pagina, er is geen echte tekst. */
+    private fun maakGescandePdf(): File {
+        val scan = Bitmap.createBitmap(1240, 1754, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+        val canvas = Canvas(scan)
+        val paint = Paint().apply { textSize = 64f; color = Color.BLACK; isAntiAlias = true }
+        canvas.drawText("Burgerlijk Wetboek", 100f, 300f, paint)
+        canvas.drawText("Artikel 1 Personenrecht", 100f, 420f, paint)
+        val pdf = PdfDocument()
+        val p = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
+        p.canvas.drawBitmap(scan, null, Rect(0, 0, 595, 842), null)
+        pdf.finishPage(p)
+        val bestand = File(context.cacheDir, "gescand.pdf")
+        bestand.outputStream().use { pdf.writeTo(it) }
+        pdf.close()
+        scan.recycle()
+        return bestand
     }
 
     @Test

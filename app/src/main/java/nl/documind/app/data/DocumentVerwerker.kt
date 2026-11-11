@@ -1,6 +1,9 @@
 package nl.documind.app.data
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
+import androidx.core.graphics.createBitmap
 import android.os.ParcelFileDescriptor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -53,7 +56,9 @@ class DocumentVerwerker(
                             voortgang(i + 1, totaal)
                         }
                     }
-                    documenten.zetVerwerking(documentId, VerwerkStatus.KLAAR.name, totaal)
+                    // Pagina's zonder tekst? Dan volgt OCR (zie [herkenLegePaginas]).
+                    val volgende = if (paginas.legePaginas(documentId).isEmpty()) VerwerkStatus.KLAAR else VerwerkStatus.OCR
+                    documenten.zetVerwerking(documentId, volgende.name, totaal)
                 }
             }
             true
@@ -65,8 +70,60 @@ class DocumentVerwerker(
         }
     }
 
+    /**
+     * OCR voor de pagina's zonder tekst (gescand). Per pagina: scherp tekenen (± 300 dpi) → [herken] → opslaan.
+     * Hervat vanzelf: alleen pagina's met bron LEEG worden gedaan. Vindt OCR niets, dan wordt de pagina
+     * als OCR met lege tekst bewaard, zodat hij niet steeds opnieuw geprobeerd wordt.
+     *
+     * @param herken de OCR-motor (in de app [nl.documind.app.ocr.TesseractOcr]); in tests te vervangen.
+     */
+    suspend fun herkenLegePaginas(
+        documentId: Long,
+        herken: (Bitmap) -> String,
+        voortgang: suspend (klaar: Int, totaal: Int) -> Unit = { _, _ -> },
+    ): Boolean = withContext(Dispatchers.IO) {
+        val document = documenten.haal(documentId) ?: return@withContext false
+        val leeg = paginas.legePaginas(documentId)
+        try {
+            if (leeg.isNotEmpty()) {
+                ParcelFileDescriptor.open(opslag.bestand(document.bestandspad), ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                    PdfRenderer(pfd).use { renderer ->
+                        leeg.forEachIndexed { n, nr ->
+                            currentCoroutineContext().ensureActive()
+                            val afbeelding = renderer.openPage(nr).use { tekenVoorOcr(it) }
+                            val tekst = try { herken(afbeelding) } finally { afbeelding.recycle() }
+                            paginas.bewaar(listOf(PaginaEntity(documentId, nr, tekst, TekstBron.OCR.name)))
+                            voortgang(n + 1, leeg.size)
+                        }
+                    }
+                }
+            }
+            documenten.zetVerwerking(documentId, VerwerkStatus.KLAAR.name, document.aantalPaginas)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            documenten.zetVerwerking(documentId, VerwerkStatus.FOUT.name, paginas.aantal(documentId))
+            false
+        }
+    }
+
     companion object {
         const val BLOK = 25
+
+        /** Resolutie voor OCR: 300 dpi is de gangbare maat voor Tesseract; hoogstens 3000 px breed. */
+        private const val OCR_DPI = 300
+        private const val OCR_MAX_BREEDTE = 3000
+
+        /** Pagina als scherpe afbeelding met witte achtergrond (PDF-punten zijn 1/72 inch). */
+        fun tekenVoorOcr(pagina: PdfRenderer.Page): Bitmap {
+            val breedte = (pagina.width * OCR_DPI / 72).coerceIn(1, OCR_MAX_BREEDTE)
+            val hoogte = (breedte.toLong() * pagina.height / pagina.width).toInt().coerceAtLeast(1)
+            return createBitmap(breedte, hoogte).also {
+                it.eraseColor(Color.WHITE)
+                pagina.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+            }
+        }
 
         /** Alle tekst van één pagina, in leesvolgorde van de PDF. */
         fun tekstVan(pagina: PdfRenderer.Page): String =

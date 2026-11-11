@@ -6,6 +6,7 @@ Alleen openbare bestanden. Wetten en besluiten vallen in Nederland niet onder he
 |---|---|---|---|
 | `DocuMind_testdocument_*.pdf` | Zelf gemaakt (eenvoudige test-PDF's) | 1 / 3 / 12 | < 6 kB |
 | `Omgevingsbesluit_stb-2018-290.pdf` | Staatsblad 2018, 290 – https://zoek.officielebekendmakingen.nl/stb-2018-290.pdf | 417 | 1,7 MB |
+| `DocuMind_gescand_2_paginas.pdf` | Zelf gemaakt: alleen afbeeldingen van tekst (BW Boek 1, art. 1–2), om OCR te testen | 2 | 140 kB |
 
 Niet in Git (te groot), wel gebruikt bij de eindtest van fase 3:
 

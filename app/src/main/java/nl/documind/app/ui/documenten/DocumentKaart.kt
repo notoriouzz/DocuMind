@@ -218,8 +218,11 @@ fun VerwerkRegel(document: DocumentEntity, onOpnieuw: () -> Unit) {
         else -> Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val bezig = document.verwerkStatus == VerwerkStatus.BEZIG.name
             Text(
-                if (bezig) stringResource(R.string.verwerking_bezig, document.verwerktePaginas, document.aantalPaginas)
-                else stringResource(R.string.verwerking_wacht),
+                when (document.verwerkStatus) {
+                    VerwerkStatus.BEZIG.name -> stringResource(R.string.verwerking_bezig, document.verwerktePaginas, document.aantalPaginas)
+                    VerwerkStatus.OCR.name -> stringResource(R.string.verwerking_ocr)
+                    else -> stringResource(R.string.verwerking_wacht)
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
