@@ -107,8 +107,8 @@
     <string name="over_uitleg">Werkt volledig offline. Je documenten blijven op deze telefoon.</string>
 
     <!-- PDF-viewer -->
-    <string name="pagina_van" tools:ignore="PluralsCandidate">Pagina %1$d van %2$d</string>
     <string name="pagina_nummer">Pagina %1$d</string>
+    <string name="pagina_kort">%1$d / %2$d</string>
     <string name="ga_naar_pagina">Ga naar pagina</string>
     <string name="paginanummer">Paginanummer (1–%1$d)</string>
     <string name="ga">Ga</string>
@@ -189,4 +189,14 @@
     <string name="tts_geen_nl_titel">Geen Nederlandse stem</string>
     <string name="tts_geen_nl_uitleg">Het voorleesprogramma op je telefoon heeft (nog) geen Nederlandse stem. Installeer een Nederlandse stem in het voorleesprogramma en probeer het opnieuw.</string>
     <string name="tts_stem_installeren">Stem installeren</string>
+
+    <!-- Leesmodus -->
+    <string name="leesmodus">Leesmodus</string>
+    <string name="paginakleur">Paginakleur</string>
+    <string name="kleur_normaal">Normaal (wit)</string>
+    <string name="kleur_beige">Beige (rustig voor de ogen)</string>
+    <string name="kleur_nacht">Nacht (donker)</string>
+    <string name="alleen_tekst">Alleen tekst</string>
+    <string name="lettergrootte">%1$d pt</string>
+    <string name="geen_tekst_op_pagina">(Geen tekst op deze pagina)</string>
 </resources>

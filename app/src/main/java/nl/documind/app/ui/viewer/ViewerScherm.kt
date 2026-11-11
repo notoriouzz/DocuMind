@@ -18,6 +18,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.CompositionLocalProvider
+import nl.documind.app.data.LeesKleur
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
@@ -98,23 +100,39 @@ fun ViewerScherm(
     val status by viewModel.status.collectAsStateWithLifecycle()
     val klaar = status as? ViewerStatus.Klaar
 
-    // Lijst-positie: begint bij de laatst gelezen pagina (alleen de eerste keer)
-    val lijst = rememberLazyListState()
+    // Leesmodus: paginakleur, tekstweergave en lettergrootte
+    val lees by viewModel.leesInstellingen.collectAsStateWithLifecycle()
+    var menuOpen by remember { mutableStateOf(false) }
+
+    // Twee lijsten (PDF-pagina's en tekst), elk met één item per pagina; "actieveLijst" is wat je nu ziet
+    val pdfLijst = rememberLazyListState()
+    val tekstLijst = rememberLazyListState()
+    val actieveLijst = if (lees.tekstWeergave) tekstLijst else pdfLijst
+    // Begint bij de laatst gelezen pagina (alleen de eerste keer)
     var startGezet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(klaar) {
         if (klaar != null && !startGezet) {
-            lijst.scrollToItem(klaar.startPagina)
+            actieveLijst.scrollToItem(klaar.startPagina)
             startGezet = true
         }
     }
     // Huidige pagina = de pagina in het midden van het scherm (dan klopt het ook bij de laatste pagina)
-    val huidigePagina by remember { derivedStateOf { paginaInHetMidden(lijst) } }
+    val huidigePagina by remember(actieveLijst) { derivedStateOf { paginaInHetMidden(actieveLijst) } }
+    // Wisselen tussen PDF en tekst: dezelfde pagina in beeld houden
+    var vorigeModus by remember { mutableStateOf(lees.tekstWeergave) }
+    LaunchedEffect(lees.tekstWeergave) {
+        if (vorigeModus != lees.tekstWeergave && startGezet) {
+            val van = if (vorigeModus) tekstLijst else pdfLijst
+            actieveLijst.scrollToItem(paginaInHetMidden(van))
+        }
+        vorigeModus = lees.tekstWeergave
+    }
 
     // Leespositie bewaren zodra de gebruiker even stil blijft op een pagina
-    LaunchedEffect(klaar != null) {
+    LaunchedEffect(klaar != null, actieveLijst) {
         if (klaar == null) return@LaunchedEffect
         @OptIn(FlowPreview::class)
-        snapshotFlow { paginaInHetMidden(lijst) }.distinctUntilChanged().debounce(600).collect { viewModel.bewaarPositie(it) }
+        snapshotFlow { paginaInHetMidden(actieveLijst) }.distinctUntilChanged().debounce(600).collect { viewModel.bewaarPositie(it) }
     }
 
     var gaNaarOpen by rememberSaveable { mutableStateOf(false) }
@@ -132,7 +150,7 @@ fun ViewerScherm(
     val voorlezen by viewModel.voorlezen.collectAsStateWithLifecycle()
     LaunchedEffect(voorlezen.pagina) {
         val p = voorlezen.pagina
-        if (voorlezen.stand == VoorleesStatus.Stand.LEZEN && p >= 0 && p != paginaInHetMidden(lijst)) lijst.animateScrollToItem(p)
+        if (voorlezen.stand == VoorleesStatus.Stand.LEZEN && p >= 0 && p != paginaInHetMidden(actieveLijst)) actieveLijst.animateScrollToItem(p)
     }
     BackHandler(enabled = zoekbalk) { zoekbalk = false; viewModel.zoek("") }
 
@@ -144,14 +162,14 @@ fun ViewerScherm(
                 onTerm = viewModel::zoek,
                 treffers = trefferPaginas,
                 huidig = huidigePagina,
-                onGa = { pagina -> scope.launch { lijst.scrollToItem(pagina) } },
+                onGa = { pagina -> scope.launch { actieveLijst.scrollToItem(pagina) } },
                 onSluit = { zoekbalk = false; viewModel.zoek("") },
             ) else TopAppBar(
                 title = {
                     if (klaar != null) {
                         TextButton(onClick = { gaNaarOpen = true }) {
                             Text(
-                                stringResource(R.string.pagina_van, huidigePagina + 1, klaar.maten.size),
+                                stringResource(R.string.pagina_kort, huidigePagina + 1, klaar.maten.size),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -173,6 +191,19 @@ fun ViewerScherm(
                         IconButton(onClick = { zoekbalk = true }) {
                             Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_in_document))
                         }
+                        Box {
+                            IconButton(onClick = { menuOpen = true }) {
+                                Icon(painterResource(R.drawable.ic_meer), contentDescription = stringResource(R.string.leesmodus))
+                            }
+                            LeesMenu(
+                                open = menuOpen,
+                                lees = lees,
+                                onKleur = { viewModel.zetLeesKleur(it); menuOpen = false },
+                                onTekstWeergave = { viewModel.zetTekstWeergave(it); menuOpen = false },
+                                onGrootte = viewModel::veranderTekstGrootte,
+                                onSluit = { menuOpen = false },
+                            )
+                        }
                     }
                 }
             )
@@ -189,8 +220,14 @@ fun ViewerScherm(
             }
         }
     ) { innerPadding ->
-        Box(
-            Modifier.padding(innerPadding).fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        // Rond de pagina's: bij beige/nacht een passende, iets donkerdere rand
+        val rand = when (lees.leesKleur) {
+            LeesKleur.NORMAAL -> MaterialTheme.colorScheme.surfaceContainerHigh
+            LeesKleur.BEIGE -> Color(0xFFE2D7BE)
+            LeesKleur.NACHT -> Color(0xFF0E0E0D)
+        }
+        CompositionLocalProvider(LocalLeesKleur provides lees.leesKleur) { Box(
+            Modifier.padding(innerPadding).fillMaxSize().background(rand),
             contentAlignment = Alignment.Center
         ) {
             when (val s = status) {
@@ -206,8 +243,13 @@ fun ViewerScherm(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(32.dp)
                 )
-                is ViewerStatus.Klaar -> Paginas(
-                    s.maten, lijst, laad = viewModel::pagina,
+                is ViewerStatus.Klaar -> if (lees.tekstWeergave) TekstWeergave(
+                    aantal = s.maten.size,
+                    lijst = tekstLijst,
+                    grootte = lees.tekstGrootte,
+                    laad = viewModel::paginaTekst,
+                ) else Paginas(
+                    s.maten, pdfLijst, laad = viewModel::pagina,
                     // Markeren alleen op pagina's met een treffer
                     markeringen = { index ->
                         if (zoekbalk && index in trefferPaginas) viewModel.markeringen(index, zoekterm) else emptyList()
@@ -215,7 +257,7 @@ fun ViewerScherm(
                     markeerSleutel = if (zoekbalk) "$zoekterm|${trefferPaginas.size}" else "",
                 )
             }
-        }
+        } }
     }
 
     if (voorlezen.stand == VoorleesStatus.Stand.GEEN_PROGRAMMA || voorlezen.stand == VoorleesStatus.Stand.GEEN_NEDERLANDS) {
@@ -230,7 +272,7 @@ fun ViewerScherm(
             koppen = koppen,
             aantalPaginas = klaar.maten.size,
             huidig = huidigePagina,
-            onGa = { pagina -> inhoudOpen = false; scope.launch { lijst.scrollToItem(pagina) } },
+            onGa = { pagina -> inhoudOpen = false; scope.launch { actieveLijst.scrollToItem(pagina) } },
             onSluit = { inhoudOpen = false },
         )
     }
@@ -238,7 +280,7 @@ fun ViewerScherm(
     if (gaNaarOpen && klaar != null) {
         GaNaarDialoog(
             aantal = klaar.maten.size,
-            onGa = { pagina -> gaNaarOpen = false; scope.launch { lijst.scrollToItem(pagina - 1) } },
+            onGa = { pagina -> gaNaarOpen = false; scope.launch { actieveLijst.scrollToItem(pagina - 1) } },
             onAnnuleer = { gaNaarOpen = false }
         )
     }
@@ -353,10 +395,11 @@ private fun Pagina(
         Modifier
             .fillMaxWidth()
             .aspectRatio(maat.width.toFloat() / maat.height.toFloat())
-            .background(Color.White)
+            .background(Leesmodus.kleuren(LocalLeesKleur.current).papier)
     ) {
+        val filter = Leesmodus.filter(LocalLeesKleur.current)
         bitmap?.let {
-            Image(it.asImageBitmap(), contentDescription = beschrijving, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+            Image(it.asImageBitmap(), contentDescription = beschrijving, contentScale = ContentScale.FillBounds, colorFilter = filter, modifier = Modifier.fillMaxSize())
         }
         if (vlakken.isNotEmpty()) {
             Canvas(Modifier.fillMaxSize()) {

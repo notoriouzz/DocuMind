@@ -45,6 +45,20 @@ class StructuurBouwerTest {
     }
 
     @Test
+    fun artikelkopMetHaakjeOverTweeRegels() {
+        val b = StructuurBouwer()
+        b.voegPaginaToe(0, "Artikel 1.3 (aanwijzing verboden activiteiten met aanzienlijk\nnadelige gevolgen)\n[Gereserveerd]\n" +
+            "Artikel 10.1 (overleg bestuursorgaan voorafgaand aan voorberei-\ndingsbesluit)\nHet bevoegde bestuursorgaan voert overleg.")
+        assertEquals(
+            listOf(
+                "Artikel 1.3 (aanwijzing verboden activiteiten met aanzienlijk nadelige gevolgen)",
+                "Artikel 10.1 (overleg bestuursorgaan voorafgaand aan voorbereidingsbesluit)",
+            ),
+            b.resultaat().first.map { it.titel }
+        )
+    }
+
+    @Test
     fun inhoudsopgavePaginaWordtOvergeslagen() {
         val b = StructuurBouwer()
         val inhoud = (1..10).joinToString("\n") { "HOOFDSTUK $it ONDERWERP $it" }

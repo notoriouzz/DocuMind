@@ -20,11 +20,19 @@ enum class Sortering { NIEUWSTE, TITEL, LAATST_GEOPEND }
 /** Hoe de documentenlijst eruitziet: kaarten met miniatuur, of een compacte lijst met kolommen. */
 enum class Lijstvorm { KAARTEN, LIJST }
 
+/** Kleur van de pagina's in de viewer (leesmodus). */
+enum class LeesKleur { NORMAAL, BEIGE, NACHT }
+
 data class Instellingen(
     val thema: ThemaKeuze = ThemaKeuze.SYSTEEM,
     val dynamischeKleuren: Boolean = false,
     val sortering: Sortering = Sortering.NIEUWSTE,
     val lijstvorm: Lijstvorm = Lijstvorm.KAARTEN,
+    val leesKleur: LeesKleur = LeesKleur.NORMAAL,
+    /** Viewer toont alleen de tekst i.p.v. de PDF-pagina's. */
+    val tekstWeergave: Boolean = false,
+    /** Lettergrootte in de tekstweergave (sp). */
+    val tekstGrootte: Int = 18,
 )
 
 // Eén DataStore-bestand per app (instellingen.preferences_pb in de app-privé map).
@@ -42,6 +50,26 @@ class InstellingenRepository(private val context: Context) {
         val SORTERING = stringPreferencesKey("sortering")
         val LIJSTVORM = stringPreferencesKey("lijstvorm")
         val STRUCTUUR_VERSIE = intPreferencesKey("structuur_versie")
+        val LEES_KLEUR = stringPreferencesKey("lees_kleur")
+        val TEKST_WEERGAVE = booleanPreferencesKey("tekst_weergave")
+        val TEKST_GROOTTE = intPreferencesKey("tekst_grootte")
+    }
+
+    suspend fun zetLeesKleur(kleur: LeesKleur) {
+        context.instellingenStore.edit { it[Sleutels.LEES_KLEUR] = kleur.name }
+    }
+
+    suspend fun zetTekstWeergave(aan: Boolean) {
+        context.instellingenStore.edit { it[Sleutels.TEKST_WEERGAVE] = aan }
+    }
+
+    suspend fun zetTekstGrootte(sp: Int) {
+        context.instellingenStore.edit { it[Sleutels.TEKST_GROOTTE] = sp.coerceIn(MIN_TEKST, MAX_TEKST) }
+    }
+
+    companion object {
+        const val MIN_TEKST = 14
+        const val MAX_TEKST = 30
     }
 
     /**
@@ -65,6 +93,9 @@ class InstellingenRepository(private val context: Context) {
             dynamischeKleuren = p[Sleutels.DYNAMISCHE_KLEUREN] ?: false,
             sortering = p[Sleutels.SORTERING]?.let { runCatching { Sortering.valueOf(it) }.getOrNull() } ?: Sortering.NIEUWSTE,
             lijstvorm = p[Sleutels.LIJSTVORM]?.let { runCatching { Lijstvorm.valueOf(it) }.getOrNull() } ?: Lijstvorm.KAARTEN,
+            leesKleur = p[Sleutels.LEES_KLEUR]?.let { runCatching { LeesKleur.valueOf(it) }.getOrNull() } ?: LeesKleur.NORMAAL,
+            tekstWeergave = p[Sleutels.TEKST_WEERGAVE] ?: false,
+            tekstGrootte = p[Sleutels.TEKST_GROOTTE] ?: 18,
         )
     }
 

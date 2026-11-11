@@ -39,6 +39,9 @@ object KopHerkenner {
         return null
     }
 
+    /** Loopt deze kop door op de volgende regel? (afbreekstreepje aan het eind, of een haakje dat nog open staat) */
+    fun looptDoor(kop: String): Boolean = kop.endsWith("-") || kop.count { it == '(' } > kop.count { it == ')' }
+
     /** Alleen een label en nummer ("HOOFDSTUK 1")? Dan staat de naam meestal op de volgende regel. */
     fun isKaal(titel: String): Boolean = titel.split(' ').size <= 2
 
@@ -106,7 +109,7 @@ class StructuurBouwer {
                 val (kopVorige, ruw) = vorige
                 val afgebroken = ruw.endsWith("-")
                 val past = KopHerkenner.herken(regel) == null && regel.length <= 80 && !regel.endsWith(".") &&
-                    (KopHerkenner.isKaal(kopVorige.titel) || afgebroken ||
+                    (KopHerkenner.isKaal(kopVorige.titel) || KopHerkenner.looptDoor(ruw) ||
                         (KopHerkenner.alleenHoofdletters(ruw) && KopHerkenner.alleenHoofdletters(regel)))
                 if (past) {
                     val samenRuw = if (afgebroken) ruw.dropLast(1) + regel else "$ruw $regel"
@@ -114,7 +117,7 @@ class StructuurBouwer {
                     koppen[koppen.lastIndex] = samen
                     pad[samen.niveau] = kort(samen.titel)
                     if (woorden.size < MIN_WOORDEN) stukContext = pad.values.joinToString(" › ")
-                    if (samenRuw.endsWith("-")) wachtOpVervolg = samen to samenRuw
+                    if (KopHerkenner.looptDoor(samenRuw) && samenRuw.length < 200) wachtOpVervolg = samen to samenRuw
                     voegWoordenToe(regel, paginaNr)
                     continue
                 }
@@ -133,7 +136,7 @@ class StructuurBouwer {
                     // Stuk bevat nog bijna niets (alleen koppen)? Dan hoort het bij deze, diepere kop.
                     if (woorden.isNotEmpty()) stukContext = pad.values.joinToString(" › ")
                     val ruw = regel.replace(Regex("\\s+"), " ")
-                    if (KopHerkenner.isKaal(titel) || ruw.endsWith("-") || KopHerkenner.alleenHoofdletters(ruw)) {
+                    if (KopHerkenner.isKaal(titel) || KopHerkenner.looptDoor(ruw) || KopHerkenner.alleenHoofdletters(ruw)) {
                         wachtOpVervolg = k to ruw
                     }
                 }
@@ -181,7 +184,7 @@ class StructuurBouwer {
 
     companion object {
         /** Ophogen als de herkenning verbetert: dan deelt de app alle documenten opnieuw in. */
-        const val VERSIE = 2
+        const val VERSIE = 3
 
         const val DOEL_WOORDEN = 400
         const val MAX_WOORDEN = 550

@@ -7,6 +7,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import nl.documind.app.data.ZoekRepository
 import nl.documind.app.data.ZoekVraag
+import nl.documind.app.data.Instellingen
+import nl.documind.app.data.InstellingenRepository
+import nl.documind.app.data.LeesKleur
 import nl.documind.app.data.db.KopEntity
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -46,10 +49,24 @@ class ViewerViewModel(
     private val repository: DocumentRepository,
     private val zoeken: ZoekRepository,
     private val app: Application,
+    private val instellingen: InstellingenRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
     private val documentId = route.documentId
+
+    // ---------- Leesmodus (paginakleur, tekstweergave, lettergrootte) ----------
+    val leesInstellingen: StateFlow<Instellingen> = instellingen.instellingen
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Instellingen())
+
+    fun zetLeesKleur(kleur: LeesKleur) { viewModelScope.launch { instellingen.zetLeesKleur(kleur) } }
+    fun zetTekstWeergave(aan: Boolean) { viewModelScope.launch { instellingen.zetTekstWeergave(aan) } }
+    fun veranderTekstGrootte(stap: Int) {
+        viewModelScope.launch { instellingen.zetTekstGrootte(leesInstellingen.value.tekstGrootte + stap) }
+    }
+
+    /** Opgeslagen tekst van een pagina (voor de tekstweergave). */
+    suspend fun paginaTekst(nr: Int): String? = repository.paginaTekst(documentId, nr)
 
     // ---------- Voorlezen ----------
     private var voorlezer: Voorlezer? = null
@@ -163,7 +180,7 @@ class ViewerViewModel(
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
                 val app = this[APPLICATION_KEY] as DocuMindApp
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app)
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository)
             }
         }
     }
