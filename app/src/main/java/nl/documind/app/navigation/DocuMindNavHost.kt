@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import nl.documind.app.R
+import nl.documind.app.ui.bibliotheek.BibliotheekScherm
 import nl.documind.app.ui.documenten.DocumentenScherm
 import nl.documind.app.ui.placeholder.PlaceholderScherm
 import nl.documind.app.ui.start.StartScherm
@@ -31,9 +32,11 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             DocumentenScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) })
         }
         composable<Viewer> { ViewerScherm(onTerug = terug) }
+        composable<Bibliotheek> {
+            BibliotheekScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) })
+        }
 
         // Lege schermen tot het onderdeel gebouwd wordt (getal = fase).
-        placeholder<Bibliotheek>(R.string.bibliotheek, fase = 3, terug)
         placeholder<AiChat>(R.string.ai_chat, fase = 5, terug)
         placeholder<Samenvattingen>(R.string.samenvattingen, fase = 6, terug)
         placeholder<Mindmaps>(R.string.mindmaps, fase = 6, terug)

@@ -50,7 +50,6 @@
     <string name="sorteren_nieuwste">Nieuwste eerst</string>
     <string name="sorteren_titel">Titel (A–Z)</string>
     <string name="sorteren_laatst_geopend">Laatst geopend</string>
-    <string name="toegevoegd_op">Toegevoegd %1$s</string>
     <string name="meer_opties">Meer opties voor %1$s</string>
     <string name="hernoemen">Hernoemen</string>
     <string name="titel">Titel</string>
@@ -58,6 +57,39 @@
     <string name="annuleren">Annuleren</string>
     <string name="verwijderen">Verwijderen</string>
     <string name="verwijderen_titel">Document verwijderen?</string>
+
+    <!-- Favorieten, mappen, tags -->
+    <string name="favoriet">Favoriet</string>
+    <string name="favoriet_aan">Favoriet maken</string>
+    <string name="favoriet_uit">Geen favoriet meer</string>
+    <string name="naar_map">Naar map</string>
+    <string name="geen_map">Geen map</string>
+    <string name="nieuwe_map">Nieuwe map</string>
+    <string name="maken_en_verplaatsen">Maken en verplaatsen</string>
+    <string name="tags">Tags</string>
+    <string name="nieuwe_tag">Nieuwe tag</string>
+    <string name="tag_toevoegen">Tag toevoegen</string>
+    <string name="nog_geen_tags">Nog geen tags.</string>
+    <string name="nog_geen_mappen">Nog geen mappen.</string>
+    <string name="klaar">Klaar</string>
+    <string name="naam">Naam</string>
+    <string name="naam_bestaat_al">Deze naam bestaat al.</string>
+
+    <!-- Bibliotheek -->
+    <string name="zoeken_op_titel">Zoeken op titel</string>
+    <string name="zoekterm_wissen">Zoekterm wissen</string>
+    <string name="alles">Alles</string>
+    <string name="favorieten">Favorieten</string>
+    <string name="niets_gevonden">Geen documenten gevonden.</string>
+    <string name="mappen_en_tags_beheren">Mappen en tags beheren</string>
+    <string name="mappen">Mappen</string>
+    <string name="map_hernoemen">Map hernoemen</string>
+    <string name="hernoemen_van">%1$s hernoemen</string>
+    <string name="verwijderen_van">%1$s verwijderen</string>
+    <string name="map_verwijderen_titel">Map verwijderen?</string>
+    <string name="map_verwijderen_uitleg">De map „%1$s” wordt verwijderd. De documenten erin blijven bestaan, zonder map.</string>
+    <string name="tag_verwijderen_titel">Tag verwijderen?</string>
+    <string name="tag_verwijderen_uitleg">De tag „#%1$s” wordt bij alle documenten weggehaald. De documenten zelf blijven bestaan.</string>
 
     <!-- PDF-viewer -->
     <string name="pagina_van" tools:ignore="PluralsCandidate">Pagina %1$d van %2$d</string>

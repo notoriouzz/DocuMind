@@ -1,8 +1,6 @@
 package nl.documind.app.ui.documenten
 
-import android.graphics.Bitmap
 import android.net.Uri
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -19,6 +17,7 @@ import kotlinx.coroutines.launch
 import nl.documind.app.DocuMindApp
 import nl.documind.app.data.DocumentImporter
 import nl.documind.app.data.DocumentRepository
+import nl.documind.app.data.DocumentWeergave
 import nl.documind.app.data.ImportResultaat
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.Sortering
@@ -42,19 +41,21 @@ data class ImportStatus(
  * zodat een lopende import niet opnieuw begint.
  */
 class DocumentenViewModel(
-    private val repository: DocumentRepository,
+    repository: DocumentRepository,
     private val importer: DocumentImporter,
     private val instellingen: InstellingenRepository,
-    private val miniaturen: Miniaturen,
-) : ViewModel() {
+    miniaturen: Miniaturen,
+) : DocumentLijstViewModel(repository, miniaturen) {
 
     val sortering: StateFlow<Sortering> = instellingen.instellingen.map { it.sortering }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Sortering.NIEUWSTE)
 
     /** null = nog aan het laden (dan tonen we nog geen "leeg"-tekst). */
-    val documenten: StateFlow<List<DocumentEntity>?> =
-        combine(repository.volgDocumenten(), instellingen.instellingen) { lijst, inst -> sorteer(lijst, inst.sortering) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val documenten: StateFlow<List<DocumentWeergave>?> =
+        combine(repository.volgWeergaven(), instellingen.instellingen) { lijst, inst ->
+            val volgorde = sorteer(lijst.map { it.document }, inst.sortering).map { it.id }.withIndex().associate { (i, id) -> id to i }
+            lijst.sortedBy { volgorde[it.document.id] }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _import = MutableStateFlow(ImportStatus())
     val import: StateFlow<ImportStatus> = _import.asStateFlow()
@@ -76,21 +77,6 @@ class DocumentenViewModel(
         viewModelScope.launch { instellingen.zetSortering(nieuw) }
     }
 
-    fun hernoem(id: Long, titel: String) {
-        if (titel.isBlank()) return
-        viewModelScope.launch { repository.hernoem(id, titel) }
-    }
-
-    fun verwijder(document: DocumentEntity) {
-        viewModelScope.launch {
-            repository.verwijderDocument(document.id)
-            miniaturen.verwijder(document.hash)
-        }
-    }
-
-    suspend fun miniatuur(document: DocumentEntity): Bitmap? =
-        miniaturen.haal(document.hash, repository.bestandVan(document))
-
     companion object {
         private val collator: Collator = Collator.getInstance(Locale.forLanguageTag("nl-NL")).apply { strength = Collator.PRIMARY }
 
@@ -102,6 +88,8 @@ class DocumentenViewModel(
                 compareByDescending<DocumentEntity> { it.laatstGeopendOp ?: 0L }.thenByDescending { it.toegevoegdOp }
             )
         }
+
+        fun vergelijkTitels(a: String, b: String): Int = collator.compare(a, b)
 
         val Factory = viewModelFactory {
             initializer {

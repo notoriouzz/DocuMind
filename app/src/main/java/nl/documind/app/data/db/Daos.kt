@@ -55,6 +55,9 @@ interface MapDao {
     @Query("SELECT * FROM mappen ORDER BY naam COLLATE NOCASE")
     fun volgAlle(): Flow<List<MapEntity>>
 
+    @Query("SELECT * FROM mappen WHERE naam = :naam COLLATE NOCASE LIMIT 1")
+    suspend fun zoekOpNaam(naam: String): MapEntity?
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun voegToe(map: MapEntity): Long
 

@@ -72,6 +72,20 @@ class DocumentRepositoryTest {
         assertNull(repo.haalDocument(docId)!!.mapId)
     }
 
+    @Test(expected = NaamBestaatAlException::class)
+    fun mapNaamZonderHoofdletterverschil(): Unit = runBlocking {
+        repo.maakMap("Tentamens")
+        repo.maakMap("tentamens ")
+    }
+
+    @Test(expected = NaamBestaatAlException::class)
+    fun mapHernoemenNaarBestaandeNaam(): Unit = runBlocking {
+        repo.maakMap("Recht")
+        val id = repo.maakMap("Studie")
+        repo.hernoemMap(id, "studie") // eigen naam anders schrijven mag
+        repo.hernoemMap(id, "RECHT")  // naam van een andere map niet
+    }
+
     @Test
     fun tagsToevoegenZonderDubbele() = runBlocking {
         val docId = db.documentDao().voegToe(voorbeeld())
