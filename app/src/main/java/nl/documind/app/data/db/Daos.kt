@@ -263,6 +263,9 @@ interface ChatDao {
     fun volgGesprekken(): Flow<List<GesprekOverzicht>>
 
     @Query("SELECT * FROM gesprekken WHERE id = :id")
+    suspend fun gesprek(id: Long): GesprekEntity?
+
+    @Query("SELECT * FROM gesprekken WHERE id = :id")
     fun volgGesprek(id: Long): Flow<GesprekEntity?>
 
     @Query("SELECT * FROM berichten WHERE gesprekId = :gesprekId ORDER BY id")
@@ -286,3 +289,32 @@ interface ChatDao {
     @Query("DELETE FROM gesprekken WHERE id = :id")
     suspend fun verwijderGesprek(id: Long)
 }
+
+/** Treffer in de stukken-index: id + ruwe matchinfo (zie [nl.documind.app.rag.Ophalen]). */
+data class StukInfo(val id: Long, val documentId: Long, val info: ByteArray)
+
+@Dao
+interface OphaalDao {
+    /** Stukken met minstens één zoekwoord, met matchinfo('pcnalx') om zelf te rangschikken. */
+    @Query(
+        """SELECT s.id AS id, s.documentId AS documentId, matchinfo(stukken_fts, 'pcnalx') AS info
+           FROM stukken_fts JOIN stukken s ON s.id = stukken_fts.docid
+           WHERE stukken_fts MATCH :vraag LIMIT :max"""
+    )
+    suspend fun treffers(vraag: String, max: Int): List<StukInfo>
+
+    @Query(
+        """SELECT s.id AS id, s.documentId AS documentId, matchinfo(stukken_fts, 'pcnalx') AS info
+           FROM stukken_fts JOIN stukken s ON s.id = stukken_fts.docid
+           WHERE stukken_fts MATCH :vraag AND s.documentId = :documentId LIMIT :max"""
+    )
+    suspend fun treffersIn(vraag: String, documentId: Long, max: Int): List<StukInfo>
+
+    @Query("SELECT * FROM stukken WHERE id IN (:ids)")
+    suspend fun stukken(ids: List<Long>): List<StukEntity>
+
+    @Query("SELECT id, titel FROM documenten")
+    suspend fun titels(): List<DocumentTitel>
+}
+
+data class DocumentTitel(val id: Long, val titel: String)

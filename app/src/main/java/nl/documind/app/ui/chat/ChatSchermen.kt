@@ -19,6 +19,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import nl.documind.app.rag.Bron
+import nl.documind.app.rag.Bronvraag
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -165,30 +171,34 @@ private fun GeenModelKaart(onInstellingen: () -> Unit) {
 
 // ---------- Eén gesprek ----------
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ChatScherm(
     onTerug: () -> Unit,
     onInstellingen: () -> Unit,
+    onBron: (documentId: Long, pagina: Int) -> Unit,
     viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
 ) {
     val berichten by viewModel.berichten.collectAsStateWithLifecycle()
-    val titel by viewModel.titel.collectAsStateWithLifecycle()
+    val gesprek by viewModel.gesprek.collectAsStateWithLifecycle()
+    val titels by viewModel.titels.collectAsStateWithLifecycle()
+    val metDocumenten by viewModel.metDocumenten.collectAsStateWithLifecycle()
     val lopend by viewModel.lopend.collectAsStateWithLifecycle()
     val fout by viewModel.fout.collectAsStateWithLifecycle()
     val model by viewModel.model.collectAsStateWithLifecycle()
     var invoer by rememberSaveable { mutableStateOf("") }
     val lijst = rememberLazyListState()
     val bezig = lopend != null
+    val nieuw = gesprek == null && berichten.isEmpty() && !bezig
 
     // Steeds naar het nieuwste bericht (ook terwijl het antwoord groeit)
     val aantal = berichten.size + if (bezig) 1 else 0
-    LaunchedEffect(aantal, lopend?.length) { if (aantal > 0) lijst.scrollToItem(aantal - 1, Int.MAX_VALUE / 2) }
+    LaunchedEffect(aantal, lopend?.tekst?.length) { if (aantal > 0) lijst.scrollToItem(aantal - 1, Int.MAX_VALUE / 2) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(titel ?: stringResource(R.string.nieuw_gesprek), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(gesprek?.titel ?: stringResource(R.string.nieuw_gesprek), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onTerug) { Icon(painterResource(R.drawable.ic_terug), stringResource(R.string.terug)) } },
             )
         },
@@ -201,22 +211,48 @@ fun ChatScherm(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (model.stand == ModelStand.GEEN_MODEL) item { GeenModelKaart(onInstellingen) }
-                if (berichten.isEmpty() && !bezig && model.stand != ModelStand.GEEN_MODEL) item {
-                    Text(stringResource(R.string.chat_uitleg), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
+                if (nieuw && model.stand != ModelStand.GEEN_MODEL) item {
+                    Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.chat_waarover), style = MaterialTheme.typography.titleSmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = metDocumenten, onClick = { viewModel.zetMetDocumenten(true) }, label = { Text(stringResource(R.string.chat_mijn_documenten)) })
+                            FilterChip(selected = !metDocumenten, onClick = { viewModel.zetMetDocumenten(false) }, label = { Text(stringResource(R.string.chat_algemeen)) })
+                        }
+                        Text(
+                            stringResource(if (metDocumenten) R.string.chat_uitleg_documenten else R.string.chat_uitleg),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
-                items(berichten, key = { it.id }) { b -> Bel(b.tekst, b.vanGebruiker) }
-                lopend?.let { tekst ->
+                if (!nieuw && metDocumenten) item {
+                    Text(stringResource(R.string.chat_label_documenten), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                }
+                items(berichten, key = { it.id }) { b ->
+                    val bronnen = Bronvraag.lees(b.bronnen)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Bel(ChatViewModel.zichtbaar(b), b.vanGebruiker)
+                        if (bronnen.isNotEmpty()) Bronknoppen(b.tekst, bronnen, titels, onBron)
+                    }
+                }
+                lopend?.let { l ->
                     item(key = "lopend") {
-                        if (tekst.isEmpty()) {
+                        if (l.tekst.isEmpty()) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.size(10.dp))
                                 Text(
-                                    stringResource(if (model.stand == ModelStand.LADEN || model.stand == ModelStand.NIET_GELADEN) R.string.model_status_laden else R.string.chat_denkt_na),
+                                    stringResource(
+                                        when {
+                                            l.zoekt -> R.string.chat_zoekt
+                                            model.stand == ModelStand.LADEN || model.stand == ModelStand.NIET_GELADEN -> R.string.model_status_laden
+                                            l.bronnen.isNotEmpty() -> R.string.chat_leest
+                                            else -> R.string.chat_denkt_na
+                                        }
+                                    ),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                        } else Bel(tekst, vanGebruiker = false)
+                        } else Bel(Bronvraag.metPaginas(l.tekst, l.bronnen), vanGebruiker = false)
                     }
                 }
                 fout?.let { item { Text(stringResource(R.string.chat_fout, it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) } }
@@ -229,7 +265,7 @@ fun ChatScherm(
             ) {
                 OutlinedTextField(
                     value = invoer, onValueChange = { invoer = it },
-                    placeholder = { Text(stringResource(R.string.chat_typ_vraag)) },
+                    placeholder = { Text(stringResource(if (metDocumenten) R.string.chat_vraag_documenten else R.string.chat_typ_vraag)) },
                     maxLines = 5,
                     enabled = model.stand != ModelStand.GEEN_MODEL,
                     modifier = Modifier.weight(1f),
@@ -247,6 +283,33 @@ fun ChatScherm(
                     ) { Icon(painterResource(R.drawable.ic_versturen), stringResource(R.string.chat_versturen)) }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Bronnen onder een antwoord: de fragmenten die het model noemt (of alle, als het er geen noemt).
+ * Tik = de viewer opent op die pagina.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Bronknoppen(antwoord: String, bronnen: List<Bron>, titels: Map<Long, String>, onBron: (Long, Int) -> Unit) {
+    val genoemd = Bronvraag.genoemd(antwoord)
+    val getoond = bronnen.filterIndexed { i, _ -> genoemd.isEmpty() || (i + 1) in genoemd }
+        .distinctBy { it.documentId to it.paginaVan }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        getoond.forEach { b ->
+            AssistChip(
+                onClick = { onBron(b.documentId, b.paginaVan) },
+                label = {
+                    Text(
+                        (titels[b.documentId]?.let { "$it · " } ?: "") + Bronvraag.paginaLabel(b.paginaVan, b.paginaTot),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_onderdeel_documenten), null, Modifier.size(16.dp)) },
+                modifier = Modifier.widthIn(max = 300.dp),
+            )
         }
     }
 }

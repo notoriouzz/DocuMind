@@ -312,4 +312,13 @@
     <string name="chat_typ_vraag">Typ je vraag…</string>
     <string name="chat_versturen">Versturen</string>
     <string name="chat_stop">Stoppen</string>
+    <!-- Vragen over documenten (fase 5.3) -->
+    <string name="chat_waarover">Waarover gaat je vraag?</string>
+    <string name="chat_mijn_documenten">Mijn documenten</string>
+    <string name="chat_algemeen">Algemeen</string>
+    <string name="chat_uitleg_documenten">De AI zoekt eerst de best passende stukken in je documenten en antwoordt alleen daarmee, met paginaverwijzingen. Tik op een bron om de pagina te openen. Controleer belangrijke dingen altijd in de tekst zelf.</string>
+    <string name="chat_label_documenten">Antwoorden uit je documenten</string>
+    <string name="chat_zoekt">Zoeken in je documenten…</string>
+    <string name="chat_leest">Fragmenten lezen…</string>
+    <string name="chat_vraag_documenten">Vraag iets over je documenten…</string>
 </resources>

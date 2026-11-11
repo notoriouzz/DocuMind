@@ -19,14 +19,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DocumentEntity::class, MapEntity::class, TagEntity::class, DocumentTagEntity::class,
         PaginaEntity::class, PaginaFts::class, KopEntity::class, StukEntity::class,
         BladwijzerEntity::class, NotitieEntity::class, MarkeerwoordEntity::class,
-        XpEntity::class, GesprekEntity::class, BerichtEntity::class,
+        XpEntity::class, GesprekEntity::class, BerichtEntity::class, StukFts::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
     // Versie 6: tabel "xp" voor de gamificatie (alleen een nieuwe tabel: Room doet het zelf).
     // Versie 7: tabellen "gesprekken" en "berichten" voor de AI-chat (ook alleen nieuwe tabellen).
+    // Versie 8: zoekindex "stukken_fts" voor de AI (handmatige migratie [MIGRATIE_7_8]).
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7)],
 )
 abstract class DocuMindDatabase : RoomDatabase() {
@@ -39,13 +40,14 @@ abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
     abstract fun xpDao(): XpDao
     abstract fun chatDao(): ChatDao
+    abstract fun ophaalDao(): OphaalDao
 
     companion object {
         const val BESTANDSNAAM = "documind.db"
 
         fun maak(context: Context): DocuMindDatabase =
             Room.databaseBuilder(context, DocuMindDatabase::class.java, BESTANDSNAAM)
-                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5)
+                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5, MIGRATIE_7_8)
                 .build()
 
         /**
@@ -78,6 +80,20 @@ abstract class DocuMindDatabase : RoomDatabase() {
         }
 
         /** Versie 4 → 5: bladwijzers, notities en markeerwoorden. */
+        /**
+         * Versie 7 → 8: zoekindex op de tekststukken (SQL uit app/schemas/.../8.json), daarna één keer vullen.
+         */
+        val MIGRATIE_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `stukken_fts` USING FTS4(`context` TEXT NOT NULL, `tekst` TEXT NOT NULL, tokenize=unicode61 `remove_diacritics=1`, content=`stukken`)")
+                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_stukken_fts_BEFORE_UPDATE BEFORE UPDATE ON `stukken` BEGIN DELETE FROM `stukken_fts` WHERE `docid`=OLD.`rowid`; END")
+                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_stukken_fts_BEFORE_DELETE BEFORE DELETE ON `stukken` BEGIN DELETE FROM `stukken_fts` WHERE `docid`=OLD.`rowid`; END")
+                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_stukken_fts_AFTER_UPDATE AFTER UPDATE ON `stukken` BEGIN INSERT INTO `stukken_fts`(`docid`, `context`, `tekst`) VALUES (NEW.`rowid`, NEW.`context`, NEW.`tekst`); END")
+                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_stukken_fts_AFTER_INSERT AFTER INSERT ON `stukken` BEGIN INSERT INTO `stukken_fts`(`docid`, `context`, `tekst`) VALUES (NEW.`rowid`, NEW.`context`, NEW.`tekst`); END")
+                db.execSQL("INSERT INTO `stukken_fts`(`stukken_fts`) VALUES('rebuild')")
+            }
+        }
+
         val MIGRATIE_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `bladwijzers` (`documentId` INTEGER NOT NULL, `paginaNr` INTEGER NOT NULL, `aangemaaktOp` INTEGER NOT NULL, PRIMARY KEY(`documentId`, `paginaNr`), FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")

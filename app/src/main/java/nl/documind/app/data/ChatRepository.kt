@@ -28,6 +28,11 @@ class ChatRepository(db: DocuMindDatabase) {
         return id
     }
 
+    /** Alle berichten van een gesprek (met bronnen). */
+    suspend fun berichten(gesprekId: Long): List<BerichtEntity> = dao.berichten(gesprekId)
+
+    suspend fun gesprek(id: Long): GesprekEntity? = dao.gesprek(id)
+
     /** Het gesprek tot nu toe, als invoer voor het model. */
     suspend fun geschiedenis(gesprekId: Long): List<ChatBericht> =
         dao.berichten(gesprekId).map { ChatBericht(it.vanGebruiker, it.tekst) }

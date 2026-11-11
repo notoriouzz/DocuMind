@@ -105,7 +105,25 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie7Naar8VultZoekindexOpStukken() {
+        helper.createDatabase(DB8, 7).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            execSQL("INSERT INTO stukken (id, documentId, volgorde, paginaVan, paginaTot, context, tekst) VALUES (5, 1, 0, 9, 10, 'Artikel 4.24 (advies)', 'Het dagelijks bestuur van het waterschap is adviseur.')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB8, 8, true, DocuMindDatabase.MIGRATIE_7_8)
+        // Bestaand stuk is meteen vindbaar, ook op de kop
+        db.query("SELECT docid FROM stukken_fts WHERE stukken_fts MATCH 'waterschap'").use { c -> c.moveToFirst(); assertEquals(5, c.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM stukken_fts WHERE stukken_fts MATCH '\"4 24\"'").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        // Nieuw stuk komt via de triggers in de index
+        db.execSQL("INSERT INTO stukken (id, documentId, volgorde, paginaVan, paginaTot, context, tekst) VALUES (6, 1, 1, 11, 11, '', 'Gedeputeerde staten')")
+        db.query("SELECT COUNT(*) FROM stukken_fts WHERE stukken_fts MATCH 'gedeputeerde'").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.close()
+    }
+
     private companion object {
+        const val DB8 = "migratie-test-8.db"
         const val DB7 = "migratie-test-7.db"
         const val DB6 = "migratie-test-6.db"
         const val DB5 = "migratie-test-5.db"

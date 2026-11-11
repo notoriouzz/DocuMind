@@ -1,0 +1,160 @@
+package nl.documind.app.rag
+
+import nl.documind.app.data.db.DocuMindDatabase
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.ln
+
+/** Een fragment uit een document dat bij de vraag past, met de plek waar het staat. */
+data class Fragment(
+    val documentId: Long,
+    val titel: String,
+    val paginaVan: Int,
+    val paginaTot: Int,
+    val context: String,
+    val tekst: String,
+    val score: Double,
+)
+
+/**
+ * Vindt de stukken tekst die het best bij een vraag passen (de "R" van RAG).
+ * Zoekt met de FTS-index op de stukken en rangschikt zelf met BM25 (de bekende zoekmachineformule):
+ * zeldzame woorden tellen zwaarder, een woord in de kop (artikel/hoofdstuk) telt iets zwaarder,
+ * en stukken die (bijna) alle zoekwoorden bevatten gaan voor.
+ */
+object Ophalen {
+
+    /** Woorden die in bijna elke vraag staan en niets zeggen over de inhoud. */
+    private val STOPWOORDEN = setOf(
+        "de", "het", "een", "en", "van", "in", "is", "op", "te", "dat", "die", "voor", "met", "zijn", "er", "niet",
+        "aan", "als", "om", "ook", "bij", "tot", "uit", "door", "over", "naar", "of", "maar", "dan", "dus", "wat",
+        "wie", "waar", "wanneer", "hoe", "welke", "welk", "kan", "kun", "kunnen", "moet", "moeten", "mag", "mogen",
+        "wordt", "worden", "werd", "was", "waren", "heeft", "hebben", "had", "ik", "je", "jij", "u", "we", "wij",
+        "ze", "zij", "hij", "mij", "mijn", "jouw", "uw", "ons", "onze", "hun", "dit", "deze", "daar", "hier", "wel",
+        "nog", "al", "geen", "meer", "veel", "zo", "zou", "zal", "zullen", "wil", "willen", "gaat", "gaan", "doen",
+        "doet", "iets", "alle", "staat", "staan", "leg", "uitleg", "vertel", "noem", "graag", "volgens", "bedoeld",
+        "eigenlijk", "precies", "welke", "geef", "gaat", "zegt", "zeggen", "document", "tekst",
+    )
+
+    /** Zoekterm: een woord (begin van een woord is genoeg) of een vaste reeks zoals een artikelnummer "4 24". */
+    data class Term(val fts: String, val gewicht: Double)
+
+    /**
+     * Zoektermen uit een vraag. "Wat zegt artikel 4.24 over vergunningen?" →
+     * `"4 24"` (artikelnummer, zwaar), `"artikel*"`, `"vergunning*"` (meervoud "en" eraf).
+     */
+    fun termen(vraag: String): List<Term> {
+        val uit = mutableListOf<Term>()
+        // Nummers met punten (4.24, 10.3.2) als vaste reeks: de index splitst ze in losse getallen
+        Regex("\\d+(?:\\.\\d+)+").findAll(vraag).forEach { m ->
+            uit += Term("\"" + m.value.split('.').joinToString(" ") + "\"", 3.0)
+        }
+        val zonderNummers = vraag.replace(Regex("\\d+(?:\\.\\d+)+"), " ")
+        zonderNummers.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").split(' ')
+            .filter { it.isNotBlank() && it !in STOPWOORDEN && (it.length >= 3 || it.all(Char::isDigit)) }
+            .distinct()
+            .forEach { w -> uit += Term("\"" + stam(w) + "*\"", 1.0) }
+        return uit.distinctBy { it.fts }.take(MAX_TERMEN)
+    }
+
+    /**
+     * Eenvoudige "stam": bij woorden langer dan 5 letters zoeken we op ± de eerste 70% (minstens 5 letters).
+     * Zo vindt "adviseert" ook "adviseur", en "vergunningen" ook "vergunning".
+     */
+    fun stam(woord: String): String =
+        if (woord.length <= 5) woord else woord.take(maxOf(5, (woord.length * 0.7).toInt()))
+
+    /** FTS-vraag: minstens één van de termen (OF). */
+    fun ftsVraag(termen: List<Term>): String = termen.joinToString(" OR ") { it.fts }
+
+    /**
+     * Score uit matchinfo('pcnalx') (32-bits getallen, volgorde van de letters):
+     * p = aantal termen, c = kolommen (context, tekst), n = aantal stukken, a = gemiddelde lengte per kolom,
+     * l = lengte van dit stuk per kolom, x = per term en kolom: (treffers hier, treffers overal, stukken met treffer).
+     */
+    fun score(info: IntArray, gewichten: List<Double>): Double {
+        val p = info[0]; val c = info[1]; val n = info[2].coerceAtLeast(1)
+        val a = IntArray(c) { info[3 + it] }
+        val l = IntArray(c) { info[3 + c + it] }
+        val x = 3 + 2 * c
+        var totaal = 0.0
+        var geraakt = 0
+        for (t in 0 until p) {
+            var tfGewogen = 0.0
+            var df = 0
+            for (k in 0 until c) {
+                val basis = x + 3 * (t * c + k)
+                val tf = info[basis]
+                df = maxOf(df, info[basis + 2])
+                if (tf == 0) continue
+                val kolomGewicht = if (k == 0) KOP_GEWICHT else 1.0   // kolom 0 = kop-context
+                val norm = 1 - B + B * (l[k].toDouble() / a[k].coerceAtLeast(1))
+                tfGewogen += kolomGewicht * tf * (K1 + 1) / (tf + K1 * norm)
+            }
+            if (tfGewogen > 0) geraakt++
+            val idf = ln(1 + (n - df + 0.5) / (df + 0.5))
+            totaal += (gewichten.getOrNull(t) ?: 1.0) * idf * tfGewogen
+        }
+        // Stukken met (bijna) alle zoekwoorden gaan duidelijk voor: dekking telt kwadratisch
+        val dekking = geraakt.toDouble() / p.coerceAtLeast(1)
+        return totaal * dekking * dekking
+    }
+
+    /** matchinfo-blob → getallen (little-endian, zoals op Android). */
+    fun getallen(blob: ByteArray): IntArray {
+        val b = ByteBuffer.wrap(blob).order(ByteOrder.nativeOrder())
+        return IntArray(blob.size / 4) { b.getInt() }
+    }
+
+    /** Een kop staat boven veel stukken; daarom telt een woord in de kop maar iets zwaarder dan in de tekst. */
+    private const val KOP_GEWICHT = 1.2
+    private const val K1 = 1.2
+    private const val B = 0.75
+    private const val MAX_TERMEN = 10
+}
+
+/** Haalt de fragmenten op uit de database. */
+class Ophaler(db: DocuMindDatabase) {
+    private val dao = db.ophaalDao()
+
+    /**
+     * De best passende fragmenten voor [vraag], samen hoogstens [maxTekens] tekens (past in het geheugen van het model).
+     * [documentId] = alleen in dat document zoeken; null = in alle documenten.
+     */
+    suspend fun fragmenten(vraag: String, documentId: Long? = null, maxTekens: Int = MAX_TEKENS, maxAantal: Int = MAX_FRAGMENTEN): List<Fragment> {
+        val termen = Ophalen.termen(vraag)
+        if (termen.isEmpty()) return emptyList()
+        val fts = Ophalen.ftsVraag(termen)
+        val treffers = runCatching {
+            if (documentId == null) dao.treffers(fts, MAX_KANDIDATEN) else dao.treffersIn(fts, documentId, MAX_KANDIDATEN)
+        }.getOrDefault(emptyList())
+        if (treffers.isEmpty()) return emptyList()
+        android.util.Log.d("DocuMindRAG", "Zoekvraag: $fts (${treffers.size} kandidaten)")
+        val gewichten = termen.map { it.gewicht }
+        val besten = treffers
+            .map { it.id to Ophalen.score(Ophalen.getallen(it.info), gewichten) }
+            .sortedByDescending { it.second }
+            .take(maxAantal * 2)
+        val stukken = dao.stukken(besten.map { it.first }).associateBy { it.id }
+        val titels = dao.titels().associate { it.id to it.titel }
+        val uit = mutableListOf<Fragment>()
+        var tekens = 0
+        for ((id, score) in besten) {
+            val s = stukken[id] ?: continue
+            if (uit.size >= maxAantal) break
+            if (tekens + s.tekst.length > maxTekens && uit.isNotEmpty()) continue
+            uit += Fragment(s.documentId, titels[s.documentId].orEmpty(), s.paginaVan, s.paginaTot, s.context, s.tekst.take(maxTekens), score)
+            tekens += s.tekst.length
+        }
+        uit.forEach { android.util.Log.d("DocuMindRAG", "  %.2f  doc ${it.documentId} p. ${it.paginaVan + 1}  ${it.context.take(60)}".format(java.util.Locale.ROOT, it.score)) }
+        return uit
+    }
+
+    companion object {
+        /** ± 12 000 tekens ≈ 4000 tokens: laat ruimte voor de vraag en een antwoord binnen 8192 tokens. */
+        const val MAX_TEKENS = 12_000
+        const val MAX_FRAGMENTEN = 5
+        /** Alle treffers rangschikken (alleen id + matchinfo, dus licht), zodat het beste stuk er altijd bij is. */
+        private const val MAX_KANDIDATEN = 20_000
+    }
+}

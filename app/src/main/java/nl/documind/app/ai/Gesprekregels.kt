@@ -13,7 +13,7 @@ object Gesprekregels {
         "Antwoord altijd in het Nederlands, duidelijk en niet langer dan nodig. Weet je iets niet zeker, zeg dat dan."
 
     /**
-     * Het model kan maar een beperkte hoeveelheid tekst overzien (± 4096 tokens ≈ 12 000 tekens, inclusief antwoord).
+     * Het model kan maar een beperkte hoeveelheid tekst overzien (± 8192 tokens, inclusief antwoord).
      * Daarom gaan alleen de laatste berichten mee, samen hoogstens [maxTekens]. Het gesprek begint altijd
      * met een vraag van de gebruiker (anders raakt het model in de war).
      */

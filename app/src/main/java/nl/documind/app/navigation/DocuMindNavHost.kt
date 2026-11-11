@@ -58,7 +58,9 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
         composable<AiChat> {
             ChatLijstScherm(onTerug = terug, onOpen = { id -> navController.navigate(Chat(id)) }, onInstellingen = naarInstellingen)
         }
-        composable<Chat> { ChatScherm(onTerug = terug, onInstellingen = naarInstellingen) }
+        composable<Chat> {
+            ChatScherm(onTerug = terug, onInstellingen = naarInstellingen, onBron = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
+        }
 
         // Lege schermen tot het onderdeel gebouwd wordt (getal = fase).
         placeholder<Samenvattingen>(R.string.samenvattingen, fase = 6, terug)

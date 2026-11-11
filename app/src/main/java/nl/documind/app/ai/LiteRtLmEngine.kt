@@ -111,6 +111,6 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
     companion object {
         private const val TAG = "DocuMindAI"
         /** Hoeveel tekst (vraag + fragmenten + antwoord) het model tegelijk kan overzien, in tokens. */
-        const val MAX_TOKENS = 4096
+        const val MAX_TOKENS = 8192
     }
 }

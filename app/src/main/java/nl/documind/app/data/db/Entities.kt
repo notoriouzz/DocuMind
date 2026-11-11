@@ -134,6 +134,14 @@ data class StukEntity(
     val tekst: String,
 )
 
+/**
+ * Zoekindex op de tekststukken (voor de AI, fase 5.3): kop-context en tekst.
+ * Inhoud komt uit de tabel "stukken" (geen dubbele opslag); Room houdt hem bij met triggers.
+ */
+@Fts4(contentEntity = StukEntity::class, tokenizer = FtsOptions.TOKENIZER_UNICODE61, tokenizerArgs = ["remove_diacritics=1"])
+@Entity(tableName = "stukken_fts")
+data class StukFts(val context: String, val tekst: String)
+
 /** Waar de tekst van een pagina vandaan komt. */
 enum class TekstBron {
     /** Echte tekst uit de PDF. */

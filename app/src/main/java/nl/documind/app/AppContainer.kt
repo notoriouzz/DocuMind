@@ -31,6 +31,7 @@ interface AppContainer {
     val notitieRepository: NotitieRepository
     val gamificatie: nl.documind.app.study.GamificatieRepository
     val chatRepository: nl.documind.app.data.ChatRepository
+    val ophaler: nl.documind.app.rag.Ophaler
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -50,6 +51,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val zoekRepository: ZoekRepository by lazy { ZoekRepository(database) }
     override val notitieRepository: NotitieRepository by lazy { NotitieRepository(database) }
     override val chatRepository: nl.documind.app.data.ChatRepository by lazy { nl.documind.app.data.ChatRepository(database) }
+    override val ophaler: nl.documind.app.rag.Ophaler by lazy { nl.documind.app.rag.Ophaler(database) }
     override val gamificatie: nl.documind.app.study.GamificatieRepository by lazy {
         nl.documind.app.study.GamificatieRepository(database.xpDao(), instellingenRepository, nl.documind.app.study.GamificatieRepository.laadUitdagingen(context))
     }
