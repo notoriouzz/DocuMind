@@ -2,6 +2,7 @@ package nl.documind.app.pdf
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.RectF
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.Size
@@ -50,6 +51,22 @@ class PdfLezer private constructor(
                     }
                 }
             }.getOrNull()
+        }
+    }
+
+    /**
+     * Plekken van [woorden] op pagina [index], in PDF-punten (0,0 = linksboven), om te markeren.
+     * Gebruikt de zoekfunctie van Android zelf (hoofdletters maken niet uit).
+     */
+    suspend fun treffers(index: Int, woorden: List<String>): List<RectF> = withContext(Dispatchers.IO) {
+        if (woorden.isEmpty()) return@withContext emptyList()
+        slot.withLock {
+            if (gesloten) return@withLock emptyList()
+            runCatching {
+                renderer.openPage(index).use { pagina ->
+                    woorden.flatMap { w -> pagina.searchText(w).flatMap { it.bounds } }
+                }
+            }.getOrDefault(emptyList())
         }
     }
 

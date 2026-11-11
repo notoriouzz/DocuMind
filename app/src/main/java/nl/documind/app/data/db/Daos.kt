@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 // DAO = "Data Access Object": de vragen (queries) die de app aan de database stelt.
@@ -59,7 +60,8 @@ interface DocumentDao {
 
 @Dao
 interface PaginaDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    /** Toevoegen of bijwerken. (Niet REPLACE: dan houdt SQLite de zoekindex niet goed bij.) */
+    @Upsert
     suspend fun bewaar(paginas: List<PaginaEntity>)
 
     @Query("SELECT COUNT(*) FROM paginas WHERE documentId = :documentId")
@@ -74,6 +76,44 @@ interface PaginaDao {
 
     @Query("SELECT paginaNr FROM paginas WHERE documentId = :documentId AND bron = 'LEEG' ORDER BY paginaNr")
     suspend fun legePaginas(documentId: Long): List<Int>
+}
+
+/** Eén zoektreffer: een pagina met een stukje tekst eromheen (treffers tussen [Zoektreffer.BEGIN] en [Zoektreffer.EIND]). */
+data class Zoektreffer(
+    val documentId: Long,
+    val paginaNr: Int,
+    val titel: String,
+    val fragment: String,
+) {
+    companion object {
+        const val BEGIN = "\u0002"
+        const val EIND = "\u0003"
+    }
+}
+
+@Dao
+interface ZoekDao {
+    /** Zoeken in alle documenten. [vraag] is een FTS-vraag, zie [nl.documind.app.data.ZoekVraag]. */
+    @Query(
+        """SELECT p.documentId AS documentId, p.paginaNr AS paginaNr, d.titel AS titel,
+                  snippet(paginas_fts, char(2), char(3), '…', -1, 16) AS fragment
+           FROM paginas_fts
+           JOIN paginas p ON p.rowid = paginas_fts.docid
+           JOIN documenten d ON d.id = p.documentId
+           WHERE paginas_fts MATCH :vraag
+           ORDER BY d.titel COLLATE NOCASE, p.paginaNr
+           LIMIT :max"""
+    )
+    suspend fun zoek(vraag: String, max: Int = 300): List<Zoektreffer>
+
+    /** Paginanummers (0-based) binnen één document waarop alle zoekwoorden voorkomen. */
+    @Query(
+        """SELECT p.paginaNr FROM paginas_fts
+           JOIN paginas p ON p.rowid = paginas_fts.docid
+           WHERE paginas_fts MATCH :vraag AND p.documentId = :documentId
+           ORDER BY p.paginaNr"""
+    )
+    suspend fun paginasMetTreffer(documentId: Long, vraag: String): List<Int>
 }
 
 @Dao

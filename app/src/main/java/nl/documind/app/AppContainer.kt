@@ -7,6 +7,7 @@ import nl.documind.app.data.DocumentImporter
 import nl.documind.app.data.DocumentOpslag
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.DocumentVerwerker
+import nl.documind.app.data.ZoekRepository
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.db.DocuMindDatabase
 import nl.documind.app.pdf.Miniaturen
@@ -25,6 +26,7 @@ interface AppContainer {
     val instellingenRepository: InstellingenRepository
     val miniaturen: Miniaturen
     val documentVerwerker: DocumentVerwerker
+    val zoekRepository: ZoekRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -40,4 +42,5 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val instellingenRepository: InstellingenRepository by lazy { InstellingenRepository(context) }
     override val miniaturen: Miniaturen by lazy { Miniaturen(java.io.File(context.cacheDir, "miniaturen")) }
     override val documentVerwerker: DocumentVerwerker by lazy { DocumentVerwerker(database, opslag) }
+    override val zoekRepository: ZoekRepository by lazy { ZoekRepository(database) }
 }

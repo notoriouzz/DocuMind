@@ -3,6 +3,8 @@ package nl.documind.app.data.db
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Fts4
+import androidx.room.FtsOptions
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -62,6 +64,14 @@ enum class TekstBron {
     /** Nog geen tekst gevonden; kandidaat voor OCR. */
     LEEG,
 }
+
+/**
+ * Zoekindex (FTS4) over de paginatekst. Room houdt hem met triggers vanzelf gelijk met [PaginaEntity].
+ * unicode61 + remove_diacritics: "cafe" vindt ook "café", hoofdletters maken niet uit.
+ */
+@Fts4(contentEntity = PaginaEntity::class, tokenizer = FtsOptions.TOKENIZER_UNICODE61, tokenizerArgs = ["remove_diacritics=1"])
+@Entity(tableName = "paginas_fts")
+data class PaginaFts(val tekst: String)
 
 /** De tekst van één pagina. Wordt verwijderd als het document verwijderd wordt. */
 @Entity(

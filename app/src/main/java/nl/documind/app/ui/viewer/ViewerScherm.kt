@@ -1,8 +1,16 @@
 package nl.documind.app.ui.viewer
 
 import android.graphics.Bitmap
+import android.graphics.RectF
 import android.util.Size
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -103,10 +111,23 @@ fun ViewerScherm(
     var gaNaarOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
+    // Zoeken binnen het document
+    val zoekterm by viewModel.zoekterm.collectAsStateWithLifecycle()
+    val trefferPaginas by viewModel.trefferPaginas.collectAsStateWithLifecycle()
+    var zoekbalk by rememberSaveable { mutableStateOf(viewModel.zoekterm.value.isNotBlank()) }
+    BackHandler(enabled = zoekbalk) { zoekbalk = false; viewModel.zoek("") }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
+            if (zoekbalk && klaar != null) ZoekBalk(
+                term = zoekterm,
+                onTerm = viewModel::zoek,
+                treffers = trefferPaginas,
+                huidig = huidigePagina,
+                onGa = { pagina -> scope.launch { lijst.scrollToItem(pagina) } },
+                onSluit = { zoekbalk = false; viewModel.zoek("") },
+            ) else TopAppBar(
                 title = {
                     if (klaar != null) {
                         TextButton(onClick = { gaNaarOpen = true }) {
@@ -120,6 +141,11 @@ fun ViewerScherm(
                 navigationIcon = {
                     IconButton(onClick = onTerug) {
                         Icon(painterResource(R.drawable.ic_terug), contentDescription = stringResource(R.string.terug))
+                    }
+                },
+                actions = {
+                    if (klaar != null) IconButton(onClick = { zoekbalk = true }) {
+                        Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_in_document))
                     }
                 }
             )
@@ -142,7 +168,14 @@ fun ViewerScherm(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(32.dp)
                 )
-                is ViewerStatus.Klaar -> Paginas(s.maten, lijst, laad = viewModel::pagina)
+                is ViewerStatus.Klaar -> Paginas(
+                    s.maten, lijst, laad = viewModel::pagina,
+                    // Markeren alleen op pagina's met een treffer
+                    markeringen = { index ->
+                        if (zoekbalk && index in trefferPaginas) viewModel.markeringen(index, zoekterm) else emptyList()
+                    },
+                    markeerSleutel = if (zoekbalk) "$zoekterm|${trefferPaginas.size}" else "",
+                )
             }
         }
     }
@@ -169,7 +202,13 @@ private fun paginaInHetMidden(lijst: LazyListState): Int {
  * - Dubbeltik: 2× inzoomen op die plek, of terug naar normaal.
  */
 @Composable
-private fun Paginas(maten: List<Size>, lijst: LazyListState, laad: suspend (Int, Int) -> Bitmap?) {
+private fun Paginas(
+    maten: List<Size>,
+    lijst: LazyListState,
+    laad: suspend (Int, Int) -> Bitmap?,
+    markeringen: suspend (Int) -> List<RectF>,
+    markeerSleutel: String,
+) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var verschuiving by remember { mutableStateOf(Offset.Zero) }
 
@@ -232,17 +271,27 @@ private fun Paginas(maten: List<Size>, lijst: LazyListState, laad: suspend (Int,
                 }
         ) {
             items(maten.size, key = { it }) { index ->
-                Pagina(index, maten[index], paginaBreedtePx, laad)
+                Pagina(index, maten[index], paginaBreedtePx, laad, markeringen, markeerSleutel)
             }
         }
     }
 }
 
 @Composable
-private fun Pagina(index: Int, maat: Size, breedtePx: Int, laad: suspend (Int, Int) -> Bitmap?) {
+private fun Pagina(
+    index: Int,
+    maat: Size,
+    breedtePx: Int,
+    laad: suspend (Int, Int) -> Bitmap?,
+    markeringen: suspend (Int) -> List<RectF>,
+    markeerSleutel: String,
+) {
     // Vorige afbeelding blijft staan tot de scherpere klaar is (geen wit flitsen bij zoomen)
     var bitmap by remember(index) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(index, breedtePx) { laad(index, breedtePx)?.let { bitmap = it } }
+    // Gele markeringen van de zoekwoorden (in PDF-punten)
+    val vlakken by produceState(emptyList<RectF>(), index, markeerSleutel) { value = markeringen(index) }
+    val geel = Color(0x66FFD600)
 
     val beschrijving = stringResource(R.string.pagina_nummer, index + 1)
     Box(
@@ -254,7 +303,69 @@ private fun Pagina(index: Int, maat: Size, breedtePx: Int, laad: suspend (Int, I
         bitmap?.let {
             Image(it.asImageBitmap(), contentDescription = beschrijving, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
         }
+        if (vlakken.isNotEmpty()) {
+            Canvas(Modifier.fillMaxSize()) {
+                val schaal = size.width / maat.width
+                vlakken.forEach { r ->
+                    drawRect(geel, topLeft = Offset(r.left * schaal, r.top * schaal), size = androidx.compose.ui.geometry.Size(r.width() * schaal, r.height() * schaal))
+                }
+            }
+        }
     }
+}
+
+/** Zoekbalk bovenin de viewer: zoekveld, "3 van 12" en pijltjes naar de vorige/volgende pagina met een treffer. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ZoekBalk(
+    term: String,
+    onTerm: (String) -> Unit,
+    treffers: List<Int>,
+    huidig: Int,
+    onGa: (Int) -> Unit,
+    onSluit: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (term.isBlank()) focus.requestFocus() }
+    // Positie in de lijst met treffers: de eerste treffer op of na de huidige pagina
+    val positie = treffers.indexOfFirst { it >= huidig }.let { if (it < 0) treffers.size - 1 else it }
+    TopAppBar(
+        navigationIcon = {
+            IconButton(onClick = onSluit) {
+                Icon(painterResource(R.drawable.ic_sluiten), contentDescription = stringResource(R.string.zoeken_stoppen))
+            }
+        },
+        title = {
+            TextField(
+                value = term,
+                onValueChange = onTerm,
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.zoeken_in_document)) },
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                ),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus)
+            )
+        },
+        actions = {
+            if (term.isNotBlank()) {
+                Text(
+                    if (treffers.isEmpty()) "0" else "${positie + 1}/${treffers.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+            IconButton(
+                onClick = { treffers.lastOrNull { it < huidig }?.let(onGa) },
+                enabled = treffers.any { it < huidig }
+            ) { Icon(painterResource(R.drawable.ic_omhoog), contentDescription = stringResource(R.string.vorige_treffer)) }
+            IconButton(
+                onClick = { treffers.firstOrNull { it > huidig }?.let(onGa) },
+                enabled = treffers.any { it > huidig }
+            ) { Icon(painterResource(R.drawable.ic_omlaag), contentDescription = stringResource(R.string.volgende_treffer)) }
+        }
+    )
 }
 
 @Composable

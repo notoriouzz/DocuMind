@@ -13,6 +13,7 @@ import nl.documind.app.ui.instellingen.InstellingenScherm
 import nl.documind.app.ui.placeholder.PlaceholderScherm
 import nl.documind.app.ui.start.StartScherm
 import nl.documind.app.ui.viewer.ViewerScherm
+import nl.documind.app.ui.zoeken.ZoekScherm
 
 /**
  * De "kaart" van de app: welke route bij welk scherm hoort.
@@ -29,12 +30,16 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             )
         }
 
+        val zoeken: () -> Unit = { navController.navigate(Zoeken) { launchSingleTop = true } }
         composable<Documenten> {
-            DocumentenScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) })
+            DocumentenScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) }, onZoeken = zoeken)
         }
         composable<Viewer> { ViewerScherm(onTerug = terug) }
         composable<Bibliotheek> {
-            BibliotheekScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) })
+            BibliotheekScherm(onTerug = terug, onOpen = { id -> navController.navigate(Viewer(id)) }, onZoeken = zoeken)
+        }
+        composable<Zoeken> {
+            ZoekScherm(onTerug = terug, onOpen = { id, pagina, term -> navController.navigate(Viewer(id, pagina, term)) })
         }
         composable<Instellingen> { InstellingenScherm(onTerug = terug) }
 

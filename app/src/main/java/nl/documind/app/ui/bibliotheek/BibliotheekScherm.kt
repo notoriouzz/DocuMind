@@ -58,6 +58,7 @@ import nl.documind.app.ui.documenten.NaamDialoog
 fun BibliotheekScherm(
     onTerug: () -> Unit,
     onOpen: (documentId: Long) -> Unit,
+    onZoeken: () -> Unit,
     viewModel: BibliotheekViewModel = viewModel(factory = BibliotheekViewModel.Factory),
 ) {
     val resultaten by viewModel.resultaten.collectAsStateWithLifecycle()
@@ -89,6 +90,9 @@ fun BibliotheekScherm(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onZoeken) {
+                        Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_in_documenten))
+                    }
                     IconButton(onClick = { beheren = true }) {
                         Icon(painterResource(R.drawable.ic_bewerken), contentDescription = stringResource(R.string.mappen_en_tags_beheren))
                     }

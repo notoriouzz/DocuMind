@@ -1,6 +1,11 @@
 package nl.documind.app.ui.viewer
 
 import android.graphics.Bitmap
+import android.graphics.RectF
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import nl.documind.app.data.ZoekRepository
+import nl.documind.app.data.ZoekVraag
 import android.util.LruCache
 import android.util.Size
 import androidx.lifecycle.SavedStateHandle
@@ -35,9 +40,34 @@ sealed interface ViewerStatus {
 class ViewerViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: DocumentRepository,
+    private val zoeken: ZoekRepository,
 ) : ViewModel() {
 
-    private val documentId = savedStateHandle.toRoute<Viewer>().documentId
+    private val route = savedStateHandle.toRoute<Viewer>()
+    private val documentId = route.documentId
+
+    // ---------- Zoeken binnen dit document ----------
+    /** Zoekterm; leeg = niet aan het zoeken. Begint met de term uit het zoekscherm (als die er is). */
+    private val _zoekterm = MutableStateFlow(route.zoek)
+    val zoekterm: StateFlow<String> = _zoekterm.asStateFlow()
+
+    /** Pagina's (0-based) met een treffer, gesorteerd. */
+    private val _trefferPaginas = MutableStateFlow<List<Int>>(emptyList())
+    val trefferPaginas: StateFlow<List<Int>> = _trefferPaginas.asStateFlow()
+    private var zoekTaak: Job? = null
+
+    fun zoek(term: String) {
+        _zoekterm.value = term
+        zoekTaak?.cancel()
+        zoekTaak = viewModelScope.launch {
+            delay(250) // even wachten tot je stopt met typen
+            _trefferPaginas.value = if (term.isBlank()) emptyList() else zoeken.paginasMetTreffer(documentId, term)
+        }
+    }
+
+    /** Plekken van de zoekwoorden op pagina [index] (in PDF-punten), om geel te markeren. */
+    suspend fun markeringen(index: Int, term: String): List<RectF> =
+        lezer?.treffers(index, ZoekVraag.woorden(term)) ?: emptyList()
 
     private val _status = MutableStateFlow<ViewerStatus>(ViewerStatus.Laden)
     val status: StateFlow<ViewerStatus> = _status.asStateFlow()
@@ -68,7 +98,9 @@ class ViewerViewModel(
         val eerste = geopend.paginaMaat(0)
             ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.ONLEESBAAR) }
         // Snel openen: eerst aannemen dat alle pagina's even groot zijn als pagina 1 ...
-        val start = document.laatstePagina.coerceIn(0, (aantal - 1).coerceAtLeast(0))
+        // Start op de gevraagde pagina (vanuit zoeken), anders waar je gebleven was
+        val start = (if (route.pagina >= 0) route.pagina else document.laatstePagina).coerceIn(0, (aantal - 1).coerceAtLeast(0))
+        if (route.zoek.isNotBlank()) zoek(route.zoek)
         _status.value = ViewerStatus.Klaar(document.titel, List(aantal) { eerste }, start)
         repository.bewaarLeespositie(documentId, start) // markeert ook "laatst geopend"
 
@@ -101,7 +133,7 @@ class ViewerViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository)
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository)
             }
         }
     }

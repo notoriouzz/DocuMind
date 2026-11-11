@@ -17,5 +17,12 @@ import kotlinx.serialization.Serializable
 @Serializable object Bibliotheek
 @Serializable object Instellingen
 
-/** PDF-viewer voor één document. */
-@Serializable data class Viewer(val documentId: Long)
+/**
+ * PDF-viewer voor één document.
+ * @param pagina openen op deze pagina (0-based); -1 = laatst gelezen pagina.
+ * @param zoek zoekterm om meteen te markeren ("" = niet zoeken).
+ */
+@Serializable data class Viewer(val documentId: Long, val pagina: Int = -1, val zoek: String = "")
+
+/** Zoeken in de tekst van alle documenten. */
+@Serializable object Zoeken

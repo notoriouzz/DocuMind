@@ -61,6 +61,7 @@ import nl.documind.app.data.Sortering
 fun DocumentenScherm(
     onTerug: () -> Unit,
     onOpen: (documentId: Long) -> Unit,
+    onZoeken: () -> Unit,
     viewModel: DocumentenViewModel = viewModel(factory = DocumentenViewModel.Factory),
 ) {
     val documenten by viewModel.documenten.collectAsStateWithLifecycle()
@@ -146,6 +147,9 @@ fun DocumentenScherm(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onZoeken) {
+                        Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_in_documenten))
+                    }
                     // Wisselen tussen kaarten en lijst; het pictogram toont de weergave waar je naartoe gaat
                     if (lijstvorm == Lijstvorm.KAARTEN) {
                         IconButton(onClick = { viewModel.zetLijstvorm(Lijstvorm.LIJST) }) {

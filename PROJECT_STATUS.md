@@ -74,7 +74,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 4.1 Tabel `paginas` (tekst per pagina, bron PDF/OCR/LEEG) + `verwerkStatus`/`verwerktePaginas` per document; database v2 via Room-AutoMigration (Room-Gradle-plugin, schema 2.json). `DocumentVerwerker`: `PdfRenderer.Page.getTextContents()`, blokken van 25, hervat, lege pagina → LEEG. Tests: migratie v1→v2 (gegevens behouden), tekst lezen + hervatten (15 telefoontests OK). Migratie op de S22+ gecontroleerd (2 wetteksten behouden, status WACHT)
 - [x] 4.2 WorkManager 2.12.0: `TekstLeesWorker` (voorgronddienst dataSync + stille melding met voortgang), start bij app-start en na import (APPEND_OR_REPLACE), slaat FOUT over; voortgang + "Opnieuw proberen" in kaart- en lijstweergave; toestemming meldingen gevraagd bij importeren. Op de S22+: beide wetteksten (2504 pagina's) in < 15 s gelezen, tekst goed (Afdeling/§/Artikel herkenbaar), 0 lege pagina's. **Nog door Tartaruzz: importeren + toestemming melding**
 - [x] 4.3 OCR met Tesseract4Android 4.8.0 (openmp) + `nld.traineddata` (tessdata_fast, 5,8 MB in assets; bij eerste gebruik naar `no_backup/tesseract`). Status OCR na tekst lezen als er lege pagina's zijn; pagina 300 dpi → OCR → bron OCR; hervat; alleen arm64 (APK 45 MB). Test op de telefoon: gescande pagina herkend (≈ 1 s); echte keten via import van `testdata/DocuMind_gescand_2_paginas.pdf`: 2 pagina's in ± 2 s, tekst bijna foutloos. Licenties in `docs/LICENTIES.md`
-- [ ] 4.4 Zoeken in de inhoud (FTS4)
+- [x] 4.4 Zoeken: FTS4 `paginas_fts` (unicode61, zonder accenten), database v3 via handmatige migratie + rebuild; `@Upsert` i.p.v. REPLACE (index blijft kloppen bij OCR). Zoekscherm (via 🔍 in Documenten/Bibliotheek): alle woorden, begin van woord genoeg, resultaten per document met vet fragment. Viewer: opent op treffer, zoekbalk met x/y en vorige/volgende, geel markeren via `searchText`. 20 unit + 22 telefoontests. Op de S22+: "omgevingsvisie" → 47 pagina's, markering zichtbaar
 - [ ] 4.5 Structuur / inhoudsopgave
 - [ ] 4.6 Tekststukken voor de AI
 - [ ] 4.7 Eindtest + tag `v0.4.0`
@@ -90,7 +90,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
 
 ## Volgende taak
-Fase 4, stap 4.4: zoeken in de inhoud (FTS4), resultaten met paginafragment, zoeken in de viewer.
+Fase 4, stap 4.5: inhoudsopgave (koppen herkennen).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

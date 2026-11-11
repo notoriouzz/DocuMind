@@ -149,4 +149,18 @@
     <string name="verwerking_ocr">Tekst herkennen (OCR)…</string>
     <string name="melding_ocr">%1$s (tekst herkennen)</string>
     <string name="opnieuw_proberen">Opnieuw proberen</string>
+
+    <!-- Zoeken in de inhoud -->
+    <string name="zoeken_in_documenten">Zoeken in documenten</string>
+    <string name="zoeken_in_tekst_hint">Zoek in de tekst van alle documenten</string>
+    <string name="zoeken_uitleg">Typ minstens 2 letters.\nAlle woorden moeten op de pagina staan; het begin van een woord is genoeg.</string>
+    <string name="niets_gevonden_tekst">Niets gevonden voor “%1$s”.</string>
+    <plurals name="aantal_treffers">
+        <item quantity="one">%d pagina gevonden</item>
+        <item quantity="other">%d pagina\'s gevonden</item>
+    </plurals>
+    <string name="zoeken_in_document">Zoeken in dit document</string>
+    <string name="zoeken_stoppen">Zoeken stoppen</string>
+    <string name="vorige_treffer">Vorige pagina met treffer</string>
+    <string name="volgende_treffer">Volgende pagina met treffer</string>
 </resources>
