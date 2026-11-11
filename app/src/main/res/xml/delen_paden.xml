@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mappen die via de FileProvider gedeeld mogen worden: alleen de tijdelijke deelkopieën -->
+<paths>
+    <cache-path name="delen" path="delen/" />
+</paths>

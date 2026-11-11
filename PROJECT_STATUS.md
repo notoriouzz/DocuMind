@@ -86,12 +86,12 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 4b.1 Voorlezen (`Voorlezer`, Android `TextToSpeech`, nl-NL): vanaf huidige pagina, pagina voor pagina (lege overslaan), viewer scrolt mee, pauze/hervat, snelheid 0,75–2×, balk onderin. Vooraf controle op voorleesprogramma (manifest `<queries>` TTS_SERVICE) + 5 s-vangnet; zonder programma of Nederlandse stem: uitleg + knop naar Android-instellingen. Getest op de S22+: uitleg zonder programma; door Tartaruzz getest met SherpaTTS (Piper nl_NL medium): voorlezen en meescrollen werken. **Meelezen:** zin voor zin uitspreken (`Voorlezer.zinnen`, `onStart`), de gesproken zin wordt lichtblauw gemarkeerd: in de PDF via `PdfLezer.zinVlakken` (zoeken in groepjes van 4 woorden in leesvolgorde, regels samengevoegd), in "Alleen tekst" via `zinBereik` en schuift vanzelf in beeld. Getest op de S22+ (Omgevingsbesluit p. 10)
 - [x] 4b.2 Leesmodus (menu ⋮ in de viewer, bewaard in DataStore): paginakleur Normaal/Beige/Nacht via kleurfilter op de PDF (vloeiend doorlopende pagina's), "Alleen tekst" met alinea's, koppen vet en lettergrootte 14–30. Koppen met open haakje/afbreking lopen door (ook in de inhoudsopgave; `StructuurBouwer.VERSIE` 3 → automatisch opnieuw ingedeeld). Paginateller "20 / 417". 33 unit + 24 telefoontests; op de S22+ getest
 - [x] 4b.3 Bladwijzers (lintje op de pagina), notities per pagina (maken/bewerken/verwijderen), overzicht met sprong naar pagina, eigen markeerwoorden in 4 kleuren (overal in het document gekleurd via searchText). Database v5 (handmatige migratie + test). 33 unit + 25 telefoontests; op de S22+ getest. Let op: testnotitie, bladwijzer en markeerwoord "omgevingsplan" staan nog in het Omgevingsbesluit (pagina 20)
-- [ ] 4b.4 Delen
+- [x] 4b.4 Delen via het Android-deelmenu (`ui/Delen.kt`, FileProvider `${applicationId}.bestanden`, alleen `cache/delen/`): PDF delen vanuit het documentmenu (⋮), de viewer (⋮ → PDF delen) en meerdere tegelijk bij selecteren; kopie met leesbare naam ("Titel.pdf"), oude kopieën na 1 uur weg. Bladwijzers + notities als tekst delen vanuit het notitie-overzicht. Getest op de S22+: PDF komt aan (op de telefoon staat alleen de printdienst als ontvanger, dus Android slaat het keuzemenu over), notities tonen het deelmenu. Samenvattingen volgen in fase 6
 - [ ] 4b.5 Gamificatie (XP, levels, dagelijkse uitdagingen, badges; aan/uit)
 - Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
 
 ## Volgende taak
-Fase 4b, stap 4b.4: delen via het Android-deelmenu; daarna 4b.5 gamificatie.
+Fase 4b, stap 4b.5: gamificatie (XP, levels, dagelijkse uitdagingen, badges; aan/uit in Instellingen); daarna versie 0.5.0 + tag `v0.5.0`.
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

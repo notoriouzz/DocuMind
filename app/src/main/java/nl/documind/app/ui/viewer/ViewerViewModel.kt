@@ -186,6 +186,10 @@ class ViewerViewModel(
         viewModelScope.launch { open() }
     }
 
+    /** PDF-bestand en titel om te delen; null als het document weg is. */
+    suspend fun teDelen(): Pair<java.io.File, String>? =
+        repository.haalDocument(documentId)?.let { repository.bestandVan(it) to it.titel }
+
     private suspend fun open() {
         val document = repository.haalDocument(documentId)
             ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.NIET_GEVONDEN) }

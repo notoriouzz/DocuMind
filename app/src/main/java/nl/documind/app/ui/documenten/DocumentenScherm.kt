@@ -1,5 +1,9 @@
 package nl.documind.app.ui.documenten
 
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import nl.documind.app.ui.Delen
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.content.res.Resources
@@ -74,6 +78,7 @@ fun DocumentenScherm(
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     var sorteerMenu by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     // Selecteren: lang drukken op een document start het; leeg = niet aan het selecteren
     var selectie by rememberSaveable { mutableStateOf(emptyList<Long>()) }
@@ -130,6 +135,12 @@ fun DocumentenScherm(
                         }
                     },
                     actions = {
+                        IconButton(onClick = {
+                            val gekozen = documenten.orEmpty().filter { it.document.id in selectie }.map { it.document }
+                            scope.launch { Delen.pdfs(context, gekozen.map { viewModel.bestandVan(it) to it.titel }) }
+                        }) {
+                            Icon(painterResource(R.drawable.ic_delen), contentDescription = stringResource(R.string.geselecteerde_delen))
+                        }
                         IconButton(onClick = { selectieVerwijderen = true }) {
                             Icon(
                                 painterResource(R.drawable.ic_prullenbak), contentDescription = stringResource(R.string.geselecteerde_verwijderen),

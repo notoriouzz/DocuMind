@@ -1,5 +1,9 @@
 package nl.documind.app.ui.documenten
 
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import nl.documind.app.ui.Delen
+
 import android.graphics.Bitmap
 import android.text.format.Formatter
 import androidx.compose.foundation.Image
@@ -98,6 +102,7 @@ fun DocumentKaart(
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     var dialoog by rememberSaveable { mutableStateOf<Dialoog?>(null) }
+    val scope = rememberCoroutineScope()
 
     ElevatedCard(
         modifier = Modifier
@@ -167,6 +172,11 @@ fun DocumentKaart(
                         text = { Text(stringResource(R.string.hernoemen)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_bewerken), null) },
                         onClick = { menu = false; dialoog = Dialoog.HERNOEMEN }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.delen)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_delen), null) },
+                        onClick = { menu = false; scope.launch { Delen.pdfs(context, listOf(acties.bestandVan(document) to document.titel)) } }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) },

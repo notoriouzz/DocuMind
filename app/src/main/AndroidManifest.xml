@@ -37,6 +37,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Delen: geeft andere apps tijdelijk leesrecht op een gedeelde kopie van een PDF -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.bestanden"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/delen_paden" />
+        </provider>
+
         <!-- WorkManager-dienst voor lang werk: soort "dataSync" (documenten verwerken) -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

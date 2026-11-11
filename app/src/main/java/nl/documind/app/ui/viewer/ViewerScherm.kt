@@ -1,6 +1,7 @@
 package nl.documind.app.ui.viewer
 
 import android.graphics.Bitmap
+import nl.documind.app.ui.Delen
 import android.graphics.RectF
 import android.util.Size
 import androidx.activity.compose.BackHandler
@@ -146,6 +147,8 @@ fun ViewerScherm(
 
     var gaNaarOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
 
     // Zoeken binnen het document
     val zoekterm by viewModel.zoekterm.collectAsStateWithLifecycle()
@@ -217,6 +220,10 @@ fun ViewerScherm(
                                 onNotitie = { notitieBewerken = NotitieBewerking(huidigePagina, null, ""); menuOpen = false },
                                 onOverzicht = { overzichtOpen = true; menuOpen = false },
                                 onMarkeren = { markerenOpen = true; menuOpen = false },
+                                onDelen = {
+                                    menuOpen = false
+                                    scope.launch { viewModel.teDelen()?.let { Delen.pdfs(context, listOf(it)) } }
+                                },
                             )
                         }
                     }
@@ -306,6 +313,18 @@ fun ViewerScherm(
             onBewerk = { n -> notitieBewerken = NotitieBewerking(n.paginaNr, n.id, n.tekst) },
             onBladwijzerWeg = { pagina -> viewModel.zetBladwijzer(pagina, false) },
             onSluit = { overzichtOpen = false },
+            onDelen = {
+                val titel = (status as? ViewerStatus.Klaar)?.titel.orEmpty()
+                Delen.tekst(
+                    context,
+                    onderwerp = resources.getString(R.string.notities_van, titel),
+                    tekst = Delen.notitiesAlsTekst(
+                        resources.getString(R.string.notities_van, titel), bladwijzers, notitieLijst,
+                        pagina = { resources.getString(R.string.pagina_nummer, it + 1) },
+                        bladwijzer = resources.getString(R.string.bladwijzer),
+                    ),
+                )
+            },
         )
     }
     if (markerenOpen) {

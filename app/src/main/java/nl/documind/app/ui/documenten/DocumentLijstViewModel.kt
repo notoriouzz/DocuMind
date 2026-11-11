@@ -92,6 +92,9 @@ abstract class DocumentLijstViewModel(
         viewModelScope.launch { repository.verwijderTagVan(id, tagId) }
     }
 
+    /** Het PDF-bestand van een document (om te delen). */
+    fun bestandVan(document: DocumentEntity): java.io.File = repository.bestandVan(document)
+
     suspend fun miniatuur(document: DocumentEntity): Bitmap? =
         miniaturen.haal(document.hash, repository.bestandVan(document))
 

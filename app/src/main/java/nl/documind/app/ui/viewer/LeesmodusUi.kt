@@ -59,6 +59,7 @@ fun LeesMenu(
     onNotitie: () -> Unit,
     onOverzicht: () -> Unit,
     onMarkeren: () -> Unit,
+    onDelen: () -> Unit,
 ) {
     DropdownMenu(expanded = open, onDismissRequest = onSluit) {
         DropdownMenuItem(
@@ -80,6 +81,11 @@ fun LeesMenu(
             text = { Text(stringResource(R.string.woorden_markeren)) },
             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_markeren), null) },
             onClick = onMarkeren
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.pdf_delen)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_delen), null) },
+            onClick = onDelen
         )
         HorizontalDivider()
         Text(

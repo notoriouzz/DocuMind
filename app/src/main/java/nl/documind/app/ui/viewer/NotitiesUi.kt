@@ -83,13 +83,21 @@ fun NotitiesPaneel(
     onBewerk: (NotitieEntity) -> Unit,
     onBladwijzerWeg: (Int) -> Unit,
     onSluit: () -> Unit,
+    onDelen: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onSluit) {
-        Text(
-            stringResource(R.string.bladwijzers_en_notities),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.bladwijzers_en_notities),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f)
+            )
+            if (bladwijzers.isNotEmpty() || notities.isNotEmpty()) {
+                IconButton(onClick = onDelen) {
+                    Icon(painterResource(R.drawable.ic_delen), contentDescription = stringResource(R.string.notities_delen))
+                }
+            }
+        }
         if (bladwijzers.isEmpty() && notities.isEmpty()) {
             Text(
                 stringResource(R.string.nog_geen_notities),
