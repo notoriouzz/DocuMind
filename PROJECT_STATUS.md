@@ -6,7 +6,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - Kotlin + Jetpack Compose (Material 3), MVVM, één app-module, handmatige DI (`AppContainer`)
 - `minSdk 36`; compile/target volgens de actuele Android Studio-standaard
 - Package/applicationId: `nl.documind.app`
-- PDF: ingebouwde `PdfRenderer` (API 35+); OCR: ML Kit **gebundeld** (toestel heeft microG, geen Play-services)
+- PDF: ingebouwde `PdfRenderer` (API 35+); OCR: Tesseract4Android (besluit 11-11-2026, ML Kit afgewezen)
 - AI: LiteRT-LM + Gemma 4 E2B (model los importeren, nooit in de APK of Git)
 - Opslag: Room (+FTS), DataStore, app-privé bestanden; achtergrondtaken via WorkManager
 - Werkmap: `%USERPROFILE%\Desktop\app` · project (vanaf fase 2): `...\Desktop\app\DocuMind` · GitHub-repo `DocuMind` (privé)
@@ -70,7 +70,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - Automatisch draaien op de telefoon staat uit; mogelijk door een testcommando van Claude op 11-11-2026. Tartaruzz zet het zelf terug als het aan stond
 
 ## Fase 4 – stappen (plan in `CLAUDE.md`)
-- [ ] 4.0 Beslissingen OCR-engine + WorkManager ← **wacht op Tartaruzz**
+- [x] 4.0 Besluit Tartaruzz 11-11-2026: OCR = Tesseract4Android (geen ML Kit), WorkManager goedgekeurd, melding tijdens lang verwerken
 - [ ] 4.1 Tekst per pagina + verwerkingsstatus (migratie v1 → v2)
 - [ ] 4.2 Achtergrondverwerking (WorkManager)
 - [ ] 4.3 OCR voor gescande pagina's
@@ -82,7 +82,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-services-base/basement/tasks` en `firebase-components/encoders` mee (hulpbibliotheken; de Play-services-app is niet nodig, werkt offline). Botst met de regel "geen Play-services/Firebase" → keuze Tartaruzz. Alternatief: Tesseract4Android 4.8.0 (Apache-2.0, via JitPack) + Nederlands taalbestand in de app. WorkManager 2.12.0 (AndroidX, Apache-2.0).
 
 ## Volgende taak
-Fase 4, stap 4.0: beslissingen van Tartaruzz (OCR-engine, WorkManager), daarna 4.1.
+Fase 4, stap 4.1: tekst per pagina + verwerkingsstatus (databasemigratie v1 → v2).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

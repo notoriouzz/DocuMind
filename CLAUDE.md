@@ -16,7 +16,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Kotlin, Jetpack Compose (Material 3), MVVM, één app-module met pakketscheiding (`ui`, `navigation`, `data`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work`), handmatige DI via `AppContainer`.
 - `minSdk 36`; compile/target zoals het project aangemaakt is. Package `nl.documind.app`.
 - Room (+FTS4), DataStore, WorkManager, Navigation Compose, kotlinx.serialization.
-- PDF: ingebouwde `PdfRenderer` (API 35+). OCR: ML Kit **gebundelde** variant.
+- PDF: ingebouwde `PdfRenderer` (API 35+). OCR: **Tesseract4Android** (Apache-2.0, via JitPack) met Nederlands taalbestand in de app (besluit Tartaruzz 11-11-2026; ML Kit afgewezen vanwege Play-services/Firebase-hulpbibliotheken).
 - AI: LiteRT-LM + Gemma 4 E2B; model wordt door de gebruiker geïmporteerd, nooit in de APK of Git.
 - **Verboden:** Google Play-services, Firebase, betaalde API's, verplichte accounts of cloud. Elke nieuwe bibliotheek eerst voorleggen (licentie, onderhoud, geschikt voor Android 16).
 
@@ -24,6 +24,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Kleine stappen. Per stap: doel in 1–2 zinnen → wijzigingen → bouwen → testen op de telefoon → korte status.
 - **Vanaf fase 3 (besluit Tartaruzz 11-11-2026): zelfstandig doorwerken.** Alleen stoppen en vragen bij: nieuwe bibliotheek buiten de goedgekeurde lijst, downloads, verwijderen, ontwerp-/productkeuzes, problemen die een beslissing vragen, of iets dat Tartaruzz zelf op de telefoon moet doen.
 - Goedgekeurde bibliotheken fase 3: Room 2.8.x + KSP, DataStore Preferences, Lifecycle ViewModel/Runtime Compose (+ bijwerken van bestaande versies, stap 3.0).
+- Goedgekeurde bibliotheken fase 4 (11-11-2026): WorkManager 2.12.x, Tesseract4Android 4.8.x (+ JitPack-repository, alleen voor deze bibliotheek) + Nederlands taalbestand (tessdata). Lange verwerking met melding (toestemming meldingen vragen).
 - Zeg nooit dat iets werkt als het niet gebouwd en getest is.
 - Modi: BUILD (standaard), DEBUG (gerichte fix, geen herhaling), REVIEW (alleen relevante bevindingen).
 - Bestaande code eerst lezen; alleen wijzigen wat nodig is. Leg nieuwe begrippen kort uit.
@@ -44,7 +45,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 
 ## Fase 4 – plan (documentverwerking)
 Fase 3 is afgerond (tag `v0.3.0`). Doel: de tekst van elk document beschikbaar en doorzoekbaar maken, als basis voor de AI in fase 5.
-1. 4.0 Beslissingen: OCR-engine (ML Kit gebundeld vs. Tesseract) en WorkManager goedkeuren.
+1. 4.0 Beslissingen (genomen 11-11-2026): OCR = Tesseract, WorkManager goedgekeurd, melding bij lang verwerken.
 2. 4.1 Tekst per pagina: `PdfRenderer.Page.getTextContents()` (API 35+) → tabel `paginas` (document, paginanummer, tekst, bron PDF/OCR). Verwerkingsstatus per document (wacht/bezig/klaar/fout + voortgang). Eerste databasemigratie v1 → v2, met test.
 3. 4.2 Achtergrondverwerking (WorkManager): start automatisch na import, hervat na afbreken (klaar-pagina's overslaan), voortgang in de documentenlijst ("Tekst lezen… 120/417"), ook voor bestaande documenten.
 4. 4.3 OCR voor pagina's zonder tekst (gescand): pagina scherp renderen → tekstherkenning (Nederlands) → opslaan met bron OCR.
