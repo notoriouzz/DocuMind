@@ -12,6 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import nl.documind.app.DocuMindApp
 import nl.documind.app.R
 import nl.documind.app.ui.spel.PrestatiesScherm
+import nl.documind.app.ui.chat.ChatLijstScherm
+import nl.documind.app.ui.chat.ChatScherm
 import nl.documind.app.ui.bibliotheek.BibliotheekScherm
 import nl.documind.app.ui.documenten.DocumentenScherm
 import nl.documind.app.ui.instellingen.InstellingenScherm
@@ -52,9 +54,13 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             ZoekScherm(onTerug = terug, onOpen = { id, pagina, term -> navController.navigate(Viewer(id, pagina, term)) })
         }
         composable<Instellingen> { InstellingenScherm(onTerug = terug) }
+        val naarInstellingen: () -> Unit = { navController.navigate(Instellingen) { launchSingleTop = true } }
+        composable<AiChat> {
+            ChatLijstScherm(onTerug = terug, onOpen = { id -> navController.navigate(Chat(id)) }, onInstellingen = naarInstellingen)
+        }
+        composable<Chat> { ChatScherm(onTerug = terug, onInstellingen = naarInstellingen) }
 
         // Lege schermen tot het onderdeel gebouwd wordt (getal = fase).
-        placeholder<AiChat>(R.string.ai_chat, fase = 5, terug)
         placeholder<Samenvattingen>(R.string.samenvattingen, fase = 6, terug)
         placeholder<Mindmaps>(R.string.mindmaps, fase = 6, terug)
         placeholder<Flashcards>(R.string.flashcards, fase = 6, terug)

@@ -211,3 +211,36 @@ data class XpEntity(
     val dag: Int,
     val tijd: Long,
 )
+
+/**
+ * Een AI-gesprek. [documentId] = gesprek over één document (fase 5.4); null = algemeen of over alle documenten.
+ * [metDocumenten] = antwoorden met fragmenten uit de documenten (RAG, fase 5.3).
+ */
+@Entity(
+    tableName = "gesprekken",
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.SET_NULL)],
+    indices = [Index("documentId")],
+)
+data class GesprekEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val titel: String,
+    val aangemaaktOp: Long,
+    val gewijzigdOp: Long,
+    @ColumnInfo(defaultValue = "0") val metDocumenten: Boolean = false,
+    val documentId: Long? = null,
+)
+
+/** Eén bericht in een gesprek. [bronnen] = "documentId:pagina" gescheiden door ";" (fase 5.3), leeg = geen. */
+@Entity(
+    tableName = "berichten",
+    foreignKeys = [ForeignKey(entity = GesprekEntity::class, parentColumns = ["id"], childColumns = ["gesprekId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("gesprekId")],
+)
+data class BerichtEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val gesprekId: Long,
+    val vanGebruiker: Boolean,
+    val tekst: String,
+    val tijd: Long,
+    @ColumnInfo(defaultValue = "") val bronnen: String = "",
+)

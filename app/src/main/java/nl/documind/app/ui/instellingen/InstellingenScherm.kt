@@ -178,6 +178,7 @@ fun InstellingenScherm(
                     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
                 }
                 Waarde(stringResource(R.string.app_name), stringResource(R.string.versie, versie))
+                Waarde(stringResource(R.string.maker), stringResource(R.string.maker_naam))
                 Text(
                     stringResource(R.string.over_uitleg),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant

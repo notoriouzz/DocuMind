@@ -86,7 +86,27 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie6Naar7MaaktChattabellen() {
+        helper.createDatabase(DB7, 6).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB7, 7, true)
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO gesprekken (id, titel, aangemaaktOp, gewijzigdOp, documentId) VALUES (1, 'Vraag', 1, 1, 1)")
+        db.execSQL("INSERT INTO berichten (gesprekId, vanGebruiker, tekst, tijd) VALUES (1, 1, 'Hallo', 1)")
+        db.execSQL("DELETE FROM documenten WHERE id = 1") // gesprek blijft, zonder document
+        db.query("SELECT documentId, metDocumenten, (SELECT bronnen FROM berichten) FROM gesprekken").use { c ->
+            c.moveToFirst(); assertEquals(true, c.isNull(0)); assertEquals(0, c.getInt(1)); assertEquals("", c.getString(2))
+        }
+        db.execSQL("DELETE FROM gesprekken") // berichten gaan mee weg
+        db.query("SELECT COUNT(*) FROM berichten").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.close()
+    }
+
     private companion object {
+        const val DB7 = "migratie-test-7.db"
         const val DB6 = "migratie-test-6.db"
         const val DB5 = "migratie-test-5.db"
         const val DB4 = "migratie-test-4.db"

@@ -103,6 +103,8 @@
     <string name="ai_model">AI-model</string>
     <string name="over">Over</string>
     <string name="versie">Versie %1$s</string>
+    <string name="maker">Gemaakt door</string>
+    <string name="maker_naam" translatable="false">Notoriouzz</string>
     <string name="over_uitleg">Werkt volledig offline. Je documenten blijven op deze telefoon.</string>
 
     <!-- PDF-viewer -->
@@ -296,4 +298,18 @@
     <string name="model_uitleg">Aanbevolen: Gemma 4 E2B (gemma-4-E2B-it.litertlm, 2,6 GB, gratis via Hugging Face). Het model draait helemaal op deze telefoon; er gaat niets naar internet.</string>
     <string name="model_verwijderen_titel">Model verwijderen?</string>
     <string name="model_verwijderen_uitleg">Het model (%1$s) wordt van de telefoon verwijderd. Je kunt het later opnieuw importeren.</string>
+    <!-- AI-chat (fase 5.2) -->
+    <string name="nieuw_gesprek">Nieuw gesprek</string>
+    <string name="nog_geen_gesprekken">Nog geen gesprekken. Begin een nieuw gesprek met de knop hieronder.</string>
+    <string name="gesprek_verwijderen">Gesprek verwijderen?</string>
+    <string name="gesprek_verwijderen_uitleg">„%1$s” en alle berichten worden verwijderd. Dit kan niet ongedaan worden.</string>
+    <string name="chat_geen_model_titel">Nog geen AI-model</string>
+    <string name="chat_geen_model_uitleg">Importeer eerst een model (bijvoorbeeld Gemma 4 E2B) via Instellingen → AI-model. Daarna werkt de AI-chat helemaal op je telefoon.</string>
+    <string name="naar_instellingen">Naar Instellingen</string>
+    <string name="chat_uitleg">Stel een vraag. De AI draait op je telefoon; er gaat niets naar internet. Antwoorden kunnen fouten bevatten: controleer belangrijke dingen.</string>
+    <string name="chat_denkt_na">Denkt na…</string>
+    <string name="chat_fout">Er ging iets mis: %1$s</string>
+    <string name="chat_typ_vraag">Typ je vraag…</string>
+    <string name="chat_versturen">Versturen</string>
+    <string name="chat_stop">Stoppen</string>
 </resources>

@@ -1,0 +1,72 @@
+package nl.documind.app.ai
+
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+
+object Gesprekregels {
+
+    /** Vaste instructie voor de AI-chat. */
+    const val SYSTEEM = "Je bent DocuMind, een behulpzame assistent op de telefoon van de gebruiker. " +
+        "Antwoord altijd in het Nederlands, duidelijk en niet langer dan nodig. Weet je iets niet zeker, zeg dat dan."
+
+    /**
+     * Het model kan maar een beperkte hoeveelheid tekst overzien (± 4096 tokens ≈ 12 000 tekens, inclusief antwoord).
+     * Daarom gaan alleen de laatste berichten mee, samen hoogstens [maxTekens]. Het gesprek begint altijd
+     * met een vraag van de gebruiker (anders raakt het model in de war).
+     */
+    fun inkorten(eerder: List<ChatBericht>, maxTekens: Int = 6000): List<ChatBericht> {
+        val uit = ArrayDeque<ChatBericht>()
+        var totaal = 0
+        for (b in eerder.asReversed()) {
+            if (totaal + b.tekst.length > maxTekens) break
+            uit.addFirst(b)
+            totaal += b.tekst.length
+        }
+        while (uit.isNotEmpty() && !uit.first().vanGebruiker) uit.removeFirst()
+        return uit.toList()
+    }
+
+    /**
+     * Eenvoudige opmaak van het antwoord (het model schrijft "markdown"):
+     * **vet**, *schuin*, opsommingen met * of - worden •, koppen (# …) worden vet. De rest blijft gewone tekst.
+     */
+    fun opmaak(tekst: String): AnnotatedString = buildAnnotatedString {
+        tekst.lines().forEachIndexed { i, ruw ->
+            if (i > 0) append('\n')
+            var regel = ruw
+            val kop = Regex("^\\s*#{1,6}\\s+").find(regel)
+            if (kop != null) {
+                pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
+                inline(regel.substring(kop.range.last + 1))
+                pop()
+                return@forEachIndexed
+            }
+            Regex("^(\\s*)[*-]\\s+").find(regel)?.let { m ->
+                append(m.groupValues[1] + "• ")
+                regel = regel.substring(m.range.last + 1)
+            }
+            inline(regel)
+        }
+    }
+
+    /** **vet** en *schuin* binnen een regel. */
+    private fun AnnotatedString.Builder.inline(regel: String) {
+        var rest = regel
+        val patroon = Regex("\\*\\*(.+?)\\*\\*|(?<![*\\w])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![*\\w])")
+        while (true) {
+            val m = patroon.find(rest) ?: break
+            append(rest.substring(0, m.range.first))
+            val vet = m.groups[1]
+            if (vet != null) {
+                pushStyle(SpanStyle(fontWeight = FontWeight.Bold)); append(vet.value); pop()
+            } else {
+                pushStyle(SpanStyle(fontStyle = FontStyle.Italic)); append(m.groupValues[2]); pop()
+            }
+            rest = rest.substring(m.range.last + 1)
+        }
+        append(rest)
+    }
+}

@@ -242,3 +242,47 @@ interface XpDao {
     @Query("SELECT soort, dag, COUNT(*) AS aantal, SUM(punten) AS punten FROM xp WHERE dag = :dag GROUP BY soort")
     suspend fun tellingenVan(dag: Int): List<XpDagTelling>
 }
+
+/** Gesprek met het laatste bericht, voor de lijst. */
+data class GesprekOverzicht(
+    val id: Long,
+    val titel: String,
+    val gewijzigdOp: Long,
+    val aantal: Int,
+    val laatste: String?,
+)
+
+@Dao
+interface ChatDao {
+    @Query(
+        "SELECT g.id, g.titel, g.gewijzigdOp, " +
+            "(SELECT COUNT(*) FROM berichten b WHERE b.gesprekId = g.id) AS aantal, " +
+            "(SELECT b.tekst FROM berichten b WHERE b.gesprekId = g.id ORDER BY b.id DESC LIMIT 1) AS laatste " +
+            "FROM gesprekken g ORDER BY g.gewijzigdOp DESC"
+    )
+    fun volgGesprekken(): Flow<List<GesprekOverzicht>>
+
+    @Query("SELECT * FROM gesprekken WHERE id = :id")
+    fun volgGesprek(id: Long): Flow<GesprekEntity?>
+
+    @Query("SELECT * FROM berichten WHERE gesprekId = :gesprekId ORDER BY id")
+    fun volgBerichten(gesprekId: Long): Flow<List<BerichtEntity>>
+
+    @Query("SELECT * FROM berichten WHERE gesprekId = :gesprekId ORDER BY id")
+    suspend fun berichten(gesprekId: Long): List<BerichtEntity>
+
+    @Insert
+    suspend fun voegGesprekToe(gesprek: GesprekEntity): Long
+
+    @Insert
+    suspend fun voegBerichtToe(bericht: BerichtEntity): Long
+
+    @Query("UPDATE gesprekken SET gewijzigdOp = :tijd WHERE id = :id")
+    suspend fun raakAan(id: Long, tijd: Long)
+
+    @Query("UPDATE gesprekken SET titel = :titel WHERE id = :id")
+    suspend fun zetTitel(id: Long, titel: String)
+
+    @Query("DELETE FROM gesprekken WHERE id = :id")
+    suspend fun verwijderGesprek(id: Long)
+}

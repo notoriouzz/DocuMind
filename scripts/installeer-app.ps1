@@ -37,8 +37,16 @@ if ($klaar.Count -eq 0) {
     }
     exit 1
 }
-if ($klaar.Count -gt 1) { Write-Fout 'Meer dan een toestel verbonden. Koppel er een los.'; exit 1 }
+if ($klaar.Count -gt 1) {
+    # Meer toestellen (bijv. telefoon + emulator): eerst ANDROID_SERIAL, anders het enige echte toestel (geen emulator)
+    $keuze = @($klaar | Where-Object { $_.Serienummer -eq $env:ANDROID_SERIAL })
+    if ($keuze.Count -eq 0) { $keuze = @($klaar | Where-Object { $_.Serienummer -notlike 'emulator-*' }) }
+    if ($keuze.Count -ne 1) { Write-Fout 'Meer dan een toestel verbonden. Koppel er een los of zet ANDROID_SERIAL.'; exit 1 }
+    $klaar = $keuze
+}
 $serie = $klaar[0].Serienummer
+# adb en de telefoontests (Gradle) gebruiken voortaan dit toestel
+$env:ANDROID_SERIAL = $serie
 $model = (& $adb -s $serie shell getprop ro.product.model 2>$null | Out-String).Trim()
 Write-Ok "Telefoon: $model ($serie)"
 

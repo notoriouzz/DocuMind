@@ -93,14 +93,14 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 
 ## Fase 5 – stappen (plan in `CLAUDE.md`)
 - [x] 5.1 Model (11-11-2026): LiteRT-LM 0.19.1 (`ai/LiteRtLmEngine.kt` achter `LlmEngine`; eerst GPU, anders CPU; `maxNumTokens` 4096; cache in `cacheDir`). `ai/ModelOpslag.kt`: import via bestandskiezer naar `no_backup/model/model.litertlm` (eerst `.deel`, controle op kop "LITERTLM", ruimtecontrole + 500 MB marge, voortgang, annuleren). Instellingen → AI-model: status, importeren/vervangen, testen met snelheidsmeting, uit geheugen halen, verwijderen (met bevestiging). Model `gemma-4-E2B-it.litertlm` (2 588 147 712 bytes, sha256 1819381…a63c) staat op de pc in `Desktop\app\modellen` en in de app op de telefoon. **Metingen S22+:** laadt op de **GPU** (Xclipse 920): 1e keer 16,1 s, daarna 4,3 s; eerste woord na 1,1–1,4 s; 7,7–9,7 woorden/s; geheugen 2,2 GB PSS met model, 0,4 GB zonder. Import via kiezer getest (2,6 GB in ± 6 s) en weigering van een niet-model. APK 45 → 71 MB. Fase 1.7 hiermee vervangen
-- [ ] 5.2 AI-chat
+- [x] 5.2 AI-chat (11-11-2026): database v7 (AutoMigration 6→7 + test) met tabellen `gesprekken` (titel, metDocumenten, documentId — klaar voor 5.3/5.4) en `berichten` (met kolom `bronnen`). `data/ChatRepository.kt`, `ai/Gesprekregels.kt` (systeeminstructie Nederlands, gesprek inkorten tot ± 6000 tekens beginnend met een vraag, eenvoudige opmaak **vet**/*schuin*/• /koppen). Schermen `ui/chat/`: lijst (hernoemen, verwijderen met bevestiging, uitleg zonder model + knop naar Instellingen) en gesprek (ballonnen, antwoord woord voor woord, "Model laden…"/"Denkt na…", stopknop, half antwoord bewaard met "(gestopt)", selecteerbare tekst). Getest op de S22+: antwoord met opmaak, vervolgvraag onthoudt het gesprek, stoppen + daarna nieuwe vraag, verwijderen. Ook: "Gemaakt door Notoriouzz" bij Over; `installeer-app.ps1` kiest bij meerdere toestellen `ANDROID_SERIAL` of het echte toestel (niet de emulator). 45 unit + 27 telefoontests
 - [ ] 5.3 Vragen over documenten (RAG)
 - [ ] 5.4 Vanuit de viewer
 - [ ] 5.5 Geheugen en snelheid
 - [ ] 5.6 Eindtest, `v0.6.0`
 
 ## Volgende taak
-Fase 5, stap 5.2: AI-chat (gesprekken in Room, antwoord woord voor woord, stoppen).
+Fase 5, stap 5.3: vragen over documenten (RAG) met bronnen "(p. 12)" en tik = viewer op die pagina.
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`
