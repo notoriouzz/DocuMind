@@ -22,7 +22,8 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 1 Ontwikkelomgeving (alleen 1.7 open, optioneel vóór fase 5)
 - [x] 2 Projectbasis (tag `v0.2.0`, 11-11-2026)
 - [x] 3 Documentbeheer (tag `v0.3.0`, 11-11-2026)
-- [ ] 4 Documentverwerking ← **volgende**
+- [x] 4 Documentverwerking (tag `v0.4.0`, 11-11-2026)
+- [ ] 4b Lezen, luisteren, delen, gamificatie ← **volgende**
 - [ ] 5 Lokale AI
 - [ ] 6 Studiefuncties
 - [ ] 7 Optimalisatie
@@ -77,7 +78,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 4.4 Zoeken: FTS4 `paginas_fts` (unicode61, zonder accenten), database v3 via handmatige migratie + rebuild; `@Upsert` i.p.v. REPLACE (index blijft kloppen bij OCR). Zoekscherm (via 🔍 in Documenten/Bibliotheek): alle woorden, begin van woord genoeg, resultaten per document met vet fragment. Viewer: opent op treffer, zoekbalk met x/y en vorige/volgende, geel markeren via `searchText`. 20 unit + 22 telefoontests. Op de S22+: "omgevingsvisie" → 47 pagina's, markering zichtbaar
 - [x] 4.5 Inhoudsopgave: `KopHerkenner` (Boek/Deel/Hoofdstuk/Titel/Afdeling/§/Artikel aan het begin van een regel; geen wijzigingsopdrachten ":" of lopende tekst ", tweede lid"), naam op volgende regel en afgebroken koppen samengevoegd, hoofdletters → gewone zinsopbouw, inhoudsopgave-pagina's overgeslagen. Tabel `koppen`, database v4 (handmatige migratie, KLAAR → STRUCTUUR). Viewer: paneel "Inhoud" (ingesprongen, huidige gemarkeerd, artikelen aan/uit, zonder koppen blokken van 50 pagina's). `StructuurBouwer.VERSIE`: betere herkenning → alles automatisch opnieuw ingedeeld. Op de S22+: Omgevingsbesluit 165 koppen + 313 artikelen, sprong naar Hoofdstuk 10 = pagina 20
 - [x] 4.6 Tabel `stukken`: ± 400 woorden (max. 550), afgebroken bij zinseinde of vóór een nieuwe kop, met pagina van–tot en kop-context ("Hoofdstuk 10 › Afdeling 10.6 › Artikel 10.22"). Omgevingsbesluit 518 stukken, Aanvullingsbesluit 2540. 27 unit + 24 telefoontests
-- [ ] 4.7 Eindtest + tag `v0.4.0`
+- [x] 4.7 Eindtest: volledige keten (import → tekst → indelen) 600 pagina's in < 1,5 s; gescande PDF via OCR; zoeken over 2500+ pagina's ("Meer dan 300 …" bij te veel treffers); inhoudsopgave; geheugen viewer + zoeken ± 370 MB PSS (fase 7); 27 unit + 24 telefoontests, geen crashes. Versie 0.4.0 (versionCode 4), tag `v0.4.0`
 
 Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-services-base/basement/tasks` en `firebase-components/encoders` mee (hulpbibliotheken; de Play-services-app is niet nodig, werkt offline). Botst met de regel "geen Play-services/Firebase" → keuze Tartaruzz. Alternatief: Tesseract4Android 4.8.0 (Apache-2.0, via JitPack) + Nederlands taalbestand in de app. WorkManager 2.12.0 (AndroidX, Apache-2.0).
 
@@ -90,7 +91,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
 
 ## Volgende taak
-Fase 4, stap 4.7: eindtest (grote documenten, gescande PDF, zoeken, geheugen) en tag `v0.4.0`.
+Fase 4b, stap 4b.1: voorlezen met de Android-voorleesfunctie (plan in `CLAUDE.md`).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

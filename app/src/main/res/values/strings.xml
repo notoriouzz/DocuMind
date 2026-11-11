@@ -161,6 +161,7 @@
         <item quantity="one">%d pagina gevonden</item>
         <item quantity="other">%d pagina\'s gevonden</item>
     </plurals>
+    <string name="meer_dan_treffers" tools:ignore="PluralsCandidate">Meer dan %1$d pagina\'s gevonden. Maak je zoekopdracht specifieker.</string>
     <string name="zoeken_in_document">Zoeken in dit document</string>
     <string name="zoeken_stoppen">Zoeken stoppen</string>
     <string name="vorige_treffer">Vorige pagina met treffer</string>

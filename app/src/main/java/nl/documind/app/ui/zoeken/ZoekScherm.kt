@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.data.ZoekRepository
 import nl.documind.app.data.db.Zoektreffer
 import nl.documind.app.ui.documenten.LegeTekst
 
@@ -87,7 +88,8 @@ fun ZoekScherm(
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     item {
                         Text(
-                            pluralStringResource(R.plurals.aantal_treffers, u.aantal, u.aantal),
+                            if (u.aantal >= ZoekRepository.MAX_TREFFERS) stringResource(R.string.meer_dan_treffers, ZoekRepository.MAX_TREFFERS)
+                            else pluralStringResource(R.plurals.aantal_treffers, u.aantal, u.aantal),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)

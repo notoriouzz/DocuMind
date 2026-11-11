@@ -31,9 +31,14 @@ object ZoekVraag {
 class ZoekRepository(db: DocuMindDatabase) {
     private val dao = db.zoekDao()
 
+    /** Hoogstens [MAX_TREFFERS] pagina's, zodat de lijst snel blijft. */
     suspend fun zoek(invoer: String): List<Zoektreffer> =
-        ZoekVraag.bouw(invoer)?.let { dao.zoek(it) } ?: emptyList()
+        ZoekVraag.bouw(invoer)?.let { dao.zoek(it, MAX_TREFFERS) } ?: emptyList()
 
     suspend fun paginasMetTreffer(documentId: Long, invoer: String): List<Int> =
         ZoekVraag.bouw(invoer)?.let { dao.paginasMetTreffer(documentId, it) } ?: emptyList()
+
+    companion object {
+        const val MAX_TREFFERS = 300
+    }
 }
