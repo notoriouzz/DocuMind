@@ -91,7 +91,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
 
 ## Volgende taak
-Fase 5 plannen (lokale AI met LiteRT-LM + Gemma 4 E2B): eerst voorleggen aan Tartaruzz — bibliotheek LiteRT-LM (licentie, onderhoud, Android 16), model importeren (bestand, grootte, geheugen 8 GB), eerste stap. Fase 1.7 (optioneel) hoort hierbij.
+Fase 5, stap 5.1: LiteRT-LM toevoegen, model laden en importeren (plan in `CLAUDE.md`).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

@@ -43,22 +43,16 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Nooit committen: `local.properties`, `*.jks`/`*.keystore`, modelbestanden (`*.litertlm`, `*.task`, `*.tflite`, `*.gguf`), APK's, persoonlijke PDF's, `backup-user-path-*.txt`.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
 
-## Fase 4 – plan (documentverwerking)
-Fase 3 is afgerond (tag `v0.3.0`). Doel: de tekst van elk document beschikbaar en doorzoekbaar maken, als basis voor de AI in fase 5.
-1. 4.0 Beslissingen (genomen 11-11-2026): OCR = Tesseract, WorkManager goedgekeurd, melding bij lang verwerken.
-2. 4.1 Tekst per pagina: `PdfRenderer.Page.getTextContents()` (API 35+) → tabel `paginas` (document, paginanummer, tekst, bron PDF/OCR). Verwerkingsstatus per document (wacht/bezig/klaar/fout + voortgang). Eerste databasemigratie v1 → v2, met test.
-3. 4.2 Achtergrondverwerking (WorkManager): start automatisch na import, hervat na afbreken (klaar-pagina's overslaan), voortgang in de documentenlijst ("Tekst lezen… 120/417"), ook voor bestaande documenten.
-4. 4.3 OCR voor pagina's zonder tekst (gescand): pagina scherp renderen → tekstherkenning (Nederlands) → opslaan met bron OCR.
-5. 4.4 Zoeken in de inhoud: FTS4-index op paginatekst; zoeken in alle documenten met resultaten "pagina X: …fragment…" → tik opent de viewer op die pagina; zoeken binnen één document in de viewer (vorige/volgende).
-6. 4.5 Structuur: koppen herkennen (Boek, Hoofdstuk, Titel, Afdeling, Paragraaf/§, Artikel) → inhoudsopgave per document; in de viewer "Inhoud" om naar een onderdeel te springen. Valt terug op paginabereiken als er niets herkend wordt.
-7. 4.6 Tekststukken voor de AI (fase 5): stukken van ± 400 woorden met paginanummer in tabel `stukken`.
-8. 4.7 Eindtest: Omgevingsbesluit (417 p.), Aanvullingsbesluit (2087 p.), zelfgemaakte gescande PDF; verwerkingstijd, geheugen, zoeken; status, tag `v0.4.0`.
+## Afgerond
+- Fase 4 (documentverwerking, `v0.4.0`) en 4b (voorlezen, leesmodus, notities, delen, gamificatie, `v0.5.0`). Details in `PROJECT_STATUS.md`.
+- Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags, XP voor quiz/flashcards/samenvattingen. Geen code van GPL-apps overnemen.
 
-## Fase 4b – plan (lezen, luisteren, delen, gamificatie; zonder AI) — afgerond, tag `v0.5.0`
-Besluit Tartaruzz 11-11-2026: opties A + C + eigen wensen. Geen code van GPL-apps overnemen (MJ PDF, piper1-gpl, SherpaTTS zijn GPL-3.0); alleen ideeën.
-1. 4b.1 Voorlezen via de officiële Android-voorleesfunctie (`TextToSpeech`), werkt met elk geïnstalleerd voorleesprogramma (Google Spraakservices, SherpaTTS, eSpeak, RHVoice). Is er geen programma (zoals nu op de S22+), dan uitleg + knoppen naar Android-instellingen/installatie. Voorlezen vanaf huidige pagina, pauze, snelheid, pagina loopt mee.
-2. 4b.2 Leesmodus: PDF-viewer met oogvriendelijke achtergrond (beige/sepia, nacht) via kleurfilter, vloeiend doorlopende pagina's; plus tekstweergave met instelbare lettergrootte.
-3. 4b.3 Bladwijzers, notities per pagina, woorden markeren (eigen woordenlijst, gekleurd over de pagina via tekstposities).
-4. 4b.4 Delen via het Android-deelmenu (FileProvider): PDF's nu, samenvattingen/notities zodra die bestaan.
-5. 4b.5 Gamificatie (aan/uit in Instellingen, standaard aan): XP per actie in Room (bijv. 1/pagina gelezen, 10 notitie, 25 flashcard, 50 samenvatting), levels met XP-balk in de kop en "Level omhoog"-melding, beloningen per level (extra kleurenpaletten/thema's, badge-plekken), dagelijkse uitdagingen uit een JSON-lijst in de app ("Lees 1/5/20 pagina's"), reset per dag, voortgangsbalk, streak-badge.
-6. Later: kruiswoordpuzzel uit belangrijke woorden (eigen generator; woorden handmatig/flashcards, in fase 5/6 ook door AI) en AI-kleurtags voor belangrijke woorden (fase 5/6), XP voor quiz/flashcards/samenvattingen (fase 6).
+## Fase 5 – plan (lokale AI) — besluiten Tartaruzz 11-11-2026
+- Bibliotheek LiteRT-LM `com.google.ai.edge.litertlm:litertlm-android` 0.19.x (Apache-2.0; deps gson, kotlin-reflect, coroutines) goedgekeurd.
+- Model Gemma 4 E2B `gemma-4-E2B-it.litertlm` (2,6 GB, Apache-2.0, niet afgeschermd). Claude downloadt het op de pc naar `Desktop\app\modellen` (buiten Git) en zet het via ADB op de telefoon; in de app ook importeren via Instellingen. Gesprekken worden lokaal bewaard (per gesprek te verwijderen).
+1. 5.1 Model: `LiteRtLmEngine` achter `LlmEngine`, model importeren (bestandskiezer → `noBackupFilesDir/model`, ruimtecontrole, voortgang), status/verwijderen in Instellingen, GPU proberen → anders CPU, snelheid meten (vervangt stap 1.7).
+2. 5.2 AI-chat: gesprekken in Room, antwoord verschijnt woord voor woord, stoppen, lange gesprekken inkorten.
+3. 5.3 Vragen over documenten (RAG): zoeken in `stukken`/FTS → beste fragmenten in de prompt → antwoord in het Nederlands met bronnen "(p. 12)", tik = viewer op die pagina; "niet gevonden in het document" als het er niet staat.
+4. 5.4 Vanuit de viewer: "Vraag over dit document"; kiezen tussen één document of alle documenten.
+5. 5.5 Geheugen en snelheid: model uitladen bij niet-gebruik, foutafhandeling (te weinig geheugen/ruimte), metingen op de S22+.
+6. 5.6 Eindtest, status, versie 0.6.0, tag `v0.6.0`.
