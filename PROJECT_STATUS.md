@@ -85,13 +85,13 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 ## Fase 4b – stappen (plan in `CLAUDE.md`; na v0.4.0)
 - [x] 4b.1 Voorlezen (`Voorlezer`, Android `TextToSpeech`, nl-NL): vanaf huidige pagina, pagina voor pagina (lege overslaan), viewer scrolt mee, pauze/hervat, snelheid 0,75–2×, balk onderin. Vooraf controle op voorleesprogramma (manifest `<queries>` TTS_SERVICE) + 5 s-vangnet; zonder programma of Nederlandse stem: uitleg + knop naar Android-instellingen. Getest op de S22+: uitleg zonder programma. **Nog door Tartaruzz: voorleesprogramma installeren (Google Spraakservices of SherpaTTS) en echt voorlezen testen**
 - [x] 4b.2 Leesmodus (menu ⋮ in de viewer, bewaard in DataStore): paginakleur Normaal/Beige/Nacht via kleurfilter op de PDF (vloeiend doorlopende pagina's), "Alleen tekst" met alinea's, koppen vet en lettergrootte 14–30. Koppen met open haakje/afbreking lopen door (ook in de inhoudsopgave; `StructuurBouwer.VERSIE` 3 → automatisch opnieuw ingedeeld). Paginateller "20 / 417". 33 unit + 24 telefoontests; op de S22+ getest
-- [ ] 4b.3 Bladwijzers, notities, woorden markeren
+- [x] 4b.3 Bladwijzers (lintje op de pagina), notities per pagina (maken/bewerken/verwijderen), overzicht met sprong naar pagina, eigen markeerwoorden in 4 kleuren (overal in het document gekleurd via searchText). Database v5 (handmatige migratie + test). 33 unit + 25 telefoontests; op de S22+ getest. Let op: testnotitie, bladwijzer en markeerwoord "omgevingsplan" staan nog in het Omgevingsbesluit (pagina 20)
 - [ ] 4b.4 Delen
 - [ ] 4b.5 Gamificatie (XP, levels, dagelijkse uitdagingen, badges; aan/uit)
 - Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
 
 ## Volgende taak
-Fase 4b, stap 4b.3: bladwijzers, notities per pagina, woorden markeren.
+Fase 4b, stap 4b.4: delen via het Android-deelmenu; daarna 4b.5 gamificatie.
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

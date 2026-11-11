@@ -10,6 +10,11 @@ import nl.documind.app.data.ZoekVraag
 import nl.documind.app.data.Instellingen
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.LeesKleur
+import nl.documind.app.data.Markeerkleur
+import nl.documind.app.data.NotitieRepository
+import nl.documind.app.data.db.MarkeerwoordEntity
+import nl.documind.app.data.db.NotitieEntity
+import kotlinx.coroutines.flow.map
 import nl.documind.app.data.db.KopEntity
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -50,6 +55,7 @@ class ViewerViewModel(
     private val zoeken: ZoekRepository,
     private val app: Application,
     private val instellingen: InstellingenRepository,
+    private val notities: NotitieRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
@@ -109,9 +115,37 @@ class ViewerViewModel(
         }
     }
 
-    /** Plekken van de zoekwoorden op pagina [index] (in PDF-punten), om geel te markeren. */
-    suspend fun markeringen(index: Int, term: String): List<RectF> =
-        lezer?.treffers(index, ZoekVraag.woorden(term)) ?: emptyList()
+    /**
+     * Markeringen op pagina [index] (in PDF-punten): zoekwoorden (geel, als [zoekAan]) en de eigen markeerwoorden
+     * (in hun eigen kleur).
+     */
+    suspend fun markeringen(index: Int, zoekAan: Boolean, term: String, eigen: List<MarkeerwoordEntity>): List<Markering> {
+        val l = lezer ?: return emptyList()
+        val zoekWoorden = if (zoekAan) ZoekVraag.woorden(term) else emptyList()
+        val alle = (zoekWoorden + eigen.map { it.woord }).distinct()
+        if (alle.isEmpty()) return emptyList()
+        val perWoord = l.treffersPerWoord(index, alle)
+        val kleurVan = eigen.associate { it.woord to it.kleur }
+        return perWoord.flatMap { (woord, vlakken) ->
+            val kleur = if (woord in zoekWoorden) Markeerkleur.GEEL.argb else kleurVan[woord] ?: Markeerkleur.GEEL.argb
+            vlakken.map { Markering(it, kleur) }
+        }
+    }
+
+    // ---------- Bladwijzers, notities, markeerwoorden ----------
+    val bladwijzers: StateFlow<Set<Int>> = notities.volgBladwijzers(documentId).map { l -> l.map { it.paginaNr }.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    val notitieLijst: StateFlow<List<NotitieEntity>> = notities.volgNotities(documentId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val markeerwoorden: StateFlow<List<MarkeerwoordEntity>> = notities.volgMarkeerwoorden(documentId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun zetBladwijzer(pagina: Int, aan: Boolean) { viewModelScope.launch { notities.zetBladwijzer(documentId, pagina, aan) } }
+    fun voegNotitieToe(pagina: Int, tekst: String) { viewModelScope.launch { notities.voegNotitieToe(documentId, pagina, tekst) } }
+    fun werkNotitieBij(id: Long, tekst: String) { viewModelScope.launch { notities.werkNotitieBij(id, tekst) } }
+    fun verwijderNotitie(id: Long) { viewModelScope.launch { notities.verwijderNotitie(id) } }
+    fun voegMarkeerwoordToe(woord: String, kleur: Markeerkleur) { viewModelScope.launch { notities.voegMarkeerwoordToe(documentId, woord, kleur) } }
+    fun verwijderMarkeerwoord(id: Long) { viewModelScope.launch { notities.verwijderMarkeerwoord(id) } }
 
     private val _status = MutableStateFlow<ViewerStatus>(ViewerStatus.Laden)
     val status: StateFlow<ViewerStatus> = _status.asStateFlow()
@@ -180,7 +214,7 @@ class ViewerViewModel(
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
                 val app = this[APPLICATION_KEY] as DocuMindApp
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository)
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository)
             }
         }
     }

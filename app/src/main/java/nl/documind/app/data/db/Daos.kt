@@ -190,3 +190,39 @@ interface TagDao {
     @Query("SELECT * FROM document_tags")
     fun volgKoppelingen(): Flow<List<DocumentTagEntity>>
 }
+
+@Dao
+interface NotitieDao {
+    // ---------- Bladwijzers ----------
+    @Query("SELECT * FROM bladwijzers WHERE documentId = :documentId ORDER BY paginaNr")
+    fun volgBladwijzers(documentId: Long): Flow<List<BladwijzerEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun voegBladwijzerToe(bladwijzer: BladwijzerEntity)
+
+    @Query("DELETE FROM bladwijzers WHERE documentId = :documentId AND paginaNr = :paginaNr")
+    suspend fun verwijderBladwijzer(documentId: Long, paginaNr: Int)
+
+    // ---------- Notities ----------
+    @Query("SELECT * FROM notities WHERE documentId = :documentId ORDER BY paginaNr, aangemaaktOp")
+    fun volgNotities(documentId: Long): Flow<List<NotitieEntity>>
+
+    @Insert
+    suspend fun voegNotitieToe(notitie: NotitieEntity): Long
+
+    @Query("UPDATE notities SET tekst = :tekst, gewijzigdOp = :tijd WHERE id = :id")
+    suspend fun werkNotitieBij(id: Long, tekst: String, tijd: Long)
+
+    @Query("DELETE FROM notities WHERE id = :id")
+    suspend fun verwijderNotitie(id: Long)
+
+    // ---------- Markeerwoorden ----------
+    @Query("SELECT * FROM markeerwoorden WHERE documentId = :documentId ORDER BY woord COLLATE NOCASE")
+    fun volgMarkeerwoorden(documentId: Long): Flow<List<MarkeerwoordEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun voegMarkeerwoordToe(woord: MarkeerwoordEntity)
+
+    @Query("DELETE FROM markeerwoorden WHERE id = :id")
+    suspend fun verwijderMarkeerwoord(id: Long)
+}

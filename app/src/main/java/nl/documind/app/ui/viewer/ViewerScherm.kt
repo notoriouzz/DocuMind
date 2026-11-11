@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ModalBottomSheet
@@ -103,6 +104,14 @@ fun ViewerScherm(
     // Leesmodus: paginakleur, tekstweergave en lettergrootte
     val lees by viewModel.leesInstellingen.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
+
+    // Bladwijzers, notities, markeerwoorden
+    val bladwijzers by viewModel.bladwijzers.collectAsStateWithLifecycle()
+    val notitieLijst by viewModel.notitieLijst.collectAsStateWithLifecycle()
+    val markeerwoorden by viewModel.markeerwoorden.collectAsStateWithLifecycle()
+    var notitieBewerken by remember { mutableStateOf<NotitieBewerking?>(null) }
+    var overzichtOpen by rememberSaveable { mutableStateOf(false) }
+    var markerenOpen by rememberSaveable { mutableStateOf(false) }
 
     // Twee lijsten (PDF-pagina's en tekst), elk met één item per pagina; "actieveLijst" is wat je nu ziet
     val pdfLijst = rememberLazyListState()
@@ -202,6 +211,11 @@ fun ViewerScherm(
                                 onTekstWeergave = { viewModel.zetTekstWeergave(it); menuOpen = false },
                                 onGrootte = viewModel::veranderTekstGrootte,
                                 onSluit = { menuOpen = false },
+                                bladwijzerAan = huidigePagina in bladwijzers,
+                                onBladwijzer = { viewModel.zetBladwijzer(huidigePagina, huidigePagina !in bladwijzers); menuOpen = false },
+                                onNotitie = { notitieBewerken = NotitieBewerking(huidigePagina, null, ""); menuOpen = false },
+                                onOverzicht = { overzichtOpen = true; menuOpen = false },
+                                onMarkeren = { markerenOpen = true; menuOpen = false },
                             )
                         }
                     }
@@ -252,9 +266,11 @@ fun ViewerScherm(
                     s.maten, pdfLijst, laad = viewModel::pagina,
                     // Markeren alleen op pagina's met een treffer
                     markeringen = { index ->
-                        if (zoekbalk && index in trefferPaginas) viewModel.markeringen(index, zoekterm) else emptyList()
+                        viewModel.markeringen(index, zoekbalk && index in trefferPaginas, zoekterm, markeerwoorden)
                     },
-                    markeerSleutel = if (zoekbalk) "$zoekterm|${trefferPaginas.size}" else "",
+                    markeerSleutel = (if (zoekbalk) "$zoekterm|${trefferPaginas.size}" else "") + "|" + markeerwoorden.joinToString { "${it.woord}:${it.kleur}" },
+                    bladwijzers = bladwijzers,
+                    notitiePaginas = notitieLijst.map { it.paginaNr }.toSet(),
                 )
             }
         } }
@@ -264,6 +280,36 @@ fun ViewerScherm(
         GeenVoorleesprogrammaDialoog(
             geenNederlands = voorlezen.stand == VoorleesStatus.Stand.GEEN_NEDERLANDS,
             onSluit = viewModel::stopVoorlezen,
+        )
+    }
+
+    notitieBewerken?.let { b ->
+        NotitieDialoog(
+            pagina = b.pagina, begin = b.tekst, bestaand = b.id != null,
+            onOpslaan = { tekst ->
+                if (b.id == null) viewModel.voegNotitieToe(b.pagina, tekst) else viewModel.werkNotitieBij(b.id, tekst)
+                notitieBewerken = null
+            },
+            onVerwijder = { b.id?.let(viewModel::verwijderNotitie); notitieBewerken = null },
+            onAnnuleer = { notitieBewerken = null },
+        )
+    }
+    if (overzichtOpen) {
+        NotitiesPaneel(
+            bladwijzers = bladwijzers,
+            notities = notitieLijst,
+            onGa = { pagina -> overzichtOpen = false; scope.launch { actieveLijst.scrollToItem(pagina) } },
+            onBewerk = { n -> notitieBewerken = NotitieBewerking(n.paginaNr, n.id, n.tekst) },
+            onBladwijzerWeg = { pagina -> viewModel.zetBladwijzer(pagina, false) },
+            onSluit = { overzichtOpen = false },
+        )
+    }
+    if (markerenOpen) {
+        MarkeerDialoog(
+            woorden = markeerwoorden,
+            onVoegToe = viewModel::voegMarkeerwoordToe,
+            onVerwijder = viewModel::verwijderMarkeerwoord,
+            onSluit = { markerenOpen = false },
         )
     }
 
@@ -303,8 +349,10 @@ private fun Paginas(
     maten: List<Size>,
     lijst: LazyListState,
     laad: suspend (Int, Int) -> Bitmap?,
-    markeringen: suspend (Int) -> List<RectF>,
+    markeringen: suspend (Int) -> List<Markering>,
     markeerSleutel: String,
+    bladwijzers: Set<Int>,
+    notitiePaginas: Set<Int>,
 ) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var verschuiving by remember { mutableStateOf(Offset.Zero) }
@@ -368,7 +416,7 @@ private fun Paginas(
                 }
         ) {
             items(maten.size, key = { it }) { index ->
-                Pagina(index, maten[index], paginaBreedtePx, laad, markeringen, markeerSleutel)
+                Pagina(index, maten[index], paginaBreedtePx, laad, markeringen, markeerSleutel, index in bladwijzers, index in notitiePaginas)
             }
         }
     }
@@ -380,15 +428,16 @@ private fun Pagina(
     maat: Size,
     breedtePx: Int,
     laad: suspend (Int, Int) -> Bitmap?,
-    markeringen: suspend (Int) -> List<RectF>,
+    markeringen: suspend (Int) -> List<Markering>,
     markeerSleutel: String,
+    bladwijzer: Boolean,
+    notitie: Boolean,
 ) {
     // Vorige afbeelding blijft staan tot de scherpere klaar is (geen wit flitsen bij zoomen)
     var bitmap by remember(index) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(index, breedtePx) { laad(index, breedtePx)?.let { bitmap = it } }
     // Gele markeringen van de zoekwoorden (in PDF-punten)
-    val vlakken by produceState(emptyList<RectF>(), index, markeerSleutel) { value = markeringen(index) }
-    val geel = Color(0x66FFD600)
+    val vlakken by produceState(emptyList<Markering>(), index, markeerSleutel) { value = markeringen(index) }
 
     val beschrijving = stringResource(R.string.pagina_nummer, index + 1)
     Box(
@@ -404,10 +453,25 @@ private fun Pagina(
         if (vlakken.isNotEmpty()) {
             Canvas(Modifier.fillMaxSize()) {
                 val schaal = size.width / maat.width
-                vlakken.forEach { r ->
-                    drawRect(geel, topLeft = Offset(r.left * schaal, r.top * schaal), size = androidx.compose.ui.geometry.Size(r.width() * schaal, r.height() * schaal))
+                vlakken.forEach { (r, kleur) ->
+                    drawRect(Color(kleur), topLeft = Offset(r.left * schaal, r.top * schaal), size = androidx.compose.ui.geometry.Size(r.width() * schaal, r.height() * schaal))
                 }
             }
+        }
+        // Lintje (bladwijzer) rechtsboven, notitie-teken linksboven
+        if (bladwijzer) {
+            Icon(
+                painterResource(R.drawable.ic_bladwijzer), contentDescription = stringResource(R.string.bladwijzer),
+                tint = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp).size(28.dp)
+            )
+        }
+        if (notitie) {
+            Icon(
+                painterResource(R.drawable.ic_notitie), contentDescription = stringResource(R.string.notitie),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.align(Alignment.TopStart).padding(8.dp).size(24.dp)
+            )
         }
     }
 }

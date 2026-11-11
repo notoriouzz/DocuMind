@@ -46,8 +46,34 @@ fun LeesMenu(
     onTekstWeergave: (Boolean) -> Unit,
     onGrootte: (Int) -> Unit,
     onSluit: () -> Unit,
+    bladwijzerAan: Boolean,
+    onBladwijzer: () -> Unit,
+    onNotitie: () -> Unit,
+    onOverzicht: () -> Unit,
+    onMarkeren: () -> Unit,
 ) {
     DropdownMenu(expanded = open, onDismissRequest = onSluit) {
+        DropdownMenuItem(
+            text = { Text(stringResource(if (bladwijzerAan) R.string.bladwijzer_weg else R.string.bladwijzer_zetten)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_bladwijzer), null) },
+            onClick = onBladwijzer
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.notitie_toevoegen)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_notitie), null) },
+            onClick = onNotitie
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.bladwijzers_en_notities)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_inhoud), null) },
+            onClick = onOverzicht
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.woorden_markeren)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_markeren), null) },
+            onClick = onMarkeren
+        )
+        HorizontalDivider()
         Text(
             stringResource(R.string.paginakleur),
             style = MaterialTheme.typography.labelLarge,

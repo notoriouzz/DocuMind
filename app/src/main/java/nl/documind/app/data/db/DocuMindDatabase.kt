@@ -18,8 +18,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     entities = [
         DocumentEntity::class, MapEntity::class, TagEntity::class, DocumentTagEntity::class,
         PaginaEntity::class, PaginaFts::class, KopEntity::class, StukEntity::class,
+        BladwijzerEntity::class, NotitieEntity::class, MarkeerwoordEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
@@ -30,6 +31,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun paginaDao(): PaginaDao
     abstract fun zoekDao(): ZoekDao
     abstract fun structuurDao(): StructuurDao
+    abstract fun notitieDao(): NotitieDao
     abstract fun mapDao(): MapDao
     abstract fun tagDao(): TagDao
 
@@ -38,7 +40,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
 
         fun maak(context: Context): DocuMindDatabase =
             Room.databaseBuilder(context, DocuMindDatabase::class.java, BESTANDSNAAM)
-                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4)
+                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5)
                 .build()
 
         /**
@@ -67,6 +69,17 @@ abstract class DocuMindDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `stukken` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `volgorde` INTEGER NOT NULL, `paginaVan` INTEGER NOT NULL, `paginaTot` INTEGER NOT NULL, `context` TEXT NOT NULL, `tekst` TEXT NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_stukken_documentId` ON `stukken` (`documentId`)")
                 db.execSQL("UPDATE `documenten` SET `verwerkStatus` = 'STRUCTUUR' WHERE `verwerkStatus` = 'KLAAR'")
+            }
+        }
+
+        /** Versie 4 → 5: bladwijzers, notities en markeerwoorden. */
+        val MIGRATIE_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `bladwijzers` (`documentId` INTEGER NOT NULL, `paginaNr` INTEGER NOT NULL, `aangemaaktOp` INTEGER NOT NULL, PRIMARY KEY(`documentId`, `paginaNr`), FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `notities` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `paginaNr` INTEGER NOT NULL, `tekst` TEXT NOT NULL, `aangemaaktOp` INTEGER NOT NULL, `gewijzigdOp` INTEGER NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_notities_documentId` ON `notities` (`documentId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `markeerwoorden` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `woord` TEXT NOT NULL, `kleur` INTEGER NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_markeerwoorden_documentId_woord` ON `markeerwoorden` (`documentId`, `woord`)")
             }
         }
     }

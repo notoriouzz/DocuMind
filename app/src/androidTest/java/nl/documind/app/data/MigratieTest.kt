@@ -54,7 +54,25 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie4Naar5MaaktNotitietabellen() {
+        helper.createDatabase(DB5, 4).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB5, 5, true, DocuMindDatabase.MIGRATIE_4_5)
+        db.execSQL("PRAGMA foreign_keys = ON") // Room doet dit in de app altijd; de ruwe testdatabase niet
+        db.execSQL("INSERT INTO notities (documentId, paginaNr, tekst, aangemaaktOp, gewijzigdOp) VALUES (1, 0, 'Belangrijk', 1, 1)")
+        db.execSQL("INSERT INTO bladwijzers (documentId, paginaNr, aangemaaktOp) VALUES (1, 0, 1)")
+        db.execSQL("DELETE FROM documenten WHERE id = 1") // notities en bladwijzers gaan mee weg
+        db.query("SELECT (SELECT COUNT(*) FROM notities) + (SELECT COUNT(*) FROM bladwijzers)").use { c ->
+            c.moveToFirst(); assertEquals(0, c.getInt(0))
+        }
+        db.close()
+    }
+
     private companion object {
+        const val DB5 = "migratie-test-5.db"
         const val DB4 = "migratie-test-4.db"
         const val DB = "migratie-test.db"
     }

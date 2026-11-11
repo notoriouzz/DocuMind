@@ -70,6 +70,19 @@ class PdfLezer private constructor(
         }
     }
 
+    /** Zoals [treffers], maar per woord apart (om elk woord een eigen kleur te kunnen geven). Opent de pagina één keer. */
+    suspend fun treffersPerWoord(index: Int, woorden: List<String>): Map<String, List<RectF>> = withContext(Dispatchers.IO) {
+        if (woorden.isEmpty()) return@withContext emptyMap()
+        slot.withLock {
+            if (gesloten) return@withLock emptyMap()
+            runCatching {
+                renderer.openPage(index).use { pagina ->
+                    woorden.associateWith { w -> pagina.searchText(w).flatMap { it.bounds } }
+                }
+            }.getOrDefault(emptyMap())
+        }
+    }
+
     /** Sluit de PDF; wacht tot een lopende tekenopdracht klaar is. */
     suspend fun sluit() = slot.withLock {
         if (!gesloten) {

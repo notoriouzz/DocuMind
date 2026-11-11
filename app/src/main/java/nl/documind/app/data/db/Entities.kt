@@ -75,6 +75,47 @@ data class KopEntity(
     val paginaNr: Int,
 )
 
+/** Bladwijzer op een pagina. */
+@Entity(
+    tableName = "bladwijzers",
+    primaryKeys = ["documentId", "paginaNr"],
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+)
+data class BladwijzerEntity(
+    val documentId: Long,
+    val paginaNr: Int,
+    val aangemaaktOp: Long,
+)
+
+/** Notitie bij een pagina. */
+@Entity(
+    tableName = "notities",
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("documentId")],
+)
+data class NotitieEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val documentId: Long,
+    val paginaNr: Int,
+    val tekst: String,
+    val aangemaaktOp: Long,
+    val gewijzigdOp: Long,
+)
+
+/** Woord dat in een document overal gekleurd wordt (eigen woordenlijst). */
+@Entity(
+    tableName = "markeerwoorden",
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["documentId", "woord"], unique = true)],
+)
+data class MarkeerwoordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val documentId: Long,
+    val woord: String,
+    /** Kleur als ARGB-getal (zie Markeerkleur). */
+    val kleur: Long,
+)
+
 /** Een stuk tekst van ± 400 woorden, voor de AI (fase 5), met de pagina's waar het staat. */
 @Entity(
     tableName = "stukken",

@@ -199,4 +199,20 @@
     <string name="alleen_tekst">Alleen tekst</string>
     <string name="lettergrootte">%1$d pt</string>
     <string name="geen_tekst_op_pagina">(Geen tekst op deze pagina)</string>
+
+    <!-- Bladwijzers, notities, markeren -->
+    <string name="bladwijzer">Bladwijzer</string>
+    <string name="bladwijzer_zetten">Bladwijzer op deze pagina</string>
+    <string name="bladwijzer_weg">Bladwijzer weghalen</string>
+    <string name="notitie">Notitie</string>
+    <string name="notitie_toevoegen">Notitie bij deze pagina</string>
+    <string name="notitie_pagina">Notitie · pagina %1$d</string>
+    <string name="notitie_hint">Schrijf je notitie…</string>
+    <string name="notitie_bewerken">Notitie bewerken</string>
+    <string name="bladwijzers_en_notities">Bladwijzers en notities</string>
+    <string name="nog_geen_notities">Nog geen bladwijzers of notities in dit document.</string>
+    <string name="woorden_markeren">Woorden markeren</string>
+    <string name="woorden_markeren_uitleg">Deze woorden krijgen overal in dit document een kleur. Hoofdletters maken niet uit.</string>
+    <string name="nieuw_woord">Nieuw woord</string>
+    <string name="toevoegen">Toevoegen</string>
 </resources>

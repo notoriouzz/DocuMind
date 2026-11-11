@@ -77,3 +77,6 @@ object Leesmodus {
         return uit
     }
 }
+
+/** Een gekleurd vlak over de pagina (in PDF-punten), bijv. een zoektreffer of eigen markeerwoord. */
+data class Markering(val vlak: android.graphics.RectF, val kleur: Long)
