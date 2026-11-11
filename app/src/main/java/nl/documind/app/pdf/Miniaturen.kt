@@ -42,6 +42,17 @@ class Miniaturen(private val cacheMap: File) {
         File(cacheMap, "$hash.png").delete()
     }
 
+    /** Ruimte die de opgeslagen miniaturen innemen, in bytes. */
+    suspend fun grootte(): Long = withContext(Dispatchers.IO) {
+        cacheMap.listFiles()?.sumOf { it.length() } ?: 0L
+    }
+
+    /** Alle miniaturen weggooien; ze worden vanzelf opnieuw gemaakt als ze nodig zijn. */
+    suspend fun wisAlles() = withContext(Dispatchers.IO) {
+        geheugen.evictAll()
+        cacheMap.listFiles()?.forEach { it.delete() }
+    }
+
     private fun teken(pdf: File): Bitmap? = runCatching {
         ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
             PdfRenderer(pfd).use { renderer ->

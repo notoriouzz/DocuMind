@@ -91,6 +91,28 @@
     <string name="tag_verwijderen_titel">Tag verwijderen?</string>
     <string name="tag_verwijderen_uitleg">De tag „#%1$s” wordt bij alle documenten weggehaald. De documenten zelf blijven bestaan.</string>
 
+    <!-- Instellingen -->
+    <string name="weergave">Weergave</string>
+    <string name="thema">Thema</string>
+    <string name="thema_systeem">Zoals het systeem</string>
+    <string name="thema_licht">Licht</string>
+    <string name="thema_donker">Donker</string>
+    <string name="dynamische_kleuren">Dynamische kleuren</string>
+    <string name="dynamische_kleuren_uitleg">Kleuren van je achtergrond gebruiken (Material You) in plaats van het DocuMind-palet.</string>
+    <string name="opslag">Opslag</string>
+    <string name="miniaturen">Miniaturen (tijdelijk)</string>
+    <string name="miniaturen_uitleg">Kleine voorbeeldplaatjes in de lijst. Wissen is veilig: ze worden opnieuw gemaakt als ze nodig zijn.</string>
+    <string name="wissen">Wissen</string>
+    <plurals name="aantal_documenten">
+        <item quantity="one">%d document</item>
+        <item quantity="other">%d documenten</item>
+    </plurals>
+    <string name="ai_model">AI-model</string>
+    <string name="ai_model_nog_niet">Nog geen model geïmporteerd. Een model importeren komt in fase 5. Alles behalve de AI-functies werkt zonder model.</string>
+    <string name="over">Over</string>
+    <string name="versie">Versie %1$s</string>
+    <string name="over_uitleg">Werkt volledig offline. Je documenten blijven op deze telefoon.</string>
+
     <!-- PDF-viewer -->
     <string name="pagina_van" tools:ignore="PluralsCandidate">Pagina %1$d van %2$d</string>
     <string name="pagina_nummer">Pagina %1$d</string>

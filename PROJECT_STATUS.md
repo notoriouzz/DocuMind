@@ -55,7 +55,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 3.4 Documentenscherm: miniatuur pagina 1 (geheugen + PNG-cache, max. 2 tegelijk tekenen), titel/pagina's/grootte/datum, sorteren (nieuwste, titel NL-alfabetisch, laatst geopend; keuze bewaard in DataStore), hernoemen (naam voorgeselecteerd, toetsenbord direct open), verwijderen met bevestiging (database + PDF + miniatuur). Getest op de S22+ + 3 sorteertests
 - [x] 3.5 PDF-viewer (`PdfLezer` met slot, LRU-cache max 96 MB, alleen zichtbare pagina's): verticaal scrollen, knijp-zoom 1–4× + schuiven, dubbeltik 2×/terug, scherper tekenen vanaf 1,5×, paginateller (pagina in het midden) met "ga naar pagina", leespositie + "laatst geopend" bewaard. Getest op de S22+: openen, scrollen, verder lezen, ga-naar 3 en 12. **Nog door Tartaruzz te testen: knijp-zoom en dubbeltik** (niet na te bootsen via adb)
 - [x] 3.6 Bibliotheek: zoeken op titel (alle woorden, zonder hoofdletter-/accentverschil), filters Alles/Favorieten/map/tag, beheren (map maken/hernoemen/verwijderen, tag verwijderen; documenten blijven), mapnamen uniek zonder hoofdletterverschil (melding in het venster). Gedeelde `DocumentKaart` (ster, ▸ map, #tags; menu: favoriet, naar map/nieuwe map, tags, hernoemen, verwijderen) op Documenten + Bibliotheek. 15 unit tests, 12 telefoontests; op de S22+ getest
-- [ ] 3.7 Instellingen
+- [x] 3.7 Instellingen (DataStore): thema systeem/licht/donker (ook statusbalk-iconen), dynamische kleuren, opslag (aantal + grootte documenten, miniatuur-cache met "Wissen"), AI-model-vak (fase 5), versie. Getest op de S22+ (licht, donker, dynamisch, wissen + opnieuw maken); teruggezet op standaard
 - [ ] 3.8 Eindtest + tag `v0.3.0`
 
 ## Bekende problemen
@@ -64,7 +64,7 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - ~~Kotlin-daemon start niet~~ en ~~10 lint-waarschuwingen~~: opgelost in stap 3.0
 
 ## Volgende taak
-Fase 3, stap 3.7: instellingen (thema systeem/licht/donker, dynamische kleuren, opslaggebruik).
+Fase 3, stap 3.8: eindtest (o.a. groot openbaar PDF van wetten.overheid.nl — download vraagt toestemming), knijp-zoom/dubbeltik door Tartaruzz, tag `v0.3.0`.
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`
