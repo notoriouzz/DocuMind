@@ -42,14 +42,13 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Nooit committen: `local.properties`, `*.jks`/`*.keystore`, modelbestanden (`*.litertlm`, `*.task`, `*.tflite`, `*.gguf`), APK's, persoonlijke PDF's, `backup-user-path-*.txt`.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
 
-## Fase 3 – plan (documentbeheer)
-Fase 2 is afgerond (tag `v0.2.0`). Tekst uitlezen, OCR en zoeken in de inhoud horen bij fase 4.
-1. 3.0 Onderhoud: Kotlin en bibliotheken bijwerken (lint-waarschuwingen), overbodig `android:label` weg, Kotlin-daemon controleren.
-2. 3.1 App-logo: adaptief pictogram (document met mindmap) + monochroom, kopie in `docs/logo.svg`.
-3. 3.2 Opslag: Room (+KSP), DataStore, lifecycle-viewmodel-compose. Database met documenten, mappen, tags (+koppeltabel); DAO's, `DocumentRepository` via `AppContainer`; tests.
-4. 3.3 PDF importeren: bestandskiezer (SAF, meerdere tegelijk), kopie in app-privé map, aantal pagina's (`PdfRenderer`), dubbele herkennen (SHA-256), vrije ruimte controleren, duidelijke fout bij beveiligde/beschadigde PDF.
-5. 3.4 Documentenscherm (ViewModel + StateFlow): lijst met miniatuur van pagina 1, titel, pagina's, datum; sorteren, hernoemen, verwijderen met bevestiging.
-6. 3.5 PDF-viewer: pagina's renderen, scrollen, zoomen, naar pagina springen, laatst gelezen pagina onthouden, beperkt geheugengebruik.
-7. 3.6 Bibliotheek: mappen, tags, favorieten, zoeken op titel, filteren.
-8. 3.7 Instellingen (DataStore): thema systeem/licht/donker, dynamische kleuren aan/uit, opslaggebruik.
-9. 3.8 Eindtest met openbare test-PDF's (wetten.overheid.nl, ook één groot document), status bijwerken, tag `v0.3.0`.
+## Fase 4 – plan (documentverwerking)
+Fase 3 is afgerond (tag `v0.3.0`). Doel: de tekst van elk document beschikbaar en doorzoekbaar maken, als basis voor de AI in fase 5.
+1. 4.0 Beslissingen: OCR-engine (ML Kit gebundeld vs. Tesseract) en WorkManager goedkeuren.
+2. 4.1 Tekst per pagina: `PdfRenderer.Page.getTextContents()` (API 35+) → tabel `paginas` (document, paginanummer, tekst, bron PDF/OCR). Verwerkingsstatus per document (wacht/bezig/klaar/fout + voortgang). Eerste databasemigratie v1 → v2, met test.
+3. 4.2 Achtergrondverwerking (WorkManager): start automatisch na import, hervat na afbreken (klaar-pagina's overslaan), voortgang in de documentenlijst ("Tekst lezen… 120/417"), ook voor bestaande documenten.
+4. 4.3 OCR voor pagina's zonder tekst (gescand): pagina scherp renderen → tekstherkenning (Nederlands) → opslaan met bron OCR.
+5. 4.4 Zoeken in de inhoud: FTS4-index op paginatekst; zoeken in alle documenten met resultaten "pagina X: …fragment…" → tik opent de viewer op die pagina; zoeken binnen één document in de viewer (vorige/volgende).
+6. 4.5 Structuur: koppen herkennen (Boek, Hoofdstuk, Titel, Afdeling, Paragraaf/§, Artikel) → inhoudsopgave per document; in de viewer "Inhoud" om naar een onderdeel te springen. Valt terug op paginabereiken als er niets herkend wordt.
+7. 4.6 Tekststukken voor de AI (fase 5): stukken van ± 400 woorden met paginanummer in tabel `stukken`.
+8. 4.7 Eindtest: Omgevingsbesluit (417 p.), Aanvullingsbesluit (2087 p.), zelfgemaakte gescande PDF; verwerkingstijd, geheugen, zoeken; status, tag `v0.4.0`.
