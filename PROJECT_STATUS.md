@@ -21,8 +21,8 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 ## Fases
 - [x] 1 Ontwikkelomgeving (alleen 1.7 open, optioneel vóór fase 5)
 - [x] 2 Projectbasis (tag `v0.2.0`, 11-11-2026)
-- [ ] 3 Documentbeheer ← **bezig**
-- [ ] 4 Documentverwerking
+- [x] 3 Documentbeheer (tag `v0.3.0`, 11-11-2026)
+- [ ] 4 Documentverwerking ← **volgende**
 - [ ] 5 Lokale AI
 - [ ] 6 Studiefuncties
 - [ ] 7 Optimalisatie
@@ -53,21 +53,23 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 3.2 Room 2.8.5 + KSP 2.3.13, DataStore 1.3.0, lifecycle-viewmodel/runtime-compose 2.11.0. Database `documind.db` v1: `documenten` (unieke SHA-256-hash, leespositie, favoriet, map), `mappen`, `tags`, `document_tags`; schema in `app/schemas/`. `DocumentRepository`, `InstellingenRepository` (thema, dynamische kleuren) in `AppContainer`. 5 databasetests op de telefoon (in-memory) OK; `test-alles.ps1` draait nu ook de telefoontests (app blijft geïnstalleerd)
 - [x] 3.3 PDF importeren: Android-bestandskiezer (alleen PDF, meerdere tegelijk) → kopie + SHA-256 → dubbele check → `PdfRenderer`-controle (beveiligd/onleesbaar) → `files/documenten/<hash>.pdf` → database. Vrije-ruimtecheck via StorageManager (50 MB reserve). Documentenscherm met importknop, voortgang, melding en eenvoudige lijst. Getest: 4 importtests op de telefoon + echte bestandskiezer (2 tegelijk, dubbele herkend, juiste eigenaar van bestanden). Test-PDF's (zelf gemaakt) in `testdata/`
 - [x] 3.4 Documentenscherm: miniatuur pagina 1 (geheugen + PNG-cache, max. 2 tegelijk tekenen), titel/pagina's/grootte/datum, sorteren (nieuwste, titel NL-alfabetisch, laatst geopend; keuze bewaard in DataStore), hernoemen (naam voorgeselecteerd, toetsenbord direct open), verwijderen met bevestiging (database + PDF + miniatuur). Getest op de S22+ + 3 sorteertests
-- [x] 3.5 PDF-viewer (`PdfLezer` met slot, LRU-cache max 96 MB, alleen zichtbare pagina's): verticaal scrollen, knijp-zoom 1–4× + schuiven, dubbeltik 2×/terug, scherper tekenen vanaf 1,5×, paginateller (pagina in het midden) met "ga naar pagina", leespositie + "laatst geopend" bewaard. Getest op de S22+: openen, scrollen, verder lezen, ga-naar 3 en 12. **Nog door Tartaruzz te testen: knijp-zoom en dubbeltik** (niet na te bootsen via adb)
+- [x] 3.5 PDF-viewer (`PdfLezer` met slot, LRU-cache max 96 MB, alleen zichtbare pagina's): verticaal scrollen, knijp-zoom 1–4× + schuiven, dubbeltik 2×/terug, scherper tekenen vanaf 1,5×, paginateller (pagina in het midden) met "ga naar pagina", leespositie + "laatst geopend" bewaard. Getest op de S22+: openen, scrollen, verder lezen, ga-naar 3 en 12; knijp-zoom en dubbeltik door Tartaruzz getest
 - [x] 3.6 Bibliotheek: zoeken op titel (alle woorden, zonder hoofdletter-/accentverschil), filters Alles/Favorieten/map/tag, beheren (map maken/hernoemen/verwijderen, tag verwijderen; documenten blijven), mapnamen uniek zonder hoofdletterverschil (melding in het venster). Gedeelde `DocumentKaart` (ster, ▸ map, #tags; menu: favoriet, naar map/nieuwe map, tags, hernoemen, verwijderen) op Documenten + Bibliotheek. 15 unit tests, 12 telefoontests; op de S22+ getest
 - [x] 3.7 Instellingen (DataStore): thema systeem/licht/donker (ook statusbalk-iconen), dynamische kleuren, opslag (aantal + grootte documenten, miniatuur-cache met "Wissen"), AI-model-vak (fase 5), versie. Getest op de S22+ (licht, donker, dynamisch, wissen + opnieuw maken); teruggezet op standaard
-- [ ] 3.8 Eindtest + tag `v0.3.0`
-  - [x] Stresstest 600 pagina's (zelf gemaakt): import 3 s, viewer open < 1 s (paginamaten nu op de achtergrond), ga-naar 500 en snel scrollen OK, geen crash. Geheugen viewer ± 330 MB PSS (native 102 MB na cache 96 → 48 MB). Verder optimaliseren in fase 7
-  - [ ] Tartaruzz: echte wettekst-PDF downloaden op de telefoon en importeren
-  - [ ] Tartaruzz: knijp-zoom en dubbeltik in de viewer
+- [x] 3.8 Eindtest, versie 0.3.0 (versionCode 3), tag `v0.3.0`
+  - [x] Stresstest 600 pagina's (zelf gemaakt): import 3 s, viewer open < 1 s (paginamaten nu op de achtergrond), ga-naar 500 en snel scrollen OK, geen crash
+  - [x] Echte wetteksten (Staatsblad; wetten.overheid.nl biedt alleen RTF): Omgevingsbesluit (417 p., 1,7 MB) en Aanvullingsbesluit (2087 p., 12,8 MB) samen geïmporteerd in < 3 s, ga-naar 250 / 1252 en scrollen OK, tekst scherp, geen crash. Bronnen in `testdata/BRONNEN.md`
+  - [x] Knijp-zoom en dubbeltik: door Tartaruzz getest, werkt
 
 ## Bekende problemen
 - `03-configureer-sdk.ps1` kon `sdkmanager --list` niet lezen (Build-Tools-versie onbekend); niet blokkerend, AGP downloadt Build-Tools zelf
 - Claude Code-sessie zag `JAVA_HOME` niet (app gestart vóór het instellen). Opgelost door het per commando mee te geven; na herstart van de Claude-app niet meer nodig
 - ~~Kotlin-daemon start niet~~ en ~~10 lint-waarschuwingen~~: opgelost in stap 3.0
+- Geheugen viewer bij grote PDF's: ± 330–460 MB (PSS), waarvan veel grafisch geheugen. Werkt, maar verbeteren in fase 7 (belangrijk naast het AI-model van ± 2,5 GB)
+- Automatisch draaien op de telefoon staat uit; mogelijk door een testcommando van Claude op 11-11-2026. Tartaruzz zet het zelf terug als het aan stond
 
 ## Volgende taak
-Fase 3, stap 3.8: eindtest (o.a. groot openbaar PDF van wetten.overheid.nl — download vraagt toestemming), knijp-zoom/dubbeltik door Tartaruzz, tag `v0.3.0`.
+Fase 4 (documentverwerking) voorbereiden: stappenplan maken en in `CLAUDE.md` zetten (tekst per pagina, OCR met gebundelde ML Kit, hoofdstukstructuur, FTS-zoeken in de inhoud, WorkManager). Nieuwe bibliotheken (ML Kit, WorkManager) eerst voorleggen.
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`
