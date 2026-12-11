@@ -160,9 +160,33 @@ fun InstellingenScherm(
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            // ---------- Gebruikte onderdelen (bronvermelding, zelfde lijst als docs/LICENTIES.md) ----------
+            Sectie(stringResource(R.string.onderdelen)) {
+                Text(
+                    stringResource(R.string.onderdelen_uitleg),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                ONDERDELEN.forEach { (naam, licentie) -> Waarde(naam, licentie) }
+            }
         }
     }
 }
+
+/** Naam en licentie; houd gelijk met docs/LICENTIES.md. */
+private val ONDERDELEN = listOf(
+    "AndroidX, Jetpack Compose, Room, WorkManager" to "Apache-2.0 · Google",
+    "Kotlin, kotlinx.serialization, coroutines" to "Apache-2.0 · JetBrains",
+    "Material-pictogrammen" to "Apache-2.0 · Google",
+    "Tesseract4Android (Tesseract, Leptonica)" to "Apache-2.0, BSD-2 · Adaptech, Tesseract-team",
+    "Tesseract Nederlands taalbestand (tessdata_fast)" to "Apache-2.0",
+    "LiteRT-LM" to "Apache-2.0 · Google AI Edge",
+    "Gemma 4 E2B, EmbeddingGemma 2 (zelf te importeren)" to "Apache-2.0 · Google",
+    "sherpa-onnx" to "Apache-2.0 · k2-fsa",
+    "ONNX Runtime" to "MIT · Microsoft",
+    "espeak-ng (uitspraak)" to "GPL-3.0 · espeak-ng-team",
+    "Piper-stem nl_NL alex" to "CC0 · Rhasspy / OHF-Voice",
+)
 
 @Composable
 private fun Sectie(titel: String, inhoud: @Composable () -> Unit) {

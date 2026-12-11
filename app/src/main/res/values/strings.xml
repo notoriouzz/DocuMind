@@ -99,8 +99,10 @@
     <string name="over">Over</string>
     <string name="versie">Versie %1$s</string>
     <string name="maker">Gemaakt door</string>
-    <string name="maker_naam" translatable="false">Notoriouzz</string>
+    <string name="maker_naam" translatable="false">Tartaruzz</string>
     <string name="over_uitleg">Werkt volledig offline. Je documenten blijven op deze telefoon.</string>
+    <string name="onderdelen">Gebruikte onderdelen en licenties</string>
+    <string name="onderdelen_uitleg">DocuMind is open source en gebouwd met deze gratis onderdelen. Dank aan alle makers.</string>
 
     <!-- PDF-viewer -->
     <string name="pagina_nummer">Pagina %1$d</string>

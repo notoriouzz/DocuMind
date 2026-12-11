@@ -18,10 +18,11 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Room (+FTS4), DataStore, WorkManager, Navigation Compose, kotlinx.serialization.
 - PDF: ingebouwde `PdfRenderer` (API 35+). OCR: **Tesseract4Android** (Apache-2.0, via JitPack) met Nederlands taalbestand in de app (besluit Tartaruzz 11-11-2026; ML Kit afgewezen vanwege Play-services/Firebase-hulpbibliotheken).
 - AI: LiteRT-LM + Gemma 4 E2B; model wordt door de gebruiker geïmporteerd, nooit in de APK of Git.
-- **Verboden:** Google Play-services, Firebase, betaalde API's, verplichte accounts of cloud. Elke nieuwe bibliotheek eerst voorleggen (licentie, onderhoud, geschikt voor Android 16).
+- **Verboden:** Google Play-services, Firebase, betaalde API's, verplichte accounts of cloud. Elke nieuwe bibliotheek eerst voorleggen (licentie, onderhoud, geschikt voor Android 17).
 
 ## Werkwijze
 - **"ga door" (besluit Tartaruzz 11-12-2026):** typt Tartaruzz alleen "ga door" (ook na `/clear` of een nieuwe sessie), dan direct verder met de eerste open taak onder "Volgende taak" in `PROJECT_STATUS.md`, zonder eerst te vragen. Wel eerst kort zeggen waarmee je verdergaat.
+- **Geen bevestiging vragen (besluit Tartaruzz 11-12-2026):** niet vragen "zal ik doorgaan?". Na elk afgerond onderwerp: documentatie bijwerken (`PROJECT_STATUS.md`, en README/CLAUDE.md waar nodig), committen, pushen. Ideeën, alternatieven of betere opties wél altijd melden.
 - Kleine stappen. Per stap: doel in 1–2 zinnen → wijzigingen → bouwen → testen op de telefoon → korte status.
 - **Vanaf fase 3 (besluit Tartaruzz 11-11-2026): zelfstandig doorwerken.** Alleen stoppen en vragen bij: nieuwe bibliotheek buiten de goedgekeurde lijst, downloads, verwijderen, ontwerp-/productkeuzes, problemen die een beslissing vragen, of iets dat Tartaruzz zelf op de telefoon moet doen.
 - Goedgekeurde bibliotheken fase 3: Room 2.8.x + KSP, DataStore Preferences, Lifecycle ViewModel/Runtime Compose (+ bijwerken van bestaande versies, stap 3.0).
@@ -37,6 +38,9 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Bouwen: `.\gradlew.bat assembleDebug`
 - Unit tests: `.\gradlew.bat testDebugUnitTest` · Lint: `.\gradlew.bat lintDebug`
 - Installeren: `adb install -r app\build\outputs\apk\debug\app-debug.apk`
+- Telefoontests: `.\gradlew.bat connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true` (zonder die vlag wist Gradle na afloop de app, inclusief modellen en documenten).
+- AI-kwaliteitstest (± 2 min per variant, uitslag in Logcat-tag `DocuMindKwaliteit`): `.\gradlew.bat connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.ai=1 -Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest`
+- Voorleesstem vóór de eerste bouw ophalen: `.\scripts\haal-stem.ps1` (staat niet in Git).
 - Scripts komen in `scripts\` (PowerShell, idempotent, met J/N-bevestiging bij wijzigingen, compatibel met 5.1, opgeslagen als UTF-8 met BOM).
 
 ## Git en GitHub
@@ -52,12 +56,8 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - **Gamificatie (XP, levels, badges, paletten) is verwijderd** (besluit Tartaruzz 11-12-2026: geen toegevoegde waarde). Niet opnieuw voorstellen; code staat nog in tag `v0.5.0`.
 - Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags. Geen code van GPL-apps overnemen. Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
 
-## Fase 5 – plan (lokale AI) — besluiten Tartaruzz 11-11-2026
-- Bibliotheek LiteRT-LM `com.google.ai.edge.litertlm:litertlm-android` 0.19.x (Apache-2.0; deps gson, kotlin-reflect, coroutines) goedgekeurd.
-- Model Gemma 4 E2B `gemma-4-E2B-it.litertlm` (2,6 GB, Apache-2.0, niet afgeschermd). Claude downloadt het op de pc naar `Desktop\app\modellen` (buiten Git) en zet het via ADB op de telefoon; in de app ook importeren via Instellingen. Gesprekken worden lokaal bewaard (per gesprek te verwijderen).
-1. 5.1 Model: `LiteRtLmEngine` achter `LlmEngine`, model importeren (bestandskiezer → `noBackupFilesDir/model`, ruimtecontrole, voortgang), status/verwijderen in Instellingen, GPU proberen → anders CPU, snelheid meten (vervangt stap 1.7).
-2. 5.2 AI-chat: gesprekken in Room, antwoord verschijnt woord voor woord, stoppen, lange gesprekken inkorten.
-3. 5.3 Vragen over documenten (RAG): zoeken in `stukken`/FTS → beste fragmenten in de prompt → antwoord in het Nederlands met bronnen "(p. 12)", tik = viewer op die pagina; "niet gevonden in het document" als het er niet staat.
-4. 5.4 Vanuit de viewer: "Vraag over dit document"; kiezen tussen één document of alle documenten.
-5. 5.5 Geheugen en snelheid: model uitladen bij niet-gebruik, foutafhandeling (te weinig geheugen/ruimte), metingen op de S22+.
-6. 5.6 Eindtest, status, versie 0.6.0, tag `v0.6.0`.
+## Valkuilen
+- **sherpa-onnx 2.x niet gebruiken:** daar is espeak-ng uit, Piper-stemmen geven dan stil "Failed to convert … to token IDs". Blijf op 1.13.x (AAR in `app/libs`, alleen arm64).
+- Database op de telefoon lezen: SQL naar `/data/local/tmp/k.sql` pushen, dan `adb shell "run-as nl.documind.app sh -c 'sqlite3 databases/documind.db < /data/local/tmp/k.sql'"`. In Git Bash eerst `export MSYS_NO_PATHCONV=1` en pc-paden als `C:/...` schrijven.
+- Modellen staan op de telefoon in `no_backup/model/` (`model.litertlm`, `zoekmodel.litertlm`), stem in `no_backup/stem/`; op de pc in `Desktop\app\modellen`.
+- Structuur/inhoudsopgave heeft een versienummer (`StructuurBouwer.VERSIE`): ophogen laat de app alle documenten opnieuw indelen.
