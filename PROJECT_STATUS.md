@@ -117,7 +117,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 3. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
 
 **Vóór openbaar zetten:**
-- [ ] GitHub bewaart commits van vóór het opschonen nog (gecontroleerd 12-12-2026). Opnieuw pushen haalt die niet weg. Oplossing, met toestemming van Tartaruzz: een nieuwe, lege repo maken en alleen de opgeschoonde geschiedenis pushen, of GitHub Support vragen de oude commits te wissen.
+- [x] Nieuwe, schone repo (12-12-2026): de oude repo heet nu `DocuMind-oud` (privé, reserve); `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is in de nieuwe repo te vinden. **`DocuMind-oud` nooit openbaar zetten**; verwijderen mag alleen met toestemming van Tartaruzz.
 - [ ] Persoonsgegevens opnieuw controleren: bestanden, hele geschiedenis, commitberichten, tags en PDF-metadata in `testdata/`.
 
 **Gevonden, nog op te lossen (klein):** de toelichting achter in het Omgevingsbesluit (p. ± 45–260) hangt in de stukken nog onder de laatste kop "Artikel 15.2 (citeertitel)". Een kop als "Nota van toelichting"/"TOELICHTING" zou het pad moeten afsluiten (`StructuurBouwer`). Daarna kan het zoeken stukken uit de wet en uit de toelichting beter uit elkaar houden.
