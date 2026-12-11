@@ -14,4 +14,6 @@ Niet in Git (te groot), wel gebruikt bij de eindtest van fase 3:
 |---|---|---|---|
 | `Aanvullingsbesluit_stb-2020-400.pdf` | Staatsblad 2020, 400 – https://zoek.officielebekendmakingen.nl/stb-2020-400.pdf | 2087 | 12,8 MB |
 
+Alleen lokaal, **nooit in Git** (auteursrecht; `*.epub` en `testdata/prive/` staan in `.gitignore`): `orwell-nineteen-eighty-four.epub` in de projectmap, door Tartaruzz toegevoegd voor tests met een lang Engelstalig verhaal. DocuMind leest alleen PDF; `testdata/prive/orwell-nineteen-eighty-four.pdf` is de omgezette versie (219 pagina's).
+
 Let op: wetten.overheid.nl biedt geen PDF-download (alleen o.a. RTF); het Staatsblad op officielebekendmakingen.nl wel.

@@ -17,6 +17,11 @@ object KopHerkenner {
     // Dus niet ", tweede lid", ".15," of "van deze toelichting…" (lopende tekst gaat verder met een kleine letter).
     private val NA = """(?:\.?\s+\p{Lu}.*|\.)?"""
     private val patronen: List<Pair<Int, Regex>> = listOf(
+        // Toelichting en bijlagen staan ná de artikelen: ze sluiten het laatste hoofdstuk af
+        1 to Regex("""^(?:(?:Nota|Memorie) van toelichting|(?:NOTA|MEMORIE) VAN TOELICHTING|TOELICHTING)$"""),
+        // Zonder punt in de naam: "Bijlage V Artikel 16.40 Ow" is een cel uit een omzettingstabel
+        2 to Regex("""^Bijlage\s+$NUMMER(?:[.:]?\s+\p{Lu}[^.]*|\.)?$"""),
+        2 to Regex("""^BIJLAGE\s+$NUMMER(?:\P{Ll}*)$"""), // in hoofdletters: de hele regel, anders is het een tabelcel
         1 to Regex("""^(?:Boek|BOEK)\s+$NUMMER$NA$"""),
         2 to Regex("""^(?:Deel|DEEL)\s+$NUMMER$NA$"""),
         3 to Regex("""^(?:Hoofdstuk|HOOFDSTUK)\s+$NUMMER$NA$"""),
@@ -43,13 +48,13 @@ object KopHerkenner {
     fun looptDoor(kop: String): Boolean = kop.endsWith("-") || kop.count { it == '(' } > kop.count { it == ')' }
 
     /** Alleen een label en nummer ("HOOFDSTUK 1")? Dan staat de naam meestal op de volgende regel. */
-    fun isKaal(titel: String): Boolean = titel.split(' ').size <= 2
+    fun isKaal(titel: String): Boolean = titel.split(' ').size <= 2 && titel != "Toelichting"
 
     /** Alles in hoofdletters (en er zijn letters)? */
     fun alleenHoofdletters(tekst: String): Boolean =
         tekst.filter { it.isLetter() }.let { it.isNotEmpty() && it.none { c -> c.isLowerCase() } }
 
-    private val LABELS = setOf("boek", "deel", "hoofdstuk", "titel", "afdeling", "paragraaf", "artikel")
+    private val LABELS = setOf("boek", "deel", "bijlage", "hoofdstuk", "titel", "afdeling", "paragraaf", "artikel")
 
     /**
      * Alleen bij tekst in hoofdletters: gewone zinsopbouw.
@@ -67,7 +72,7 @@ object KopHerkenner {
         }
         w[0] = w[0].replaceFirstChar { it.uppercase() }
         // Na "Afdeling 3.1" begint de naam ook met een hoofdletter
-        if (w[0].lowercase() in LABELS && w.size > 2) w[2] = w[2].replaceFirstChar { it.uppercase() }
+        if (w[0].lowercase() in LABELS && w.size > 2 && w[2] != "bij") w[2] = w[2].replaceFirstChar { it.uppercase() }
         return w.joinToString(" ")
     }
 }
@@ -184,7 +189,7 @@ class StructuurBouwer {
 
     companion object {
         /** Ophogen als de herkenning verbetert: dan deelt de app alle documenten opnieuw in. */
-        const val VERSIE = 4
+        const val VERSIE = 6
 
         const val DOEL_WOORDEN = 400
         const val MAX_WOORDEN = 550

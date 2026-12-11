@@ -16,6 +16,7 @@ private val HANDLEIDING = listOf(
     R.string.hulp_zoeken to R.string.hulp_zoeken_tekst,
     R.string.hulp_model to R.string.hulp_model_tekst,
     R.string.hulp_vragen to R.string.hulp_vragen_tekst,
+    R.string.hulp_samenvatten to R.string.hulp_samenvatten_tekst,
     R.string.hulp_privacy to R.string.hulp_privacy_tekst,
 )
 

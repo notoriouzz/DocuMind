@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.ServiceInfo
+import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -80,21 +81,13 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
     private fun foregroundInfo(titel: String, klaar: Int, totaal: Int): ForegroundInfo {
         val ctx = applicationContext
-        val melding: Notification = NotificationCompat.Builder(ctx, KANAAL)
-            .setSmallIcon(R.drawable.ic_onderdeel_documenten)
-            .setContentTitle(ctx.getString(R.string.melding_titel))
-            .setContentText(if (totaal > 0) ctx.getString(R.string.melding_voortgang, titel, klaar, totaal) else titel)
-            .setProgress(totaal, klaar, totaal == 0)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setSilent(true)
-            .build()
-        return ForegroundInfo(MELDING_ID, melding, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        val tekst = if (totaal > 0) ctx.getString(R.string.melding_voortgang, titel, klaar, totaal) else titel
+        return werkMelding(ctx, MELDING_ID, R.drawable.ic_onderdeel_documenten, ctx.getString(R.string.melding_titel), tekst, klaar, totaal)
     }
 
     companion object {
         private const val WERK_NAAM = "tekst-lezen"
-        private const val KANAAL = "verwerking"
+        internal const val KANAAL = "verwerking"
         private const val MELDING_ID = 1001
 
         /** Meldingskanaal aanmaken (één keer; daarna doet Android niets). */
@@ -117,4 +110,18 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
             )
         }
     }
+}
+
+/** Stille melding met voortgangsbalk voor lang werk op de achtergrond ([totaal] 0 = nog onbekend). */
+internal fun werkMelding(ctx: Context, id: Int, @DrawableRes icoon: Int, titel: String, tekst: String, klaar: Int, totaal: Int): ForegroundInfo {
+    val melding: Notification = NotificationCompat.Builder(ctx, TekstLeesWorker.KANAAL)
+        .setSmallIcon(icoon)
+        .setContentTitle(titel)
+        .setContentText(tekst)
+        .setProgress(totaal, klaar, totaal == 0)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .build()
+    return ForegroundInfo(id, melding, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
 }

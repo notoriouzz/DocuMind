@@ -173,7 +173,6 @@ class ChatViewModel(
     fun stop() {
         if (taak?.isActive != true) return
         gestopt = true
-        llm.stop()
         taak?.cancel()
     }
 

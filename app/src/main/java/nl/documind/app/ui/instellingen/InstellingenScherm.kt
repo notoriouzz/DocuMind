@@ -182,7 +182,7 @@ fun InstellingenScherm(
                     Image(painterResource(R.drawable.logo_documind), contentDescription = null, Modifier.size(40.dp))
                 }
                 HorizontalDivider()
-                Rij(stringResource(R.string.maker)) { Text(stringResource(R.string.maker_naam), style = MaterialTheme.typography.titleMedium) }
+                Rij(stringResource(R.string.maker), uitleg = null) { Text(stringResource(R.string.maker_naam), style = MaterialTheme.typography.titleMedium) }
                 HorizontalDivider()
                 TikRij(stringResource(R.string.broncode), stringResource(R.string.broncode_uitleg)) { openLink(context, BRONCODE) }
                 HorizontalDivider()
@@ -233,7 +233,7 @@ private fun TikRij(titel: String, uitleg: String, @DrawableRes icoon: Int? = nul
 }
 
 @Composable
-private fun Rij(titel: String, uitleg: String? = null, modifier: Modifier = Modifier, @DrawableRes icoon: Int? = null, rechts: @Composable () -> Unit) {
+private fun Rij(titel: String, uitleg: String?, modifier: Modifier = Modifier, @DrawableRes icoon: Int? = null, rechts: @Composable () -> Unit) {
     Row(modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icoon != null) {
             Box(

@@ -155,6 +155,27 @@ class StukVectorEntity(
 @Entity(tableName = "stukken_fts")
 data class StukFts(val context: String, val tekst: String)
 
+/**
+ * Eén stuk samenvatting (6.1). [laag] 0 = hele document, 1 = hoofdstuk, 2 = deel van een hoofdstuk.
+ * [hoofdstuk] = [volgorde] van het hoofdstuk waar een deel bij hoort (bij laag 0: 0).
+ */
+@Entity(
+    tableName = "samenvattingen",
+    primaryKeys = ["documentId", "laag", "volgorde"],
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+)
+data class SamenvattingEntity(
+    val documentId: Long,
+    val laag: Int,
+    val volgorde: Int,
+    val hoofdstuk: Int,
+    val titel: String,
+    /** 0-based. */
+    val paginaVan: Int,
+    val paginaTot: Int,
+    val tekst: String,
+)
+
 /** Waar de tekst van een pagina vandaan komt. */
 enum class TekstBron {
     /** Echte tekst uit de PDF. */

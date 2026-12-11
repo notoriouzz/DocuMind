@@ -52,11 +52,10 @@ interface LlmEngine {
      * Antwoord op [vraag], in stukjes zodra het model ze schrijft.
      * [systeem] = vaste instructie (bijv. "antwoord in het Nederlands"), [eerder] = het gesprek tot nu toe,
      * [temperatuur] = hoe vrij het model formuleert (0 = zo letterlijk/voorspelbaar mogelijk, 1 = creatief).
+     * Antwoorden gaan om de beurt: is het model nog bezig (bijv. met een samenvatting), dan wacht de vraag.
+     * Stoppen = het verzamelen van de Flow annuleren.
      */
     fun antwoord(vraag: String, systeem: String? = null, eerder: List<ChatBericht> = emptyList(), temperatuur: Double = 0.6): Flow<String>
-
-    /** Stopt een antwoord dat nog bezig is. */
-    fun stop()
 
     /** Opnieuw kijken of er een modelbestand is (na importeren of verwijderen). */
     suspend fun modelGewijzigd()

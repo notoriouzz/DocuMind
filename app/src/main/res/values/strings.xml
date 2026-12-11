@@ -133,6 +133,8 @@
     <string name="hulp_model_tekst">De AI werkt pas als je een model toevoegt. Dat hoeft maar één keer.\n\n1. Download gemma-4-E2B-it.litertlm (2,6 GB) van huggingface.co/litert-community.\n2. Ga naar Instellingen → AI-model en tik op Model importeren.\n3. Kies het bestand. Daarna mag je het uit Downloads verwijderen.\n\nWil je dat de AI ook tekst vindt met andere woorden dan jij gebruikt? Voeg dan op dezelfde manier embeddinggemma-2-text-270m.litertlm (165 MB) toe bij Zoeken op betekenis.</string>
     <string name="hulp_vragen">Vragen stellen aan de AI</string>
     <string name="hulp_vragen_tekst">Ga naar het tabblad AI en tik op +. Kies of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
+    <string name="hulp_samenvatten">Samenvatten</string>
+    <string name="hulp_samenvatten_tekst">Ga naar Studeren → Samenvattingen en kies een document, of open een document en kies ⋮ → Samenvatting.\n\nJe krijgt eerst een korte samenvatting van het hele document. Daaronder staat elk hoofdstuk; tik erop om het uit te klappen. Met de paginaknop open je de tekst zelf.\n\nEen groot document duurt lang. Het samenvatten gaat op de achtergrond door en je ziet de voortgang in een melding. Stop je tussendoor, dan gaat de app later verder waar hij was. Leg de telefoon bij een groot document aan de oplader.</string>
     <string name="hulp_privacy">Privacy</string>
     <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nStaat de back-up van Android aan, dan kan Android gegevens van apps meenemen in die back-up, ook die van DocuMind. Dat regel je in de instellingen van je telefoon.</string>
 
@@ -313,7 +315,34 @@
     <string name="weergave_kaarten">Als kaarten</string>
     <string name="weergave_lijst">Als lijst</string>
     <string name="binnenkort">Binnenkort</string>
-    <string name="studeren_uitleg">Hier komen de studiehulpen. Ze maken oefenmateriaal van je eigen documenten, helemaal op deze telefoon.</string>
+    <string name="studeren_uitleg">Oefenmateriaal van je eigen documenten, gemaakt op deze telefoon.</string>
+
+    <!-- Samenvatten (6.1) -->
+    <string name="samenvatting">Samenvatting</string>
+    <string name="samenvattingen_kies">Kies een document.</string>
+    <string name="samenvattingen_geen_documenten">Nog geen documenten. Importeer eerst een PDF met + onderin.</string>
+    <string name="samenvatting_stand_klaar">Samenvatting klaar</string>
+    <string name="samenvatting_stand_deels">Samenvatting nog niet af</string>
+    <string name="samenvatting_stand_geen">Nog geen samenvatting</string>
+    <string name="samenvatting_intro">De AI leest het hele document en maakt een korte samenvatting, met daaronder een samenvatting per hoofdstuk. Dit gebeurt op je telefoon.</string>
+    <plurals name="samenvatting_duur">
+        <item quantity="one">Duurt ongeveer %d minuut.</item>
+        <item quantity="other">Duurt ongeveer %d minuten. Het gaat op de achtergrond door; leg de telefoon liefst aan de oplader.</item>
+    </plurals>
+    <string name="samenvatting_wacht_op_tekst">De tekst van dit document wordt nog gelezen. Daarna kun je het samenvatten.</string>
+    <string name="samenvatting_maken">Samenvatten</string>
+    <string name="samenvatting_verder">Verder samenvatten</string>
+    <string name="samenvatting_bezig">Bezig met samenvatten…</string>
+    <string name="samenvatting_voortgang">Stap %1$d van %2$d</string>
+    <string name="samenvatting_mislukt">Samenvatten is gestopt: %1$s</string>
+    <string name="samenvatting_kort">In het kort</string>
+    <string name="samenvatting_per_hoofdstuk">Per hoofdstuk</string>
+    <string name="samenvatting_uitgebreid">Uitgebreider</string>
+    <string name="samenvatting_controleer">Gemaakt door AI. Controleer belangrijke dingen in de tekst zelf.</string>
+    <string name="samenvatting_wissen_titel">Samenvatting verwijderen?</string>
+    <string name="samenvatting_wissen_uitleg">Je kunt daarna een nieuwe laten maken. Het document zelf blijft staan.</string>
+    <string name="melding_samenvatten">DocuMind vat samen</string>
+    <string name="melding_samenvatten_stap">%1$s: stap %2$d van %3$d</string>
     <string name="studeren_samenvatten_uitleg">Een document samenvatten, van kort naar uitgebreid.</string>
     <string name="studeren_flashcards_uitleg">Kaartjes met vraag en antwoord, herhaald op het juiste moment.</string>
     <string name="studeren_quiz_uitleg">Meerkeuzevragen om jezelf te overhoren.</string>

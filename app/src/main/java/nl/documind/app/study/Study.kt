@@ -1,6 +1,5 @@
 /**
- * Pakket `study`: samenvattingen, mindmaps, flashcards (herhaalsysteem SM-2) en quizzen.
- *
- * Komt in fase 6. Dit bestand houdt het pakket zichtbaar in Git (Git bewaart geen lege mappen).
+ * Pakket `study`: de studiehulpen. Klaar: samenvatten in lagen ([Samenvatter]).
+ * Volgt: flashcards, quiz, mindmap en kruiswoordpuzzel (zie PROJECT_STATUS.md).
  */
 package nl.documind.app.study

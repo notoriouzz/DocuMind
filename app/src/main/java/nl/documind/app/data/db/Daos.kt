@@ -303,6 +303,28 @@ interface OphaalDao {
 
 data class DocumentTitel(val id: Long, val titel: String)
 
+/** Samenvattingen in lagen (6.1). */
+@Dao
+interface SamenvattingDao {
+    @Query("SELECT * FROM samenvattingen WHERE documentId = :documentId ORDER BY laag, volgorde")
+    fun volg(documentId: Long): Flow<List<SamenvattingEntity>>
+
+    @Query("SELECT * FROM samenvattingen WHERE documentId = :documentId")
+    suspend fun van(documentId: Long): List<SamenvattingEntity>
+
+    /** Documenten met een (deel van een) samenvatting; [SamenvattingStand.klaar] = ook het hele document is samengevat. */
+    @Query("SELECT documentId, MIN(laag) = 0 AS klaar FROM samenvattingen GROUP BY documentId")
+    fun volgStand(): Flow<List<SamenvattingStand>>
+
+    @Upsert
+    suspend fun bewaar(samenvatting: SamenvattingEntity)
+
+    @Query("DELETE FROM samenvattingen WHERE documentId = :documentId")
+    suspend fun wis(documentId: Long)
+}
+
+data class SamenvattingStand(val documentId: Long, val klaar: Boolean)
+
 /** Betekenis-vectoren van de tekststukken (5.7). */
 @Dao
 interface VectorDao {

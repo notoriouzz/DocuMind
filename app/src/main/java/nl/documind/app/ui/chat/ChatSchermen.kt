@@ -154,7 +154,7 @@ fun ChatLijstScherm(
 }
 
 @Composable
-private fun GeenModelKaart(onInstellingen: () -> Unit) {
+internal fun GeenModelKaart(onInstellingen: () -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.chat_geen_model_titel), style = MaterialTheme.typography.titleMedium)

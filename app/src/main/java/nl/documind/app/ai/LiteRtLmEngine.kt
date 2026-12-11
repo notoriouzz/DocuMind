@@ -39,8 +39,12 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
         "Er is nog geen AI-model geïmporteerd. Importeer een model via Instellingen."
 
     private val slot = Mutex()
+    /** Het model geeft één antwoord tegelijk; een volgende vraag wacht hier op zijn beurt. */
+    private val beurt = Mutex()
     private var engine: Engine? = null
     @Volatile private var lopend: Conversation? = null
+    /** Model wordt uitgeladen terwijl het nog schrijft: het halve antwoord telt dan niet als af. */
+    @Volatile private var afgebroken = false
 
     /** Haalt het model na [UITLADEN_NA_MS] zonder gebruik uit het geheugen (± 2 GB vrij voor de rest van de telefoon). */
     private val planner = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -99,14 +103,18 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
         }
     }
 
-    override suspend fun ontlaad() = slot.withLock {
-        stop()
-        engine?.let { e -> withContext(Dispatchers.Default) { runCatching { e.close() } } }
-        engine = null
-        _toestand.value = beginToestand()
+    override suspend fun ontlaad() {
+        lopend?.let { afgebroken = true; runCatching { it.cancelProcess() } }
+        beurt.withLock {
+            slot.withLock {
+                engine?.let { e -> withContext(Dispatchers.Default) { runCatching { e.close() } } }
+                engine = null
+                _toestand.value = beginToestand()
+            }
+        }
     }
 
-    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double): Flow<String> = flow {
+    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double): Flow<String> = flow { beurt.withLock {
         if (!laad()) throw IllegalStateException(_toestand.value.fout ?: redenNietBeschikbaar)
         val e = engine ?: throw IllegalStateException(redenNietBeschikbaar)
         val gesprek = e.createConversation(
@@ -118,10 +126,12 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
                 maxOutputToken = MAX_ANTWOORD,
             )
         )
+        afgebroken = false
         lopend = gesprek
         uitlaadTaak?.cancel()
         try {
             gesprek.sendMessageAsync(vraag).collect { emit(it.toString()) }
+            if (afgebroken) throw IllegalStateException("Het model is tussendoor uit het geheugen gehaald.")
         } finally {
             // Afgebroken (stopknop, scherm dicht)? Dan eerst het rekenen stoppen, daarna opruimen
             runCatching { gesprek.cancelProcess() }
@@ -129,11 +139,7 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
             runCatching { gesprek.close() }
             planUitladen()
         }
-    }.flowOn(Dispatchers.Default)
-
-    override fun stop() {
-        lopend?.let { runCatching { it.cancelProcess() } }
-    }
+    } }.flowOn(Dispatchers.Default)
 
     override suspend fun modelGewijzigd() {
         ontlaad()

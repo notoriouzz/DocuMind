@@ -31,3 +31,4 @@ app/src/main/assets/stem/
 
 # --- Persoonlijke testbestanden ---
 testdata/prive/
+*.epub

@@ -24,6 +24,33 @@ class StructuurBouwerTest {
     }
 
     @Test
+    fun herkentBijlagenEnToelichting() {
+        assertEquals(1 to "Nota van toelichting", KopHerkenner.herken("NOTA VAN TOELICHTING "))
+        assertEquals(1 to "Memorie van toelichting", KopHerkenner.herken("Memorie van toelichting"))
+        assertEquals(2 to "Bijlage I bij artikel 1.1 van dit besluit (begrippen)", KopHerkenner.herken("BIJLAGE I BIJ ARTIKEL 1.1 VAN DIT BESLUIT (BEGRIPPEN)"))
+        assertEquals(2 to "Bijlage 2 Overzicht", KopHerkenner.herken("Bijlage 2 Overzicht"))
+        assertNull(KopHerkenner.herken("BIJLAGE I Artikel 16.27 Ow, afdeling 3.4")) // tabelcel
+        assertNull(KopHerkenner.herken("Bijlage I bij het Besluit bouwwerken leefomgeving"))
+        assertNull(KopHerkenner.herken("De nota van toelichting"))
+        assertNull(KopHerkenner.herken("Bijlage V Artikel 16.40 Ow en afdeling"))
+        assertNull(KopHerkenner.herken("Bijlage II Behoeft geen omzetting Arbitrage."))
+    }
+
+    /** Omgevingsbesluit (12-2026): de toelichting hing onder "Artikel 15.2 (citeertitel)". */
+    @Test
+    fun toelichtingSluitHetLaatsteHoofdstukAf() {
+        val tekst = (1..200).joinToString(" ") { "woord$it" } + "."
+        val b = StructuurBouwer()
+        b.voegPaginaToe(0, "HOOFDSTUK 15 SLOTBEPALINGEN\nArtikel 15.2 (citeertitel)\n$tekst")
+        b.voegPaginaToe(1, "BIJLAGE I BIJ ARTIKEL 1.1 (BEGRIPPEN)\n$tekst")
+        b.voegPaginaToe(2, "NOTA VAN TOELICHTING\nInhoudsopgave\n$tekst\nHoofdstuk 1 Algemene bepalingen\n$tekst")
+        assertEquals(
+            listOf("Hoofdstuk 15 Slotbepalingen › Artikel 15.2 (citeertitel)", "Bijlage I bij artikel 1.1 (begrippen)", "Nota van toelichting", "Nota van toelichting › Hoofdstuk 1 Algemene bepalingen"),
+            b.resultaat().second.map { it.context }
+        )
+    }
+
+    @Test
     fun negeertLopendeTekstEnWijzigingsopdrachten() {
         assertNull(KopHerkenner.herken("Artikel 10.7 wordt als volgt gewijzigd:"))
         assertNull(KopHerkenner.herken("artikel 16.56, eerste lid, van de Omgevingswet, de"))
