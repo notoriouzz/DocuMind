@@ -33,12 +33,6 @@ data class Instellingen(
     val tekstWeergave: Boolean = false,
     /** Lettergrootte in de tekstweergave (sp). */
     val tekstGrootte: Int = 18,
-    /** XP, levels en uitdagingen aan (standaard aan). */
-    val gamificatie: Boolean = true,
-    /** Gekozen kleurenpalet (komt vrij per level). */
-    val palet: nl.documind.app.study.Palet = nl.documind.app.study.Palet.STANDAARD,
-    /** Hoogste level waarvoor de "Level omhoog"-melding al getoond is. */
-    val gezienLevel: Int = 1,
 )
 
 // Eén DataStore-bestand per app (instellingen.preferences_pb in de app-privé map).
@@ -59,9 +53,6 @@ class InstellingenRepository(private val context: Context) {
         val LEES_KLEUR = stringPreferencesKey("lees_kleur")
         val TEKST_WEERGAVE = booleanPreferencesKey("tekst_weergave")
         val TEKST_GROOTTE = intPreferencesKey("tekst_grootte")
-        val GAMIFICATIE = booleanPreferencesKey("gamificatie")
-        val PALET = stringPreferencesKey("palet")
-        val GEZIEN_LEVEL = intPreferencesKey("gezien_level")
     }
 
     suspend fun zetLeesKleur(kleur: LeesKleur) {
@@ -105,22 +96,7 @@ class InstellingenRepository(private val context: Context) {
             leesKleur = p[Sleutels.LEES_KLEUR]?.let { runCatching { LeesKleur.valueOf(it) }.getOrNull() } ?: LeesKleur.NORMAAL,
             tekstWeergave = p[Sleutels.TEKST_WEERGAVE] ?: false,
             tekstGrootte = p[Sleutels.TEKST_GROOTTE] ?: 18,
-            gamificatie = p[Sleutels.GAMIFICATIE] ?: true,
-            palet = p[Sleutels.PALET]?.let { runCatching { nl.documind.app.study.Palet.valueOf(it) }.getOrNull() } ?: nl.documind.app.study.Palet.STANDAARD,
-            gezienLevel = p[Sleutels.GEZIEN_LEVEL] ?: 1,
         )
-    }
-
-    suspend fun zetGamificatie(aan: Boolean) {
-        context.instellingenStore.edit { it[Sleutels.GAMIFICATIE] = aan }
-    }
-
-    suspend fun zetPalet(palet: nl.documind.app.study.Palet) {
-        context.instellingenStore.edit { it[Sleutels.PALET] = palet.name }
-    }
-
-    suspend fun zetGezienLevel(level: Int) {
-        context.instellingenStore.edit { it[Sleutels.GEZIEN_LEVEL] = level }
     }
 
     suspend fun zetLijstvorm(vorm: Lijstvorm) {

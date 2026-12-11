@@ -25,20 +25,7 @@ class InstellingenViewModel(
     private val instellingen: InstellingenRepository,
     documenten: DocumentRepository,
     private val miniaturen: Miniaturen,
-    gamificatie: nl.documind.app.study.GamificatieRepository,
 ) : ViewModel() {
-
-    /** Spelstand (voor de vrijgespeelde kleurenpaletten). */
-    val spel: StateFlow<nl.documind.app.study.Spelstand> = gamificatie.stand
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), nl.documind.app.study.Spelstand())
-
-    fun zetGamificatie(aan: Boolean) {
-        viewModelScope.launch { instellingen.zetGamificatie(aan) }
-    }
-
-    fun zetPalet(palet: nl.documind.app.study.Palet) {
-        viewModelScope.launch { instellingen.zetPalet(palet) }
-    }
 
     val huidig: StateFlow<Instellingen?> = instellingen.instellingen
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -82,7 +69,7 @@ class InstellingenViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                InstellingenViewModel(c.instellingenRepository, c.documentRepository, c.miniaturen, c.gamificatie)
+                InstellingenViewModel(c.instellingenRepository, c.documentRepository, c.miniaturen)
             }
         }
     }

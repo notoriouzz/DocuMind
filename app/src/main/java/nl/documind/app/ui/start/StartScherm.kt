@@ -44,10 +44,6 @@ import nl.documind.app.navigation.Flashcards
 import nl.documind.app.navigation.Instellingen
 import nl.documind.app.navigation.Mindmaps
 import nl.documind.app.navigation.Quiz
-import nl.documind.app.navigation.Prestaties
-import nl.documind.app.study.Spelstand
-import nl.documind.app.ui.spel.XpKop
-import androidx.compose.foundation.layout.height
 import nl.documind.app.navigation.Samenvattingen
 import nl.documind.app.ui.theme.DocuMindTheme
 
@@ -74,7 +70,7 @@ private val onderdelen = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StartScherm(onOpen: (route: Any) -> Unit, spel: Spelstand? = null) {
+fun StartScherm(onOpen: (route: Any) -> Unit) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -113,11 +109,6 @@ fun StartScherm(onOpen: (route: Any) -> Unit, spel: Spelstand? = null) {
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    // XP-balk (alleen als de gamificatie aan staat)
-                    if (spel != null) {
-                        Spacer(Modifier.height(12.dp))
-                        XpKop(spel, onClick = { onOpen(Prestaties) })
-                    }
                 }
             }
             items(onderdelen) { onderdeel ->

@@ -206,21 +206,6 @@ data class DocumentTagEntity(
 )
 
 /**
- * Eén verdiende portie XP (gamificatie). [sleutel] is uniek per actie, bijv. "pagina:3:12:20403"
- * (document 3, pagina 12, dag 20403): dezelfde pagina levert zo hoogstens één keer per dag XP op.
- * [dag] = dagnummer (LocalDate.toEpochDay) in de tijdzone van de telefoon.
- */
-@Entity(tableName = "xp", indices = [Index(value = ["sleutel"], unique = true), Index("dag")])
-data class XpEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val sleutel: String,
-    val soort: String,
-    val punten: Int,
-    val dag: Int,
-    val tijd: Long,
-)
-
-/**
  * Een AI-gesprek. [documentId] = gesprek over één document (fase 5.4); null = algemeen of over alle documenten.
  * [metDocumenten] = antwoorden met fragmenten uit de documenten (RAG, fase 5.3).
  */

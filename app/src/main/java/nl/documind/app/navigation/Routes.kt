@@ -27,9 +27,6 @@ import kotlinx.serialization.Serializable
 /** Zoeken in de tekst van alle documenten. */
 @Serializable object Zoeken
 
-/** XP, level, dagelijkse uitdagingen, badges en kleurenpaletten. */
-@Serializable object Prestaties
-
 /**
  * Eén AI-gesprek; [gesprekId] 0 = nieuw gesprek (wordt gemaakt bij de eerste vraag).
  * [documentId] ≠ 0: nieuw gesprek over dat ene document (vanuit de viewer).

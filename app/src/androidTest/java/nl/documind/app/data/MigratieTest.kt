@@ -122,7 +122,21 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie8Naar9HaaltXpTabelWegEnBehoudtDocumenten() {
+        helper.createDatabase(DB9, 8).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            execSQL("INSERT INTO xp (sleutel, soort, punten, dag, tijd) VALUES ('pagina:1:0:1', 'PAGINA_GELEZEN', 1, 1, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB9, 9, true, DocuMindDatabase.MIGRATIE_8_9)
+        db.query("SELECT COUNT(*) FROM sqlite_master WHERE name = 'xp'").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.query("SELECT COUNT(*) FROM documenten").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.close()
+    }
+
     private companion object {
+        const val DB9 = "migratie-test-9.db"
         const val DB8 = "migratie-test-8.db"
         const val DB7 = "migratie-test-7.db"
         const val DB6 = "migratie-test-6.db"

@@ -19,15 +19,16 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DocumentEntity::class, MapEntity::class, TagEntity::class, DocumentTagEntity::class,
         PaginaEntity::class, PaginaFts::class, KopEntity::class, StukEntity::class,
         BladwijzerEntity::class, NotitieEntity::class, MarkeerwoordEntity::class,
-        XpEntity::class, GesprekEntity::class, BerichtEntity::class, StukFts::class,
+        GesprekEntity::class, BerichtEntity::class, StukFts::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
     // Versie 6: tabel "xp" voor de gamificatie (alleen een nieuwe tabel: Room doet het zelf).
     // Versie 7: tabellen "gesprekken" en "berichten" voor de AI-chat (ook alleen nieuwe tabellen).
     // Versie 8: zoekindex "stukken_fts" voor de AI (handmatige migratie [MIGRATIE_7_8]).
+    // Versie 9: tabel "xp" weg (gamificatie verwijderd, besluit Tartaruzz 11-12-2026; migratie [MIGRATIE_8_9]).
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7)],
 )
 abstract class DocuMindDatabase : RoomDatabase() {
@@ -38,7 +39,6 @@ abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun notitieDao(): NotitieDao
     abstract fun mapDao(): MapDao
     abstract fun tagDao(): TagDao
-    abstract fun xpDao(): XpDao
     abstract fun chatDao(): ChatDao
     abstract fun ophaalDao(): OphaalDao
 
@@ -47,7 +47,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
 
         fun maak(context: Context): DocuMindDatabase =
             Room.databaseBuilder(context, DocuMindDatabase::class.java, BESTANDSNAAM)
-                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5, MIGRATIE_7_8)
+                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5, MIGRATIE_7_8, MIGRATIE_8_9)
                 .build()
 
         /**
@@ -91,6 +91,13 @@ abstract class DocuMindDatabase : RoomDatabase() {
                 db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_stukken_fts_AFTER_UPDATE AFTER UPDATE ON `stukken` BEGIN INSERT INTO `stukken_fts`(`docid`, `context`, `tekst`) VALUES (NEW.`rowid`, NEW.`context`, NEW.`tekst`); END")
                 db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_stukken_fts_AFTER_INSERT AFTER INSERT ON `stukken` BEGIN INSERT INTO `stukken_fts`(`docid`, `context`, `tekst`) VALUES (NEW.`rowid`, NEW.`context`, NEW.`tekst`); END")
                 db.execSQL("INSERT INTO `stukken_fts`(`stukken_fts`) VALUES('rebuild')")
+            }
+        }
+
+        /** Versie 8 → 9: de gamificatie is verwijderd; de XP-tabel gaat weg. */
+        val MIGRATIE_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `xp`")
             }
         }
 
