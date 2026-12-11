@@ -1,21 +1,33 @@
 package nl.documind.app.ui.instellingen
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.text.format.Formatter
+import android.widget.Toast
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,12 +42,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,6 +63,8 @@ import nl.documind.app.data.ThemaKeuze
 @Composable
 fun InstellingenScherm(
     onTerug: () -> Unit,
+    onHandleiding: () -> Unit,
+    onOnderdelen: () -> Unit,
     viewModel: InstellingenViewModel = viewModel(factory = InstellingenViewModel.Factory),
 ) {
     val instellingen by viewModel.huidig.collectAsStateWithLifecycle()
@@ -148,54 +167,87 @@ fun InstellingenScherm(
                 }
             }
 
-            // ---------- Over ----------
-            Sectie(stringResource(R.string.over)) {
+            // ---------- Hulp, steun, over ----------
+            Sectie(stringResource(R.string.hulp), rijen = true) {
+                TikRij(stringResource(R.string.handleiding), stringResource(R.string.handleiding_uitleg), R.drawable.ic_handleiding, onHandleiding)
+            }
+            Sectie(stringResource(R.string.steun), rijen = true) {
+                TikRij(stringResource(R.string.koffie), stringResource(R.string.koffie_uitleg), R.drawable.ic_koffie) { openLink(context, KOFI) }
+            }
+            Sectie(stringResource(R.string.over), rijen = true) {
                 val versie = remember {
                     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
                 }
-                Waarde(stringResource(R.string.app_name), stringResource(R.string.versie, versie))
-                Waarde(stringResource(R.string.maker), stringResource(R.string.maker_naam))
-                Waarde(stringResource(R.string.licentie), stringResource(R.string.licentie_waarde))
-                Text(
-                    stringResource(R.string.over_uitleg),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Rij(stringResource(R.string.app_name), stringResource(R.string.versie, versie)) {
+                    Image(painterResource(R.drawable.logo_documind), contentDescription = null, Modifier.size(40.dp))
+                }
+                HorizontalDivider()
+                Rij(stringResource(R.string.maker)) { Text(stringResource(R.string.maker_naam), style = MaterialTheme.typography.titleMedium) }
+                HorizontalDivider()
+                TikRij(stringResource(R.string.broncode), stringResource(R.string.broncode_uitleg)) { openLink(context, BRONCODE) }
+                HorizontalDivider()
+                TikRij(stringResource(R.string.onderdelen), stringResource(R.string.onderdelen_rij_uitleg), onClick = onOnderdelen)
             }
-
-            // ---------- Gebruikte onderdelen (bronvermelding, zelfde lijst als docs/LICENTIES.md) ----------
-            Sectie(stringResource(R.string.onderdelen)) {
-                Text(
-                    stringResource(R.string.onderdelen_uitleg),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                ONDERDELEN.forEach { (naam, licentie) -> Waarde(naam, licentie) }
-            }
+            Text(
+                stringResource(R.string.copyright),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
-/** Naam en licentie; houd gelijk met docs/LICENTIES.md. */
-private val ONDERDELEN = listOf(
-    "AndroidX, Jetpack Compose, Room, WorkManager" to "Apache-2.0 · Google",
-    "Kotlin, kotlinx.serialization, coroutines" to "Apache-2.0 · JetBrains",
-    "Material-pictogrammen" to "Apache-2.0 · Google",
-    "Tesseract4Android (Tesseract, Leptonica)" to "Apache-2.0, BSD-2 · Adaptech, Tesseract-team",
-    "Tesseract Nederlands taalbestand (tessdata_fast)" to "Apache-2.0",
-    "LiteRT-LM" to "Apache-2.0 · Google AI Edge",
-    "Gemma 4 E2B, EmbeddingGemma 2 (zelf te importeren)" to "Apache-2.0 · Google",
-    "sherpa-onnx" to "Apache-2.0 · k2-fsa",
-    "ONNX Runtime" to "MIT · Microsoft",
-    "espeak-ng (uitspraak)" to "GPL-3.0 · espeak-ng-team",
-    "Piper-stem nl_NL alex" to "CC0 · Rhasspy / OHF-Voice",
-)
+private const val KOFI = "https://ko-fi.com/tartaruzz"
+private const val BRONCODE = "https://github.com/notoriouzz/DocuMind"
+
+/** Opent een webpagina in de browser (de app zelf heeft geen internet nodig). */
+internal fun openLink(context: Context, url: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.geen_browser, Toast.LENGTH_LONG).show()
+    }
+}
+
+/** Kop boven een kaart. [rijen] = de inhoud bestaat uit rijen die tot de rand van de kaart lopen. */
+@Composable
+private fun Sectie(titel: String, rijen: Boolean = false, inhoud: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            titel.uppercase(), style = MaterialTheme.typography.labelLarge, letterSpacing = 1.5.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp).semantics { heading() }
+        )
+        ElevatedCard(Modifier.fillMaxWidth()) {
+            if (rijen) inhoud()
+            else Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { inhoud() }
+        }
+    }
+}
+
+/** Tikbare rij met pijltje; [icoon] is optioneel. */
+@Composable
+private fun TikRij(titel: String, uitleg: String, @DrawableRes icoon: Int? = null, onClick: () -> Unit) {
+    Rij(titel, uitleg, Modifier.clickable(role = Role.Button, onClick = onClick), icoon) {
+        Icon(painterResource(R.drawable.ic_verder), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 @Composable
-private fun Sectie(titel: String, inhoud: @Composable () -> Unit) {
-    ElevatedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(titel, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            inhoud()
+private fun Rij(titel: String, uitleg: String? = null, modifier: Modifier = Modifier, @DrawableRes icoon: Int? = null, rechts: @Composable () -> Unit) {
+    Row(modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icoon != null) {
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                contentAlignment = Alignment.Center
+            ) { Icon(painterResource(icoon), contentDescription = null, Modifier.size(22.dp)) }
+            Spacer(Modifier.width(14.dp))
         }
+        Column(Modifier.weight(1f)) {
+            Text(titel, style = MaterialTheme.typography.titleMedium)
+            if (uitleg != null) Text(uitleg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        rechts()
     }
 }
 

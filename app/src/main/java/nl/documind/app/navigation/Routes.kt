@@ -14,6 +14,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable object Instellingen
 
+/** Vanuit Instellingen: uitleg per onderdeel, en de gebruikte bibliotheken met hun licentie. */
+@Serializable object Handleiding
+@Serializable object Onderdelen
+
 /**
  * PDF-viewer voor één document.
  * @param pagina openen op deze pagina (0-based); -1 = laatst gelezen pagina.

@@ -100,11 +100,41 @@
     <string name="versie">Versie %1$s</string>
     <string name="maker">Gemaakt door</string>
     <string name="maker_naam" translatable="false">Tartaruzz</string>
-    <string name="licentie">Licentie</string>
-    <string name="licentie_waarde">Open source onder de GPL-3.0 · github.com/notoriouzz/DocuMind</string>
-    <string name="over_uitleg">Werkt volledig offline. Je documenten blijven op deze telefoon.</string>
-    <string name="onderdelen">Gebruikte onderdelen en licenties</string>
-    <string name="onderdelen_uitleg">DocuMind is open source en gebouwd met deze gratis onderdelen. Dank aan alle makers.</string>
+    <string name="broncode">Broncode</string>
+    <string name="broncode_uitleg">Open source onder de GPL-3.0 · GitHub</string>
+    <string name="copyright">© 2026 Tartaruzz · GPL-3.0</string>
+    <string name="onderdelen">Open-source onderdelen</string>
+    <string name="onderdelen_rij_uitleg">Licenties van de gebruikte bibliotheken</string>
+    <string name="onderdelen_uitleg">DocuMind gebruikt deze gratis onderdelen. Tik op een onderdeel om de volledige licentie te lezen.</string>
+    <string name="naar_website">Naar de website</string>
+    <string name="geen_browser">Geen browser gevonden om deze pagina te openen.</string>
+    <string name="uitgeklapt">Uitgeklapt</string>
+    <string name="ingeklapt">Ingeklapt</string>
+    <string name="steun">Steun</string>
+    <string name="koffie">Trakteer op een koffie</string>
+    <string name="koffie_uitleg">Via Ko-fi · opent je browser</string>
+
+    <!-- Handleiding -->
+    <string name="hulp">Hulp</string>
+    <string name="handleiding">Handleiding</string>
+    <string name="handleiding_uitleg">Korte uitleg per onderdeel</string>
+    <string name="handleiding_intro">Tik op een onderwerp om de uitleg te lezen.</string>
+    <string name="hulp_documenten">Documenten toevoegen en ordenen</string>
+    <string name="hulp_documenten_tekst">Tik onderin op + en kies één of meer PDF\'s. DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMet ⋮ bij een document kun je het hernoemen, in een map zetten, tags geven, delen of verwijderen. Houd een document lang ingedrukt om er meerdere te kiezen.</string>
+    <string name="hulp_lezen">Lezen</string>
+    <string name="hulp_lezen_tekst">Tik op een document om het te openen. Je komt terug op de pagina waar je gebleven was.\n\nKnijp met twee vingers om in te zoomen, of tik twee keer. Tik op de paginateller om naar een andere pagina te gaan. Via Inhoud spring je naar een hoofdstuk of artikel.\n\nIn het menu ⋮ kies je een paginakleur (wit, beige of nacht) of “Alleen tekst” met je eigen lettergrootte.</string>
+    <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
+    <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
+    <string name="hulp_voorlezen">Voorlezen</string>
+    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. De gesproken zin krijgt een kleur, zodat je kunt meelezen.\n\nOnderin kun je pauzeren, stoppen en de snelheid kiezen.</string>
+    <string name="hulp_zoeken">Zoeken</string>
+    <string name="hulp_zoeken_tekst">Het tabblad Zoeken zoekt in de tekst van al je documenten. Alle woorden die je typt moeten op de pagina staan; het begin van een woord is genoeg.\n\nTik op een resultaat om de pagina te openen. De treffers zijn geel. Met de pijltjes ga je naar de vorige of volgende pagina met een treffer.</string>
+    <string name="hulp_model">AI-model toevoegen</string>
+    <string name="hulp_model_tekst">De AI werkt pas als je een model toevoegt. Dat hoeft maar één keer.\n\n1. Download gemma-4-E2B-it.litertlm (2,6 GB) van huggingface.co/litert-community.\n2. Ga naar Instellingen → AI-model en tik op Model importeren.\n3. Kies het bestand. Daarna mag je het uit Downloads verwijderen.\n\nWil je dat de AI ook tekst vindt met andere woorden dan jij gebruikt? Voeg dan op dezelfde manier embeddinggemma-2-text-270m.litertlm (165 MB) toe bij Zoeken op betekenis.</string>
+    <string name="hulp_vragen">Vragen stellen aan de AI</string>
+    <string name="hulp_vragen_tekst">Ga naar het tabblad AI en tik op +. Kies of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
+    <string name="hulp_privacy">Privacy</string>
+    <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nStaat de back-up van Android aan, dan kan Android gegevens van apps meenemen in die back-up, ook die van DocuMind. Dat regel je in de instellingen van je telefoon.</string>
 
     <!-- PDF-viewer -->
     <string name="pagina_nummer">Pagina %1$d</string>

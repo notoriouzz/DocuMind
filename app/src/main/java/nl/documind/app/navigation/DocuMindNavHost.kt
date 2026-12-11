@@ -30,7 +30,9 @@ import nl.documind.app.R
 import nl.documind.app.ui.chat.ChatLijstScherm
 import nl.documind.app.ui.chat.ChatScherm
 import nl.documind.app.ui.documenten.DocumentenScherm
+import nl.documind.app.ui.instellingen.HandleidingScherm
 import nl.documind.app.ui.instellingen.InstellingenScherm
+import nl.documind.app.ui.instellingen.OnderdelenScherm
 import nl.documind.app.ui.studeren.StuderenScherm
 import nl.documind.app.ui.viewer.ViewerScherm
 import nl.documind.app.ui.zoeken.ZoekScherm
@@ -90,7 +92,15 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             composable<Studeren> { StuderenScherm(onInstellingen = naarInstellingen) }
 
             composable<Viewer> { ViewerScherm(onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) }) }
-            composable<Instellingen> { InstellingenScherm(onTerug = terug) }
+            composable<Instellingen> {
+                InstellingenScherm(
+                    onTerug = terug,
+                    onHandleiding = { navController.navigate(Handleiding) { launchSingleTop = true } },
+                    onOnderdelen = { navController.navigate(Onderdelen) { launchSingleTop = true } },
+                )
+            }
+            composable<Handleiding> { HandleidingScherm(onTerug = terug) }
+            composable<Onderdelen> { OnderdelenScherm(onTerug = terug) }
             composable<Chat> {
                 ChatScherm(onTerug = terug, onInstellingen = naarInstellingen, onBron = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
             }

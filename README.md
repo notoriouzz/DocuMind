@@ -65,4 +65,4 @@ Vind je de app fijn? Je kunt me op een koffie trakteren via [Ko-fi](https://ko-f
 
 ## Licentie
 
-© 2026 Tartaruzz. DocuMind is open source onder de [GNU General Public License v3.0](LICENSE). Je mag de app gebruiken, aanpassen en verspreiden, zolang je een versie die je verspreidt ook onder de GPL-3.0 beschikbaar maakt, met de broncode. De gebruikte onderdelen staan in [docs/LICENTIES.md](docs/LICENTIES.md) en in de app onder **Instellingen → Gebruikte onderdelen en licenties**.
+© 2026 Tartaruzz. DocuMind is open source onder de [GNU General Public License v3.0](LICENSE). Je mag de app gebruiken, aanpassen en verspreiden, zolang je een versie die je verspreidt ook onder de GPL-3.0 beschikbaar maakt, met de broncode. De gebruikte onderdelen staan in [docs/LICENTIES.md](docs/LICENTIES.md) en in de app onder **Instellingen → Open-source onderdelen**.
