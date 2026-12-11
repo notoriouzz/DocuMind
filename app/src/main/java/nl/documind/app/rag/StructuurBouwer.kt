@@ -13,9 +13,9 @@ data class Stuk(val paginaVan: Int, val paginaTot: Int, val context: String, val
 object KopHerkenner {
     // Volgorde = niveau. Koppen beginnen met een hoofdletter; lopende tekst ("artikel 5 van…") niet.
     private val NUMMER = """(?:\d+[a-z]?(?:\.\d+[a-z]?)*|[IVXLC]+)"""
-    // Na het nummer: niets, of een spatie + naam, of een punt gevolgd door spatie/einde ("Titel 1. Naam").
-    // Dus niet ", tweede lid" of ".15," (lopende tekst).
-    private val NA = """(?:\s.*|\.(?:\s.*)?)?"""
+    // Na het nummer: niets, of een naam met een hoofdletter, eventueel na een punt ("Titel 1. Naam").
+    // Dus niet ", tweede lid", ".15," of "van deze toelichting…" (lopende tekst gaat verder met een kleine letter).
+    private val NA = """(?:\.?\s+\p{Lu}.*|\.)?"""
     private val patronen: List<Pair<Int, Regex>> = listOf(
         1 to Regex("""^(?:Boek|BOEK)\s+$NUMMER$NA$"""),
         2 to Regex("""^(?:Deel|DEEL)\s+$NUMMER$NA$"""),
@@ -184,7 +184,7 @@ class StructuurBouwer {
 
     companion object {
         /** Ophogen als de herkenning verbetert: dan deelt de app alle documenten opnieuw in. */
-        const val VERSIE = 3
+        const val VERSIE = 4
 
         const val DOEL_WOORDEN = 400
         const val MAX_WOORDEN = 550

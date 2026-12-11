@@ -16,6 +16,11 @@ class StructuurBouwerTest {
         assertEquals(4 to "Titel 1. Algemene bepalingen", KopHerkenner.herken("Titel 1. Algemene bepalingen"))
         assertEquals(3 to "Hoofdstuk 2", KopHerkenner.herken("HOOFDSTUK 2"))
         assertEquals(7 to "Artikel I", KopHerkenner.herken("ARTIKEL I"))
+        assertEquals(3 to "Hoofdstuk 1 Algemene bepalingen", KopHerkenner.herken("Hoofdstuk 1 Algemene bepalingen"))
+        assertEquals(7 to "Artikel 1.1 (begripsbepalingen)", KopHerkenner.herken("Artikel 1.1 (begripsbepalingen)"))
+        assertEquals(3 to "Hoofdstuk 8 Financiële bepalingen", KopHerkenner.herken("Hoofdstuk 8 Financiële bepalingen"))
+        assertEquals(5 to "Afdeling 3.1 Aanwijzing van rijkswateren", KopHerkenner.herken("AFDELING 3.1 AANWIJZING VAN RIJKSWATEREN"))
+        assertEquals(6 to "§ 4.1.1 Algemeen", KopHerkenner.herken("§ 4.1.1 Algemeen"))
     }
 
     @Test
@@ -25,6 +30,12 @@ class StructuurBouwerTest {
         assertNull(KopHerkenner.herken("Artikel 2.15, tweede lid, Bal stond daar onbedoeld aan in de weg."))
         assertNull(KopHerkenner.herken("Afdelingen van de gemeente zijn verantwoordelijk."))
         assertNull(KopHerkenner.herken("Staatsblad 2020 400 1252"))
+        // Zinnen uit een toelichting die met "Hoofdstuk N" beginnen (Omgevingsbesluit, 12-2026)
+        assertNull(KopHerkenner.herken("Hoofdstuk 2 van deze toelichting beschrijft de belangrijkste beleidsma"))
+        assertNull(KopHerkenner.herken("Hoofdstuk 10 (afdeling 10.6) van dit besluit bevat regels over de"))
+        assertNull(KopHerkenner.herken("Hoofdstuk 7 en hoofdstuk 11 van het Besluit activiteiten leefomgeving"))
+        assertNull(KopHerkenner.herken("Hoofdstuk 19 blijft achter in de Wm (en"))
+        assertNull(KopHerkenner.herken("Afdeling 3.2 regelt de begrenzing van beperkingengebieden"))
     }
 
     @Test
