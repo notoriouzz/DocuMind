@@ -4,11 +4,41 @@
 
 Offline Android-app voor documentanalyse en studiemateriaal: PDF's importeren, doorzoeken, en met een lokaal AI-model samenvattingen, mindmaps, flashcards en quizzen maken. Alles draait op de telefoon, zonder cloud of account.
 
-## Status
-In ontwikkeling (fase 2: projectbasis). Zie `PROJECT_STATUS.md` en `docs/ANALYSE.md`.
+## Status (11-12-2026)
+In ontwikkeling, **fase 5 (lokale AI): stap 5.1–5.5 klaar, 5.6 (eindtest, versie 0.6.0) is de volgende stap**. Laatste versie-tag: `v0.5.0` (fase 4b). Getest op een Galaxy S22+ met Android 17 (LineageOS 24).
+
+| Document | Waarvoor |
+|---|---|
+| `PROJECT_STATUS.md` | Wat klaar is, metingen, volgende stap |
+| `CLAUDE.md` | Afspraken en plan per fase |
+| `docs/ANALYSE.md` | Oorspronkelijke analyse |
+| `docs/AANBEVELINGEN.md` | Onderzoek 12-2026: nuttige open-source projecten en ideeën, met licenties en voorgestelde volgorde |
+
+Wat werkt:
+- PDF's importeren, bekijken, zoeken in de tekst, inhoudsopgave, OCR voor gescande pagina's
+- Voorlezen met meelezen (gesproken zin gemarkeerd), leesmodus, bladwijzers, notities, markeerwoorden, delen
+- AI op de telefoon (Gemma 4 E2B via LiteRT-LM, op de GPU): AI-chat met bewaarde gesprekken, vragen over je documenten met paginabronnen, "Vraag de AI over dit document" vanuit de viewer
+
+- AI-antwoorden over documenten: op een vaste testlijst 6 van 6 goed, ± 13 s per vraag; het model gaat na 5 minuten zonder gebruik uit het geheugen
+
+## Waar we gebleven zijn
+- Stap 5.5 is gecommit (11-12-2026) na een volledige hertest op Android 17.
+- Volgende: stap 5.6 (eindtest fase 5, LiteRT-LM bijwerken naar 0.20.x, versie 0.6.0, tag `v0.6.0`). Daarna het voorstel uit `docs/AANBEVELINGEN.md`: eerst slimmer zoeken (op betekenis), dan fase 6 (studiefuncties).
+
+## Telefoon opnieuw inrichten (bijv. na een reset)
+1. Op de telefoon: Ontwikkelaarsopties → **USB-foutopsporing** aan, kabel erin, "Toestaan" tikken.
+2. App installeren en testen: `powershell -ExecutionPolicy Bypass -File scripts\test-alles.ps1`
+3. AI-model erop zetten: in de app via Instellingen → AI-model → Model importeren (het bestand eerst naar de telefoon kopiëren), of via USB:
+   ```powershell
+   adb push %USERPROFILE%\Desktop\app\modellen\gemma-4-E2B-it.litertlm /data/local/tmp/m.litertlm
+   adb shell "run-as nl.documind.app sh -c 'mkdir -p no_backup/model && cp /data/local/tmp/m.litertlm no_backup/model/model.litertlm'"
+   adb shell rm /data/local/tmp/m.litertlm
+   ```
+4. Voorlezen: installeer een voorleesprogramma (bijv. SherpaTTS via F-Droid, stem nl_NL "pim" of "ronnie") en kies het in Android-instellingen → Tekst-naar-spraak.
+5. Testdocumenten staan in `testdata\` (openbare wetteksten); kopieer ze naar Downloads en importeer ze in de app.
 
 ## Techniek
-Kotlin, Jetpack Compose (Material 3), Room, WorkManager, PdfRenderer, ML Kit (gebundeld), LiteRT-LM. Minimaal Android 16 (API 36).
+Kotlin, Jetpack Compose (Material 3), Room (+FTS4), DataStore, WorkManager, PdfRenderer, Tesseract4Android (OCR), LiteRT-LM (AI). Minimaal Android 16 (API 36).
 
 ## Bouwen en installeren
 Met de scripts (PowerShell 5.1 of 7):
@@ -17,7 +47,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1           # bouwen + 
 powershell -ExecutionPolicy Bypass -File scripts\installeer-app.ps1  # APK op de telefoon zetten
 powershell -ExecutionPolicy Bypass -File scripts\test-alles.ps1      # alles + starttest op de telefoon
 powershell -ExecutionPolicy Bypass -File scripts\backup.ps1          # zip naar ..\backups
+. .\scripts\ui-hulp.ps1                                               # Tik/Teksten/Foto: app bedienen via adb
 ```
+Zijn er meer toestellen verbonden (bijv. een emulator)? Zet dan eerst `$env:ANDROID_SERIAL='<serienummer>'`; `installeer-app.ps1` kiest anders zelf het echte toestel.
 Of handmatig:
 ```powershell
 .\gradlew.bat assembleDebug
@@ -25,4 +57,11 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
 ## Let op
-Het AI-model zit niet in deze repository en niet in de APK. Je importeert het zelf in de app.
+Het AI-model zit niet in deze repository en niet in de APK. Je importeert het zelf in de app (Instellingen → AI-model). Op de pc staat het in `Desktop\app\modellen\gemma-4-E2B-it.litertlm` (2,6 GB, Apache-2.0).
+
+AI-kwaliteitstest (alleen handmatig, duurt minuten; de app blijft geïnstalleerd):
+```powershell
+$env:ANDROID_SERIAL='<serienummer>'
+.\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.ai=1" "-Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest" "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"
+```
+Uitslag in Logcat onder `DocuMindKwaliteit`.

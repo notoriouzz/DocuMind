@@ -9,7 +9,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 
 ## Omgeving
 - Windows 11, PowerShell 7 (`pwsh`) en 5.1, Android Studio 2026.2.2, `JAVA_HOME` = Studio-JBR (JDK 25), `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`.
-- Testtoestel: Galaxy S22+ (SM-S906B, Exynos 2200, 8 GB), LineageOS for microG 23.2 = Android 16, via USB-ADB (`adb` staat in PATH).
+- Testtoestel: Galaxy S22+ (SM-S906B, Exynos 2200, 8 GB), sinds 12-2026 LineageOS 24.0 = Android 17 (API 37), via USB-ADB (`adb` staat in PATH). App bedienen via adb: `. .\scripts\ui-hulp.ps1`.
 - Git + `gh` ingesteld en ingelogd (account `notoriouzz`, noreply-e-mail).
 
 ## Vaste technische keuzes (niet wijzigen zonder overleg)
@@ -44,8 +44,9 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
 
 ## Afgerond
-- Fase 4 (documentverwerking, `v0.4.0`) en 4b (voorlezen, leesmodus, notities, delen, gamificatie, `v0.5.0`). Details in `PROJECT_STATUS.md`.
-- Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags, XP voor quiz/flashcards/samenvattingen. Geen code van GPL-apps overnemen.
+- Fase 4 (documentverwerking, `v0.4.0`) en 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`). Details in `PROJECT_STATUS.md`.
+- **Gamificatie (XP, levels, badges, paletten) is verwijderd** (besluit Tartaruzz 11-12-2026: geen toegevoegde waarde). Niet opnieuw voorstellen; code staat nog in tag `v0.5.0`.
+- Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags. Geen code van GPL-apps overnemen. Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
 
 ## Fase 5 – plan (lokale AI) — besluiten Tartaruzz 11-11-2026
 - Bibliotheek LiteRT-LM `com.google.ai.edge.litertlm:litertlm-android` 0.19.x (Apache-2.0; deps gson, kotlin-reflect, coroutines) goedgekeurd.

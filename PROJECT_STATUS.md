@@ -1,6 +1,6 @@
 # PROJECT_STATUS – DocuMind
 
-Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
+Laatst bijgewerkt: 11-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
 
 ## Kernbeslissingen
 - Kotlin + Jetpack Compose (Material 3), MVVM, één app-module, handmatige DI (`AppContainer`)
@@ -11,11 +11,11 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - Opslag: Room (+FTS), DataStore, app-privé bestanden; achtergrondtaken via WorkManager
 - Werkmap: `%USERPROFILE%\Desktop\app` · project (vanaf fase 2): `...\Desktop\app\DocuMind` · GitHub-repo `DocuMind` (privé)
 - Scripts: `DocuMind\scripts\` (01–04 = installatie fase 1; `build`, `installeer-app`, `test-alles`, `backup` = dagelijks gebruik)
-- Details: `docs/ANALYSE.md`
+- Details: `docs/ANALYSE.md` · Ideeën en aanbevelingen (onderzoek 12-2026): `docs/AANBEVELINGEN.md`
 
 ## Omgeving
 - Pc: Windows 11 Home (build 26300), i7-1165G7 (8 threads), 15,7 GB RAM, 295 GB vrij op C:, PowerShell 5.1, winget 1.29
-- Telefoon: Galaxy S22+ SM-S906B, LineageOS for microG 23.2 (Android 16), ADB-serienummer <serienummer>
+- Telefoon: Galaxy S22+ SM-S906B, ADB-serienummer <serienummer>. **Sinds 12-2026: LineageOS 24.0 nightly = Android 17 (API 37)** (eerder 23.2 / Android 16). Telefoon is in 12-2026 gereset: app, model en testdocumenten opnieuw gezet; er staat géén voorleesprogramma meer op (SherpaTTS opnieuw installeren via F-Droid, of zie `docs/AANBEVELINGEN.md` punt 3)
 - ADB 1.0.41 al aanwezig en in PATH (losse platform-tools)
 
 ## Fases
@@ -23,8 +23,8 @@ Laatst bijgewerkt: 11-11-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 2 Projectbasis (tag `v0.2.0`, 11-11-2026)
 - [x] 3 Documentbeheer (tag `v0.3.0`, 11-11-2026)
 - [x] 4 Documentverwerking (tag `v0.4.0`, 11-11-2026)
-- [x] 4b Lezen, luisteren, delen, gamificatie (tag `v0.5.0`, 11-11-2026)
-- [ ] 5 Lokale AI ← **volgende**
+- [x] 4b Lezen, luisteren, delen (tag `v0.5.0`, 11-11-2026; de gamificatie uit 4b.5 is op 11-12-2026 weer verwijderd)
+- [ ] 5 Lokale AI ← **bezig: 5.1–5.5 klaar, 5.6 eindtest volgt**
 - [ ] 6 Studiefuncties
 - [ ] 7 Optimalisatie
 - [ ] 8 Eindproduct
@@ -87,8 +87,8 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 4b.2 Leesmodus (menu ⋮ in de viewer, bewaard in DataStore): paginakleur Normaal/Beige/Nacht via kleurfilter op de PDF (vloeiend doorlopende pagina's), "Alleen tekst" met alinea's, koppen vet en lettergrootte 14–30. Koppen met open haakje/afbreking lopen door (ook in de inhoudsopgave; `StructuurBouwer.VERSIE` 3 → automatisch opnieuw ingedeeld). Paginateller "20 / 417". 33 unit + 24 telefoontests; op de S22+ getest
 - [x] 4b.3 Bladwijzers (lintje op de pagina), notities per pagina (maken/bewerken/verwijderen), overzicht met sprong naar pagina, eigen markeerwoorden in 4 kleuren (overal in het document gekleurd via searchText). Database v5 (handmatige migratie + test). 33 unit + 25 telefoontests; op de S22+ getest. Let op: testnotitie, bladwijzer en markeerwoord "omgevingsplan" staan nog in het Omgevingsbesluit (pagina 20)
 - [x] 4b.4 Delen via het Android-deelmenu (`ui/Delen.kt`, FileProvider `${applicationId}.bestanden`, alleen `cache/delen/`): PDF delen vanuit het documentmenu (⋮), de viewer (⋮ → PDF delen) en meerdere tegelijk bij selecteren; kopie met leesbare naam ("Titel.pdf"), oude kopieën na 1 uur weg. Bladwijzers + notities als tekst delen vanuit het notitie-overzicht. Getest op de S22+: PDF komt aan (op de telefoon staat alleen de printdienst als ontvanger, dus Android slaat het keuzemenu over), notities tonen het deelmenu. Samenvattingen volgen in fase 6
-- [x] 4b.5 Gamificatie (aan/uit in Instellingen, standaard aan; `study/Spel.kt` = regels, `study/GamificatieRepository.kt`, `ui/spel/SpelUi.kt`): XP in Room-tabel `xp` (database v6, AutoMigration 5→6 + test) met unieke sleutel per actie: pagina 4 s in beeld of beluisterd 1 XP (per pagina 1× per dag), bladwijzer 2, markeerwoord 3, notitie 10, document 20 (flashcard 25 / samenvatting 50 klaar voor fase 6). Levels (drempels 0/100/300/600/1000 …), XP-balk in de kop van het startscherm (level, balk, 🔥 reeks, badge-plekken, ✅ uitdagingen), scherm Prestaties (uitdagingen met voortgang, 10 badges, paletten, uitleg). Dagelijkse uitdagingen uit `assets/uitdagingen.json` (1 lees- + 2 andere per dag, vast per dag, bonus-XP, nieuw om middernacht). "Level omhoog!"-melding bovenaan met wat er vrijkwam. 7 kleurenpaletten (Standaard, Oceaan 2, Bos 3, Koraal 4, Lavendel 5, Robijn 7, Goud 10), gaan ook voor dynamische kleuren. 42 unit + 26 telefoontests; op de S22+ getest (XP lezen, uitdaging + bonus, level omhoog, palet, aan/uit). Let op: 20 XP van de test (7 pagina's Omgevingsbesluit) staan in de telefoon
-- Later (fase 5/6): kruiswoordpuzzel, AI-kleurtags, XP voor quiz/flashcards/samenvattingen
+- [x] ~~4b.5 Gamificatie~~ **Verwijderd op 11-12-2026 (besluit Tartaruzz: geen toegevoegde waarde).** Database v9 haalt de tabel `xp` weg (migratie 8→9 + test); paletten, prestatiesscherm, XP-balk en instelling zijn weg. Oorspronkelijk: (aan/uit in Instellingen, standaard aan; `study/Spel.kt` = regels, `study/GamificatieRepository.kt`, `ui/spel/SpelUi.kt`): XP in Room-tabel `xp` (database v6, AutoMigration 5→6 + test) met unieke sleutel per actie: pagina 4 s in beeld of beluisterd 1 XP (per pagina 1× per dag), bladwijzer 2, markeerwoord 3, notitie 10, document 20 (flashcard 25 / samenvatting 50 klaar voor fase 6). Levels (drempels 0/100/300/600/1000 …), XP-balk in de kop van het startscherm (level, balk, 🔥 reeks, badge-plekken, ✅ uitdagingen), scherm Prestaties (uitdagingen met voortgang, 10 badges, paletten, uitleg). Dagelijkse uitdagingen uit `assets/uitdagingen.json` (1 lees- + 2 andere per dag, vast per dag, bonus-XP, nieuw om middernacht). "Level omhoog!"-melding bovenaan met wat er vrijkwam. 7 kleurenpaletten (Standaard, Oceaan 2, Bos 3, Koraal 4, Lavendel 5, Robijn 7, Goud 10), gaan ook voor dynamische kleuren. 42 unit + 26 telefoontests; op de S22+ getest (XP lezen, uitdaging + bonus, level omhoog, palet, aan/uit). Let op: 20 XP van de test (7 pagina's Omgevingsbesluit) staan in de telefoon
+- Later (fase 6): kruiswoordpuzzel, AI-kleurtags
 
 
 ## Fase 5 – stappen (plan in `CLAUDE.md`)
@@ -96,11 +96,20 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 5.2 AI-chat (11-11-2026): database v7 (AutoMigration 6→7 + test) met tabellen `gesprekken` (titel, metDocumenten, documentId — klaar voor 5.3/5.4) en `berichten` (met kolom `bronnen`). `data/ChatRepository.kt`, `ai/Gesprekregels.kt` (systeeminstructie Nederlands, gesprek inkorten tot ± 6000 tekens beginnend met een vraag, eenvoudige opmaak **vet**/*schuin*/• /koppen). Schermen `ui/chat/`: lijst (hernoemen, verwijderen met bevestiging, uitleg zonder model + knop naar Instellingen) en gesprek (ballonnen, antwoord woord voor woord, "Model laden…"/"Denkt na…", stopknop, half antwoord bewaard met "(gestopt)", selecteerbare tekst). Getest op de S22+: antwoord met opmaak, vervolgvraag onthoudt het gesprek, stoppen + daarna nieuwe vraag, verwijderen. Ook: "Gemaakt door Notoriouzz" bij Over; `installeer-app.ps1` kiest bij meerdere toestellen `ANDROID_SERIAL` of het echte toestel (niet de emulator). 45 unit + 27 telefoontests
 - [x] 5.3 Vragen over documenten (11-11-2026): database v8 met FTS4 `stukken_fts` (context + tekst; handmatige migratie + rebuild + test). `rag/Ophalen.kt`: zoektermen (stopwoorden eruit, ± 70% van lange woorden als begin, artikelnummers als vaste reeks "4 24" met gewicht 3), OF-zoekvraag, BM25 uit matchinfo("pcnalx") over alle treffers, kop telt 1,2×, dekking telt kwadratisch; 4–5 fragmenten tot ± 12 000 tekens; `maxNumTokens` 8192. `rag/Bronvraag.kt`: genummerde fragmenten [1]…, systeeminstructie (alleen fragmenten, "Dat staat niet in de gevonden fragmenten."), [n] → "(p. 10)", bronnen bewaard per bericht. Chat: keuze "Mijn documenten" (standaard) / "Algemeen", bronknoppen onder het antwoord → viewer op die pagina, korte vervolgvraag zoekt met de vorige vraag mee, niets gevonden = melding zonder model. Logboek `DocuMindRAG` toont gekozen fragmenten. **Getest op de S22+:** "Wie adviseert bij een lozingsactiviteit op een oppervlaktewaterlichaam?" → dagelijks bestuur van het waterschap (Omgevingsbesluit p. 9–10, art. 4.24), bronknop opent pagina 9; vervolgvraag ± 11 s; "Hoeveel inwoners heeft Frankrijk?" → "Dat staat niet in de gevonden fragmenten." Aandachtspunt: het model kiest soms een minder passend fragment (antwoordkwaliteit E2B). 50 unit + 28 telefoontests
 - [x] 5.4 Vanuit de viewer (11-11-2026): ⋮ → "Vraag de AI over dit document" opent een nieuw gesprek `Chat(documentId)`. Keuze bij een nieuw gesprek: Alleen „titel” / Alle documenten / Algemeen (`Bereik`); bewaard in het gesprek (`documentId`), label "Antwoorden uit „titel”". Getest op de S22+: alle fragmenten uit het Omgevingsbesluit, gesprek onthoudt het document na heropenen. Antwoordkwaliteit: model noemde het waterschap "bevoegd gezag" i.p.v. adviseur → meenemen in 5.5 (instructie/temperatuur). Let op: bij opruimen om 16:20 met `DELETE FROM gesprekken` is mogelijk een gesprek van Tartaruzz meegewist (id 7); voortaan alleen eigen id's. 50 unit + 28 telefoontests
-- [ ] 5.5 Geheugen en snelheid
+- [x] 5.5 Geheugen, snelheid en antwoordkwaliteit (11-11-2026). Gecommit 11-12-2026 na hertest op Android 17 (51 unit + 29 telefoontests). Kwaliteitstest op Android 17 (11-12-2026, alleen Omgevingsbesluit op de telefoon): 5/6 goed, ± 13,4 s per vraag, model laadt op de GPU in 19 s; bij "in werking" was het zoeken goed (art. 15.1) maar liet het antwoord "bij koninklijk besluit" weg (wisseling in het model). **Kwaliteitstest** `androidTest/…/ai/AiKwaliteitTest.kt` (alleen met `-e ai 1`, zie kop van het bestand; laat de app staan met `leaveApksInstalledAfterRun`): 6 vragen over het Omgevingsbesluit met bekend antwoord. Metingen S22+: oude instructie (temp 0,6, 5 fragm.) 5/6 · 11,7 s; lang citeren 6/6 · 26,7 s; **gekozen: kort antwoord + kort letterlijk citaat, temp 0,3, 3 fragmenten: 6/6 · 13,5 s**. Verbeteringen ophalen: titelbonus ×2 als de vraag de documenttitel noemt. Model: `maxOutputToken` 768 (voorkomt eindeloos herhalen). **Geheugen:** model gaat na 5 min zonder gebruik uit het geheugen en meteen bij `onTrimMemory(BACKGROUND)`; gemeten 2,45 GB → 0,22 GB. Begrijpelijke laadfout (te weinig werkgeheugen / opnieuw importeren)
 - [ ] 5.6 Eindtest, `v0.6.0`
 
 ## Volgende taak
-Fase 5, stap 5.5: geheugen en snelheid (model uitladen bij niet-gebruik, foutafhandeling), plus betere antwoorden (strengere instructie, lagere temperatuur, test met vaste vragenlijst).
+**Stap 5.6: eindtest fase 5** op de S22+ (Android 17):
+1. LiteRT-LM bijwerken 0.19.1 → 0.20.x (+ de updates die lint meldt), bouwen, alle tests. Ook temperatuur 0,0–0,1 proberen voor documentvragen (minder wisseling, zie 5.5).
+2. Op de telefoon: Omgevingsbesluit verwerkt (tekst, OCR, zoekindex), AI-chat, vragen met bronnen, "Vraag de AI over dit document", kwaliteitstest (`AiKwaliteitTest`, zie README), geheugen meten.
+3. Status bijwerken, versie 0.6.0, tag `v0.6.0`.
+
+Daarna (voorstel, zie `docs/AANBEVELINGEN.md`): 5.7 hybride zoeken (EmbeddingGemma 2 + Snowball-stemmer), dan fase 6 (samenvatten, flashcards met JSON + FSRS, quiz, mindmap via koppen + markmap, kruiswoordpuzzel).
+
+Open beslissingen voor Tartaruzz: wetten.overheid.nl-import (internet bij importeren), sherpa-onnx-voorlezen inbouwen (+40–55 MB, espeak-ng is GPL), "Grondig"-modus met Gemma 4 E4B (3,7 GB).
+
+Tips: logboek zoeken = Logcat-tag `DocuMindRAG`, model = `DocuMindAI`, kwaliteit = `DocuMindKwaliteit`. Telefoon bedienen via adb voor tests: `. .\scripts\ui-hulp.ps1` (Tik, Teksten, Foto).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`
