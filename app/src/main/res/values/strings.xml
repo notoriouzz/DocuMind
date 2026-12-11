@@ -17,7 +17,7 @@
 
     <!-- Documenten / importeren -->
     <string name="pdf_importeren">PDF importeren</string>
-    <string name="documenten_leeg">Nog geen documenten.\nTik op “PDF importeren” om te beginnen.</string>
+    <string name="documenten_leeg">Nog geen documenten.\nTik op + onderin om een PDF te importeren.</string>
     <string name="importeren_voortgang" tools:ignore="PluralsCandidate">Importeren… %1$d van %2$d</string>
     <plurals name="aantal_paginas">
         <item quantity="one">%d pagina</item>
@@ -237,7 +237,7 @@
     <string name="model_verwijderen_uitleg">Het model (%1$s) wordt van de telefoon verwijderd. Je kunt het later opnieuw importeren.</string>
     <!-- AI-chat (fase 5.2) -->
     <string name="nieuw_gesprek">Nieuw gesprek</string>
-    <string name="nog_geen_gesprekken">Nog geen gesprekken. Tik op “Nieuw gesprek” en stel een vraag over je documenten. Je krijgt dan voorbeeldvragen om mee te beginnen.</string>
+    <string name="nog_geen_gesprekken">Nog geen gesprekken. Tik op + onderin en stel een vraag over je documenten. Je krijgt dan voorbeeldvragen om mee te beginnen.</string>
     <string name="gesprek_verwijderen">Gesprek verwijderen?</string>
     <string name="gesprek_verwijderen_uitleg">„%1$s” en alle berichten worden verwijderd. Dit kan niet ongedaan worden.</string>
     <string name="chat_geen_model_titel">Nog geen AI-model</string>

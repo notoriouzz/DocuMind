@@ -30,7 +30,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +60,7 @@ import nl.documind.app.R
 import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.ModelStand
 import nl.documind.app.ui.InstellingenKnop
+import nl.documind.app.ui.RuimteVoorPil
 import nl.documind.app.ui.documenten.BevestigDialoog
 import nl.documind.app.ui.documenten.NaamDialoog
 import java.text.DateFormat
@@ -71,7 +71,7 @@ import java.util.Date
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatLijstScherm(
-    onOpen: (Long) -> Unit,
+    onOpen: (Long) -> Unit, // nieuw gesprek: via de plus in de pil
     onInstellingen: () -> Unit,
     viewModel: ChatLijstViewModel = viewModel(factory = ChatLijstViewModel.Factory),
 ) {
@@ -88,17 +88,10 @@ fun ChatLijstScherm(
                 actions = { InstellingenKnop(onInstellingen) },
             )
         },
-        floatingActionButton = {
-            if (!geenModel) ExtendedFloatingActionButton(
-                onClick = { onOpen(0) },
-                icon = { Icon(painterResource(R.drawable.ic_toevoegen), null) },
-                text = { Text(stringResource(R.string.nieuw_gesprek)) },
-            )
-        },
     ) { binnen ->
         LazyColumn(
             Modifier.padding(binnen).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
+            contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, RuimteVoorPil + 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (geenModel) item { GeenModelKaart(onInstellingen) }

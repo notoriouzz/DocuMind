@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import nl.documind.app.R
 import nl.documind.app.ui.InstellingenKnop
+import nl.documind.app.ui.RuimteVoorPil
 
 private data class Studiehulp(@param:StringRes val titel: Int, @param:StringRes val uitleg: Int, @param:DrawableRes val icoon: Int)
 
@@ -56,7 +57,7 @@ fun StuderenScherm(onInstellingen: () -> Unit) {
     ) { binnen ->
         LazyColumn(
             Modifier.padding(binnen).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = RuimteVoorPil + 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {

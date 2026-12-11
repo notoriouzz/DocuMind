@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -63,6 +62,7 @@ import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.data.db.MapEntity
 import nl.documind.app.data.db.TagEntity
 import nl.documind.app.ui.InstellingenKnop
+import nl.documind.app.ui.RuimteVoorPil
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -77,6 +77,9 @@ import androidx.compose.ui.text.style.TextOverflow
 fun DocumentenScherm(
     onOpen: (documentId: Long) -> Unit,
     onInstellingen: () -> Unit,
+    /** true = de plus in de pil is ingedrukt: bestandskiezer openen en [onImportGestart] melden. */
+    importVraag: Boolean = false,
+    onImportGestart: () -> Unit = {},
     viewModel: DocumentenViewModel = viewModel(factory = DocumentenViewModel.Factory),
 ) {
     val documenten by viewModel.documenten.collectAsStateWithLifecycle()
@@ -124,6 +127,10 @@ fun DocumentenScherm(
         val heeftToestemming = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (heeftToestemming) kiezer.launch(arrayOf("application/pdf"))
         else meldingToestemming.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    LaunchedEffect(importVraag) {
+        if (importVraag) { onImportGestart(); importeren() }
     }
 
     // Uitkomst van een import één keer tonen, en de nieuwe documenten laten lezen
@@ -192,16 +199,8 @@ fun DocumentenScherm(
                 }
             )
         },
-        floatingActionButton = {
-            if (!import.bezig && !selecteerModus) {
-                ExtendedFloatingActionButton(
-                    onClick = ::importeren,
-                    icon = { Icon(painterResource(R.drawable.ic_toevoegen), contentDescription = null) },
-                    text = { Text(stringResource(R.string.pdf_importeren)) }
-                )
-            }
-        },
-        snackbarHost = { SnackbarHost(snackbar) }
+        // Importeren gaat via de plus in de pil; meldingen staan boven de pil
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = RuimteVoorPil)) }
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
             if (import.bezig) {
@@ -231,7 +230,7 @@ fun DocumentenScherm(
                     onOpnieuwLezen = { id -> viewModel.opnieuwLezen(id); TekstLeesWorker.start(context) },
                 )
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = RuimteVoorPil + 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(lijst, key = { it.document.id }) { w ->

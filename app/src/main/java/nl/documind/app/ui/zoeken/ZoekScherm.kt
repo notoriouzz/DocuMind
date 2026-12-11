@@ -40,6 +40,7 @@ import nl.documind.app.R
 import nl.documind.app.data.ZoekRepository
 import nl.documind.app.data.db.Zoektreffer
 import nl.documind.app.ui.InstellingenKnop
+import nl.documind.app.ui.RuimteVoorPil
 import nl.documind.app.ui.documenten.LegeTekst
 
 /** Zoeken in de tekst van alle documenten. Tik op een treffer → viewer op die pagina, met markering. */
@@ -83,7 +84,7 @@ fun ZoekScherm(
             when {
                 u == null -> LegeTekst(stringResource(R.string.zoeken_uitleg))
                 u.aantal == 0 -> LegeTekst(stringResource(R.string.niets_gevonden_tekst, u.term))
-                else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+                else -> LazyColumn(contentPadding = PaddingValues(bottom = RuimteVoorPil + 8.dp)) {
                     item {
                         Text(
                             if (u.aantal >= ZoekRepository.MAX_TREFFERS) stringResource(R.string.meer_dan_treffers, ZoekRepository.MAX_TREFFERS)

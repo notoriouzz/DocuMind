@@ -56,7 +56,7 @@ fun DocumentTabel(
     onOpnieuwLezen: (Long) -> Unit,
 ) {
     val context = LocalContext.current
-    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = nl.documind.app.ui.RuimteVoorPil + 8.dp)) {
         stickyHeader {
             Row(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 10.dp),

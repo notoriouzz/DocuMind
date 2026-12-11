@@ -2,16 +2,19 @@ package nl.documind.app.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import nl.documind.app.ui.PilBalk
+import nl.documind.app.ui.PilItem
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,7 +35,7 @@ import nl.documind.app.ui.studeren.StuderenScherm
 import nl.documind.app.ui.viewer.ViewerScherm
 import nl.documind.app.ui.zoeken.ZoekScherm
 
-/** Eén knop in de balk onderin. */
+/** Eén knop in de pil onderin. */
 private data class Tab(val route: Any, @param:StringRes val titel: Int, @param:DrawableRes val icoon: Int)
 
 private val tabs = listOf(
@@ -44,8 +47,9 @@ private val tabs = listOf(
 
 /**
  * De "kaart" van de app: welke route bij welk scherm hoort.
- * De vier hoofdschermen staan in een balk onderin; andere schermen (viewer, gesprek, instellingen)
- * openen daaroverheen, zonder balk, met een terugpijl.
+ * De vier hoofdschermen staan in een zwevende pil onderin, met in het midden een plusknop
+ * (Documenten/Zoeken/Studeren: PDF importeren, AI: nieuw gesprek). Andere schermen (viewer, gesprek,
+ * instellingen) openen daaroverheen, zonder pil, met een terugpijl.
  */
 @Composable
 fun DocuMindNavHost(navController: NavHostController = rememberNavController()) {
@@ -61,31 +65,21 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
         restoreState = true
     }
     val naarInstellingen: () -> Unit = { navController.navigate(Instellingen) { launchSingleTop = true } }
+    // Plus op Documenten/Zoeken/Studeren: het Documentenscherm opent de bestandskiezer en zet dit terug op false
+    var importVraag by rememberSaveable { mutableStateOf(false) }
+    val opAi = bestemming?.hierarchy?.any { it.hasRoute(AiChat::class) } == true
 
-    Scaffold(
-        // Systeembalken laten we over aan de schermen zelf; deze Scaffold houdt alleen ruimte vrij voor de balk onderin.
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            if (opTab) NavigationBar {
-                tabs.forEach { t ->
-                    NavigationBarItem(
-                        selected = bestemming?.hierarchy?.any { it.hasRoute(t.route::class) } == true,
-                        onClick = { naarTab(t.route) },
-                        icon = { Icon(painterResource(t.icoon), contentDescription = null) },
-                        label = { Text(stringResource(t.titel)) },
-                    )
-                }
-            }
-        }
-    ) { binnen ->
+    Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = Documenten,
-            // consumeWindowInsets: de schermen weten dan dat de balk onderin de navigatiebalk al afdekt (geen dubbele ruimte).
-            modifier = Modifier.padding(binnen).consumeWindowInsets(binnen),
+            modifier = Modifier.fillMaxSize(),
         ) {
             composable<Documenten> {
-                DocumentenScherm(onOpen = { id -> navController.navigate(Viewer(id)) }, onInstellingen = naarInstellingen)
+                DocumentenScherm(
+                    onOpen = { id -> navController.navigate(Viewer(id)) }, onInstellingen = naarInstellingen,
+                    importVraag = importVraag, onImportGestart = { importVraag = false },
+                )
             }
             composable<Zoeken> {
                 ZoekScherm(onOpen = { id, pagina, term -> navController.navigate(Viewer(id, pagina, term)) }, onInstellingen = naarInstellingen)
@@ -101,5 +95,17 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
                 ChatScherm(onTerug = terug, onInstellingen = naarInstellingen, onBron = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
             }
         }
+
+        if (opTab) PilBalk(
+            items = tabs.map { t ->
+                PilItem(t.icoon, stringResource(t.titel), bestemming?.hierarchy?.any { it.hasRoute(t.route::class) } == true) { naarTab(t.route) }
+            },
+            plusNaam = stringResource(if (opAi) R.string.nieuw_gesprek else R.string.pdf_importeren),
+            onPlus = {
+                if (opAi) navController.navigate(Chat())
+                else { naarTab(Documenten); importVraag = true }
+            },
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+        )
     }
 }
