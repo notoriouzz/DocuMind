@@ -155,6 +155,7 @@ fun InstellingenScherm(
                 }
                 Waarde(stringResource(R.string.app_name), stringResource(R.string.versie, versie))
                 Waarde(stringResource(R.string.maker), stringResource(R.string.maker_naam))
+                Waarde(stringResource(R.string.licentie), stringResource(R.string.licentie_waarde))
                 Text(
                     stringResource(R.string.over_uitleg),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant

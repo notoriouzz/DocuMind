@@ -103,7 +103,7 @@ Later in `scripts/`: `build.ps1` (build + unit tests + lint), `installeer-app.ps
 
 ## 7. Versiebeheer
 
-- Repository `DocuMind` op GitHub, **privé** tot fase 8; daarna kies je zelf of je hem openbaar maakt.
+- Repository `DocuMind` op GitHub; sinds 12-12-2026 open source (GPL-3.0).
 - `main` bevat altijd een werkende versie. Vanaf fase 3 werken we met featurebranches (`feature/pdf-import`) en voegen we die na een geslaagde test samen.
 - Na iedere afgeronde stap een commit (`fase2: startscherm en navigatie`); per fase een tag (`v0.2.0`). APK's komen als bijlage bij een GitHub Release, niet in de repo.
 - Werkwijze: ik laat `git status` en een samenvatting van de wijzigingen zien → jij bevestigt → commit → push.

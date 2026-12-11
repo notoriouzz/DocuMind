@@ -79,7 +79,7 @@ Elk idee moest passen bij wat DocuMind is: **een offline studie-app voor (wet)do
 - We krijgen dan ook **woordposities**. Daarmee kan de markering per woord in plaats van per zin meelopen (zie 4b.1).
 - Dezelfde bibliotheek kan later ook **spraakherkenning** (Whisper), zodat je vragen kunt inspreken.
 
-**Let op (eerlijk):** sherpa-onnx gebruikt voor de uitspraak *espeak-ng*, en die is GPL-3.0. Zolang DocuMind privé blijft, maakt dat niets uit. Wil je de app ooit publiceren, dan moet die regeling opnieuw bekeken worden. Alternatief zonder dit risico: bij de systeem-TTS blijven en de uitleg verbeteren.
+**Let op (eerlijk):** sherpa-onnx gebruikt voor de uitspraak *espeak-ng*, en die is GPL-3.0. Zolang DocuMind privé blijft, maakt dat niets uit. Wil je de app ooit publiceren, dan moet die regeling opnieuw bekeken worden. Alternatief zonder dit risico: bij de systeem-TTS blijven en de uitleg verbeteren. **Besluit 12-12-2026:** DocuMind is open source onder de GPL-3.0, dus dit is opgelost.
 
 ### 4. Gemma 4 kan ook kijken en luisteren (geen extra model)
 

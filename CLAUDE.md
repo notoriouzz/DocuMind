@@ -4,12 +4,12 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 
 ## Wie en wat
 - Gebruiker: Tartaruzz, **absolute beginner** (geen ervaring met Kotlin, Gradle, Git). Communiceer in het **Nederlands**, kort en concreet.
-- Project: DocuMind, offline Android-app voor documentanalyse en studiemateriaal (zie `docs/ANALYSE.md`).
+- Project: DocuMind, offline Android-app voor documentanalyse en studiemateriaal (zie `docs/ANALYSE.md`). **Open source, GPL-3.0** (besluit Tartaruzz 12-12-2026, nodig voor de ingebouwde stem met espeak-ng). Maker in de app en documentatie: **Tartaruzz**.
 - Lees bij de start van elke sessie `PROJECT_STATUS.md`. Werk het bij na elke afgeronde stap en geef na elke fase een korte status.
 
 ## Omgeving
 - Windows 11, PowerShell 7 (`pwsh`) en 5.1, Android Studio 2026.2.2, `JAVA_HOME` = Studio-JBR (JDK 25), `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`.
-- Testtoestel: Galaxy S22+ (SM-S906B, Exynos 2200, 8 GB), sinds 12-2026 LineageOS 24.0 = Android 17 (API 37), via USB-ADB (`adb` staat in PATH). App bedienen via adb: `. .\scripts\ui-hulp.ps1`.
+- Testtoestel (serienummer: `adb devices`): Galaxy S22+ (SM-S906B, Exynos 2200, 8 GB), sinds 12-2026 LineageOS 24.0 = Android 17 (API 37), via USB-ADB (`adb` staat in PATH). App bedienen via adb: `. .\scripts\ui-hulp.ps1`.
 - Git + `gh` ingesteld en ingelogd (account `notoriouzz`, noreply-e-mail).
 
 ## Vaste technische keuzes (niet wijzigen zonder overleg)
@@ -27,7 +27,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - **Vanaf fase 3 (besluit Tartaruzz 11-11-2026): zelfstandig doorwerken.** Alleen stoppen en vragen bij: nieuwe bibliotheek buiten de goedgekeurde lijst, downloads, verwijderen, ontwerp-/productkeuzes, problemen die een beslissing vragen, of iets dat Tartaruzz zelf op de telefoon moet doen.
 - Goedgekeurde bibliotheken fase 3: Room 2.8.x + KSP, DataStore Preferences, Lifecycle ViewModel/Runtime Compose (+ bijwerken van bestaande versies, stap 3.0).
 - Goedgekeurde bibliotheken fase 4 (11-11-2026): WorkManager 2.12.x, Tesseract4Android 4.8.x (+ JitPack-repository, alleen voor deze bibliotheek) + Nederlands taalbestand (tessdata). Lange verwerking met melding (toestemming meldingen vragen).
-- Goedgekeurd 11-12-2026 (aanbevelingen 1–7 in `docs/AANBEVELINGEN.md`, alle "ja"): constrained decoding/JSON van LiteRT-LM; EmbeddingGemma 2 text 270M (Apache-2.0, model-download) voor zoeken op betekenis; **sherpa-onnx (Apache-2.0) + Piper-stem in de app** (espeak-ng GPL is geaccepteerd zolang de app privé is); Gemma 4 beeld/audio; eigen FSRS-implementatie; Snowball Nederlandse stemmer (BSD, één bestand met bronvermelding); markmap (MIT, offline in WebView). Ook ja: samenvatten in lagen, kruiswoordpuzzel, Anki-koppeling. **Nee:** Gemma 4 E4B (te traag), wetten.overheid.nl-import (app is voor álle documenten), Colibri (pc-motor, zie AANBEVELINGEN). Tekst selecteren: wachten tot `androidx.pdf` 1.0 stabiel is.
+- Goedgekeurd 11-12-2026 (aanbevelingen 1–7 in `docs/AANBEVELINGEN.md`, alle "ja"): constrained decoding/JSON van LiteRT-LM; EmbeddingGemma 2 text 270M (Apache-2.0, model-download) voor zoeken op betekenis; **sherpa-onnx (Apache-2.0) + Piper-stem in de app** (espeak-ng GPL-3.0, daarom is de app GPL-3.0); Gemma 4 beeld/audio; eigen FSRS-implementatie; Snowball Nederlandse stemmer (BSD, één bestand met bronvermelding); markmap (MIT, offline in WebView). Ook ja: samenvatten in lagen, kruiswoordpuzzel, Anki-koppeling. **Nee:** Gemma 4 E4B (te traag), wetten.overheid.nl-import (app is voor álle documenten), Colibri (pc-motor, zie AANBEVELINGEN). Tekst selecteren: wachten tot `androidx.pdf` 1.0 stabiel is.
 - Hulpmiddelen van Claude die we gebruiken: **phone-harness** (skill, testtelefoon S22+ via adb; `phone-harness --doctor android`), **UI/UX Pro Max** (lokaal: `py -3 ~/.claude/plugins/marketplaces/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --stack jetpack-compose`, plus `references/pro-rules.md`), **Android-skills van Google** (`~/.claude/plugins/marketplaces/android-skills/`: o.a. `device-ai/litert/litert-lm`, `jetpack-compose/jetpack-compose-performance`, `system/edge-to-edge`, `testing/testing-setup`), **context7** (actuele bibliotheekdocumentatie).
 - Zeg nooit dat iets werkt als het niet gebouwd en getest is.
 - Modi: BUILD (standaard), DEBUG (gerichte fix, geen herhaling), REVIEW (alleen relevante bevindingen).
@@ -44,8 +44,9 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Scripts komen in `scripts\` (PowerShell, idempotent, met J/N-bevestiging bij wijzigingen, compatibel met 5.1, opgeslagen als UTF-8 met BOM).
 
 ## Git en GitHub
-- Repo `DocuMind` op GitHub, **privé**. Branch `main` moet altijd bouwen.
-- Na elke geteste stap: zelf committen en pushen (besluit 11-11-2026), daarna korte samenvatting in de chat. Nooit force-push of geschiedenis herschrijven.
+- Repo `notoriouzz/DocuMind` op GitHub, open source (GPL-3.0). Branch `main` moet altijd bouwen.
+- **Geen persoonsgegevens in de repo** (ook niet in commitberichten): geen echte naam (schrijf "Tartaruzz"), geen e-mailadres, geen pc-paden met gebruikersnaam (schrijf `$env:USERPROFILE\...` of `Desktop\app\...`), geen serienummers. Geschiedenis is op 12-12-2026 opgeschoond. Controle vóór elke push: `git grep -n -i -E "<voornaam>|<serienummer>"` geeft niets.
+- Na elke geteste stap: zelf committen en pushen (besluit 11-11-2026), daarna korte samenvatting in de chat. Nooit force-push of geschiedenis herschrijven (eenmalige uitzondering: opschonen 12-12-2026, met toestemming).
 - Commitberichten: `faseN: korte omschrijving`. Tag per afgeronde fase (`v0.N.0`).
 - Nooit committen: `local.properties`, `*.jks`/`*.keystore`, modelbestanden (`*.litertlm`, `*.task`, `*.tflite`, `*.gguf`), APK's, persoonlijke PDF's, `backup-user-path-*.txt`.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
@@ -54,7 +55,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Fase 4 (documentverwerking, `v0.4.0`), 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`) en 5 (lokale AI, `v0.6.0`, 11-12-2026). Details in `PROJECT_STATUS.md`.
 - **Ontwerp (besluiten Tartaruzz 11-12-2026):** geen startmenu; vier hoofdschermen Documenten · Zoeken · AI · Studeren in een **zwevende, compacte pil** onderin (alleen pictogrammen, **+** in het midden: PDF importeren / op AI nieuw gesprek). Bibliotheek is opgegaan in Documenten. Nieuwe studiefuncties komen in het tabblad Studeren. Niet terug naar tegels of een vaste balk zonder overleg.
 - **Gamificatie (XP, levels, badges, paletten) is verwijderd** (besluit Tartaruzz 11-12-2026: geen toegevoegde waarde). Niet opnieuw voorstellen; code staat nog in tag `v0.5.0`.
-- Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags. Geen code van GPL-apps overnemen. Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
+- Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags. Code of bestanden van andere projecten alleen met een licentie die bij GPL-3.0 past (GPL-3.0, Apache-2.0, MIT, BSD, CC0; **niet** GPL-2.0-only), met bronvermelding in `docs/LICENTIES.md` én in Instellingen → Gebruikte onderdelen. Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
 
 ## Valkuilen
 - **sherpa-onnx 2.x niet gebruiken:** daar is espeak-ng uit, Piper-stemmen geven dan stil "Failed to convert … to token IDs". Blijf op 1.13.x (AAR in `app/libs`, alleen arm64).
