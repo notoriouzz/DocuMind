@@ -118,6 +118,8 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): de oude repo heet nu `DocuMind-oud` (privé, reserve); `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is in de nieuwe repo te vinden. **`DocuMind-oud` nooit openbaar zetten**; verwijderen mag alleen met toestemming van Tartaruzz.
+- [x] README in dezelfde opbouw als TeamCreatorr (12-12-2026); technische uitleg staat nu in `CONTRIBUTING.md`.
+- [ ] README afmaken als alles definitief klaar is: schermafbeeldingen (kopje tussen Functies en Installeren, map `screenshots/`), logo, en een Download-badge met de eerste release. Eerder geen afbeeldingen (besluit Tartaruzz 12-12-2026).
 - [ ] Persoonsgegevens opnieuw controleren: bestanden, hele geschiedenis, commitberichten, tags en PDF-metadata in `testdata/`.
 
 **Gevonden, nog op te lossen (klein):** de toelichting achter in het Omgevingsbesluit (p. ± 45–260) hangt in de stukken nog onder de laatste kop "Artikel 15.2 (citeertitel)". Een kop als "Nota van toelichting"/"TOELICHTING" zou het pad moeten afsluiten (`StructuurBouwer`). Daarna kan het zoeken stukken uit de wet en uit de toelichting beter uit elkaar houden.
