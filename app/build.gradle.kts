@@ -76,6 +76,8 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.tesseract4android)
     implementation(libs.litertlm.android)
+    // Ingebouwde voorleesstem (5.8): sherpa-onnx 1.13.8 (Apache-2.0) van GitHub, alleen arm64; 2.x heeft geen espeak-ng meer (Piper werkt daar niet) (zie docs/LICENTIES.md)
+    implementation(files("libs/sherpa-onnx-1.13.8-arm64.aar"))
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

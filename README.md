@@ -20,7 +20,7 @@ Wat werkt:
 - Navigatie met een zwevende pil onderin: Documenten, Zoeken, AI en Studeren, met in het midden een + (PDF importeren of nieuw gesprek)
 - Documenten met filters (favorieten, mappen, tags), zoeken op titel en een kaart "Verder lezen"
 - PDF's importeren, bekijken, zoeken in de tekst, inhoudsopgave, OCR voor gescande pagina's
-- Voorlezen met meelezen (gesproken zin gemarkeerd), leesmodus, bladwijzers, notities, markeerwoorden, delen
+- Voorlezen met een ingebouwde Nederlandse stem en meelezen (gesproken zin gemarkeerd), leesmodus, bladwijzers, notities, markeerwoorden, delen
 - Zoeken op betekenis (optioneel klein zoekmodel EmbeddingGemma 2, 165 MB): de AI vindt ook tekst die het met andere woorden zegt
 - AI op de telefoon (Gemma 4 E2B via LiteRT-LM, op de GPU): AI-chat met bewaarde gesprekken, vragen over je documenten met paginabronnen, "Vraag de AI over dit document" vanuit de viewer
 
@@ -30,7 +30,8 @@ Wat werkt:
 - 11-12-2026: nieuw ontwerp gebouwd en getest (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab) en een fout in de inhoudsopgave opgelost (zinnen die met "Hoofdstuk …" begonnen telden als kop).
 - 11-12-2026: eindtest fase 5 klaar (LiteRT-LM 0.20.1, voorlezen werkt nu ook zonder standaard-voorleesprogramma), versie 0.6.0.
 - 11-12-2026: zoeken op betekenis (5.7) klaar: woorden en betekenis samen, op de testlijst 6/9 tegen 5/9 alleen op woorden.
-- Volgende, volgens `docs/AANBEVELINGEN.md`: ingebouwd voorlezen (5.8), dan fase 6 (studiefuncties).
+- 11-12-2026: voorlezen met een ingebouwde stem (5.8): geen apart voorleesprogramma meer nodig.
+- Volgende: fase 6 (studiefuncties: samenvatten, flashcards, quiz, mindmap).
 
 ## Telefoon opnieuw inrichten (bijv. na een reset)
 1. Op de telefoon: Ontwikkelaarsopties → **USB-foutopsporing** aan, kabel erin, "Toestaan" tikken.
@@ -47,7 +48,7 @@ Wat werkt:
    adb shell "run-as nl.documind.app sh -c 'cp /data/local/tmp/z.litertlm no_backup/model/zoekmodel.litertlm'"
    adb shell rm /data/local/tmp/z.litertlm
    ```
-4. Voorlezen: installeer SherpaTTS via F-Droid, open het en kies onder "PIPER MODELS" de stem **nl_NL-alex-medium** (CC0), druk op START.
+4. Voorlezen: de Nederlandse stem zit in de app (eerst één keer `scripts\haal-stem.ps1` uitvoeren vóór het bouwen; de stem staat niet in Git). Zonder stem gebruikt de app het voorleesprogramma van Android, bijvoorbeeld SherpaTTS via F-Droid met de stem **nl_NL-alex-medium**.
 5. Testdocumenten staan in `testdata\` (openbare wetteksten); kopieer ze naar Downloads en importeer ze in de app.
 
 ## Techniek

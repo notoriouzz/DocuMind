@@ -26,6 +26,8 @@ backup-user-path-*.txt
 *.task
 *.tflite
 *.gguf
+# Ingebouwde voorleesstem (5.8): haal hem op met scripts\haal-stem.ps1
+app/src/main/assets/stem/
 
 # --- Persoonlijke testbestanden ---
 testdata/prive/

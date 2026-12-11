@@ -7,6 +7,9 @@ import kotlinx.coroutines.delay
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,8 +42,8 @@ data class VoorleesStatus(
 }
 
 /**
- * Leest de tekst van een document voor met de officiële Android-voorleesfunctie (TextToSpeech).
- * Werkt met elk geïnstalleerd voorleesprogramma (Google Spraakservices, SherpaTTS, eSpeak, RHVoice …).
+ * Leest de tekst van een document voor. Eerst met de ingebouwde stem ([IngebouwdeStem], 5.8); zit die niet in de app
+ * of laadt hij niet, dan met de Android-voorleesfunctie (TextToSpeech) en elk geïnstalleerd voorleesprogramma.
  * Leest pagina voor pagina; zo kan de viewer meescrollen en kun je pauzeren en verdergaan.
  *
  * @param paginaTekst geeft de opgeslagen tekst van een pagina (null/leeg = overslaan).
@@ -58,11 +61,30 @@ class Voorlezer(
     private var tts: TextToSpeech? = null
     private var klaarVoorGebruik = false
     private var wachtendeStart: Int? = null
+    /** Ingebouwde stem: eenmalig laden; null-uitslag = Android-voorleesfunctie gebruiken. */
+    private var stemLader: Deferred<IngebouwdeStem?>? = null
+    private var stem: IngebouwdeStem? = null
+    /** De ingebouwde stem gaf voor een hele pagina geen geluid: verder met de Android-voorleesfunctie. */
+    private var stemWerktNiet = false
+    /** Lopende pagina met de ingebouwde stem (annuleren = pauze/stop). */
+    private var leesTaak: Job? = null
     /** Zinnen van de pagina die nu gelezen wordt (index = nummer in het utterance-id). */
     @Volatile private var paginaZinnen: Pair<Int, List<String>> = -1 to emptyList()
 
-    /** Start (of hervat) bij [vanafPagina]. Start het voorleesprogramma als dat nog niet loopt. */
+    /** Start (of hervat) bij [vanafPagina]. Laadt eerst de stem als dat nog niet gebeurd is. */
     fun start(vanafPagina: Int) {
+        val lader = stemLader ?: scope.async { IngebouwdeStem.maak(appContext) }.also {
+            stemLader = it
+            _status.update { s -> s.copy(stand = VoorleesStatus.Stand.STARTEN) }
+        }
+        scope.launch {
+            stem = lader.await()?.takeIf { !stemWerktNiet }
+            if (stem != null) leesPagina(vanafPagina) else startSysteem(vanafPagina)
+        }
+    }
+
+    /** Android-voorleesfunctie: start het voorleesprogramma als dat nog niet loopt. */
+    private fun startSysteem(vanafPagina: Int) {
         val t = tts
         if (t == null) {
             // Geen enkel voorleesprogramma? Dan antwoordt Android nooit; vooraf controleren.
@@ -90,6 +112,7 @@ class Voorlezer(
 
     fun pauzeer() {
         tts?.stop()
+        leesTaak?.cancel()
         _status.update { if (it.stand == VoorleesStatus.Stand.LEZEN) it.copy(stand = VoorleesStatus.Stand.GEPAUZEERD) else it }
     }
 
@@ -104,11 +127,16 @@ class Voorlezer(
     /** Helemaal stoppen; het voorleesprogramma blijft klaarstaan tot [sluit]. */
     fun stop() {
         tts?.stop()
+        leesTaak?.cancel()
         _status.update { it.copy(stand = VoorleesStatus.Stand.UIT, pagina = -1, zin = "") }
     }
 
     /** Opruimen (bij het verlaten van de viewer). */
     fun sluit() {
+        leesTaak?.cancel()
+        stem?.sluit()
+        stem = null
+        stemLader = null
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -166,6 +194,7 @@ class Voorlezer(
 
     /** Leest pagina [nr]; pagina's zonder tekst worden overgeslagen. */
     private fun leesPagina(nr: Int) {
+        stem?.let { leesMetStem(it, nr); return }
         scope.launch {
             var p = nr
             var tekst: String? = null
@@ -190,8 +219,41 @@ class Voorlezer(
         }
     }
 
+    /** Pagina [nr] met de ingebouwde stem; daarna vanzelf de volgende pagina. */
+    private fun leesMetStem(s: IngebouwdeStem, nr: Int) {
+        leesTaak?.cancel()
+        leesTaak = scope.launch {
+            var p = nr
+            var tekst: String? = null
+            while (p < aantalPaginas) {
+                tekst = paginaTekst(p)?.takeIf { it.isNotBlank() }
+                if (tekst != null) break
+                p++
+            }
+            if (tekst == null) {
+                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "") }
+                return@launch
+            }
+            val stukken = zinnen(tekst, STEM_MAX_TEKENS)
+            paginaZinnen = p to stukken
+            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "") }
+            val gesproken = s.spreek(stukken, _status.value.snelheid) { i -> _status.update { it.copy(zin = stukken[i]) } }
+            if (gesproken == 0) {
+                // Geen geluid (stem kapot of tekst onuitspreekbaar): niet door alle pagina's vliegen, maar overschakelen
+                android.util.Log.w("DocuMindStem", "Geen geluid op pagina $p: verder met de Android-voorleesfunctie")
+                stemWerktNiet = true
+                stem = null
+                startSysteem(p)
+                return@launch
+            }
+            if (_status.value.stand == VoorleesStatus.Stand.LEZEN) leesMetStem(s, p + 1)
+        }
+    }
+
     companion object {
         private const val LAATSTE = "-einde"
+        /** Langste stuk voor de ingebouwde stem: korte stukken = snelle start en nauwkeurig markeren. */
+        private const val STEM_MAX_TEKENS = 400
 
         /** Snelheden in de voorleesbalk. */
         val SNELHEDEN = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
