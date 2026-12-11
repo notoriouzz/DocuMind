@@ -2,8 +2,6 @@
     <string name="app_name">DocuMind</string>
 
     <!-- Startscherm -->
-    <string name="start_welkom">Welkom</string>
-    <string name="start_uitleg">Kies een onderdeel om te beginnen.</string>
     <string name="instellingen">Instellingen</string>
     <string name="terug">Terug</string>
 
@@ -14,10 +12,8 @@
     <string name="flashcards">Flashcards</string>
     <string name="quiz">Quiz</string>
     <string name="samenvattingen">Samenvattingen</string>
-    <string name="bibliotheek">Bibliotheek</string>
 
     <!-- Placeholder -->
-    <string name="placeholder_komt">Dit onderdeel komt in fase %1$d.</string>
 
     <!-- Documenten / importeren -->
     <string name="pdf_importeren">PDF importeren</string>
@@ -39,7 +35,6 @@
     <string name="import_reden_niet_te_openen">bestand kon niet worden gelezen</string>
 
     <!-- Documentenlijst -->
-    <string name="sorteren">Sorteren</string>
     <string name="sorteren_nieuwste">Nieuwste eerst</string>
     <string name="sorteren_titel">Titel (A–Z)</string>
     <string name="sorteren_laatst_geopend">Laatst geopend</string>
@@ -118,8 +113,6 @@
     <string name="verwijderen_uitleg">“%1$s” wordt uit DocuMind verwijderd. Het originele bestand op je telefoon blijft bestaan.</string>
 
     <!-- Lijstweergave en selecteren -->
-    <string name="als_lijst">Als lijst tonen</string>
-    <string name="als_kaarten">Als kaarten tonen</string>
     <string name="kolom_naam">Naam</string>
     <string name="kolom_paginas">Pagina\'s</string>
     <string name="kolom_grootte">Grootte</string>
@@ -244,7 +237,7 @@
     <string name="model_verwijderen_uitleg">Het model (%1$s) wordt van de telefoon verwijderd. Je kunt het later opnieuw importeren.</string>
     <!-- AI-chat (fase 5.2) -->
     <string name="nieuw_gesprek">Nieuw gesprek</string>
-    <string name="nog_geen_gesprekken">Nog geen gesprekken. Begin een nieuw gesprek met de knop hieronder.</string>
+    <string name="nog_geen_gesprekken">Nog geen gesprekken. Tik op “Nieuw gesprek” en stel een vraag over je documenten. Je krijgt dan voorbeeldvragen om mee te beginnen.</string>
     <string name="gesprek_verwijderen">Gesprek verwijderen?</string>
     <string name="gesprek_verwijderen_uitleg">„%1$s” en alle berichten worden verwijderd. Dit kan niet ongedaan worden.</string>
     <string name="chat_geen_model_titel">Nog geen AI-model</string>
@@ -269,4 +262,30 @@
     <string name="chat_alle_documenten">Alle documenten</string>
     <string name="chat_label_document">Antwoorden uit „%1$s”</string>
     <string name="vraag_over_document">Vraag de AI over dit document</string>
+
+    <!-- Navigatie onderin (ontwerp optie C, 12-2026) -->
+    <string name="zoeken">Zoeken</string>
+    <string name="ai">AI</string>
+    <string name="studeren">Studeren</string>
+    <string name="verder_lezen">Verder lezen</string>
+    <string name="pagina_van">Pagina %1$d van %2$d</string>
+    <string name="sorteren_en_weergave">Sorteren en weergave</string>
+    <string name="weergave_kaarten">Als kaarten</string>
+    <string name="weergave_lijst">Als lijst</string>
+    <string name="binnenkort">Binnenkort</string>
+    <string name="studeren_uitleg">Hier komen de studiehulpen. Ze maken oefenmateriaal van je eigen documenten, helemaal op deze telefoon.</string>
+    <string name="studeren_samenvatten_uitleg">Een document samenvatten, van kort naar uitgebreid.</string>
+    <string name="studeren_flashcards_uitleg">Kaartjes met vraag en antwoord, herhaald op het juiste moment.</string>
+    <string name="studeren_quiz_uitleg">Meerkeuzevragen om jezelf te overhoren.</string>
+    <string name="studeren_mindmap_uitleg">De opbouw van een document als overzichtskaart.</string>
+    <string name="chat_voorbeelden">Voorbeeldvragen</string>
+    <string-array name="chat_voorbeelden_documenten">
+        <item>Wat zijn de belangrijkste punten?</item>
+        <item>Welke begrippen worden uitgelegd?</item>
+        <item>Vat hoofdstuk 1 samen</item>
+    </string-array>
+    <string-array name="chat_voorbeelden_algemeen">
+        <item>Hoe leer ik een tekst het best?</item>
+        <item>Leg uit wat een samenvatting goed maakt</item>
+    </string-array>
 </resources>

@@ -7,14 +7,11 @@ import kotlinx.serialization.Serializable
 // (bijvoorbeeld na het draaien van het scherm).
 // Later kunnen routes gegevens meekrijgen, zoals `data class Document(val id: Long)`.
 
-@Serializable object Start
+// Hoofdschermen (tabbladen in de balk onderin)
 @Serializable object Documenten
 @Serializable object AiChat
-@Serializable object Mindmaps
-@Serializable object Flashcards
-@Serializable object Quiz
-@Serializable object Samenvattingen
-@Serializable object Bibliotheek
+@Serializable object Studeren
+
 @Serializable object Instellingen
 
 /**

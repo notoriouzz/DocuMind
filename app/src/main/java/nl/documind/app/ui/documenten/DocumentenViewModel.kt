@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import nl.documind.app.DocuMindApp
+import nl.documind.app.R
 import nl.documind.app.data.DocumentImporter
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.DocumentWeergave
@@ -22,6 +23,7 @@ import nl.documind.app.data.ImportResultaat
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.Lijstvorm
 import nl.documind.app.data.Sortering
+import nl.documind.app.data.Zoeken
 import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.pdf.Miniaturen
 import java.text.Collator
@@ -37,6 +39,14 @@ data class ImportStatus(
     val resultaten: List<ImportResultaat>? = null,
 )
 
+/** Welke documenten de lijst toont. */
+sealed interface Filter {
+    data object Alles : Filter
+    data object Favorieten : Filter
+    data class InMap(val mapId: Long) : Filter
+    data class MetTag(val tagId: Long) : Filter
+}
+
 /**
  * ViewModel = de "logica" achter een scherm. Overleeft het draaien van het scherm,
  * zodat een lopende import niet opnieuw begint.
@@ -51,12 +61,52 @@ class DocumentenViewModel(
     val sortering: StateFlow<Sortering> = instellingen.instellingen.map { it.sortering }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Sortering.NIEUWSTE)
 
-    /** null = nog aan het laden (dan tonen we nog geen "leeg"-tekst). */
+    private val _zoekterm = MutableStateFlow("")
+    /** Zoeken op titel (niet in de tekst; dat doet het tabblad Zoeken). */
+    val zoekterm: StateFlow<String> = _zoekterm.asStateFlow()
+
+    private val _filter = MutableStateFlow<Filter>(Filter.Alles)
+    val filter: StateFlow<Filter> = _filter.asStateFlow()
+
+    /** Gesorteerd, gefilterd en gezocht. null = nog aan het laden (dan tonen we nog geen "leeg"-tekst). */
     val documenten: StateFlow<List<DocumentWeergave>?> =
-        combine(repository.volgWeergaven(), instellingen.instellingen) { lijst, inst ->
+        combine(repository.volgWeergaven(), instellingen.instellingen, _zoekterm, _filter) { lijst, inst, term, f ->
             val volgorde = sorteer(lijst.map { it.document }, inst.sortering).map { it.id }.withIndex().associate { (i, id) -> id to i }
-            lijst.sortedBy { volgorde[it.document.id] }
+            filterLijst(lijst.sortedBy { volgorde[it.document.id] }, term, f)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Het laatst geopende document, voor de kaart "Verder lezen". */
+    val verderLezen: StateFlow<DocumentWeergave?> = repository.volgWeergaven()
+        .map { lijst -> lijst.filter { it.document.laatstGeopendOp != null }.maxByOrNull { it.document.laatstGeopendOp!! } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun zoek(term: String) { _zoekterm.value = term }
+    fun kiesFilter(f: Filter) { _filter.value = f }
+
+    // ---------- Mappen en tags beheren ----------
+    fun maakMap(naam: String) {
+        if (naam.isBlank()) return
+        viewModelScope.launch { veilig(R.string.naam_bestaat_al) { repository.maakMap(naam) } }
+    }
+
+    fun hernoemMap(id: Long, naam: String) {
+        if (naam.isBlank()) return
+        viewModelScope.launch { veilig(R.string.naam_bestaat_al) { repository.hernoemMap(id, naam) } }
+    }
+
+    fun verwijderMap(id: Long) {
+        viewModelScope.launch {
+            repository.verwijderMap(id)
+            if (_filter.value == Filter.InMap(id)) _filter.value = Filter.Alles
+        }
+    }
+
+    fun verwijderTag(id: Long) {
+        viewModelScope.launch {
+            repository.verwijderTag(id)
+            if (_filter.value == Filter.MetTag(id)) _filter.value = Filter.Alles
+        }
+    }
 
     private val _import = MutableStateFlow(ImportStatus())
     val import: StateFlow<ImportStatus> = _import.asStateFlow()
@@ -97,7 +147,16 @@ class DocumentenViewModel(
             )
         }
 
-        fun vergelijkTitels(a: String, b: String): Int = collator.compare(a, b)
+        /** Filtert en zoekt op titel; de volgorde van [alle] blijft behouden. */
+        fun filterLijst(alle: List<DocumentWeergave>, zoekterm: String, filter: Filter): List<DocumentWeergave> =
+            alle.filter { w ->
+                when (filter) {
+                    Filter.Alles -> true
+                    Filter.Favorieten -> w.document.favoriet
+                    is Filter.InMap -> w.document.mapId == filter.mapId
+                    is Filter.MetTag -> w.tags.any { it.id == filter.tagId }
+                } && Zoeken.past(w.document.titel, zoekterm)
+            }
 
         val Factory = viewModelFactory {
             initializer {

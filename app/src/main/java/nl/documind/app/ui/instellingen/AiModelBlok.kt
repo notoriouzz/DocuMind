@@ -206,12 +206,13 @@ fun AiModelBlok(viewModel: AiModelViewModel = viewModel(factory = AiModelViewMod
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (import == null) {
-                OutlinedButton(onClick = { kiezer.launch(arrayOf("*/*")) }) {
-                    Text(stringResource(if (grootte > 0) R.string.model_vervangen else R.string.model_importeren))
-                }
+                // Zonder model is importeren de hoofdactie (gevulde knop); met model een gewone knop
+                val tekst = stringResource(if (grootte > 0) R.string.model_vervangen else R.string.model_importeren)
+                if (grootte > 0) OutlinedButton(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(tekst) }
+                else Button(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(tekst) }
             }
             if (grootte > 0 && import == null) {
-                Button(onClick = viewModel::test, enabled = !testBezig && toestand.stand != ModelStand.LADEN) { Text(stringResource(R.string.model_testen)) }
+                OutlinedButton(onClick = viewModel::test, enabled = !testBezig && toestand.stand != ModelStand.LADEN) { Text(stringResource(R.string.model_testen)) }
                 if (toestand.stand == ModelStand.KLAAR) OutlinedButton(onClick = viewModel::ontlaad, enabled = !testBezig) { Text(stringResource(R.string.model_uit_geheugen)) }
                 TextButton(onClick = { verwijderVragen = true }) { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) }
             }

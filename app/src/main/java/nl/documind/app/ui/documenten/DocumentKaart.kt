@@ -83,7 +83,7 @@ private enum class Dialoog { HERNOEMEN, VERWIJDEREN, MAP, TAGS }
 
 /**
  * Eén document in een lijst, met menu (⋮) voor alle acties.
- * Gebruikt door het Documenten- en het Bibliotheekscherm.
+ * Gebruikt door het Documentenscherm.
  */
 @Composable
 fun DocumentKaart(

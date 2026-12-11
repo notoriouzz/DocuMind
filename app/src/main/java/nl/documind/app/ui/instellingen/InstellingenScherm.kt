@@ -76,6 +76,11 @@ fun InstellingenScherm(
             Modifier.padding(innerPadding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // ---------- AI-model ----------
+            Sectie(stringResource(R.string.ai_model)) {
+                AiModelBlok()
+            }
+
             // ---------- Weergave ----------
             Sectie(stringResource(R.string.weergave)) {
                 Text(stringResource(R.string.thema), style = MaterialTheme.typography.titleSmall)
@@ -138,11 +143,6 @@ fun InstellingenScherm(
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-
-            // ---------- AI-model ----------
-            Sectie(stringResource(R.string.ai_model)) {
-                AiModelBlok()
             }
 
             // ---------- Over ----------

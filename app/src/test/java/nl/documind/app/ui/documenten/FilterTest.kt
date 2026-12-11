@@ -1,4 +1,4 @@
-package nl.documind.app.ui.bibliotheek
+package nl.documind.app.ui.documenten
 
 import nl.documind.app.data.DocumentWeergave
 import nl.documind.app.data.Zoeken
@@ -9,7 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class BibliotheekFilterTest {
+class FilterTest {
 
     private val recht = TagEntity(id = 1, naam = "recht")
 
@@ -28,11 +28,11 @@ class BibliotheekFilterTest {
         w(3, "Ärztegesetz", mapId = 10),
     )
 
-    private fun ids(f: Filter, term: String = "") = BibliotheekViewModel.filterLijst(alle, term, f).map { it.document.id }
+    private fun ids(f: Filter, term: String = "") = DocumentenViewModel.filterLijst(alle, term, f).map { it.document.id }
 
-    @Test fun allesAlfabetisch() = assertEquals(listOf(3L, 1L, 2L), ids(Filter.Alles))
+    @Test fun allesInDezelfdeVolgorde() = assertEquals(listOf(1L, 2L, 3L), ids(Filter.Alles))
     @Test fun favorieten() = assertEquals(listOf(2L), ids(Filter.Favorieten))
-    @Test fun inMap() = assertEquals(listOf(3L, 1L), ids(Filter.InMap(10)))
+    @Test fun inMap() = assertEquals(listOf(1L, 3L), ids(Filter.InMap(10)))
     @Test fun metTag() = assertEquals(listOf(1L), ids(Filter.MetTag(1)))
     @Test fun zoekenMetMeerdereWoorden() = assertEquals(listOf(1L), ids(Filter.Alles, "boek  burgerlijk"))
     @Test fun zoekenZonderAccenten() = assertEquals(listOf(3L), ids(Filter.Alles, "arzte"))

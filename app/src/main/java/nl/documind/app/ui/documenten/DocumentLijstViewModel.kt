@@ -20,7 +20,7 @@ import nl.documind.app.data.db.TagEntity
 import nl.documind.app.pdf.Miniaturen
 
 /**
- * Gedeelde acties voor schermen met een documentenlijst (Documenten en Bibliotheek):
+ * Gedeelde acties voor het documentenscherm:
  * hernoemen, verwijderen, favoriet, map, tags en miniaturen.
  */
 abstract class DocumentLijstViewModel(

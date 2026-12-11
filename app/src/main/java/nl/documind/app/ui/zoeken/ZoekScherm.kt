@@ -39,31 +39,29 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
 import nl.documind.app.data.ZoekRepository
 import nl.documind.app.data.db.Zoektreffer
+import nl.documind.app.ui.InstellingenKnop
 import nl.documind.app.ui.documenten.LegeTekst
 
 /** Zoeken in de tekst van alle documenten. Tik op een treffer → viewer op die pagina, met markering. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ZoekScherm(
-    onTerug: () -> Unit,
     onOpen: (documentId: Long, pagina: Int, term: String) -> Unit,
+    onInstellingen: () -> Unit,
     viewModel: ZoekViewModel = viewModel(factory = ZoekViewModel.Factory),
 ) {
     val term by viewModel.term.collectAsStateWithLifecycle()
     val uitkomst by viewModel.uitkomst.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // Toetsenbord alleen meteen openen als er nog niets gezocht is (niet bij terugkomen uit de viewer)
+    LaunchedEffect(Unit) { if (term.isEmpty()) focus.requestFocus() }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.zoeken_in_documenten)) },
-                navigationIcon = {
-                    IconButton(onClick = onTerug) {
-                        Icon(painterResource(R.drawable.ic_terug), contentDescription = stringResource(R.string.terug))
-                    }
-                }
+                actions = { InstellingenKnop(onInstellingen) }
             )
         }
     ) { innerPadding ->
@@ -126,9 +124,9 @@ fun ZoekScherm(
     }
 }
 
-/** Zet de markeringen uit de zoekindex om naar vette, gekleurde tekst. Regeleinden worden spaties. */
+/** Zet de markeringen uit de zoekindex om naar vette, gekleurde tekst. Regeleinden en reeksen spaties worden één spatie. */
 fun fragmentMetMarkering(fragment: String, kleur: Color): AnnotatedString = buildAnnotatedString {
-    var rest = fragment.replace('\n', ' ')
+    var rest = fragment.replace(witruimte, " ")
     while (rest.isNotEmpty()) {
         val b = rest.indexOf(Zoektreffer.BEGIN)
         if (b < 0) { append(rest); break }
@@ -138,3 +136,5 @@ fun fragmentMetMarkering(fragment: String, kleur: Color): AnnotatedString = buil
         rest = if (e + 1 <= rest.length) rest.substring((e + 1).coerceAtMost(rest.length)) else ""
     }
 }
+
+private val witruimte = Regex("\\s+")

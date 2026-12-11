@@ -50,7 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,6 +60,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
 import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.ModelStand
+import nl.documind.app.ui.InstellingenKnop
 import nl.documind.app.ui.documenten.BevestigDialoog
 import nl.documind.app.ui.documenten.NaamDialoog
 import java.text.DateFormat
@@ -68,7 +71,6 @@ import java.util.Date
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatLijstScherm(
-    onTerug: () -> Unit,
     onOpen: (Long) -> Unit,
     onInstellingen: () -> Unit,
     viewModel: ChatLijstViewModel = viewModel(factory = ChatLijstViewModel.Factory),
@@ -83,7 +85,7 @@ fun ChatLijstScherm(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.ai_chat)) },
-                navigationIcon = { IconButton(onClick = onTerug) { Icon(painterResource(R.drawable.ic_terug), stringResource(R.string.terug)) } },
+                actions = { InstellingenKnop(onInstellingen) },
             )
         },
         floatingActionButton = {
@@ -230,6 +232,13 @@ fun ChatScherm(
                             stringResource(if (metDocumenten) R.string.chat_uitleg_documenten else R.string.chat_uitleg),
                             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
                         )
+                        // Voorbeeldvragen: tik = de vraag staat in het invoerveld (je kunt hem nog aanpassen)
+                        Text(stringResource(R.string.chat_voorbeelden), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            stringArrayResource(if (metDocumenten) R.array.chat_voorbeelden_documenten else R.array.chat_voorbeelden_algemeen).forEach { vraag ->
+                                SuggestionChip(onClick = { invoer = vraag }, label = { Text(vraag) })
+                            }
+                        }
                     }
                 }
                 if (!nieuw && metDocumenten) item {
