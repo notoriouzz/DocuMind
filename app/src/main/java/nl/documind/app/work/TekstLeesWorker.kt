@@ -31,8 +31,11 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val repository = container.documentRepository
         val geprobeerd = mutableSetOf<Long>()
 
+        val zoekModel = container.zoekModel
+        suspend fun vectorenNodig() = zoekModel.beschikbaar && verwerker.aantalZonderVector() > 0
+
         // Niets te doen? Dan meteen klaar, zonder melding.
-        if (repository.nogTeVerwerken().isEmpty()) return Result.success()
+        if (repository.nogTeVerwerken().isEmpty() && !vectorenNodig()) return Result.success()
 
         setForeground(foregroundInfo(applicationContext.getString(R.string.melding_starten), 0, 0))
         // OCR-motor pas starten als hij nodig is, en na afloop altijd weer opruimen (geheugen)
@@ -63,6 +66,11 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
             }
         } finally {
             if (ocr.isInitialized()) ocr.value.close()
+        }
+        // 4. Zoeken op betekenis: vectoren voor nieuwe stukken (alleen als het zoekmodel er is)
+        if (vectorenNodig()) {
+            val titel = applicationContext.getString(R.string.melding_vectoren)
+            verwerker.maakVectoren(zoekModel) { klaar, totaal -> setForeground(foregroundInfo(titel, klaar, totaal)) }
         }
         return Result.success()
     }

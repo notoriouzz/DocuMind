@@ -1,5 +1,6 @@
 package nl.documind.app.rag
 
+import nl.documind.app.ai.ZoekModel
 import nl.documind.app.data.db.DocuMindDatabase
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -119,31 +120,29 @@ object Ophalen {
     private const val MAX_TERMEN = 10
 }
 
-/** Haalt de fragmenten op uit de database. */
-class Ophaler(db: DocuMindDatabase) {
+/**
+ * Haalt de fragmenten op uit de database. Hybride (5.7): de woorden-ranglijst (BM25) en, als het zoekmodel er is,
+ * een betekenis-ranglijst (vectoren) worden samengevoegd met Reciprocal Rank Fusion. Zonder zoekmodel: alleen BM25.
+ */
+class Ophaler(db: DocuMindDatabase, private val zoekModel: ZoekModel? = null) {
     private val dao = db.ophaalDao()
+    private val vectorDao = db.vectorDao()
 
     /**
      * De best passende fragmenten voor [vraag], samen hoogstens [maxTekens] tekens (past in het geheugen van het model).
-     * [documentId] = alleen in dat document zoeken; null = in alle documenten.
+     * [documentId] = alleen in dat document zoeken; null = in alle documenten. [metBetekenis] = false: alleen op woorden (meten).
      */
-    suspend fun fragmenten(vraag: String, documentId: Long? = null, maxTekens: Int = MAX_TEKENS, maxAantal: Int = MAX_FRAGMENTEN): List<Fragment> {
-        val termen = Ophalen.termen(vraag)
-        if (termen.isEmpty()) return emptyList()
-        val fts = Ophalen.ftsVraag(termen)
-        val treffers = runCatching {
-            if (documentId == null) dao.treffers(fts, MAX_KANDIDATEN) else dao.treffersIn(fts, documentId, MAX_KANDIDATEN)
-        }.getOrDefault(emptyList())
-        if (treffers.isEmpty()) return emptyList()
-        android.util.Log.d("DocuMindRAG", "Zoekvraag: $fts (${treffers.size} kandidaten)")
-        val gewichten = termen.map { it.gewicht }
+    suspend fun fragmenten(
+        vraag: String, documentId: Long? = null, maxTekens: Int = MAX_TEKENS, maxAantal: Int = MAX_FRAGMENTEN, metBetekenis: Boolean = true,
+    ): List<Fragment> {
         val titels = dao.titels().associate { it.id to it.titel }
-        // Noemt de vraag de titel van een document ("… van het Omgevingsbesluit")? Dan gaat dat document voor.
-        val genoemd = titels.filterValues { t -> Ophalen.noemtTitel(termen, t) }.keys
-        val besten = treffers
-            .map { it.id to Ophalen.score(Ophalen.getallen(it.info), gewichten) * (if (it.documentId in genoemd) TITEL_BONUS else 1.0) }
-            .sortedByDescending { it.second }
-            .take(maxAantal * 2)
+        val woorden = woordenRang(vraag, documentId, titels)
+        val betekenis = if (metBetekenis) betekenisRang(vraag, documentId) else emptyList()
+        val besten: List<Pair<Long, Double>> =
+            if (betekenis.isEmpty()) woorden.take(maxAantal * 2)
+            else Vectoren.rrf(listOf(woorden.take(MAX_RANG).map { it.first }, betekenis)).take(maxAantal * 2)
+        if (besten.isEmpty()) return emptyList()
+        android.util.Log.d("DocuMindRAG", "Woorden: ${woorden.take(5).map { it.first }}, betekenis: ${betekenis.take(5)}")
         val stukken = dao.stukken(besten.map { it.first }).associateBy { it.id }
         val uit = mutableListOf<Fragment>()
         var tekens = 0
@@ -154,8 +153,41 @@ class Ophaler(db: DocuMindDatabase) {
             uit += Fragment(s.documentId, titels[s.documentId].orEmpty(), s.paginaVan, s.paginaTot, s.context, s.tekst.take(maxTekens), score)
             tekens += s.tekst.length
         }
-        uit.forEach { android.util.Log.d("DocuMindRAG", "  %.2f  doc ${it.documentId} p. ${it.paginaVan + 1}  ${it.context.take(60)}".format(java.util.Locale.ROOT, it.score)) }
+        uit.forEach { android.util.Log.d("DocuMindRAG", "  %.3f  doc ${it.documentId} p. ${it.paginaVan + 1}  ${it.context.take(60)}".format(java.util.Locale.ROOT, it.score)) }
         return uit
+    }
+
+    /** Woorden-ranglijst (BM25 via de FTS-index): (stuk-id, score), beste eerst. */
+    private suspend fun woordenRang(vraag: String, documentId: Long?, titels: Map<Long, String>): List<Pair<Long, Double>> {
+        val termen = Ophalen.termen(vraag)
+        if (termen.isEmpty()) return emptyList()
+        val fts = Ophalen.ftsVraag(termen)
+        val treffers = runCatching {
+            if (documentId == null) dao.treffers(fts, MAX_KANDIDATEN) else dao.treffersIn(fts, documentId, MAX_KANDIDATEN)
+        }.getOrDefault(emptyList())
+        android.util.Log.d("DocuMindRAG", "Zoekvraag: $fts (${treffers.size} kandidaten)")
+        val gewichten = termen.map { it.gewicht }
+        // Noemt de vraag de titel van een document ("… van het Omgevingsbesluit")? Dan gaat dat document voor.
+        val genoemd = titels.filterValues { t -> Ophalen.noemtTitel(termen, t) }.keys
+        return treffers
+            .map { it.id to Ophalen.score(Ophalen.getallen(it.info), gewichten) * (if (it.documentId in genoemd) TITEL_BONUS else 1.0) }
+            .sortedByDescending { it.second }
+    }
+
+    /**
+     * Betekenis-ranglijst: stuk-id's op gelijkenis met de vraag, beste eerst; leeg zonder zoekmodel of vectoren.
+     * shortcut: leest alle vectoren per vraag (± 3 MB bij 3000 stukken, tientallen ms); bij veel meer documenten in het geheugen houden.
+     */
+    private suspend fun betekenisRang(vraag: String, documentId: Long?): List<Long> {
+        val model = zoekModel?.takeIf { it.beschikbaar } ?: return emptyList()
+        val vectoren = if (documentId == null) vectorDao.alle() else vectorDao.van(documentId)
+        if (vectoren.isEmpty()) return emptyList()
+        val v = model.vraagVector(vraag) ?: return emptyList()
+        return vectoren
+            .map { it.stukId to Vectoren.gelijkenis(v, Vectoren.naarFloats(it.vector)) }
+            .sortedByDescending { it.second }
+            .take(MAX_RANG)
+            .map { it.first }
     }
 
     companion object {
@@ -167,5 +199,7 @@ class Ophaler(db: DocuMindDatabase) {
         private const val TITEL_BONUS = 2.0
         /** Alle treffers rangschikken (alleen id + matchinfo, dus licht), zodat het beste stuk er altijd bij is. */
         private const val MAX_KANDIDATEN = 20_000
+        /** Zoveel plaatsen per ranglijst tellen mee bij het samenvoegen. */
+        private const val MAX_RANG = 50
     }
 }

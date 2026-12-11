@@ -38,7 +38,10 @@ class DocuMindApp : Application() {
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_BACKGROUND) (container.llmEngine as? nl.documind.app.ai.LiteRtLmEngine)?.geheugenNodig()
+        if (level >= TRIM_MEMORY_BACKGROUND) {
+            (container.llmEngine as? nl.documind.app.ai.LiteRtLmEngine)?.geheugenNodig()
+            container.zoekModel.geheugenNodig()
+        }
     }
 
     /** Korte taken bij het starten van de app; leeft zo lang als de app. */

@@ -80,6 +80,9 @@ fun InstellingenScherm(
             Sectie(stringResource(R.string.ai_model)) {
                 AiModelBlok()
             }
+            Sectie(stringResource(R.string.zoekmodel)) {
+                ZoekModelBlok()
+            }
 
             // ---------- Weergave ----------
             Sectie(stringResource(R.string.weergave)) {

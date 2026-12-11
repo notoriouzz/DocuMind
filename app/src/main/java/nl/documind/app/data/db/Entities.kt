@@ -135,6 +135,19 @@ data class StukEntity(
 )
 
 /**
+ * Betekenis-vector van een tekststuk (5.7, zoeken op betekenis): [ZoekModel.DIMENSIE] getallen als bytes.
+ * Gaat automatisch mee weg als het stuk verdwijnt (bijv. bij opnieuw indelen).
+ */
+@Entity(
+    tableName = "stukvectoren",
+    foreignKeys = [ForeignKey(entity = StukEntity::class, parentColumns = ["id"], childColumns = ["stukId"], onDelete = ForeignKey.CASCADE)],
+)
+class StukVectorEntity(
+    @PrimaryKey val stukId: Long,
+    val vector: ByteArray,
+)
+
+/**
  * Zoekindex op de tekststukken (voor de AI, fase 5.3): kop-context en tekst.
  * Inhoud komt uit de tabel "stukken" (geen dubbele opslag); Room houdt hem bij met triggers.
  */

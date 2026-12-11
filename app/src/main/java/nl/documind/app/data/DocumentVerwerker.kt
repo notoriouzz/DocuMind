@@ -14,6 +14,9 @@ import nl.documind.app.data.db.DocuMindDatabase
 import nl.documind.app.data.db.KopEntity
 import nl.documind.app.data.db.PaginaEntity
 import nl.documind.app.data.db.StukEntity
+import nl.documind.app.data.db.StukVectorEntity
+import nl.documind.app.ai.ZoekModel
+import nl.documind.app.rag.Vectoren
 import nl.documind.app.rag.StructuurBouwer
 import nl.documind.app.data.db.TekstBron
 import nl.documind.app.data.db.VerwerkStatus
@@ -146,7 +149,35 @@ class DocumentVerwerker(
         }
     }
 
+    /** Hoeveel stukken nog geen betekenis-vector hebben. */
+    suspend fun aantalZonderVector(): Int = db.vectorDao().aantalZonderVector()
+
+    /**
+     * Zoeken op betekenis (5.7): vectoren maken voor alle stukken die er nog geen hebben, in porties van [VECTOR_BLOK].
+     * Stopt als het zoekmodel niet werkt; afgebroken = later verder waar het was (alleen stukken zonder vector).
+     */
+    suspend fun maakVectoren(zoekModel: ZoekModel, voortgang: suspend (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
+        val dao = db.vectorDao()
+        val totaal = dao.aantalZonderVector()
+        var klaar = 0
+        val start = System.currentTimeMillis()
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val stukken = dao.zonderVector(VECTOR_BLOK)
+            if (stukken.isEmpty()) break
+            val vectoren = zoekModel.vectoren(stukken.map { ZoekModel.stukTekst(it.context, it.tekst) }) ?: break
+            // Stuk net verwijderd (document weg of opnieuw ingedeeld)? Dan faalt de koppeling: deze portie overslaan
+            val gelukt = runCatching { dao.voegToe(stukken.zip(vectoren) { s, v -> StukVectorEntity(s.id, Vectoren.naarBytes(v)) }) }.isSuccess
+            if (!gelukt && dao.zonderVector(VECTOR_BLOK).map { it.id } == stukken.map { it.id }) break // blijft mislukken: stoppen
+            klaar += stukken.size
+            voortgang(klaar.coerceAtMost(totaal), totaal)
+        }
+        android.util.Log.i("DocuMindRAG", "Vectoren: $klaar stukken in ${System.currentTimeMillis() - start} ms")
+    }
+
     companion object {
+        /** Stukken per keer door het zoekmodel. */
+        const val VECTOR_BLOK = 16
         const val BLOK = 25
 
         /** Resolutie voor OCR: 300 dpi is de gangbare maat voor Tesseract; hoogstens 3000 px breed. */

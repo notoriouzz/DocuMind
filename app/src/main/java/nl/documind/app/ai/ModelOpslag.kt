@@ -12,12 +12,12 @@ import kotlin.coroutines.coroutineContext
  * Het modelbestand (.litertlm) in de app-privé map `no_backup/model/` (niet in back-ups: 2,6 GB).
  * Het model zit nooit in de APK of in Git; de gebruiker importeert het zelf.
  */
-class ModelOpslag(private val context: Context) {
+class ModelOpslag(private val context: Context, private val naam: String = NAAM) {
 
     private val map: File get() = File(context.noBackupFilesDir, "model").apply { mkdirs() }
 
     /** Het geïmporteerde model, of null. */
-    val bestand: File? get() = File(map, NAAM).takeIf { it.isFile && it.length() > 0 }
+    val bestand: File? get() = File(map, naam).takeIf { it.isFile && it.length() > 0 }
 
     /** Vrije ruimte op de telefoon (bytes). */
     fun vrijeRuimte(): Long = nl.documind.app.data.DocumentOpslag.androidRuimteMeter(context, map)()
@@ -38,7 +38,7 @@ class ModelOpslag(private val context: Context) {
         val totaal = context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length.coerceAtLeast(0) } ?: 0L
         val vrij = vrijeRuimte() + (bestand?.length() ?: 0)
         if (totaal > 0 && totaal + MARGE > vrij) return@withContext Resultaat.TeWeinigRuimte(totaal + MARGE, vrij)
-        val tijdelijk = File(map, "$NAAM.deel")
+        val tijdelijk = File(map, "$naam.deel")
         try {
             context.contentResolver.openInputStream(uri)?.use { invoer ->
                 // Een .litertlm begint met de tekst "LITERTLM"; anders is het geen model
@@ -59,8 +59,8 @@ class ModelOpslag(private val context: Context) {
                     }
                 }
             } ?: return@withContext Resultaat.Fout("Bestand kan niet geopend worden")
-            File(map, NAAM).delete()
-            if (!tijdelijk.renameTo(File(map, NAAM))) return@withContext Resultaat.Fout("Opslaan mislukt")
+            File(map, naam).delete()
+            if (!tijdelijk.renameTo(File(map, naam))) return@withContext Resultaat.Fout("Opslaan mislukt")
             Resultaat.Gelukt
         } catch (e: Exception) {
             tijdelijk.delete()
@@ -70,8 +70,8 @@ class ModelOpslag(private val context: Context) {
     }
 
     fun verwijder() {
-        File(map, NAAM).delete()
-        File(map, "$NAAM.deel").delete()
+        File(map, naam).delete()
+        File(map, "$naam.deel").delete()
     }
 
     companion object {

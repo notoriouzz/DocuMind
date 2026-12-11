@@ -143,6 +143,7 @@
     <string name="verwerking_ocr">Tekst herkennen (OCR)…</string>
     <string name="melding_ocr">%1$s (tekst herkennen)</string>
     <string name="melding_structuur">%1$s (inhoud indelen)</string>
+    <string name="melding_vectoren">Zoeken op betekenis voorbereiden</string>
     <string name="verwerking_structuur">Inhoud indelen…</string>
     <string name="opnieuw_proberen">Opnieuw proberen</string>
 
@@ -233,6 +234,11 @@
     <string name="model_test_vraag">Testvraag: %1$s</string>
     <string name="model_test_snelheid">Eerste woord na %1$.1f s · %2$.1f woorden per seconde</string>
     <string name="model_uitleg">Aanbevolen: Gemma 4 E2B (gemma-4-E2B-it.litertlm, 2,6 GB, gratis via Hugging Face). Het model draait helemaal op deze telefoon; er gaat niets naar internet.</string>
+    <string name="zoekmodel">Zoeken op betekenis</string>
+    <string name="zoekmodel_status_geen">Nog geen zoekmodel. De AI zoekt nu op woorden.</string>
+    <string name="zoekmodel_status">Zoekmodel aanwezig (%1$s). Betekenis berekend voor %2$d van %3$d tekststukken.</string>
+    <string name="zoekmodel_importeren">Zoekmodel importeren</string>
+    <string name="zoekmodel_uitleg">Aanbevolen: EmbeddingGemma 2 Text 270M (embeddinggemma-2-text-270m.litertlm, 165 MB, gratis via Hugging Face). Hiermee vindt de AI ook tekst die met andere woorden hetzelfde zegt. Het rekenen gebeurt op de achtergrond, op deze telefoon.</string>
     <string name="model_verwijderen_titel">Model verwijderen?</string>
     <string name="model_verwijderen_uitleg">Het model (%1$s) wordt van de telefoon verwijderd. Je kunt het later opnieuw importeren.</string>
     <!-- AI-chat (fase 5.2) -->

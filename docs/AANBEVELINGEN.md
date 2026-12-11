@@ -100,6 +100,8 @@ Elk idee moest passen bij wat DocuMind is: **een offline studie-app voor (wet)do
 
 **Wat:** de Nederlandse stemmer van Snowball (BSD-3, ★901, actief; sinds 3.0 standaard het Kraaij-Pohlmann-algoritme). "vergunningen", "vergunning" en "vergund" worden zo dezelfde stam.
 
+**Stand 11-12-2026: uitgesteld.** Onze FTS-index slaat woorden ongestamd op en we zoeken op woordbegin; Snowball verandert woorden ("gewijzigd" → "wijzig") en vindt dan juist minder. Eerst een gestamde kopie van de index nodig. Zoeken op betekenis (punt 2, gebouwd in 5.7) vangt woordvormen al grotendeels op.
+
 **Waarom:** onze huidige regel ("± 70% van een lang woord") is een noodoplossing. Snowball is het standaardwerk dat ook Lucene en OpenNLP gebruiken. Het is één gegenereerd Java-bestand dat we met bronvermelding in het project kunnen zetten (BSD staat dat toe). Het verbetert de BM25-helft van het hybride zoeken (punt 2).
 
 ### 7. Mindmap = inhoudsopgave + markmap

@@ -21,6 +21,7 @@ Wat werkt:
 - Documenten met filters (favorieten, mappen, tags), zoeken op titel en een kaart "Verder lezen"
 - PDF's importeren, bekijken, zoeken in de tekst, inhoudsopgave, OCR voor gescande pagina's
 - Voorlezen met meelezen (gesproken zin gemarkeerd), leesmodus, bladwijzers, notities, markeerwoorden, delen
+- Zoeken op betekenis (optioneel klein zoekmodel EmbeddingGemma 2, 165 MB): de AI vindt ook tekst die het met andere woorden zegt
 - AI op de telefoon (Gemma 4 E2B via LiteRT-LM, op de GPU): AI-chat met bewaarde gesprekken, vragen over je documenten met paginabronnen, "Vraag de AI over dit document" vanuit de viewer
 
 - AI-antwoorden over documenten: op een vaste testlijst 5 à 6 van 6 goed, ± 13 s per vraag; het model gaat na 5 minuten zonder gebruik uit het geheugen
@@ -28,7 +29,8 @@ Wat werkt:
 ## Waar we gebleven zijn
 - 11-12-2026: nieuw ontwerp gebouwd en getest (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab) en een fout in de inhoudsopgave opgelost (zinnen die met "Hoofdstuk …" begonnen telden als kop).
 - 11-12-2026: eindtest fase 5 klaar (LiteRT-LM 0.20.1, voorlezen werkt nu ook zonder standaard-voorleesprogramma), versie 0.6.0.
-- Volgende, volgens `docs/AANBEVELINGEN.md`: eerst slimmer zoeken (op betekenis, 5.7), dan ingebouwd voorlezen (5.8), dan fase 6 (studiefuncties).
+- 11-12-2026: zoeken op betekenis (5.7) klaar: woorden en betekenis samen, op de testlijst 6/9 tegen 5/9 alleen op woorden.
+- Volgende, volgens `docs/AANBEVELINGEN.md`: ingebouwd voorlezen (5.8), dan fase 6 (studiefuncties).
 
 ## Telefoon opnieuw inrichten (bijv. na een reset)
 1. Op de telefoon: Ontwikkelaarsopties → **USB-foutopsporing** aan, kabel erin, "Toestaan" tikken.
@@ -38,6 +40,12 @@ Wat werkt:
    adb push %USERPROFILE%\Desktop\app\modellen\gemma-4-E2B-it.litertlm /data/local/tmp/m.litertlm
    adb shell "run-as nl.documind.app sh -c 'mkdir -p no_backup/model && cp /data/local/tmp/m.litertlm no_backup/model/model.litertlm'"
    adb shell rm /data/local/tmp/m.litertlm
+   ```
+   Zoekmodel (optioneel, 165 MB) op dezelfde manier, of via Instellingen → Zoeken op betekenis:
+   ```powershell
+   adb push %USERPROFILE%\Desktop\app\modellen\embeddinggemma-2-text-270m.litertlm /data/local/tmp/z.litertlm
+   adb shell "run-as nl.documind.app sh -c 'cp /data/local/tmp/z.litertlm no_backup/model/zoekmodel.litertlm'"
+   adb shell rm /data/local/tmp/z.litertlm
    ```
 4. Voorlezen: installeer SherpaTTS via F-Droid, open het en kies onder "PIPER MODELS" de stem **nl_NL-alex-medium** (CC0), druk op START.
 5. Testdocumenten staan in `testdata\` (openbare wetteksten); kopieer ze naar Downloads en importeer ze in de app.

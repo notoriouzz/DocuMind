@@ -31,6 +31,8 @@ interface AppContainer {
     val notitieRepository: NotitieRepository
     val chatRepository: nl.documind.app.data.ChatRepository
     val ophaler: nl.documind.app.rag.Ophaler
+    val zoekModel: nl.documind.app.ai.ZoekModel
+    val vectorDao: nl.documind.app.data.db.VectorDao
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -50,5 +52,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val zoekRepository: ZoekRepository by lazy { ZoekRepository(database) }
     override val notitieRepository: NotitieRepository by lazy { NotitieRepository(database) }
     override val chatRepository: nl.documind.app.data.ChatRepository by lazy { nl.documind.app.data.ChatRepository(database) }
-    override val ophaler: nl.documind.app.rag.Ophaler by lazy { nl.documind.app.rag.Ophaler(database) }
+    override val ophaler: nl.documind.app.rag.Ophaler by lazy { nl.documind.app.rag.Ophaler(database, zoekModel) }
+    override val zoekModel: nl.documind.app.ai.ZoekModel by lazy {
+        nl.documind.app.ai.ZoekModel(context, nl.documind.app.ai.ModelOpslag(context, nl.documind.app.ai.ZoekModel.NAAM))
+    }
+    override val vectorDao: nl.documind.app.data.db.VectorDao by lazy { database.vectorDao() }
 }

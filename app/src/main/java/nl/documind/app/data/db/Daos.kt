@@ -302,3 +302,35 @@ interface OphaalDao {
 }
 
 data class DocumentTitel(val id: Long, val titel: String)
+
+/** Betekenis-vectoren van de tekststukken (5.7). */
+@Dao
+interface VectorDao {
+    /** Stukken die nog geen vector hebben (nieuw document, of zoekmodel net geïmporteerd). */
+    @Query("SELECT s.id AS id, s.context AS context, s.tekst AS tekst FROM stukken s LEFT JOIN stukvectoren v ON v.stukId = s.id WHERE v.stukId IS NULL ORDER BY s.id LIMIT :max")
+    suspend fun zonderVector(max: Int): List<StukTekst>
+
+    @Query("SELECT COUNT(*) FROM stukken s LEFT JOIN stukvectoren v ON v.stukId = s.id WHERE v.stukId IS NULL")
+    suspend fun aantalZonderVector(): Int
+
+    @Query("SELECT COUNT(*) FROM stukvectoren")
+    fun volgAantal(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM stukken")
+    fun volgAantalStukken(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun voegToe(vectoren: List<StukVectorEntity>)
+
+    @Query("SELECT * FROM stukvectoren")
+    suspend fun alle(): List<StukVectorEntity>
+
+    @Query("SELECT v.* FROM stukvectoren v JOIN stukken s ON s.id = v.stukId WHERE s.documentId = :documentId")
+    suspend fun van(documentId: Long): List<StukVectorEntity>
+
+    /** Ander zoekmodel = andere getallen: alles opnieuw berekenen. */
+    @Query("DELETE FROM stukvectoren")
+    suspend fun wisAlles()
+}
+
+data class StukTekst(val id: Long, val context: String, val tekst: String)

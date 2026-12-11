@@ -33,9 +33,13 @@ class AiKwaliteitTest {
         Testvraag("Wanneer treden de artikelen van het Omgevingsbesluit in werking?", listOf("koninklijk besluit")),
         Testvraag("Wat moet het voornemen om een verkenning uit te voeren in ieder geval bevatten?", listOf("opgave", "termijn")),
         Testvraag("Hoe hoog is de boete voor te hard rijden op de snelweg?", listOf("niet")),
+        // Zelfde vragen in andere woorden (5.7: hier moet zoeken op betekenis helpen)
+        Testvraag("Wie geeft advies als een bedrijf afvalwater wil lozen in een rivier of meer?", listOf("waterschap")),
+        Testvraag("Vanaf wanneer gelden de regels van dit besluit?", listOf("koninklijk besluit")),
+        Testvraag("Wat moet er minimaal in de aankondiging van een onderzoek naar een probleem in de leefomgeving staan?", listOf("opgave", "termijn")),
     )
 
-    private data class Variant(val naam: String, val systeem: String, val temperatuur: Double, val maxFragmenten: Int)
+    private data class Variant(val naam: String, val systeem: String, val temperatuur: Double, val maxFragmenten: Int, val betekenis: Boolean = true)
 
     @Test
     fun meetKwaliteit() = runBlocking {
@@ -51,6 +55,9 @@ class AiKwaliteitTest {
             Variant("E kort 3 fragm.", Bronvraag.SYSTEEM, Bronvraag.TEMPERATUUR, 3),
             Variant("F kort temp 0.1", Bronvraag.SYSTEEM, 0.1, 3),
             Variant("G kort temp 0.0", Bronvraag.SYSTEEM, 0.0, 3),
+            // 5.7: zoals de app nu werkt (hybride) tegenover alleen woorden
+            Variant("H hybride", Bronvraag.SYSTEEM, Bronvraag.TEMPERATUUR, 3),
+            Variant("I alleen woorden", Bronvraag.SYSTEEM, Bronvraag.TEMPERATUUR, 3, betekenis = false),
         ).filter { v -> args.getString("variant")?.let { v.naam.startsWith(it) } ?: true }
 
         for (v in varianten) {
@@ -58,7 +65,7 @@ class AiKwaliteitTest {
             var tijd = 0L
             for (t in vragen) {
                 val start = System.currentTimeMillis()
-                val fragmenten = c.ophaler.fragmenten(t.vraag, documentId = null, maxAantal = v.maxFragmenten)
+                val fragmenten = c.ophaler.fragmenten(t.vraag, documentId = null, maxAantal = v.maxFragmenten, metBetekenis = v.betekenis)
                 val antwoord = if (fragmenten.isEmpty()) "Niets gevonden" else
                     c.llmEngine.antwoord(Bronvraag.bericht(t.vraag, fragmenten), systeem = v.systeem, temperatuur = v.temperatuur)
                         .toList().joinToString("")
