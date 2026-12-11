@@ -49,6 +49,8 @@ class AiKwaliteitTest {
             Variant("B citaat", Bronvraag.SYSTEEM_CITAAT, 0.3, 5),
             Variant("D kort", Bronvraag.SYSTEEM, Bronvraag.TEMPERATUUR, 5),
             Variant("E kort 3 fragm.", Bronvraag.SYSTEEM, Bronvraag.TEMPERATUUR, 3),
+            Variant("F kort temp 0.1", Bronvraag.SYSTEEM, 0.1, 3),
+            Variant("G kort temp 0.0", Bronvraag.SYSTEEM, 0.0, 3),
         ).filter { v -> args.getString("variant")?.let { v.naam.startsWith(it) } ?: true }
 
         for (v in varianten) {

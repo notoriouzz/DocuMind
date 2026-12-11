@@ -2,6 +2,7 @@ package nl.documind.app.ui.viewer
 
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import kotlinx.coroutines.delay
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -65,13 +66,14 @@ class Voorlezer(
         val t = tts
         if (t == null) {
             // Geen enkel voorleesprogramma? Dan antwoordt Android nooit; vooraf controleren.
-            if (!heeftVoorleesprogramma()) {
+            val programma = voorkeursProgramma()
+            if (programma == null) {
                 _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_PROGRAMMA) }
                 return
             }
             _status.update { it.copy(stand = VoorleesStatus.Stand.STARTEN) }
             wachtendeStart = vanafPagina
-            tts = TextToSpeech(appContext) { resultaat -> opgestart(resultaat) }
+            tts = TextToSpeech(appContext, { resultaat -> opgestart(resultaat) }, programma)
             // Extra zekerheid: na 5 seconden nog niets gehoord → uitleg tonen
             scope.launch {
                 delay(5_000)
@@ -113,9 +115,18 @@ class Voorlezer(
         klaarVoorGebruik = false
     }
 
-    /** Staat er minstens één voorleesprogramma (TTS-dienst) op de telefoon? */
-    private fun heeftVoorleesprogramma(): Boolean =
-        appContext.packageManager.queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0).isNotEmpty()
+    /**
+     * Het voorleesprogramma (TTS-dienst) dat we gebruiken: de standaard uit de Android-instellingen, anders het eerste
+     * dat op de telefoon staat; null als er geen is. Zonder standaard kiest Android zelf alleen een systeemprogramma,
+     * dus SherpaTTS op een telefoon zonder Google (LineageOS) zou dan nooit starten.
+     */
+    private fun voorkeursProgramma(): String? {
+        val alle = appContext.packageManager
+            .queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0)
+            .map { it.serviceInfo.packageName }
+        val standaard = Settings.Secure.getString(appContext.contentResolver, Settings.Secure.TTS_DEFAULT_SYNTH)
+        return standaard?.takeIf { it in alle } ?: alle.firstOrNull()
+    }
 
     private fun opgestart(resultaat: Int) {
         val t = tts ?: return

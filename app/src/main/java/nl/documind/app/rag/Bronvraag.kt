@@ -37,7 +37,7 @@ object Bronvraag {
         "Antwoord in het Nederlands."
 
     /** Lage temperatuur: het model formuleert voorspelbaar en dicht bij de tekst. */
-    const val TEMPERATUUR = 0.3
+    const val TEMPERATUUR = 0.1
 
     /** Het bericht aan het model: genummerde fragmenten met titel, pagina en kop, en daarna de vraag. */
     fun bericht(vraag: String, fragmenten: List<Fragment>): String = buildString {

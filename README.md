@@ -5,7 +5,7 @@
 Offline Android-app voor documentanalyse en studiemateriaal: PDF's importeren, doorzoeken, en met een lokaal AI-model samenvattingen, mindmaps, flashcards en quizzen maken. Alles draait op de telefoon, zonder cloud of account.
 
 ## Status (11-12-2026)
-In ontwikkeling, **fase 5 (lokale AI): stap 5.1–5.5 en het nieuwe ontwerp klaar, 5.6 (eindtest, versie 0.6.0) is de volgende stap**. Laatste versie-tag: `v0.5.0` (fase 4b). Getest op een Galaxy S22+ met Android 17 (LineageOS 24).
+In ontwikkeling. **Fase 5 (lokale AI) is af: versie 0.6.0** (tag `v0.6.0`). Volgende: zoeken op betekenis (5.7). Getest op een Galaxy S22+ met Android 17 (LineageOS 24).
 
 | Document | Waarvoor |
 |---|---|
@@ -23,11 +23,12 @@ Wat werkt:
 - Voorlezen met meelezen (gesproken zin gemarkeerd), leesmodus, bladwijzers, notities, markeerwoorden, delen
 - AI op de telefoon (Gemma 4 E2B via LiteRT-LM, op de GPU): AI-chat met bewaarde gesprekken, vragen over je documenten met paginabronnen, "Vraag de AI over dit document" vanuit de viewer
 
-- AI-antwoorden over documenten: op een vaste testlijst 6 van 6 goed, ± 13 s per vraag; het model gaat na 5 minuten zonder gebruik uit het geheugen
+- AI-antwoorden over documenten: op een vaste testlijst 5 à 6 van 6 goed, ± 13 s per vraag; het model gaat na 5 minuten zonder gebruik uit het geheugen
 
 ## Waar we gebleven zijn
 - 11-12-2026: nieuw ontwerp gebouwd en getest (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab) en een fout in de inhoudsopgave opgelost (zinnen die met "Hoofdstuk …" begonnen telden als kop).
-- Volgende: stap 5.6 (eindtest fase 5, LiteRT-LM bijwerken naar 0.20.x, versie 0.6.0, tag `v0.6.0`). Daarna het voorstel uit `docs/AANBEVELINGEN.md`: eerst slimmer zoeken (op betekenis), dan fase 6 (studiefuncties).
+- 11-12-2026: eindtest fase 5 klaar (LiteRT-LM 0.20.1, voorlezen werkt nu ook zonder standaard-voorleesprogramma), versie 0.6.0.
+- Volgende, volgens `docs/AANBEVELINGEN.md`: eerst slimmer zoeken (op betekenis, 5.7), dan ingebouwd voorlezen (5.8), dan fase 6 (studiefuncties).
 
 ## Telefoon opnieuw inrichten (bijv. na een reset)
 1. Op de telefoon: Ontwikkelaarsopties → **USB-foutopsporing** aan, kabel erin, "Toestaan" tikken.

@@ -47,7 +47,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
 
 ## Afgerond
-- Fase 4 (documentverwerking, `v0.4.0`) en 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`). Details in `PROJECT_STATUS.md`.
+- Fase 4 (documentverwerking, `v0.4.0`), 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`) en 5 (lokale AI, `v0.6.0`, 11-12-2026). Details in `PROJECT_STATUS.md`.
 - **Ontwerp (besluiten Tartaruzz 11-12-2026):** geen startmenu; vier hoofdschermen Documenten · Zoeken · AI · Studeren in een **zwevende, compacte pil** onderin (alleen pictogrammen, **+** in het midden: PDF importeren / op AI nieuw gesprek). Bibliotheek is opgegaan in Documenten. Nieuwe studiefuncties komen in het tabblad Studeren. Niet terug naar tegels of een vaste balk zonder overleg.
 - **Gamificatie (XP, levels, badges, paletten) is verwijderd** (besluit Tartaruzz 11-12-2026: geen toegevoegde waarde). Niet opnieuw voorstellen; code staat nog in tag `v0.5.0`.
 - Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags. Geen code van GPL-apps overnemen. Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
