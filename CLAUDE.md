@@ -14,7 +14,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 
 ## Vaste technische keuzes (niet wijzigen zonder overleg)
 - Kotlin, Jetpack Compose (Material 3), MVVM, één app-module met pakketscheiding (`ui`, `navigation`, `data`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work`), handmatige DI via `AppContainer`.
-- `minSdk 36`; compile/target zoals het project aangemaakt is. Package `nl.documind.app`.
+- `minSdk 36`, `targetSdk 37`, `compileSdk 37.1`; alleen arm64. Package `nl.documind.app`.
 - Room (+FTS4), DataStore, WorkManager, Navigation Compose, kotlinx.serialization.
 - PDF: ingebouwde `PdfRenderer` (API 35+). OCR: **Tesseract4Android** (Apache-2.0, via JitPack) met Nederlands taalbestand in de app (besluit Tartaruzz 11-11-2026; ML Kit afgewezen vanwege Play-services/Firebase-hulpbibliotheken).
 - AI: LiteRT-LM + Gemma 4 E2B; model wordt door de gebruiker geïmporteerd, nooit in de APK of Git.
@@ -38,13 +38,15 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Bouwen: `.\gradlew.bat assembleDebug`
 - Unit tests: `.\gradlew.bat testDebugUnitTest` · Lint: `.\gradlew.bat lintDebug`
 - Installeren: `adb install -r app\build\outputs\apk\debug\app-debug.apk`
-- Telefoontests: `.\gradlew.bat connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true` (zonder die vlag wist Gradle na afloop de app, inclusief modellen en documenten).
-- AI-kwaliteitstest (± 2 min per variant, uitslag in Logcat-tag `DocuMindKwaliteit`): `.\gradlew.bat connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.ai=1 -Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest`
+- Alles in één keer (bouwen, unit tests, lint, installeren, telefoontests, starttest): `.\scripts\test-alles.ps1 -Ja`
+- Telefoontests: `.\gradlew.bat connectedDebugAndroidTest "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"`. **Altijd met die vlag**, ook bij één testklasse: anders wist Gradle na afloop de app, inclusief modellen en documenten. Aanhalingstekens zijn nodig: PowerShell knipt `-Pandroid.…` anders bij de punt in tweeën.
+- AI-kwaliteitstest (± 2 min per variant, uitslag in Logcat-tag `DocuMindKwaliteit`): `.\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.ai=1" "-Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest" "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"`
 - Voorleesstem vóór de eerste bouw ophalen: `.\scripts\haal-stem.ps1` (staat niet in Git).
 - Scripts komen in `scripts\` (PowerShell, idempotent, met J/N-bevestiging bij wijzigingen, compatibel met 5.1, opgeslagen als UTF-8 met BOM).
 
 ## Git en GitHub
 - Repo `notoriouzz/DocuMind` op GitHub, open source (GPL-3.0). Branch `main` moet altijd bouwen.
+- **De repo blijft privé tot alles helemaal klaar is (besluit Tartaruzz 12-12-2026).** Pas openbaar zetten na fase 8, als Tartaruzz zegt dat het klaar is; "ga door" telt niet als toestemming. Eerst de controle "Vóór openbaar zetten" in `PROJECT_STATUS.md` afwerken.
 - **Geen persoonsgegevens in de repo** (ook niet in commitberichten): geen echte naam (schrijf "Tartaruzz"), geen e-mailadres, geen pc-paden met gebruikersnaam (schrijf `$env:USERPROFILE\...` of `Desktop\app\...`), geen serienummers. Geschiedenis is op 12-12-2026 opgeschoond. Controle vóór elke push: `git grep -n -i -E "<voornaam>|<serienummer>"` geeft niets.
 - Na elke geteste stap: zelf committen en pushen (besluit 11-11-2026), daarna korte samenvatting in de chat. Nooit force-push of geschiedenis herschrijven (eenmalige uitzondering: opschonen 12-12-2026, met toestemming).
 - Commitberichten: `faseN: korte omschrijving`. Tag per afgeronde fase (`v0.N.0`).

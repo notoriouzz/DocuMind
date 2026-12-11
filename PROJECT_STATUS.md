@@ -9,7 +9,7 @@ Laatst bijgewerkt: 11-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - PDF: ingebouwde `PdfRenderer` (API 35+); OCR: Tesseract4Android (besluit 11-11-2026, ML Kit afgewezen)
 - AI: LiteRT-LM + Gemma 4 E2B (model los importeren, nooit in de APK of Git)
 - Opslag: Room (+FTS), DataStore, app-privé bestanden; achtergrondtaken via WorkManager
-- Werkmap: `$env:USERPROFILE\Desktop\app` · project (vanaf fase 2): `...\Desktop\app\DocuMind` · GitHub-repo `notoriouzz/DocuMind` (open source, GPL-3.0; openbaar zetten na akkoord Tartaruzz)
+- Werkmap: `$env:USERPROFILE\Desktop\app` · project (vanaf fase 2): `...\Desktop\app\DocuMind` · GitHub-repo `notoriouzz/DocuMind` (open source, GPL-3.0; **privé tot alles helemaal klaar is**, besluit Tartaruzz 12-12-2026)
 - Scripts: `DocuMind\scripts\` (01–04 = installatie fase 1; `build`, `installeer-app`, `test-alles`, `backup` = dagelijks gebruik)
 - Details: `docs/ANALYSE.md` · Ideeën en aanbevelingen (onderzoek 12-2026): `docs/AANBEVELINGEN.md`
 
@@ -41,7 +41,7 @@ Laatst bijgewerkt: 11-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 
 ## Fase 2 – stappen
 - [x] 2.1 Wizard-project gebouwd (AGP 9.5.1, Gradle 9.6.0, Kotlin 2.2.10, compileSdk/targetSdk 37, minSdk 36); debug-APK (28 MB) geïnstalleerd en gestart op de S22+ ("Hello Android!" zichtbaar). Bevestigd
-- [x] 2.2 `.gitignore`, `.gitattributes`, `README.md`; eerste commit `70e3898`; privé-repo https://github.com/notoriouzz/DocuMind (branch `main`)
+- [x] 2.2 `.gitignore`, `.gitattributes`, `README.md`; eerste commit; privé-repo https://github.com/notoriouzz/DocuMind (branch `main`)
 - [x] 2.3 Thema: eigen palet (blauwgrijs + saliegroen accent), licht/donker, typografie (systeemlettertype, koppen semibold, ruimere regelafstand), venster-achtergrond per modus (geen witte flits), dynamische kleuren standaard uit. Tijdelijk themavoorbeeldscherm. Licht en donker getest op de S22+, bevestigd
 - [x] 2.4 Navigation Compose 2.10.2 + kotlinx.serialization 1.9.0 (goedgekeurd). Startscherm met 7 tegels + tandwiel naar Instellingen, placeholderschermen ("komt in fase X") met terugknop, eigen pictogrammen (vector, geen icon-bibliotheek), teksten in `strings.xml`. Getest op de S22+: tegel openen, systeem-terug en terugknop werken, geen crashes. Bevestigd
 - [x] 2.5 Pakketten `data`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work` (met uitlegbestand); `AppContainer` + `DefaultAppContainer`, `DocuMindApp` (Application, in manifest); `LlmEngine` + `NoModelEngine`; unit test `NoModelEngineTest`. Build + 3 unit tests OK, app start op de S22+ (0,66 s, geen crashes). Bevestigd
@@ -114,6 +114,11 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 **Open taken, in deze volgorde:**
 1. [ ] **Fase 6, studiefuncties** (krijgen hun plek in het tabblad Studeren): samenvatten in lagen; flashcards met JSON en bronzin-controle + eigen FSRS; quiz; mindmap (koppen → markmap); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
 2. [ ] **Fase 7, optimalisatie.** Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
+3. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
+
+**Vóór openbaar zetten:**
+- [ ] GitHub bewaart commits van vóór het opschonen nog (gecontroleerd 12-12-2026). Opnieuw pushen haalt die niet weg. Oplossing, met toestemming van Tartaruzz: een nieuwe, lege repo maken en alleen de opgeschoonde geschiedenis pushen, of GitHub Support vragen de oude commits te wissen.
+- [ ] Persoonsgegevens opnieuw controleren: bestanden, hele geschiedenis, commitberichten, tags en PDF-metadata in `testdata/`.
 
 **Gevonden, nog op te lossen (klein):** de toelichting achter in het Omgevingsbesluit (p. ± 45–260) hangt in de stukken nog onder de laatste kop "Artikel 15.2 (citeertitel)". Een kop als "Nota van toelichting"/"TOELICHTING" zou het pad moeten afsluiten (`StructuurBouwer`). Daarna kan het zoeken stukken uit de wet en uit de toelichting beter uit elkaar houden.
 
