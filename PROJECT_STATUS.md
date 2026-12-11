@@ -15,7 +15,7 @@ Laatst bijgewerkt: 11-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 
 ## Omgeving
 - Pc: Windows 11 Home (build 26300), i7-1165G7 (8 threads), 15,7 GB RAM, 295 GB vrij op C:, PowerShell 5.1, winget 1.29
-- Telefoon: Galaxy S22+ SM-S906B, ADB-serienummer <serienummer>. **Sinds 12-2026: LineageOS 24.0 nightly = Android 17 (API 37)** (eerder 23.2 / Android 16). Telefoon is in 12-2026 gereset: app, model en testdocumenten opnieuw gezet; er staat géén voorleesprogramma meer op (SherpaTTS opnieuw installeren via F-Droid, of zie `docs/AANBEVELINGEN.md` punt 3)
+- Telefoon: Galaxy S22+ SM-S906B, ADB-serienummer <serienummer>. **Sinds 12-2026: LineageOS 24.0 nightly = Android 17 (API 37)** (eerder 23.2 / Android 16). Telefoon is in 12-2026 gereset: app, model en testdocumenten opnieuw gezet; voorleesprogramma opnieuw ingericht (opgelost 11-12-2026: SherpaTTS + stem nl_NL-alex-medium)
 - ADB 1.0.41 al aanwezig en in PATH (losse platform-tools)
 
 ## Fases
@@ -100,16 +100,21 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [ ] 5.6 Eindtest, `v0.6.0`
 
 ## Volgende taak
-**Stap 5.6: eindtest fase 5** op de S22+ (Android 17):
-1. LiteRT-LM bijwerken 0.19.1 → 0.20.x (+ de updates die lint meldt), bouwen, alle tests. Ook temperatuur 0,0–0,1 proberen voor documentvragen (minder wisseling, zie 5.5).
-2. Op de telefoon: Omgevingsbesluit verwerkt (tekst, OCR, zoekindex), AI-chat, vragen met bronnen, "Vraag de AI over dit document", kwaliteitstest (`AiKwaliteitTest`, zie README), geheugen meten.
-3. Status bijwerken, versie 0.6.0, tag `v0.6.0`.
+*Bijgewerkt 11-12-2026, vlak voor `/clear`. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-Daarna (voorstel, zie `docs/AANBEVELINGEN.md`): 5.7 hybride zoeken (EmbeddingGemma 2 + Snowball-stemmer), dan fase 6 (samenvatten, flashcards met JSON + FSRS, quiz, mindmap via koppen + markmap, kruiswoordpuzzel).
+**Stand van zaken:** 5.1–5.5 klaar en gecommit; gamificatie verwijderd (database v9); onderzoek en besluiten in `docs/AANBEVELINGEN.md` (bovenaan staat de besluitentabel). Telefoon (S22+, Android 17) is opnieuw ingericht: app, AI-model, 3 testdocumenten (verwerkt), meldingen toegestaan door Tartaruzz, **SherpaTTS met stem `nl_NL-alex-medium` (CC0) geïnstalleerd en actief** (11-12-2026). phone-harness 0.3.3 is geïnstalleerd (uv, Python 3.12), skill geregistreerd in `~/.claude/skills/phone-harness/SKILL.md`, platform android, telemetrie uit; doctor groen.
 
-Open beslissingen voor Tartaruzz: wetten.overheid.nl-import (internet bij importeren), sherpa-onnx-voorlezen inbouwen (+40–55 MB, espeak-ng is GPL), "Grondig"-modus met Gemma 4 E4B (3,7 GB).
+**Open taken, in deze volgorde:**
+1. [ ] **Ontwerpreview (gevraagd door Tartaruzz):** beoordeel het ontwerp met de UI/UX Pro Max-skill (zie `CLAUDE.md` → Hulpmiddelen; `--stack jetpack-compose`, `references/pro-rules.md` en `quick-reference.md`). Schermafbeeldingen (donker thema, 11-12-2026) staan in `%TEMP%\documind-ui\s01…s17*.png` (start, documenten, menu, viewer, viewermenu, inhoud, voorlezen, zoeken, lijstweergave, bibliotheek, chatlijst, nieuw gesprek, placeholder, instellingen 1–3). Ontbreken ze, dan opnieuw maken met phone-harness. **Lever meerdere ontwerpopties** (bijv. A: kleine verbeteringen, B: frissere stijl, C: andere navigatie), met mock-ups of beschrijvingen. **Niets aanpassen voordat Tartaruzz kiest.**
+2. [ ] **Stap 5.6, eindtest fase 5:** LiteRT-LM 0.19.1 → 0.20.x (+ updates die lint meldt), temperatuur 0,0–0,1 proberen voor documentvragen (`AiKwaliteitTest`, nu 5/6 op Android 17), alles testen, voorlezen testen met de nieuwe stem, versie 0.6.0, tag `v0.6.0`.
+3. [ ] **5.7 Zoeken op betekenis:** EmbeddingGemma 2 text 270M (model downloaden naar `Desktop\app\modellen`, importeren zoals het AI-model) + Snowball-stemmer; hybride met BM25 en Reciprocal Rank Fusion; vectoren als BLOB in Room; meten met `AiKwaliteitTest`.
+4. [ ] **5.8 Voorlezen ingebouwd:** sherpa-onnx (AAR van GitHub-releases, alleen arm64) + Piper-stem nl_NL (alex of pim, CC0) in de app, met woordposities voor meelezen per woord; systeem-TTS als terugval.
+5. [ ] **Fase 6, studiefuncties:** samenvatten in lagen; flashcards met JSON en bronzin-controle + eigen FSRS; quiz; mindmap (koppen → markmap); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
+6. [ ] **Fase 7, optimalisatie.** Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 
-Tips: logboek zoeken = Logcat-tag `DocuMindRAG`, model = `DocuMindAI`, kwaliteit = `DocuMindKwaliteit`. Telefoon bedienen via adb voor tests: `. .\scripts\ui-hulp.ps1` (Tik, Teksten, Foto).
+**Nog te melden aan Tartaruzz als dat niet gebeurd is:** het antwoord over wetten.overheid.nl (vervalt) en Colibri (niet toepasbaar) staan in `docs/AANBEVELINGEN.md`.
+
+Tips: logboek zoeken = Logcat-tag `DocuMindRAG`, model = `DocuMindAI`, kwaliteit = `DocuMindKwaliteit`. Telefoon bedienen: bij voorkeur de phone-harness-skill; alternatief `. .\scripts\ui-hulp.ps1` (Tik, Teksten, Foto).
 
 ## Aandachtspunten
 - `git user.name` staat op "Notoriouzz" (gecontroleerd 11-11-2026); aanpassen kan met `git config --global user.name "..."`

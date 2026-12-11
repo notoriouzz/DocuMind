@@ -2,6 +2,35 @@
 
 *Onderzoek van 11-12-2026. Alle licenties, sterren en datums zijn met de GitHub- en Hugging Face-API gecontroleerd, niet overgenomen uit zoekresultaten.*
 
+## Besluiten van Tartaruzz (11-12-2026)
+
+| Aanbeveling | Besluit |
+|---|---|
+| 1. Quiz/flashcards/mindmaps met gegarandeerde JSON + bronzin-controle | **Ja** |
+| 2. Zoeken op betekenis (EmbeddingGemma 2) | **Ja** |
+| 3. Voorlezen ingebouwd (sherpa-onnx + Piper) | **Ja!** |
+| 4. Gemma 4 beeld en audio | **Ja** |
+| 5. FSRS-herhaalschema | **Ja** |
+| 6. Snowball-stemmer | **Ja** |
+| 7. Mindmap via koppen + markmap | **Ja** |
+| Wetten.overheid.nl-import | **Nee.** DocuMind is voor álle documenten, niet alleen wetten. Het was bedoeld als extra importbron naast PDF; vervalt. |
+| Gemma 4 E4B ("Grondig") | **Nee.** ± 2× trager is een no-go. |
+| Samenvatten in lagen | **Ja** |
+| Kruiswoordpuzzel | **Ja** |
+| Anki-koppeling | **Akkoord** |
+| Tekst selecteren | **Wachten** tot `androidx.pdf` 1.0 stabiel is |
+| Colibri | **Niet toepasbaar**, zie hieronder |
+
+### Colibri (gevraagd door Tartaruzz)
+
+[JustVugg/colibri](https://github.com/JustVugg/colibri) (Apache-2.0, ± 56.000 sterren) draait enorme *mixture-of-experts*-modellen (honderden miljarden parameters) op gewone **pc's**. Het deel dat elk woord nodig is, blijft in het werkgeheugen; de "experts" worden pas van de SSD gelezen als het model ze vraagt.
+
+**Waarom niet voor DocuMind:**
+- Het is een pc-motor (Linux/Windows/macOS, CUDA/Vulkan), zonder Android-versie. Minimale eis: 8 GB werkgeheugen alleen voor het model en 22 GB schijfruimte voor het kleinste model.
+- Zelfs op pc's halen de kleinste modellen ± 6–10 woorden per seconde, en bij grote modellen is de schijf de rem (bijvoorbeeld 0,35 tokens per seconde). Een telefoon heeft tragere opslag, minder vrij geheugen en wordt warm. Het zou véél trager worden dan nu, en trager is voor jou een no-go.
+- Het slimme idee erachter (alleen in het geheugen houden wat elk woord nodig is, de rest van de opslag lezen) **gebruikt Gemma 4 E2B al**: de "E" staat voor *effective*. De grote embeddingtabellen (± 1,1 GB) worden direct van de opslag gelezen in plaats van in het werkgeheugen gezet. Daarom past een model van 2,6 GB in ± 2 GB werkgeheugen.
+- Grotere mixture-of-experts-modellen zoals `gemma-4-26B-A4B` bestaan als LiteRT-bestand, maar gebruiken per woord ± 4 miljard parameters: trager dan E2B en te groot voor 8 GB.
+
 ## Hoe is er gekeken?
 
 Elk idee moest passen bij wat DocuMind is: **een offline studie-app voor (wet)documenten, in het Nederlands, waarbij alles op de telefoon blijft**. De criteria:

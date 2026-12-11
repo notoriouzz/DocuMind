@@ -34,7 +34,7 @@ Wat werkt:
    adb shell "run-as nl.documind.app sh -c 'mkdir -p no_backup/model && cp /data/local/tmp/m.litertlm no_backup/model/model.litertlm'"
    adb shell rm /data/local/tmp/m.litertlm
    ```
-4. Voorlezen: installeer een voorleesprogramma (bijv. SherpaTTS via F-Droid, stem nl_NL "pim" of "ronnie") en kies het in Android-instellingen → Tekst-naar-spraak.
+4. Voorlezen: installeer SherpaTTS via F-Droid, open het en kies onder "PIPER MODELS" de stem **nl_NL-alex-medium** (CC0), druk op START.
 5. Testdocumenten staan in `testdata\` (openbare wetteksten); kopieer ze naar Downloads en importeer ze in de app.
 
 ## Techniek
