@@ -5,7 +5,7 @@
 Offline Android-app voor documentanalyse en studiemateriaal: PDF's importeren, doorzoeken, en met een lokaal AI-model samenvattingen, mindmaps, flashcards en quizzen maken. Alles draait op de telefoon, zonder cloud of account.
 
 ## Status (11-12-2026)
-In ontwikkeling, **fase 5 (lokale AI): stap 5.1–5.5 klaar, 5.6 (eindtest, versie 0.6.0) is de volgende stap**. Laatste versie-tag: `v0.5.0` (fase 4b). Getest op een Galaxy S22+ met Android 17 (LineageOS 24).
+In ontwikkeling, **fase 5 (lokale AI): stap 5.1–5.5 en het nieuwe ontwerp klaar, 5.6 (eindtest, versie 0.6.0) is de volgende stap**. Laatste versie-tag: `v0.5.0` (fase 4b). Getest op een Galaxy S22+ met Android 17 (LineageOS 24).
 
 | Document | Waarvoor |
 |---|---|
@@ -13,8 +13,12 @@ In ontwikkeling, **fase 5 (lokale AI): stap 5.1–5.5 klaar, 5.6 (eindtest, vers
 | `CLAUDE.md` | Afspraken en plan per fase |
 | `docs/ANALYSE.md` | Oorspronkelijke analyse |
 | `docs/AANBEVELINGEN.md` | Onderzoek 12-2026: nuttige open-source projecten en ideeën, met licenties en voorgestelde volgorde |
+| `docs/ontwerp-opties.html` | Ontwerpreview 12-2026 met opties A/B/C (gekozen: C) |
+| `docs/pil-ontwerpen.html` | Drie mock-ups voor de zwevende balk (afgewezen; gebouwd is een compacte pil naar Tartaruzz' voorbeeld) |
 
 Wat werkt:
+- Navigatie met een zwevende pil onderin: Documenten, Zoeken, AI en Studeren, met in het midden een + (PDF importeren of nieuw gesprek)
+- Documenten met filters (favorieten, mappen, tags), zoeken op titel en een kaart "Verder lezen"
 - PDF's importeren, bekijken, zoeken in de tekst, inhoudsopgave, OCR voor gescande pagina's
 - Voorlezen met meelezen (gesproken zin gemarkeerd), leesmodus, bladwijzers, notities, markeerwoorden, delen
 - AI op de telefoon (Gemma 4 E2B via LiteRT-LM, op de GPU): AI-chat met bewaarde gesprekken, vragen over je documenten met paginabronnen, "Vraag de AI over dit document" vanuit de viewer
@@ -22,7 +26,7 @@ Wat werkt:
 - AI-antwoorden over documenten: op een vaste testlijst 6 van 6 goed, ± 13 s per vraag; het model gaat na 5 minuten zonder gebruik uit het geheugen
 
 ## Waar we gebleven zijn
-- Stap 5.5 is gecommit (11-12-2026) na een volledige hertest op Android 17.
+- 11-12-2026: nieuw ontwerp gebouwd en getest (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab) en een fout in de inhoudsopgave opgelost (zinnen die met "Hoofdstuk …" begonnen telden als kop).
 - Volgende: stap 5.6 (eindtest fase 5, LiteRT-LM bijwerken naar 0.20.x, versie 0.6.0, tag `v0.6.0`). Daarna het voorstel uit `docs/AANBEVELINGEN.md`: eerst slimmer zoeken (op betekenis), dan fase 6 (studiefuncties).
 
 ## Telefoon opnieuw inrichten (bijv. na een reset)
