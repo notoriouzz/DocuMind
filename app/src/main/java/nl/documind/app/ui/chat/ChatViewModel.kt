@@ -145,16 +145,16 @@ class ChatViewModel(
         }
         // Alleen het laatste stukje van het gesprek gaat mee: de fragmenten nemen de meeste ruimte in
         val eerder = Gesprekregels.inkorten(vorige.map { ChatBericht(it.vanGebruiker, zichtbaar(it)) }, maxTekens = 1500)
-        schrijf(id, Bronvraag.bericht(tekst, fragmenten), Bronvraag.SYSTEEM, eerder, fragmenten)
+        schrijf(id, Bronvraag.bericht(tekst, fragmenten), Bronvraag.SYSTEEM, eerder, fragmenten, Bronvraag.TEMPERATUUR)
     }
 
     /** Laat het model schrijven en bewaart het antwoord (ook als het gestopt wordt). */
-    private suspend fun schrijf(id: Long, bericht: String, systeem: String, eerder: List<ChatBericht>, fragmenten: List<Fragment>) {
+    private suspend fun schrijf(id: Long, bericht: String, systeem: String, eerder: List<ChatBericht>, fragmenten: List<Fragment>, temperatuur: Double = 0.6) {
         val bronnen = fragmenten.map { Bron(it.documentId, it.paginaVan, it.paginaTot) }
         val antwoord = StringBuilder()
         _lopend.value = LopendAntwoord("", bronnen)
         try {
-            llm.antwoord(bericht, systeem = systeem, eerder = eerder).collect { stukje ->
+            llm.antwoord(bericht, systeem = systeem, eerder = eerder, temperatuur = temperatuur).collect { stukje ->
                 antwoord.append(stukje)
                 _lopend.value = LopendAntwoord(antwoord.toString(), bronnen)
             }

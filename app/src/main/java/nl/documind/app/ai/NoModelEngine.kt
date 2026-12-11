@@ -17,7 +17,7 @@ class NoModelEngine : LlmEngine {
 
     override suspend fun laad(): Boolean = false
     override suspend fun ontlaad() = Unit
-    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>): Flow<String> =
+    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double): Flow<String> =
         flow { throw IllegalStateException(redenNietBeschikbaar) }
     override fun stop() = Unit
     override suspend fun modelGewijzigd() = Unit

@@ -64,6 +64,12 @@ object Ophalen {
     fun stam(woord: String): String =
         if (woord.length <= 5) woord else woord.take(maxOf(5, (woord.length * 0.7).toInt()))
 
+    /** Komt een van de (woord)termen voor in de titel van een document? Bijv. "omgevingsbe*" in "Omgevingsbesluit stb-2018-290". */
+    fun noemtTitel(termen: List<Term>, titel: String): Boolean {
+        val t = titel.lowercase()
+        return termen.any { term -> term.fts.endsWith("*\"") && term.fts.length > 8 && t.contains(term.fts.trim('"', '*')) }
+    }
+
     /** FTS-vraag: minstens één van de termen (OF). */
     fun ftsVraag(termen: List<Term>): String = termen.joinToString(" OR ") { it.fts }
 
@@ -131,12 +137,14 @@ class Ophaler(db: DocuMindDatabase) {
         if (treffers.isEmpty()) return emptyList()
         android.util.Log.d("DocuMindRAG", "Zoekvraag: $fts (${treffers.size} kandidaten)")
         val gewichten = termen.map { it.gewicht }
+        val titels = dao.titels().associate { it.id to it.titel }
+        // Noemt de vraag de titel van een document ("… van het Omgevingsbesluit")? Dan gaat dat document voor.
+        val genoemd = titels.filterValues { t -> Ophalen.noemtTitel(termen, t) }.keys
         val besten = treffers
-            .map { it.id to Ophalen.score(Ophalen.getallen(it.info), gewichten) }
+            .map { it.id to Ophalen.score(Ophalen.getallen(it.info), gewichten) * (if (it.documentId in genoemd) TITEL_BONUS else 1.0) }
             .sortedByDescending { it.second }
             .take(maxAantal * 2)
         val stukken = dao.stukken(besten.map { it.first }).associateBy { it.id }
-        val titels = dao.titels().associate { it.id to it.titel }
         val uit = mutableListOf<Fragment>()
         var tekens = 0
         for ((id, score) in besten) {
@@ -153,7 +161,10 @@ class Ophaler(db: DocuMindDatabase) {
     companion object {
         /** ± 12 000 tekens ≈ 4000 tokens: laat ruimte voor de vraag en een antwoord binnen 8192 tokens. */
         const val MAX_TEKENS = 12_000
-        const val MAX_FRAGMENTEN = 5
+        /** 3 fragmenten: in de kwaliteitstest (5.5) even goed als 5, maar sneller (minder tekst om te lezen). */
+        const val MAX_FRAGMENTEN = 3
+        /** Stukken uit een document waarvan de vraag de titel noemt, tellen dubbel. */
+        private const val TITEL_BONUS = 2.0
         /** Alle treffers rangschikken (alleen id + matchinfo, dus licht), zodat het beste stuk er altijd bij is. */
         private const val MAX_KANDIDATEN = 20_000
     }

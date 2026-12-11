@@ -50,9 +50,10 @@ interface LlmEngine {
 
     /**
      * Antwoord op [vraag], in stukjes zodra het model ze schrijft.
-     * [systeem] = vaste instructie (bijv. "antwoord in het Nederlands"), [eerder] = het gesprek tot nu toe.
+     * [systeem] = vaste instructie (bijv. "antwoord in het Nederlands"), [eerder] = het gesprek tot nu toe,
+     * [temperatuur] = hoe vrij het model formuleert (0 = zo letterlijk/voorspelbaar mogelijk, 1 = creatief).
      */
-    fun antwoord(vraag: String, systeem: String? = null, eerder: List<ChatBericht> = emptyList()): Flow<String>
+    fun antwoord(vraag: String, systeem: String? = null, eerder: List<ChatBericht> = emptyList(), temperatuur: Double = 0.6): Flow<String>
 
     /** Stopt een antwoord dat nog bezig is. */
     fun stop()

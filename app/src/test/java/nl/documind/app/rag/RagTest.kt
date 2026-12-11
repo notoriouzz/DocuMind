@@ -15,6 +15,13 @@ class RagTest {
     }
 
     @Test
+    fun vraagNoemtTitelVanDocument() {
+        val t = Ophalen.termen("Wanneer treden de artikelen van het Omgevingsbesluit in werking?")
+        assertTrue(Ophalen.noemtTitel(t, "Omgevingsbesluit stb-2018-290"))
+        assertTrue(!Ophalen.noemtTitel(t, "Aanvullingsbesluit stb-2020-400"))
+    }
+
+    @Test
     fun stamHaaltMeervoudEraf() {
         assertEquals("vergunni", Ophalen.stam("vergunningen"))
         assertEquals("advise", Ophalen.stam("adviseert"))

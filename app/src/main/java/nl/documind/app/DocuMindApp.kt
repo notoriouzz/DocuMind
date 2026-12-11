@@ -32,6 +32,15 @@ class DocuMindApp : Application() {
         }
     }
 
+    /**
+     * Android vraagt geheugen terug terwijl DocuMind op de achtergrond staat: het AI-model (± 2 GB) loslaten.
+     * Bij de volgende vraag wordt het vanzelf weer geladen.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_BACKGROUND) (container.llmEngine as? nl.documind.app.ai.LiteRtLmEngine)?.geheugenNodig()
+    }
+
     /** Korte taken bij het starten van de app; leeft zo lang als de app. */
     private val achtergrond = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 }

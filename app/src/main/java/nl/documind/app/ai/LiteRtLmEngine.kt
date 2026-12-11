@@ -10,7 +10,12 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,9 +42,30 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
     private var engine: Engine? = null
     @Volatile private var lopend: Conversation? = null
 
+    /** Haalt het model na [UITLADEN_NA_MS] zonder gebruik uit het geheugen (± 2 GB vrij voor de rest van de telefoon). */
+    private val planner = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var uitlaadTaak: Job? = null
+
+    private fun planUitladen() {
+        uitlaadTaak?.cancel()
+        uitlaadTaak = planner.launch {
+            delay(UITLADEN_NA_MS)
+            Log.i(TAG, "Model uit het geheugen gehaald (niet gebruikt)")
+            ontlaad()
+        }
+    }
+
+    /** De telefoon heeft geheugen nodig en de app staat op de achtergrond: model meteen uitladen (als het niets doet). */
+    fun geheugenNodig() {
+        if (lopend != null || engine == null) return
+        uitlaadTaak?.cancel()
+        planner.launch { Log.i(TAG, "Model uitgeladen: telefoon vraagt geheugen"); ontlaad() }
+    }
+
     private fun beginToestand() = ModelToestand(if (opslag.bestand != null) ModelStand.NIET_GELADEN else ModelStand.GEEN_MODEL)
 
     override suspend fun laad(): Boolean = slot.withLock {
+        uitlaadTaak?.cancel()
         if (engine != null) return@withLock true
         val bestand = opslag.bestand ?: run { _toestand.value = ModelToestand(ModelStand.GEEN_MODEL); return@withLock false }
         _toestand.value = ModelToestand(ModelStand.LADEN)
@@ -60,6 +86,7 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
                     engine = e
                     _toestand.value = ModelToestand(ModelStand.KLAAR, rekenaar = naam, laadtijdMs = System.currentTimeMillis() - start)
                     Log.i(TAG, "Model geladen op $naam in ${System.currentTimeMillis() - start} ms")
+                    planUitladen()
                     return@withContext true
                 } catch (t: Throwable) {
                     Log.w(TAG, "Laden op $naam mislukt", t)
@@ -67,7 +94,7 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
                     runCatching { e.close() }
                 }
             }
-            _toestand.value = ModelToestand(ModelStand.FOUT, fout = laatsteFout?.message ?: "Onbekende fout")
+            _toestand.value = ModelToestand(ModelStand.FOUT, fout = foutmelding(laatsteFout))
             false
         }
     }
@@ -79,17 +106,20 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
         _toestand.value = beginToestand()
     }
 
-    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>): Flow<String> = flow {
+    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double): Flow<String> = flow {
         if (!laad()) throw IllegalStateException(_toestand.value.fout ?: redenNietBeschikbaar)
         val e = engine ?: throw IllegalStateException(redenNietBeschikbaar)
         val gesprek = e.createConversation(
             ConversationConfig(
                 systemInstruction = systeem?.let { Contents.of(it) },
                 initialMessages = eerder.map { if (it.vanGebruiker) Message.user(it.tekst) else Message.model(it.tekst) },
-                samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.6),
+                samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = temperatuur),
+                // Nooit eindeloos doorschrijven (bij herhaling): hoogstens ± 500 woorden
+                maxOutputToken = MAX_ANTWOORD,
             )
         )
         lopend = gesprek
+        uitlaadTaak?.cancel()
         try {
             gesprek.sendMessageAsync(vraag).collect { emit(it.toString()) }
         } finally {
@@ -97,6 +127,7 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
             runCatching { gesprek.cancelProcess() }
             lopend = null
             runCatching { gesprek.close() }
+            planUitladen()
         }
     }.flowOn(Dispatchers.Default)
 
@@ -108,9 +139,24 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
         ontlaad()
     }
 
+    /** Begrijpelijke uitleg bij een laadfout, met de technische melding erachter. */
+    private fun foutmelding(t: Throwable?): String {
+        val technisch = t?.message?.take(120) ?: t?.javaClass?.simpleName ?: "onbekend"
+        val info = android.app.ActivityManager.MemoryInfo()
+        context.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(info)
+        val vrijMb = info.availMem / (1024 * 1024)
+        return if (t is OutOfMemoryError || vrijMb < 1500)
+            "Te weinig werkgeheugen vrij ($vrijMb MB). Sluit andere apps en probeer het opnieuw. ($technisch)"
+        else "Het model kon niet geladen worden. Probeer het opnieuw of importeer het model opnieuw. ($technisch)"
+    }
+
     companion object {
         private const val TAG = "DocuMindAI"
+        /** Na 5 minuten zonder vragen gaat het model uit het geheugen; opnieuw laden duurt ± 5 s. */
+        const val UITLADEN_NA_MS = 5 * 60_000L
         /** Hoeveel tekst (vraag + fragmenten + antwoord) het model tegelijk kan overzien, in tokens. */
         const val MAX_TOKENS = 8192
+        /** Langste antwoord in tokens (± 500 woorden). */
+        const val MAX_ANTWOORD = 768
     }
 }
