@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocuMind – ontwerpreview en opties (11-12-2026)</title>
+<style>
+  :root {
+    --bg:#111416; --surf:#1D2023; --surf2:#272A2D; --on:#E1E2E5; --muted:#B4BAC1;
+    --pri:#9DCBEB; --priC:#164A64; --onPriC:#CAE6FF; --ter:#B5CFB2; --terC:#374D37;
+    --err:#FFB4AB; --line:#3A3F44; --amber:#F2C46B;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:#0B0D0F; color:var(--on); line-height:1.5; }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  h2 { font-size:21px; margin:40px 0 12px; }
+  h3 { font-size:17px; margin:0 0 6px; }
+  p.lead { color:var(--muted); margin:0 0 24px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+  .hoog { background:#5C1E1A; color:#FFDAD6; } .mid { background:#4A3B12; color:#FBE3A6; } .goed { background:var(--terC); color:#D1EBCE; }
+  ul.okay { columns:2; gap:32px; padding-left:20px; color:var(--muted); }
+  .opties { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:28px; margin-top:8px; }
+  .optie { background:#15181B; border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .optie .kop { display:flex; align-items:baseline; gap:10px; margin-bottom:4px; }
+  .optie .letter { font-size:26px; font-weight:800; color:var(--pri); }
+  .optie p { margin:4px 0 12px; color:var(--muted); font-size:14.5px; }
+  .optie ul { padding-left:18px; margin:8px 0; font-size:14.5px; }
+  .meta { font-size:13.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:10px; margin-top:12px; }
+  .aanrader { border-color:var(--pri); box-shadow:0 0 0 1px var(--pri) inset; }
+
+  /* telefoon-mock-up */
+  .tel { width:290px; height:600px; margin:6px auto 14px; background:var(--bg); border-radius:30px; border:6px solid #2B2F33; overflow:hidden; position:relative; display:flex; flex-direction:column; font-size:13px; }
+  .sb { height:22px; flex:none; }
+  .bar { display:flex; align-items:center; gap:10px; padding:6px 14px 10px; flex:none; }
+  .bar .t { font-size:19px; font-weight:700; flex:1; }
+  .ico { width:20px; height:20px; border-radius:6px; background:var(--muted); opacity:.75; flex:none; }
+  .body { flex:1; overflow:hidden; padding:0 12px; display:flex; flex-direction:column; gap:9px; }
+  .card { background:var(--surf); border-radius:14px; padding:10px 12px; }
+  .row { display:flex; align-items:center; gap:10px; }
+  .thumb { width:30px; height:40px; background:#F4F4F4; border-radius:3px; flex:none; }
+  .sub { color:var(--muted); font-size:11.5px; }
+  .b { font-weight:650; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--surf); border-radius:14px; padding:10px; min-height:70px; display:flex; flex-direction:column; justify-content:space-between; }
+  .tile .i { width:26px; height:26px; border-radius:8px; background:var(--priC); }
+  .tile.soon { opacity:.55; }
+  .badge { font-size:10px; background:var(--surf2); color:var(--muted); padding:1px 6px; border-radius:99px; align-self:flex-start; }
+  .sec { font-size:11.5px; font-weight:700; color:var(--pri); letter-spacing:.04em; text-transform:uppercase; margin-top:4px; }
+  .prog { height:4px; background:var(--surf2); border-radius:4px; overflow:hidden; margin-top:6px; } .prog i { display:block; height:100%; width:34%; background:var(--pri); }
+  .hero { background:linear-gradient(135deg, #1E5675, #143A50); border-radius:18px; padding:14px; }
+  .hero .b { font-size:15px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); border-radius:9px; padding:5px 9px; font-size:11.5px; }
+  .chip.on { background:#33475A; border-color:#33475A; }
+  .acts { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+  .act { background:var(--surf); border-radius:14px; padding:9px 4px; text-align:center; font-size:11.5px; }
+  .act .i { width:22px; height:22px; border-radius:50%; margin:0 auto 4px; background:var(--amber); }
+  .fab { position:absolute; right:12px; bottom:70px; background:var(--priC); color:var(--onPriC); border-radius:14px; padding:10px 14px; font-weight:650; font-size:12.5px; }
+  .fab.laag { bottom:16px; }
+  .nav { flex:none; display:flex; justify-content:space-around; background:#1A1D20; padding:8px 4px 12px; }
+  .nav div { text-align:center; font-size:10.5px; color:var(--muted); width:25%; }
+  .nav .i { width:40px; height:22px; border-radius:99px; margin:0 auto 3px; background:transparent; position:relative; }
+  .nav .i::after { content:""; position:absolute; inset:4px 13px; border-radius:4px; background:var(--muted); opacity:.8; }
+  .nav .on { color:var(--on); font-weight:700; } .nav .on .i { background:#33475A; } .nav .on .i::after { background:var(--onPriC); }
+  .search { border:1px solid var(--line); border-radius:99px; padding:8px 12px; color:var(--muted); background:var(--surf); }
+  .note { font-size:12.5px; color:var(--muted); text-align:center; margin-top:-4px; }
+  code { background:var(--surf2); padding:1px 5px; border-radius:5px; font-size:.92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DocuMind – ontwerpreview</h1>
+  <p class="lead">11-12-2026 · beoordeeld met UI/UX Pro Max (regels voor toegankelijkheid, aanraken, navigatie, kleur en lege schermen) op 17 schermafbeeldingen van de S22+, donker thema. Er is nog niets aangepast.</p>
+
+  <h2>Wat opvalt</h2>
+  <table>
+    <tr><th style="width:90px">Belang</th><th>Wat</th><th>Waarom het telt</th></tr>
+    <tr><td><span class="tag hoog">Hoog</span></td><td>4 van de 7 tegels op het startscherm (Mindmaps, Flashcards, Quiz, Samenvattingen) openen alleen “Dit onderdeel komt in fase 6”.</td><td>Doodlopende knoppen voelen als een kapotte app. Regel: een onderdeel dat nog niet werkt, laat zien dát het nog komt, vóórdat je erop tikt.</td></tr>
+    <tr><td><span class="tag hoog">Hoog</span></td><td><b>Documenten</b> en <b>Bibliotheek</b> tonen dezelfde lijst met dezelfde kaarten. Bibliotheek heeft alleen filters en mapbeheer erbij.</td><td>Twee plekken voor hetzelfde: je weet niet waar je moet zijn. Beter: één lijst met de filters erin.</td></tr>
+    <tr><td><span class="tag hoog">Hoog</span></td><td>Het startscherm is alleen een menu. Geen “verder lezen”, geen recente documenten. Alles kost een extra tik, en elk scherm heeft een terugpijl naar dit menu.</td><td>Het belangrijkste (je documenten) hoort direct zichtbaar te zijn.</td></tr>
+    <tr><td><span class="tag mid">Middel</span></td><td>De tegelkleuren (blauw, groen, grijs) betekenen niets.</td><td>Kleur zonder betekenis maakt het onrustig. Kleur zou moeten groeperen, bijvoorbeeld “lezen” en “studeren”.</td></tr>
+    <tr><td><span class="tag mid">Middel</span></td><td>Lege AI-chat: alleen een zin tekst, geen voorbeeldvragen.</td><td>Een leeg scherm moet laten zien wat je kunt doen. Met 2–3 voorbeeldvragen begin je sneller.</td></tr>
+    <tr><td><span class="tag mid">Middel</span></td><td>Zoekresultaten bevatten dubbele spaties (“activiteiten&nbsp;&nbsp;&nbsp;leefomgeving”).</td><td>Leest slordig. Kleine fix: spaties samenvoegen in het fragment.</td></tr>
+    <tr><td><span class="tag mid">Middel</span></td><td>Inhoud-paneel van het Omgevingsbesluit: bijna alle koppen tonen pagina 2.</td><td>Mogelijk een fout in de inhoudsopgave, geen ontwerpkwestie. Los controleren.</td></tr>
+    <tr><td><span class="tag mid">Middel</span></td><td>Instellingen: “Testen” is de opvallendste knop van het scherm, en het AI-model staat pas onderaan.</td><td>Op elk scherm hoort één hoofdknop te zijn, en die hoort bij wat je daar het vaakst doet.</td></tr>
+    <tr><td><span class="tag mid">Middel</span></td><td>Documenttitels in de lijst zijn erg groot en lopen vaak over twee regels.</td><td>Een iets kleinere titelstijl maakt de lijst rustiger, zodat er meer op één scherm past.</td></tr>
+  </table>
+  <h3 style="margin-top:18px"><span class="tag goed">Goed</span> &nbsp;Dit is al in orde</h3>
+  <ul class="okay">
+    <li>Contrast in het donkere thema is goed leesbaar</li>
+    <li>Knoppen en aanraakvlakken zijn groot genoeg</li>
+    <li>Bovenbalk is op elk scherm hetzelfde</li>
+    <li>Verwijderen is rood en staat apart</li>
+    <li>Uitleg bij de AI (“controleer altijd…”) is eerlijk</li>
+    <li>Voorlezen-balk, inhoud-paneel en paginateller werken duidelijk</li>
+  </ul>
+  <p class="sub" style="color:var(--muted)">Niet gecontroleerd: licht thema, extra grote systeemletters en liggend scherm.</p>
+
+  <h2>Drie opties</h2>
+  <div class="opties">
+
+    <!-- OPTIE A -->
+    <section class="optie">
+      <div class="kop"><span class="letter">A</span><h3>Kleine verbeteringen</h3></div>
+      <p>Alles blijft zoals je het kent. Alleen de punten uit de lijst hierboven worden opgelost.</p>
+      <div class="tel">
+        <div class="sb"></div>
+        <div class="bar"><div class="t">DocuMind</div><div class="ico"></div></div>
+        <div class="body">
+          <div class="sec">Verder lezen</div>
+          <div class="card row"><div class="thumb"></div><div style="flex:1"><div class="b">Omgevingsbesluit</div><div class="sub">Pagina 142 van 417</div><div class="prog"><i></i></div></div></div>
+          <div class="sec">Onderdelen</div>
+          <div class="tiles">
+            <div class="tile"><div class="i"></div><div class="b">Documenten</div></div>
+            <div class="tile"><div class="i"></div><div class="b">AI-chat</div></div>
+            <div class="tile soon"><div class="i" style="background:var(--surf2)"></div><div><span class="badge">Binnenkort</span><div class="b">Flashcards</div></div></div>
+            <div class="tile soon"><div class="i" style="background:var(--surf2)"></div><div><span class="badge">Binnenkort</span><div class="b">Quiz</div></div></div>
+            <div class="tile soon"><div class="i" style="background:var(--surf2)"></div><div><span class="badge">Binnenkort</span><div class="b">Mindmaps</div></div></div>
+            <div class="tile soon"><div class="i" style="background:var(--surf2)"></div><div><span class="badge">Binnenkort</span><div class="b">Samenvatten</div></div></div>
+          </div>
+        </div>
+      </div>
+      <ul>
+        <li>Kaart “Verder lezen” bovenaan</li>
+        <li>Bibliotheek gaat op in Documenten: de filters Alles/Favorieten/map/tag staan daar bovenaan</li>
+        <li>Tegels van fase 6 grijs met “Binnenkort”</li>
+        <li>Tegels in één kleur, AI-chat met voorbeeldvragen</li>
+        <li>Zoekfragmenten opgeschoond, instellingen in een betere volgorde</li>
+      </ul>
+      <div class="meta">Werk: ± 1 dag · Risico: laag · Navigatie blijft gelijk</div>
+    </section>
+
+    <!-- OPTIE B -->
+    <section class="optie">
+      <div class="kop"><span class="letter">B</span><h3>Frissere stijl</h3></div>
+      <p>Alles van A, plus een startscherm dat meer een “studiebureau” is: wat je nu leest staat centraal, met snelle acties en een warme accentkleur.</p>
+      <div class="tel">
+        <div class="sb"></div>
+        <div class="bar"><div class="t">Goedenavond</div><div class="ico"></div></div>
+        <div class="body">
+          <div class="search">Zoek in al je documenten…</div>
+          <div class="hero"><div class="sub" style="color:var(--onPriC)">Verder lezen</div><div class="b">Omgevingsbesluit stb-2018-290</div><div class="sub" style="color:var(--onPriC)">Hoofdstuk 5 · pagina 142 van 417</div><div class="prog" style="background:#0E2C3D"><i></i></div></div>
+          <div class="acts">
+            <div class="act"><div class="i"></div>PDF toevoegen</div>
+            <div class="act"><div class="i"></div>Vraag de AI</div>
+            <div class="act"><div class="i"></div>Voorlezen</div>
+          </div>
+          <div class="sec">Recent</div>
+          <div class="card row"><div class="thumb"></div><div><div class="b">DocuMind testdocument</div><div class="sub">3 pagina's · gisteren</div></div></div>
+          <div class="card row"><div class="thumb"></div><div><div class="b">DocuMind gescand</div><div class="sub">2 pagina's · 11 dec</div></div></div>
+          <div class="sec">Studeren <span class="badge" style="text-transform:none">fase 6</span></div>
+          <div class="chips"><span class="chip">Flashcards</span><span class="chip">Quiz</span><span class="chip">Mindmap</span><span class="chip">Samenvatten</span></div>
+        </div>
+      </div>
+      <ul>
+        <li>Zoekbalk direct op het startscherm</li>
+        <li>Grote “Verder lezen”-kaart met hoofdstuk en voortgang</li>
+        <li>Snelle acties met een warme accentkleur (amber) naast het blauw</li>
+        <li>Rustiger lijsten: kleinere titels, meer witruimte</li>
+      </ul>
+      <div class="meta">Werk: ± 2–3 dagen · Risico: laag tot middel · Navigatie blijft gelijk (nog steeds terugpijlen)</div>
+    </section>
+
+    <!-- OPTIE C -->
+    <section class="optie aanrader">
+      <div class="kop"><span class="letter">C</span><h3>Andere navigatie <span class="tag goed" style="vertical-align:middle">aanrader</span></h3></div>
+      <p>Alles van A, plus een vaste balk onderin met vier knoppen, zoals in de meeste Android-apps. Je komt dan met één tik overal, zonder terugpijlen. Het startmenu met tegels verdwijnt.</p>
+      <div class="tel">
+        <div class="sb"></div>
+        <div class="bar"><div class="t">Documenten</div><div class="ico"></div><div class="ico"></div></div>
+        <div class="body">
+          <div class="chips"><span class="chip on">Alles</span><span class="chip">★ Favorieten</span><span class="chip">Mappen</span><span class="chip">Tags</span></div>
+          <div class="card row"><div class="thumb"></div><div style="flex:1"><div class="sub">Verder lezen</div><div class="b">Omgevingsbesluit</div><div class="sub">Pagina 142 van 417</div><div class="prog"><i></i></div></div></div>
+          <div class="card row"><div class="thumb"></div><div><div class="b">DocuMind testdocument 3 paginas</div><div class="sub">3 pagina's · 1,5 kB</div></div></div>
+          <div class="card row"><div class="thumb"></div><div><div class="b">DocuMind gescand 2 paginas</div><div class="sub">2 pagina's · 140 kB</div></div></div>
+        </div>
+        <div class="fab">＋ PDF importeren</div>
+        <div class="nav">
+          <div class="on"><div class="i"></div>Documenten</div>
+          <div><div class="i"></div>Zoeken</div>
+          <div><div class="i"></div>AI</div>
+          <div><div class="i"></div>Studeren</div>
+        </div>
+      </div>
+      <ul>
+        <li><b>Documenten</b>: de lijst plus de filters uit Bibliotheek, met “verder lezen” bovenaan</li>
+        <li><b>Zoeken</b>: het huidige zoekscherm, nu met één tik bereikbaar</li>
+        <li><b>AI</b>: gesprekken en nieuw gesprek</li>
+        <li><b>Studeren</b>: één plek voor flashcards, quiz, mindmap en samenvatten (fase 6). Voor nu staat daar uitleg wat er komt.</li>
+        <li>Instellingen via het tandwiel rechtsboven; de viewer opent schermvullend zonder balk</li>
+      </ul>
+      <div class="meta">Werk: ± 2–3 dagen · Risico: middel (navigatie wordt omgebouwd, alle schermen opnieuw testen) · Groeit goed mee met fase 6</div>
+    </section>
+  </div>
+
+  <h2>Advies</h2>
+  <p><b>C</b>, inclusief de fixes uit A. In fase 6 komen er vier studieonderdelen bij. Met een vaste onderbalk krijgen die één eigen plek (“Studeren”) en wordt het startmenu niet steeds voller. Je kunt C ook combineren met de accentkleur en de rustiger lijsten uit B. Wil je weinig risico nu? Kies dan A; C kan later alsnog.</p>
+  <p class="sub" style="color:var(--muted)">De mock-ups zijn schetsen: grijze blokjes staan voor pictogrammen, en de getoonde voortgang is voorbeelddata.</p>
+</main>
+</body>
+</html>
