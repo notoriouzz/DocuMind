@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocuMind – zwevende navigatie: 3 ontwerpen</title>
+<style>
+  :root {
+    --bg:#111416; --surf:#1D2023; --surf2:#272A2D; --surf3:#32363A; --on:#E1E2E5; --muted:#B4BAC1;
+    --pri:#9DCBEB; --onPri:#003350; --priC:#164A64; --onPriC:#CAE6FF; --sel:#33475A; --line:#3A3F44;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:#0B0D0F; color:var(--on); line-height:1.5; }
+  main { max-width:1180px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h3 { font-size:17px; margin:0; }
+  p.lead { color:var(--muted); margin:0 0 24px; }
+  .opties { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:28px; }
+  .optie { background:#15181B; border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .kop { display:flex; align-items:baseline; gap:10px; margin-bottom:4px; }
+  .letter { font-size:26px; font-weight:800; color:var(--pri); }
+  .optie p, .optie li { color:var(--muted); font-size:14.5px; }
+  .optie ul { padding-left:18px; margin:8px 0; }
+  .meta { font-size:13.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:10px; margin-top:12px; }
+  .aanrader { border-color:var(--pri); box-shadow:0 0 0 1px var(--pri) inset; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:99px; background:#374D37; color:#D1EBCE; vertical-align:middle; }
+
+  /* telefoon */
+  .tel { width:290px; height:600px; margin:10px auto 14px; background:var(--bg); border-radius:30px; border:6px solid #2B2F33; overflow:hidden; position:relative; font-size:13px; }
+  .bar { display:flex; align-items:center; gap:12px; padding:28px 14px 10px; }
+  .bar .t { font-size:19px; font-weight:700; flex:1; }
+  .ico { width:18px; height:18px; border-radius:5px; background:var(--muted); opacity:.75; }
+  .body { padding:0 12px; display:flex; flex-direction:column; gap:8px; }
+  .chips { display:flex; gap:6px; } .chip { border:1px solid var(--line); border-radius:9px; padding:4px 9px; font-size:11.5px; } .chip.on { background:var(--sel); border-color:var(--sel); }
+  .card { background:var(--surf); border-radius:14px; padding:10px 12px; display:flex; gap:10px; align-items:center; }
+  .card.verder { background:var(--priC); color:var(--onPriC); display:block; }
+  .thumb { width:28px; height:38px; background:#F4F4F4; border-radius:3px; flex:none; }
+  .b { font-weight:650; } .sub { color:var(--muted); font-size:11.5px; }
+  .gest { position:absolute; bottom:7px; left:50%; transform:translateX(-50%); width:90px; height:4px; border-radius:4px; background:#E1E2E5; opacity:.8; }
+  .fab { position:absolute; right:14px; background:var(--priC); color:var(--onPriC); border-radius:14px; padding:9px 13px; font-weight:650; font-size:12px; box-shadow:0 4px 12px #0008; }
+  /* klikbaar gebied tonen */
+  .klik { position:absolute; left:0; right:0; bottom:0; height:96px; background:repeating-linear-gradient(135deg, #9DCBEB14 0 8px, transparent 8px 16px); pointer-events:none; }
+
+  /* pil-varianten */
+  .pil { position:absolute; display:flex; align-items:center; box-shadow:0 6px 20px #000A, 0 0 0 1px #FFFFFF10 inset; }
+  .p1 { left:14px; right:14px; bottom:24px; height:64px; border-radius:32px; background:var(--surf3); justify-content:space-around; padding:0 6px; }
+  .p1 .it { text-align:center; font-size:10.5px; color:var(--muted); width:25%; }
+  .p1 .i { width:44px; height:24px; border-radius:99px; margin:0 auto 2px; position:relative; }
+  .p1 .i::after, .p2 .i::after, .p3 .i::after { content:""; position:absolute; width:16px; height:16px; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:4px; background:var(--muted); }
+  .p1 .on { color:var(--on); font-weight:700; } .p1 .on .i { background:var(--sel); } .p1 .on .i::after { background:var(--onPriC); }
+
+  .p2 { left:50%; transform:translateX(-50%); bottom:24px; height:56px; border-radius:28px; background:var(--surf3); gap:4px; padding:0 6px; }
+  .p2 .it { height:44px; min-width:44px; border-radius:22px; display:flex; align-items:center; gap:6px; padding:0 12px; position:relative; }
+  .p2 .i { width:20px; height:20px; position:relative; } .p2 .on { background:var(--pri); color:var(--onPri); font-weight:700; font-size:12px; } .p2 .on .i::after { background:var(--onPri); }
+
+  .p3 { left:14px; bottom:24px; height:60px; border-radius:30px; background:var(--surf3); gap:2px; padding:0 6px; }
+  .p3 .it { width:40px; height:46px; border-radius:20px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:9.5px; color:var(--muted); }
+  .p3 .i { width:20px; height:20px; position:relative; } .p3 .on { background:var(--sel); color:var(--on); font-weight:700; } .p3 .on .i::after { background:var(--onPriC); }
+  .rond { position:absolute; right:14px; bottom:24px; width:60px; height:60px; border-radius:30px; background:var(--pri); color:var(--onPri); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:400; box-shadow:0 6px 20px #000A; }
+  .legenda { font-size:12.5px; color:var(--muted); text-align:center; margin-top:-6px; }
+  .legenda span { display:inline-block; width:14px; height:10px; vertical-align:middle; background:repeating-linear-gradient(135deg, #9DCBEB55 0 3px, transparent 3px 6px); border:1px solid #9DCBEB55; margin-right:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Zwevende navigatie: 3 ontwerpen</h1>
+  <p class="lead">11-12-2026 · De balk onderin wordt een pil die over de inhoud zweeft. De lijst loopt eronder door, en naast en onder de pil kun je gewoon tikken op wat daar staat (het gearceerde vlak). Alleen de pil zelf vangt tikken op. Bovenaan alle drie: hetzelfde scherm Documenten.</p>
+
+  <div class="opties">
+    <section class="optie aanrader">
+      <div class="kop"><span class="letter">1</span><h3>Brede pil met tekst <span class="tag">aanrader</span></h3></div>
+      <p>Dezelfde vier knoppen met pictogram en tekst, maar als afgeronde pil die los van de rand zweeft. Lijkt het meest op wat je nu hebt.</p>
+      <div class="tel">
+        <div class="bar"><div class="t">Documenten</div><div class="ico"></div><div class="ico"></div><div class="ico"></div></div>
+        <div class="body">
+          <div class="chips"><span class="chip on">Alles</span><span class="chip">★ Favorieten</span></div>
+          <div class="card verder"><div class="sub" style="color:var(--onPriC)">Verder lezen</div><div class="b">Omgevingsbesluit</div><div class="sub" style="color:var(--onPriC)">Pagina 13 van 417</div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">DocuMind testdocument</div><div class="sub">3 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">Omgevingsbesluit</div><div class="sub">417 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">DocuMind gescand</div><div class="sub">2 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">Wetboek (voorbeeld)</div><div class="sub">loopt onder de pil door</div></div></div>
+        </div>
+        <div class="klik"></div>
+        <div class="fab" style="bottom:104px">＋ PDF importeren</div>
+        <div class="pil p1">
+          <div class="it on"><div class="i"></div>Documenten</div>
+          <div class="it"><div class="i"></div>Zoeken</div>
+          <div class="it"><div class="i"></div>AI</div>
+          <div class="it"><div class="i"></div>Studeren</div>
+        </div>
+        <div class="gest"></div>
+      </div>
+      <p class="legenda"><span></span>hier blijft de inhoud tikbaar</p>
+      <ul>
+        <li>Duidelijkst: je ziet altijd waar elke knop voor is</li>
+        <li>Pil 64 dp hoog, 16 dp van de randen, met schaduw</li>
+        <li>“PDF importeren” schuift mee omhoog boven de pil</li>
+      </ul>
+      <div class="meta">Werk: ± 2 uur · Leesbaar ook met grote systeemletters</div>
+    </section>
+
+    <section class="optie">
+      <div class="kop"><span class="letter">2</span><h3>Compacte pil, tekst alleen bij gekozen tab</h3></div>
+      <p>Een smallere pil in het midden. Alleen het gekozen tabblad toont zijn naam, in een gekleurde capsule. De andere drie tonen alleen een pictogram.</p>
+      <div class="tel">
+        <div class="bar"><div class="t">Documenten</div><div class="ico"></div><div class="ico"></div><div class="ico"></div></div>
+        <div class="body">
+          <div class="chips"><span class="chip on">Alles</span><span class="chip">★ Favorieten</span></div>
+          <div class="card verder"><div class="sub" style="color:var(--onPriC)">Verder lezen</div><div class="b">Omgevingsbesluit</div><div class="sub" style="color:var(--onPriC)">Pagina 13 van 417</div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">DocuMind testdocument</div><div class="sub">3 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">Omgevingsbesluit</div><div class="sub">417 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">DocuMind gescand</div><div class="sub">2 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">Wetboek (voorbeeld)</div><div class="sub">loopt onder de pil door</div></div></div>
+        </div>
+        <div class="klik"></div>
+        <div class="fab" style="bottom:96px">＋ PDF importeren</div>
+        <div class="pil p2">
+          <div class="it on"><div class="i"></div>Documenten</div>
+          <div class="it"><div class="i"></div></div>
+          <div class="it"><div class="i"></div></div>
+          <div class="it"><div class="i"></div></div>
+        </div>
+        <div class="gest"></div>
+      </div>
+      <p class="legenda"><span></span>hier blijft de inhoud tikbaar</p>
+      <ul>
+        <li>Meest modern en rustig, en er blijft meer van de lijst zichtbaar</li>
+        <li>Bij wisselen schuift de capsule soepel naar het nieuwe tabblad</li>
+        <li>Nadeel: je moet de pictogrammen leren. Voor schermlezers krijgt elk pictogram wel een naam.</li>
+      </ul>
+      <div class="meta">Werk: ± 3 uur (met animatie) · Minder duidelijk voor nieuwe gebruikers</div>
+    </section>
+
+    <section class="optie">
+      <div class="kop"><span class="letter">3</span><h3>Pil + losse ronde actieknop</h3></div>
+      <p>Links een pil met vier knoppen, rechts een losse ronde knop voor de hoofdactie van het scherm: “+ PDF” bij Documenten, “nieuw gesprek” bij AI. De aparte zwevende knop verdwijnt.</p>
+      <div class="tel">
+        <div class="bar"><div class="t">Documenten</div><div class="ico"></div><div class="ico"></div><div class="ico"></div></div>
+        <div class="body">
+          <div class="chips"><span class="chip on">Alles</span><span class="chip">★ Favorieten</span></div>
+          <div class="card verder"><div class="sub" style="color:var(--onPriC)">Verder lezen</div><div class="b">Omgevingsbesluit</div><div class="sub" style="color:var(--onPriC)">Pagina 13 van 417</div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">DocuMind testdocument</div><div class="sub">3 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">Omgevingsbesluit</div><div class="sub">417 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">DocuMind gescand</div><div class="sub">2 pagina's</div></div></div>
+          <div class="card"><div class="thumb"></div><div><div class="b">Wetboek (voorbeeld)</div><div class="sub">loopt onder de pil door</div></div></div>
+        </div>
+        <div class="klik"></div>
+        <div class="pil p3">
+          <div class="it on"><div class="i"></div>Docs</div>
+          <div class="it"><div class="i"></div>Zoek</div>
+          <div class="it"><div class="i"></div>AI</div>
+          <div class="it"><div class="i"></div>Studie</div>
+        </div>
+        <div class="rond">＋</div>
+        <div class="gest"></div>
+      </div>
+      <p class="legenda"><span></span>hier blijft de inhoud tikbaar</p>
+      <ul>
+        <li>Alles wat je onderin nodig hebt, staat op één lijn</li>
+        <li>Op Zoeken en Studeren is er geen hoofdactie: dan wordt de pil breder</li>
+        <li>Nadeel: korte namen (“Docs”, “Studie”) en de knop verandert per scherm</li>
+      </ul>
+      <div class="meta">Werk: ± 4 uur · Meeste ombouw (actieknoppen verhuizen naar de balk)</div>
+    </section>
+  </div>
+
+  <p style="margin-top:28px"><b>Advies: 1.</b> Het is duidelijk, je ziet altijd alle namen, en het blijft goed leesbaar met de grote letters die je telefoon gebruikt. Wil je het moderner, kies dan 2. De viewer, gesprekken en instellingen blijven in alle drie zonder balk.</p>
+  <p class="sub">Schetsen: grijze blokjes staan voor de echte pictogrammen.</p>
+</main>
+</body>
+</html>
