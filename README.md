@@ -1,18 +1,19 @@
 # DocuMind 📄
 
-**Lees, doorzoek en beluister je PDF's, en stel er vragen over aan een AI op je telefoon. Volledig offline.**
+**Lees, doorzoek en beluister je documenten, en stel er vragen over aan een AI op je telefoon. Volledig offline.**
 
 [![Licentie](https://img.shields.io/badge/Licentie-GPL--3.0-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%2016%2B-3DDC84)](#installeren)
 [![Taal](https://img.shields.io/badge/Taal-Kotlin-7F52FF)](#)
 [![Status](https://img.shields.io/badge/Status-in%20ontwikkeling-E0A030)](PROJECT_STATUS.md)
 
-> **English:** DocuMind is an offline Android app (Dutch interface) to import, search, read aloud and study PDF documents, with an on-device AI model that answers questions with page references. No account, no internet permission, no Google Play services. Licensed under GPL-3.0.
+> **English:** DocuMind is an offline Android app (Dutch interface) to import, search, read aloud and study PDF, Word and other text documents, with an on-device AI model that answers questions with page references. No account, no internet permission, no Google Play services. Licensed under GPL-3.0.
 
 ---
 
 ## Functies
 
+- **PDF, Word en meer.** Importeer PDF, Word (docx en doc), OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Alles wat geen PDF is, zet de app op je telefoon zelf om.
 - **Vragen over je documenten.** Stel een vraag over één document of over alles tegelijk. De AI draait op je telefoon en zet bij het antwoord op welke pagina het staat; tik op de bron om die pagina te openen. Een AI kan zich vergissen, dus controleer belangrijke antwoorden.
 - **AI-chat.** Gewoon een gesprek voeren kan ook. Gesprekken worden bewaard op je telefoon.
 - **Samenvatten.** Vink aan welke hoofdstukken je wilt, of kies pagina's, en geef de samenvatting een eigen naam. Je leest eerst de korte versie en klapt daaronder de uitgebreide open.
@@ -43,7 +44,7 @@ Er is nog geen kant-en-klare download. Tot die tijd bouw je de app zelf op een W
    powershell -ExecutionPolicy Bypass -File scripts\build.ps1
    powershell -ExecutionPolicy Bypass -File scripts\installeer-app.ps1
    ```
-3. Open **DocuMind** en tik op **+** om je eerste PDF te importeren.
+3. Open **DocuMind** en tik op **+** om je eerste document te importeren.
 
 **Bijwerken:** installeer de nieuwe versie over de oude heen. Je gegevens blijven staan.
 

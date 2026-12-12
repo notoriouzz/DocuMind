@@ -16,8 +16,8 @@
     <!-- Placeholder -->
 
     <!-- Documenten / importeren -->
-    <string name="pdf_importeren">PDF importeren</string>
-    <string name="documenten_leeg">Nog geen documenten.\nTik op + onderin om een PDF te importeren.</string>
+    <string name="pdf_importeren">Document importeren</string>
+    <string name="documenten_leeg">Nog geen documenten.\nTik op + onderin om een PDF, Word-bestand of ander document te importeren.</string>
     <string name="importeren_voortgang" tools:ignore="PluralsCandidate">Importeren… %1$d van %2$d</string>
     <plurals name="aantal_paginas">
         <item quantity="one">%d pagina</item>
@@ -30,7 +30,7 @@
     <string name="import_al_aanwezig">“%1$s” staat er al</string>
     <string name="import_mislukt">“%1$s” niet geïmporteerd: %2$s</string>
     <string name="import_reden_beveiligd">beveiligd met een wachtwoord</string>
-    <string name="import_reden_onleesbaar">geen geldige of een beschadigde PDF</string>
+    <string name="import_reden_onleesbaar">geen leesbaar document, of het bestand is beschadigd</string>
     <string name="import_reden_geen_ruimte">te weinig opslagruimte</string>
     <string name="import_reden_niet_te_openen">bestand kon niet worden gelezen</string>
 
@@ -120,7 +120,7 @@
     <string name="handleiding_uitleg">Korte uitleg per onderdeel</string>
     <string name="handleiding_intro">Tik op een onderwerp om de uitleg te lezen.</string>
     <string name="hulp_documenten">Documenten toevoegen en ordenen</string>
-    <string name="hulp_documenten_tekst">Tik onderin op + en kies één of meer PDF\'s. DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMet ⋮ bij een document kun je het hernoemen, in een map zetten, tags geven, delen of verwijderen. Houd een document lang ingedrukt om er meerdere te kiezen.</string>
+    <string name="hulp_documenten_tekst">Tik onderin op + en kies één of meer bestanden: PDF, Word (docx en doc), OpenDocument (odt), RTF, tekst (txt), Markdown, HTML of een e-boek (epub). DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nVan alles wat geen PDF is, maakt de app zelf een PDF, op je telefoon. Zo werken ook daar de paginanummers, zoeken, voorlezen en studeren. De opmaak is eenvoudiger dan in Word en de paginanummers kunnen anders zijn. Bij het oude doc-formaat gaan afbeeldingen, voetnoten en automatische nummers niet mee.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMet ⋮ bij een document kun je het hernoemen, in een map zetten, tags geven, delen of verwijderen. Houd een document lang ingedrukt om er meerdere te kiezen.</string>
     <string name="hulp_lezen">Lezen</string>
     <string name="hulp_lezen_tekst">Tik op een document om het te openen. Je komt terug op de pagina waar je gebleven was.\n\nKnijp met twee vingers om in te zoomen, of tik twee keer. Tik op de paginateller om naar een andere pagina te gaan. Via Inhoud spring je naar een hoofdstuk of artikel.\n\nIn het menu ⋮ kies je een paginakleur (wit, beige of nacht) of “Alleen tekst” met je eigen lettergrootte.</string>
     <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
@@ -323,7 +323,7 @@
 
     <!-- Samenvatten (6.1) -->
     <string name="samenvattingen_leeg">Nog geen samenvattingen. Tik op + en kies zelf welke hoofdstukken of pagina\'s je wilt samenvatten.</string>
-    <string name="samenvattingen_geen_documenten">Nog geen documenten. Importeer eerst een PDF.</string>
+    <string name="samenvattingen_geen_documenten">Nog geen documenten. Importeer eerst een document.</string>
     <string name="samenvatting_nieuw">Nieuwe samenvatting</string>
     <string name="samenvatting_document">Document</string>
     <string name="samenvatting_hoofdstukken">Hoofdstukken</string>

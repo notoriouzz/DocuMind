@@ -126,6 +126,12 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - **AI-kaartjes nagekeken:** 14 pagina's in 3 min 11 gaf 31 kaartjes; bij nalezen klopten er ± 8 inhoudelijk niet. Daarom kijkt het model zijn eigen kaartjes nu na (± 7 s extra per deel): in een proef gingen 4 van die 8 weg en geen goede. **Er blijven dus fouten in zitten**; de handleiding zegt: eerst nalezen. Het maken mét deze controle is alleen met een nagemaakt model en los getest, nog niet in een hele stapel.
   - Ook: koppen als "Hoofdstuk 1 – Naam" en "Bijlage – Naam" worden herkend (`StructuurBouwer.VERSIE` 8), en een bronzin stopt niet meer bij "art. 7".
 
+- [x] 6.3b Word en andere documenten importeren (12-12-2026, wens Tartaruzz): **docx, doc, odt, rtf, txt, md, html en epub**, naast PDF.
+  - **Keuze:** de app maakt er bij het importeren zelf een PDF van (pakket `invoer`: per soort een lezer → `Blok`ken → `PdfMaker`). Zo werken paginanummers, zoeken, voorlezen en studeren zonder aanpassing. Geen nieuwe bibliotheek; alles in eigen code.
+  - **Koppen uit het bestand zelf** (Word-stijlen, e-boek) worden naast de PDF bewaard (`<hash>.pdf.koppen`) en gaan vóór het herkennen in de tekst. Een inhoudsopgave uit Word wordt overgeslagen: die paginanummers kloppen niet meer.
+  - **Getest:** een cursussamenvatting van 68 pagina's als docx en doc (134 koppen, via de oude PDF waren dat er 7; beide 84 vragen overgenomen) en een e-boek van 176 pagina's, samen binnen een halve minuut. Eén testdocument in vijf soorten staat in `app/src/androidTest/assets/invoer`; ook 750 expres beschadigde bestanden: geen vastloper.
+  - **Grenzen:** opmaak is eenvoudiger dan in Word. Bij `.doc` gaan vet/cursief, afbeeldingen, voetnoten en automatische nummers niet mee. Afbeeldingen als EMF/WMF/SVG worden overgeslagen. Delen geeft de PDF. Test-`.doc` en `.rtf` komen uit LibreOffice, niet uit Word zelf; een bestand met wachtwoord is alleen voor odt nagebootst. PowerPoint en Excel kunnen (nog) niet.
+
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 

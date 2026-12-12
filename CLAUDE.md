@@ -13,7 +13,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Git + `gh` ingesteld en ingelogd (account `notoriouzz`, noreply-e-mail).
 
 ## Vaste technische keuzes (niet wijzigen zonder overleg)
-- Kotlin, Jetpack Compose (Material 3), MVVM, één app-module met pakketscheiding (`ui`, `navigation`, `data`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work`), handmatige DI via `AppContainer`.
+- Kotlin, Jetpack Compose (Material 3), MVVM, één app-module met pakketscheiding (`ui`, `navigation`, `data`, `invoer`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work`), handmatige DI via `AppContainer`.
 - `minSdk 36`, `targetSdk 37`, `compileSdk 37.1`; alleen arm64. Package `nl.documind.app`.
 - Room (+FTS4), DataStore, WorkManager, Navigation Compose, kotlinx.serialization.
 - PDF: ingebouwde `PdfRenderer` (API 35+). OCR: **Tesseract4Android** (Apache-2.0, via JitPack) met Nederlands taalbestand in de app (besluit Tartaruzz 11-11-2026; ML Kit afgewezen vanwege Play-services/Firebase-hulpbibliotheken).
@@ -64,6 +64,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - **sherpa-onnx 2.x niet gebruiken:** daar is espeak-ng uit, Piper-stemmen geven dan stil "Failed to convert … to token IDs". Blijf op 1.13.x (AAR in `app/libs`, alleen arm64).
 - **Vaste vorm uit de AI:** `patroon` (regex) gebruiken, geen JSON-schema: met JSON schrijft het model soms honderden lege regels (± 2× zo traag, gemeten 12-12-2026).
 - **Het model bedenkt geen betrouwbare foute antwoorden** en ± 1 op de 4 AI-kaartjes klopt inhoudelijk niet (gemeten 12-12-2026). Waar het kan tekst uit het document zelf gebruiken; AI-uitvoer altijd laten nakijken of nalezen.
+- **LibreOffice op de pc nooit naar txt laten omzetten** (`--convert-to txt`): het schreef een tijdelijk bestand van 36 GB vol. Altijd met een tijdslimiet (`timeout 60`). Testbestanden in andere soorten: zie `app/src/androidTest/assets/invoer`.
 - Database op de telefoon lezen: SQL naar `/data/local/tmp/k.sql` pushen, dan `adb shell "run-as nl.documind.app sh -c 'sqlite3 databases/documind.db < /data/local/tmp/k.sql'"`. In Git Bash eerst `export MSYS_NO_PATHCONV=1` en pc-paden als `C:/...` schrijven.
 - Modellen staan op de telefoon in `no_backup/model/` (`model.litertlm`, `zoekmodel.litertlm`), stem in `no_backup/stem/`; op de pc in `Desktop\app\modellen`.
 - Structuur/inhoudsopgave heeft een versienummer (`StructuurBouwer.VERSIE`): ophogen laat de app alle documenten opnieuw indelen.

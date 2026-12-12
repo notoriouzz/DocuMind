@@ -83,8 +83,12 @@ object KopHerkenner {
  * Leest de pagina's van een document één voor één en maakt:
  * - een inhoudsopgave ([Kop]);
  * - tekststukken ([Stuk]) van ± 400 woorden, afgebroken bij een zinseinde of vóór een nieuwe kop.
+ *
+ * @param bekend koppen die al vaststaan (uit een Word-bestand). Zonder zoekt [KopHerkenner] ze in de tekst.
  */
-class StructuurBouwer {
+class StructuurBouwer(bekend: List<Kop> = emptyList()) {
+    /** Eén kop is meestal alleen de titel van het document: dan levert zoeken in de tekst meer op. */
+    private val bekend = bekend.takeIf { it.size >= 2 }?.groupBy { it.paginaNr }
     private val koppen = mutableListOf<Kop>()
     private val stukken = mutableListOf<Stuk>()
 
@@ -104,9 +108,9 @@ class StructuurBouwer {
         val koppenVoorPagina = koppen.size
         var gewoneWoorden = 0
 
-        for (ruweRegel in tekst.lines()) {
-            val regel = ruweRegel.trim()
-            if (regel.isEmpty()) continue
+        val regels = tekst.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val vast = bekend?.let { zoekBekende(it[paginaNr].orEmpty(), regels) }
+        for ((i, regel) in regels.withIndex()) {
 
             // Kop loopt door op de volgende regel:
             //  "HOOFDSTUK 1" + "ALGEMENE BEPALINGEN", of "AFDELING 3.2 … BEPERKINGENGE-" + "BIEDEN"
@@ -130,7 +134,7 @@ class StructuurBouwer {
                 }
             }
 
-            val kop = KopHerkenner.herken(regel)
+            val kop = if (vast != null) vast[i]?.let { it.niveau to it.titel.take(120) } else KopHerkenner.herken(regel)
             if (kop != null) {
                 val (niveau, titel) = kop
                 if (koppen.lastOrNull()?.titel != titel) { // herhaalde kop (bijv. bovenaan elke pagina) overslaan
@@ -143,7 +147,7 @@ class StructuurBouwer {
                     // Stuk bevat nog bijna niets (alleen koppen)? Dan hoort het bij deze, diepere kop.
                     if (woorden.isNotEmpty()) stukContext = pad.values.joinToString(" › ")
                     val ruw = regel.replace(Regex("\\s+"), " ")
-                    if (KopHerkenner.isKaal(titel) || KopHerkenner.looptDoor(ruw) || KopHerkenner.alleenHoofdletters(ruw)) {
+                    if (vast == null && (KopHerkenner.isKaal(titel) || KopHerkenner.looptDoor(ruw) || KopHerkenner.alleenHoofdletters(ruw))) {
                         wachtOpVervolg = k to ruw
                     }
                 }
@@ -155,10 +159,29 @@ class StructuurBouwer {
 
         // Pagina met (bijna) alleen koppen = de inhoudsopgave in het document zelf → niet meetellen
         val nieuw = koppen.size - koppenVoorPagina
-        if (nieuw >= INHOUD_MIN_KOPPEN && gewoneWoorden < nieuw * INHOUD_MAX_WOORDEN_PER_KOP) {
+        if (vast == null && nieuw >= INHOUD_MIN_KOPPEN && gewoneWoorden < nieuw * INHOUD_MAX_WOORDEN_PER_KOP) {
             repeat(nieuw) { koppen.removeAt(koppen.lastIndex) }
             wachtOpVervolg = null
         }
+    }
+
+    /** Op welke regel elke bekende kop van deze pagina begint. Een lange kop staat op meer regels. */
+    private fun zoekBekende(koppen: List<Kop>, regels: List<String>): Map<Int, Kop> {
+        fun kaal(t: String) = t.filter { it.isLetterOrDigit() }
+        val gevonden = mutableMapOf<Int, Kop>()
+        var vanaf = 0
+        for (k in koppen) {
+            val doel = kaal(k.titel)
+            val i = (vanaf until regels.size).firstOrNull { begin ->
+                var samen = ""
+                var r = begin
+                while (r < regels.size && samen.length < doel.length) samen += kaal(regels[r++])
+                samen.isNotEmpty() && (samen == doel || r == regels.size && doel.startsWith(samen)) // of hij loopt door op de volgende pagina
+            } ?: continue
+            gevonden[i] = k
+            vanaf = i + 1
+        }
+        return gevonden
     }
 
     private fun voegWoordenToe(regel: String, paginaNr: Int) {

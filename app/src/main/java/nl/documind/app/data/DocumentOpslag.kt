@@ -1,5 +1,6 @@
 package nl.documind.app.data
 
+import nl.documind.app.rag.Kop
 import java.io.File
 
 /**
@@ -21,7 +22,21 @@ class DocumentOpslag(
     /** Vrije ruimte op de opslag waar de documenten staan, in bytes. */
     fun vrijeRuimte(): Long = ruimteMeter()
 
-    fun verwijder(pad: String): Boolean = bestand(pad).let { !it.exists() || it.delete() }
+    fun verwijder(pad: String): Boolean {
+        koppenBestand(pad).delete()
+        return bestand(pad).let { !it.exists() || it.delete() }
+    }
+
+    /** Koppen uit het oorspronkelijke (Word-)bestand, naast de PDF die de app ervan maakte. Een PDF kan die zelf niet onthouden. */
+    private fun koppenBestand(pad: String) = File(basismap, "$pad.koppen")
+
+    fun bewaarKoppen(pad: String, koppen: List<Kop>) =
+        koppenBestand(pad).writeText(koppen.joinToString("\n") { "${it.niveau}\t${it.paginaNr}\t${it.titel}" })
+
+    fun leesKoppen(pad: String): List<Kop> {
+        val bestand = koppenBestand(pad).takeIf { it.isFile } ?: return emptyList()
+        return bestand.readLines().map { it.split('\t', limit = 3) }.filter { it.size == 3 }.map { (niveau, pagina, titel) -> Kop(niveau.toInt(), titel, pagina.toInt()) }
+    }
 
     /**
      * Nieuw tijdelijk bestand voor een import, in dezelfde opslag als de documenten

@@ -123,7 +123,7 @@ class DocumentVerwerker(
     suspend fun bouwStructuur(documentId: Long): Boolean = withContext(Dispatchers.IO) {
         val document = documenten.haal(documentId) ?: return@withContext false
         try {
-            val bouwer = StructuurBouwer()
+            val bouwer = StructuurBouwer(opslag.leesKoppen(document.bestandspad))
             var vanaf = 0
             while (true) {
                 currentCoroutineContext().ensureActive()

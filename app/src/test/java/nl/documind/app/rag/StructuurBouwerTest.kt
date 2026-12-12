@@ -6,6 +6,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StructuurBouwerTest {
+    @Test
+    fun bekendeKoppenUitWord() {
+        val bekend = listOf(Kop(3, "Inleiding", 0), Kop(4, "Wat een lange kop is en hoe hij doorloopt", 0), Kop(3, "Slot", 1))
+        val b = StructuurBouwer(bekend)
+        b.voegPaginaToe(0, "Titelblad\nInleiding\nHoofdstuk 9 Dit is gewone tekst\nWat een lange kop is en\nhoe hij doorloopt\nMeer tekst.")
+        b.voegPaginaToe(1, "Laatste zin.\nSlot\nEinde.")
+        assertEquals(bekend, b.resultaat().first)
+    }
+
 
     @Test
     fun herkentKoppenUitWetteksten() {

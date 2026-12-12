@@ -144,6 +144,49 @@ class DocumentVerwerkerTest {
         return bestand
     }
 
+    private fun asset(naam: String): File = File(context.cacheDir, naam).also { f ->
+        InstrumentationRegistry.getInstrumentation().context.assets.open("invoer/$naam").use { i -> f.outputStream().use { i.copyTo(it) } }
+    }
+
+    /** Van kiezen tot en met de inhoudsopgave, voor elk soort bestand. */
+    @Test
+    fun wordEnAndereSoorten() = runBlocking {
+        for (soort in listOf("docx", "doc", "odt", "rtf", "epub")) {
+            val r = importer.importeer(Uri.fromFile(asset("test.$soort")))
+            assertTrue("$soort: $r", r is ImportResultaat.Gelukt)
+            val id = (r as ImportResultaat.Gelukt).documentId
+            assertEquals("test", r.titel)
+            assertTrue(verwerker.leesTekst(id))
+            assertTrue(verwerker.bouwStructuur(id))
+            val tekst = db.structuurDao().paginas(id, 0, 99).joinToString("\n") { it.tekst }.replace(Regex("\\s+"), " ")
+            assertTrue("$soort: $tekst", "cursieve tekst over financiële effecten: café, € 5 en “aanhalingstekens”." in tekst)
+            assertEquals("$soort: $tekst", 1, Regex("Verlaagd tarief").findAll(tekst).count()) // niet dubbel getekend
+            val koppen = db.structuurDao().volgKoppen(id).first()
+            val verwacht = if (soort == "epub") listOf("Section 1", "Inleiding", "Tabel en afbeelding", "Slot") else listOf("Inleiding", "Een lijst", "Tabel en afbeelding", "Slot")
+            assertEquals(soort, verwacht, koppen.map { it.titel })
+        }
+        assertTrue(importer.importeer(Uri.fromFile(asset("test.docx"))) is ImportResultaat.AlAanwezig)
+        db.documentDao().volgAlle().first().forEach { DocumentRepository(db, DocumentOpslag(opslagMap)).verwijderDocument(it.id) }
+        assertTrue(opslagMap.walkTopDown().none { it.isFile })
+    }
+
+    /** Elke regel precies één keer en in de goede volgorde, ook over paginagrenzen heen. */
+    @Test
+    fun langeTekstOverPaginas() = runBlocking {
+        val bestand = File(context.cacheDir, "lang.md")
+        bestand.writeText((1..120).joinToString("\n\n") { n -> (if (n % 20 == 1) "# Deel ${n / 20 + 1}\n\n" else "") + "w${n}a " + "woord ".repeat(60) + "w${n}b" } +
+            "\n\n| A | B |\n|---|---|\n| " + (1..900).joinToString(" ") { "c$it" } + " | kort |\n")
+        val r = importer.importeer(Uri.fromFile(bestand)) as ImportResultaat.Gelukt
+        assertTrue(verwerker.leesTekst(r.documentId))
+        assertTrue(verwerker.bouwStructuur(r.documentId))
+        val paginas = db.structuurDao().paginas(r.documentId, 0, 99)
+        val woorden = Regex("""w\d+[ab]|c\d+""").findAll(paginas.joinToString("\n") { it.tekst }).map { it.value }.toList()
+        assertEquals((1..120).flatMap { listOf("w${it}a", "w${it}b") } + (1..900).map { "c$it" }, woorden)
+        val koppen = db.structuurDao().volgKoppen(r.documentId).first()
+        assertEquals((1..6).map { "Deel $it" }, koppen.map { it.titel })
+        koppen.forEach { k -> assertTrue(k.titel in paginas[k.paginaNr].tekst) }
+    }
+
     @Test
     fun hervatNaAfbreken() = runBlocking {
         val id = importeer(paginas = 60, leeg = -1)

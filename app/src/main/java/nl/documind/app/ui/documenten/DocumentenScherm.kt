@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
 import nl.documind.app.data.ImportResultaat
+import nl.documind.app.invoer.Bestandslezer
 import nl.documind.app.data.Lijstvorm
 import nl.documind.app.data.Sortering
 import nl.documind.app.data.db.DocumentEntity
@@ -115,17 +116,17 @@ fun DocumentenScherm(
 
     val context = LocalContext.current
 
-    // Android-bestandskiezer, alleen PDF's, meerdere tegelijk
+    // Android-bestandskiezer, meerdere tegelijk
     val kiezer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.importeer(uris)
     }
     // Toestemming voor de voortgangsmelding; daarna (ja of nee) gewoon de bestandskiezer openen
     val meldingToestemming = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        kiezer.launch(arrayOf("application/pdf"))
+        kiezer.launch(Bestandslezer.SOORTEN)
     }
     fun importeren() {
         val heeftToestemming = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (heeftToestemming) kiezer.launch(arrayOf("application/pdf"))
+        if (heeftToestemming) kiezer.launch(Bestandslezer.SOORTEN)
         else meldingToestemming.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
