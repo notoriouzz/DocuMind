@@ -13,14 +13,15 @@ data class Stuk(val paginaVan: Int, val paginaTot: Int, val context: String, val
 object KopHerkenner {
     // Volgorde = niveau. Koppen beginnen met een hoofdletter; lopende tekst ("artikel 5 van…") niet.
     private val NUMMER = """(?:\d+[a-z]?(?:\.\d+[a-z]?)*|[IVXLC]+)"""
-    // Na het nummer: niets, of een naam met een hoofdletter, eventueel na een punt ("Titel 1. Naam").
+    // Na het nummer: niets, of een naam met een hoofdletter, eventueel na een punt of streepje ("Titel 1. Naam", "Hoofdstuk 1 – Naam").
     // Dus niet ", tweede lid", ".15," of "van deze toelichting…" (lopende tekst gaat verder met een kleine letter).
-    private val NA = """(?:\.?\s+\p{Lu}.*|\.)?"""
+    private val NA = """(?:\.?\s+(?:[–—-]\s+)?\p{Lu}.*|\.)?"""
     private val patronen: List<Pair<Int, Regex>> = listOf(
         // Toelichting en bijlagen staan ná de artikelen: ze sluiten het laatste hoofdstuk af
         1 to Regex("""^(?:(?:Nota|Memorie) van toelichting|(?:NOTA|MEMORIE) VAN TOELICHTING|TOELICHTING)$"""),
         // Zonder punt in de naam: "Bijlage V Artikel 16.40 Ow" is een cel uit een omzettingstabel
         2 to Regex("""^Bijlage\s+$NUMMER(?:[.:]?\s+\p{Lu}[^.]*|\.)?$"""),
+        2 to Regex("""^Bijlage\s+[–—-]\s+\p{Lu}[^.]*$"""),
         2 to Regex("""^BIJLAGE\s+$NUMMER(?:\P{Ll}*)$"""), // in hoofdletters: de hele regel, anders is het een tabelcel
         1 to Regex("""^(?:Boek|BOEK)\s+$NUMMER$NA$"""),
         2 to Regex("""^(?:Deel|DEEL)\s+$NUMMER$NA$"""),
@@ -37,6 +38,7 @@ object KopHerkenner {
         if (r.length !in 5..140) return null
         // Wijzigingsopdrachten en lopende zinnen: "Artikel 10.7 wordt als volgt gewijzigd:"
         if (r.endsWith(":") || r.endsWith(",") || r.endsWith(";")) return null
+        if ("....." in r) return null // regel uit een inhoudsopgave: "Hoofdstuk 1 Naam.......5"
         if (r.contains(" wordt ") || r.contains(" komt te luiden")) return null
         for ((niveau, patroon) in patronen) {
             if (patroon.matches(r)) return niveau to netjes(r)
@@ -44,8 +46,8 @@ object KopHerkenner {
         return null
     }
 
-    /** Loopt deze kop door op de volgende regel? (afbreekstreepje aan het eind, of een haakje dat nog open staat) */
-    fun looptDoor(kop: String): Boolean = kop.endsWith("-") || kop.count { it == '(' } > kop.count { it == ')' }
+    /** Loopt deze kop door op de volgende regel? (afbreekstreepje of voegwoord aan het eind, of een haakje dat nog open staat) */
+    fun looptDoor(kop: String): Boolean = kop.endsWith("-") || kop.endsWith(" en") || kop.endsWith(" of") || kop.count { it == '(' } > kop.count { it == ')' }
 
     /** Alleen een label en nummer ("HOOFDSTUK 1")? Dan staat de naam meestal op de volgende regel. */
     fun isKaal(titel: String): Boolean = titel.split(' ').size <= 2 && titel != "Toelichting"
@@ -189,7 +191,7 @@ class StructuurBouwer {
 
     companion object {
         /** Ophogen als de herkenning verbetert: dan deelt de app alle documenten opnieuw in. */
-        const val VERSIE = 6
+        const val VERSIE = 8
 
         const val DOEL_WOORDEN = 400
         const val MAX_WOORDEN = 550

@@ -11,6 +11,7 @@ import nl.documind.app.data.db.KaartjeEntity
 import nl.documind.app.data.db.KaartjeRegel
 import nl.documind.app.data.db.StapelEntity
 import nl.documind.app.data.db.StapelRegel
+import nl.documind.app.rag.KopHerkenner
 
 /**
  * Maakt flashcards van gekozen hoofdstukken of pagina's (6.2). Het model moet bij elk kaartje het begin van de
@@ -34,9 +35,25 @@ class Kaartjes(private val db: DocuMindDatabase, private val llm: LlmEngine, pri
     suspend fun aanDeBeurt(stapelId: Long): List<KaartjeRegel> = dao.aanDeBeurt(stapelId, System.currentTimeMillis(), PER_KEER)
     suspend fun bewaarAntwoord(kaartje: KaartjeEntity) = dao.werkBij(kaartje)
 
-    suspend fun maakAan(documentId: Long, keuze: Keuze, naam: String): Long {
+    suspend fun bewaarScore(id: Long, score: Int) = dao.zetScore(id, score)
+
+    /** Vragen met antwoord die al in het gekozen deel van het document staan, zie [uitDocument]. */
+    suspend fun eigenVragen(documentId: Long, keuze: Keuze): List<KaartjeEntity> {
+        val plan = samenvatter.plan(documentId, keuze)
+        if (plan.isEmpty()) return emptyList()
+        val van = plan.minOf { it.paginaVan }
+        val tekst = kaal(plan.joinToString(" ") { h -> h.delen.joinToString(" ") { it.tekst } })
+        // Op een pagina kan ook een stukje van een ander hoofdstuk staan: alleen wat echt in de keuze zit
+        return uitDocument(db.structuurDao().paginas(documentId, van, plan.maxOf { it.paginaTot } - van + 1).map { it.paginaNr to it.tekst })
+            .filter { kaal(it.vraag).take(40) in tekst }
+    }
+
+    /** Met [eigen] is de stapel meteen klaar; anders maakt [maak] de kaartjes met de AI. */
+    suspend fun maakAan(documentId: Long, keuze: Keuze, naam: String, eigen: List<KaartjeEntity> = emptyList()): Long {
         check(samenvatter.plan(documentId, keuze).isNotEmpty()) { "Er staat geen tekst op deze pagina's." }
-        return dao.voegStapelToe(StapelEntity(documentId = documentId, naam = naam.trim(), keuze = keuze.alsTekst(), aangemaaktOp = System.currentTimeMillis()))
+        val id = dao.voegStapelToe(StapelEntity(documentId = documentId, naam = naam.trim(), keuze = keuze.alsTekst(), aangemaaktOp = System.currentTimeMillis(), klaar = eigen.isNotEmpty()))
+        dao.voegToe(eigen.map { it.copy(stapelId = id) })
+        return id
     }
 
     /** Elk deel van de tekst levert een paar kaartjes, die meteen bewaard worden; afgebroken = later verder bij het volgende deel. */
@@ -49,24 +66,32 @@ class Kaartjes(private val db: DocuMindDatabase, private val llm: LlmEngine, pri
         for (i in stapel.delenKlaar until delen.size) {
             val (hoofdstuk, deel) = delen[i]
             val start = System.currentTimeMillis()
-            val antwoord = llm.antwoord(
-                Samenvatter.bericht(OPDRACHT, if (hoofdstuk.isEmpty()) titel else "$titel, $hoofdstuk", deel.tekst),
-                systeem = SYSTEEM, temperatuur = Samenvatter.TEMPERATUUR, patroon = PATROON,
-            ).toList().joinToString("")
-            val ruw = lees(antwoord)
             val paginas = db.structuurDao().paginas(stapel.documentId, deel.paginaVan, deel.paginaTot - deel.paginaVan + 1).map { it.paginaNr to kaal(it.tekst) }
-            val goed = controleer(ruw, deel.tekst, dao.vragen(id).map(::kaal)).map { k ->
+            val goed = bedenk(if (hoofdstuk.isEmpty()) titel else "$titel, $hoofdstuk", deel.tekst, dao.vragen(id).map(::kaal)).map { k ->
                 // Loopt de zin door op de volgende pagina, dan telt waar hij begint
                 val zin = kaal(k.bronzin)
                 val pagina = listOf(2 * MIN_BRONZIN, MIN_BRONZIN).firstNotNullOfOrNull { n -> paginas.firstOrNull { zin.take(n) in it.second } }
                 k.copy(stapelId = id, paginaNr = pagina?.first ?: deel.paginaVan)
             }
             dao.bewaarDeel(id, i + 1, goed)
-            Log.i(TAG, "${deel.tekst.length} tekens → ${goed.size} van ${ruw.size} kaartjes goed in ${System.currentTimeMillis() - start} ms")
+            Log.i(TAG, "${deel.tekst.length} tekens → ${goed.size} kaartjes in ${System.currentTimeMillis() - start} ms")
             voortgang(i + 1, delen.size)
         }
         dao.isKlaar(id)
     }
+
+    /** De bruikbare kaartjes uit één stuk tekst (het paginanummer is nog 0). */
+    suspend fun bedenk(titel: String, tekst: String, bestaandeVragen: List<String>): List<KaartjeEntity> {
+        val goed = controleer(lees(vraag(OPDRACHT, titel, tekst, SYSTEEM, PATROON)), tekst, bestaandeVragen)
+        if (goed.isEmpty()) return goed
+        // Het model kijkt zijn eigen antwoorden na. Gemeten 12-12-2026 (31 kaartjes): haalt ± de helft van de foute eruit, geen goede.
+        val lijst = goed.withIndex().joinToString("\n\n") { (i, k) -> "${i + 1}. Vraag: ${k.vraag}\nAntwoord: ${k.antwoord}" }
+        val oordeel = vraag("$NAKIJK_OPDRACHT\n\n$lijst", titel, tekst, NAKIJK_SYSTEEM, goed.indices.joinToString("") { "${it + 1}: (JA|NEE)\\n" }).lines()
+        return goed.filterIndexed { i, _ -> oordeel.getOrNull(i)?.endsWith("NEE") != true }
+    }
+
+    private suspend fun vraag(opdracht: String, titel: String, tekst: String, systeem: String, patroon: String): String =
+        llm.antwoord(Samenvatter.bericht(opdracht, titel, tekst), systeem = systeem, temperatuur = Samenvatter.TEMPERATUUR, patroon = patroon).toList().joinToString("")
 
     companion object {
         private const val TAG = "DocuMindKaartjes"
@@ -75,9 +100,38 @@ class Kaartjes(private val db: DocuMindDatabase, private val llm: LlmEngine, pri
         private const val MIN_BRONZIN = 15
         /** Een opsomming zonder punt kan eindeloos doorlopen. */
         private const val MAX_BRONZIN = 350
-        private val ZINSEINDE = Regex("""[.!?](?=\s|$)|\n\s*\n""")
+        /** Niet na een afkorting: "art. 7", "bijv. een" (daarna komt een cijfer of kleine letter). */
+        private val ZINSEINDE = Regex("""[.!?](?=\s+[^\p{Ll}\d\s]|\s*$)|\n\s*\n""")
         /** "beslis- termijn" → "beslistermijn", maar "in- en uitvoer" blijft. */
         private val AFBREEKSTREEPJE = Regex("""(\p{L})-\s+(?!(?:en|of)\b)(\p{Ll})""")
+
+        private val VRAAGNUMMER = Regex("""^(?:\d{1,2}[.)]|Vraag(?:\s+\d{1,2})?\s*[.:)])\s+(?=\S)""")
+        private val ANTWOORD = Regex("""^Antwoord(?:\s+\d{1,2})?\s*:\s*(?=\S)""")
+        private val PAGINAREGEL = Regex("""^(?:Pagina\s+)?\d+(?:\s+van\s+\d+)?$""")
+        private const val MAX_REGELS = 8
+        /** Een regel die korter is en niet op een punt eindigt, is na een zinseinde een nieuw kopje. */
+        private const val KORTE_REGEL = 45
+
+        /**
+         * Controlevragen die de schrijver zelf in het document zette: een genummerde vraag met daaronder "Antwoord: …".
+         * Die zijn betrouwbaarder dan wat het model verzint en worden letterlijk overgenomen.
+         */
+        fun uitDocument(paginas: List<Pair<Int, String>>): List<KaartjeEntity> {
+            val regels = paginas.flatMap { (nr, tekst) -> tekst.lines().map { nr to it.trim() } }.filter { (_, r) -> r.isNotEmpty() && !PAGINAREGEL.matches(r) }
+            fun plak(stukken: List<String>) = stukken.joinToString("\n").replace(AFBREEKSTREEPJE, "$1$2").replace('\n', ' ').trim()
+            return regels.indices.filter { ANTWOORD.containsMatchIn(regels[it].second) }.mapNotNull { a ->
+                val v = (a - 1 downTo maxOf(0, a - MAX_REGELS)).firstOrNull { VRAAGNUMMER.containsMatchIn(regels[it].second) } ?: return@mapNotNull null
+                val antwoord = mutableListOf(regels[a].second.replace(ANTWOORD, ""))
+                for ((_, r) in regels.drop(a + 1).take(MAX_REGELS)) {
+                    val zinKlaar = antwoord.last().trimEnd(')', '”', '"').lastOrNull()?.let { it in ".!?" } == true || antwoord.last().endsWith(".)")
+                    val kopje = r.length < KORTE_REGEL && r.last() !in ".!?)"
+                    if (zinKlaar && (kopje || VRAAGNUMMER.containsMatchIn(r) || KopHerkenner.herken(r) != null || r.first().isDigit() && r.contains(Regex("""^\d+\.\d""")))) break
+                    antwoord += r
+                }
+                val vraag = plak(regels.subList(v, a).map { it.second }).replace(VRAAGNUMMER, "")
+                KaartjeEntity(stapelId = 0, vraag = vraag, antwoord = plak(antwoord), bronzin = "", paginaNr = regels[v].first)
+            }.distinctBy { kaal(it.vraag) }
+        }
 
         /** Alleen letters en cijfers: regeleinden, afbreekstreepjes en aanhalingstekens tellen niet mee. */
         fun kaal(tekst: String): String = tekst.lowercase().filter { it.isLetterOrDigit() }
@@ -86,7 +140,8 @@ class Kaartjes(private val db: DocuMindDatabase, private val llm: LlmEngine, pri
         fun controleer(ruw: List<KaartjeEntity>, tekst: String, bestaandeVragen: List<String>): List<KaartjeEntity> {
             val vragen = bestaandeVragen.toMutableSet()
             return ruw.mapNotNull { k ->
-                val zin = heleZin(tekst, k.bronzin)
+                // Alleen de eerste 7 woorden: het achtste plakt het model soms vast aan de rest van de zin
+                val zin = heleZin(tekst, k.bronzin.split(' ').take(7).joinToString(" "))
                 if (zin != null && k.antwoord.isNotBlank() && kaal(k.vraag).isNotEmpty() && vragen.add(kaal(k.vraag))) k.copy(bronzin = zin) else null
             }
         }
@@ -114,9 +169,12 @@ class Kaartjes(private val db: DocuMindDatabase, private val llm: LlmEngine, pri
 
         const val SYSTEEM = "Je maakt flashcards voor iemand die een tekst moet leren. Gebruik alleen de gegeven tekst, geen eigen kennis. Schrijf in gewoon, duidelijk Nederlands."
         const val OPDRACHT = "Maak 3 of 4 flashcards over de belangrijkste dingen in deze tekst: begrippen, regels, oorzaken, getallen of termijnen. Schrijf elk kaartje op drie regels:\n" +
-            "V: een duidelijke vraag die je zonder de tekst kunt begrijpen\n" +
+            "V: een duidelijke vraag die je zonder de tekst kunt begrijpen (schrijf niet \"volgens de tekst\")\n" +
             "A: het antwoord, kort en precies, hoogstens 20 woorden\n" +
             "Z: de eerste 8 woorden van de zin waar het antwoord in staat, letterlijk overgenomen"
+        private const val NAKIJK_SYSTEEM = "Je bent een strenge docent die antwoorden nakijkt. Gebruik alleen de gegeven tekst."
+        private const val NAKIJK_OPDRACHT = "Kijk deze antwoorden na met de tekst. Schrijf per nummer JA als het antwoord volgens de tekst klopt en echt antwoord geeft op de vraag. " +
+            "Schrijf NEE als het antwoord fout of onvolledig is, of bij een andere vraag hoort."
         /** Dwingt de vorm af: 3 of 4 kaartjes, en van de bronzin precies 8 woorden (de rest zoekt [heleZin] op). */
         const val PATROON = """(V: [^\n]+\nA: [^\n]+\nZ: [^ \n]+( [^ \n]+){7}\n){3,4}"""
         private val KAARTJE = Regex("""V: ([^\n]+)\nA: ([^\n]+)\nZ: ([^\n]+)\n""")

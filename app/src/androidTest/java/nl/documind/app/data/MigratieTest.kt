@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import nl.documind.app.data.db.DocuMindDatabase
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -162,7 +163,20 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie13Naar14GeeftStapelsEenScore() {
+        helper.createDatabase(DB14, 13).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            execSQL("INSERT INTO stapels (id, documentId, naam, keuze, delenKlaar, klaar, aangemaaktOp) VALUES (5, 1, 'Pagina 1', 'p0-0', 1, 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB14, 14, true)
+        db.query("SELECT naam, score FROM stapels").use { c -> c.moveToFirst(); assertEquals("Pagina 1", c.getString(0)); assertTrue(c.isNull(1)) }
+        db.close()
+    }
+
     private companion object {
+        const val DB14 = "migratie-test-14.db"
         const val DB12 = "migratie-test-12.db"
         const val DB13 = "migratie-test-13.db"
         const val DB9 = "migratie-test-9.db"

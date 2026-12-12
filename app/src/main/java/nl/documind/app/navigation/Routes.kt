@@ -30,10 +30,13 @@ import nl.documind.app.work.Studiesoort
 @Serializable data class Samenvattingen(val documentId: Long = 0)
 @Serializable data class Samenvatting(val id: Long)
 
-/** Studeren → Flashcards: de stapels, één stapel, en oefenen ([Oefenen.stapelId] 0 = uit alle stapels) (6.2). */
-@Serializable data class Flashcards(val documentId: Long = 0)
+/** Studeren → Flashcards (of met [Flashcards.quiz]: Quiz): de stapels, één stapel, en oefenen ([Oefenen.stapelId] 0 = uit alle stapels) (6.2). */
+@Serializable data class Flashcards(val documentId: Long = 0, val quiz: Boolean = false)
 @Serializable data class Stapel(val id: Long)
 @Serializable data class Oefenen(val stapelId: Long = 0)
+
+/** Meerkeuzequiz over één stapel (6.3). */
+@Serializable data class Quiz(val stapelId: Long)
 
 /** Hoofdstukken of pagina's kiezen voor een nieuwe samenvatting of stapel flashcards. */
 @Serializable data class NieuweStudie(val soort: Studiesoort, val documentId: Long = 0)

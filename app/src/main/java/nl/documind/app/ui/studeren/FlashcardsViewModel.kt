@@ -34,6 +34,8 @@ import nl.documind.app.work.Studiesoort
 class FlashcardsViewModel(savedStateHandle: SavedStateHandle, kaartjes: Kaartjes) : ViewModel() {
     /** 0 = van alle documenten. */
     val documentId = savedStateHandle.toRoute<Flashcards>().documentId
+    /** Dezelfde lijst, maar dan om een stapel voor een quiz te kiezen. */
+    val quiz = savedStateHandle.toRoute<Flashcards>().quiz
     /** null = nog niet geladen. */
     val stapels: StateFlow<List<StapelRegel>?> =
         inScherm(kaartjes.volgStapels().map { alle -> alle.filter { documentId == 0L || it.stapel.documentId == documentId } }, null)

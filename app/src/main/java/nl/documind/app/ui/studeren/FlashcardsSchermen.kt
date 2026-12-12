@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -52,6 +53,7 @@ import nl.documind.app.data.db.KaartjeEntity
 import nl.documind.app.rag.Bronvraag
 import nl.documind.app.study.Beoordeling
 import nl.documind.app.study.Fsrs
+import nl.documind.app.study.Quizronde
 import nl.documind.app.ui.documenten.BevestigDialoog
 import nl.documind.app.ui.documenten.NaamDialoog
 import kotlin.math.roundToInt
@@ -68,17 +70,17 @@ fun FlashcardsScherm(
 ) {
     val stapels by viewModel.stapels.collectAsStateWithLifecycle()
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.flashcards)) }, navigationIcon = { Terugknop(onTerug) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(if (viewModel.quiz) R.string.quiz else R.string.flashcards)) }, navigationIcon = { Terugknop(onTerug) }) },
         floatingActionButton = {
             FloatingActionButton(onClick = { onNieuw(viewModel.documentId) }) { Icon(painterResource(R.drawable.ic_toevoegen), stringResource(R.string.flashcards_nieuw)) }
         },
     ) { binnen ->
         val lijst = stapels ?: return@Scaffold
         LazyColumn(Modifier.padding(binnen).fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
-            if (lijst.isEmpty()) item { Grijs(stringResource(R.string.flashcards_leeg), Modifier.padding(16.dp)) }
+            if (lijst.isEmpty()) item { Grijs(stringResource(if (viewModel.quiz) R.string.quiz_leeg else R.string.flashcards_leeg), Modifier.padding(16.dp)) }
             val samen = lijst.sumOf { it.aanDeBeurt }
             // Bij één document of één stapel is er niets samen te voegen: dan oefen je vanuit de stapel zelf
-            if (viewModel.documentId == 0L && lijst.size > 1 && samen > 0) item {
+            if (!viewModel.quiz && viewModel.documentId == 0L && lijst.size > 1 && samen > 0) item {
                 Button(onClick = onOefenen, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) { Text(stringResource(R.string.oefenen_alles, samen)) }
             }
             items(lijst, key = { it.stapel.id }) { s ->
@@ -90,7 +92,12 @@ fun FlashcardsScherm(
                         Text(s.stapel.naam, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Grijs(pluralStringResource(R.plurals.kaartjes, s.totaal, s.totaal) + " · " + s.document, maxRegels = 1)
                     }
-                    val label = if (!s.stapel.klaar) stringResource(R.string.samenvatting_niet_af) else if (s.aanDeBeurt > 0) stringResource(R.string.kaartjes_te_doen, s.aanDeBeurt) else null
+                    val label = when {
+                        viewModel.quiz -> s.stapel.score?.let { stringResource(R.string.quiz_laatst, it) }
+                        !s.stapel.klaar -> stringResource(R.string.samenvatting_niet_af)
+                        s.aanDeBeurt > 0 -> stringResource(R.string.kaartjes_te_doen, s.aanDeBeurt)
+                        else -> null
+                    }
                     if (label != null) Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp))
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -105,6 +112,7 @@ fun FlashcardsScherm(
 fun StapelScherm(
     onTerug: () -> Unit,
     onOefenen: (id: Long) -> Unit,
+    onQuiz: (id: Long) -> Unit,
     onPagina: (documentId: Long, pagina: Int) -> Unit,
     viewModel: StapelViewModel = viewModel(factory = StapelViewModel.Factory),
 ) {
@@ -140,6 +148,9 @@ fun StapelScherm(
                     if (!r.stapel.klaar) Voortgang(werk, viewModel::stop, viewModel::verder)
                     if (r.aanDeBeurt > 0) Button(onClick = { onOefenen(viewModel.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.oefenen_aantal, r.aanDeBeurt)) }
                     else if (r.stapel.klaar) Grijs(volgendeKeer(kaartjes))
+                    if (r.totaal >= Quizronde.MIN_KAARTJES) OutlinedButton(onClick = { onQuiz(viewModel.id) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.quiz) + r.stapel.score?.let { " · " + stringResource(R.string.quiz_laatst, it) }.orEmpty())
+                    }
                 }
             }
             items(kaartjes, key = { it.id }) { k ->
@@ -198,9 +209,9 @@ private fun KaartjeDialoog(k: KaartjeEntity, onSluit: () -> Unit, onPagina: () -
 
 /** De letterlijke zin uit het document, met een tik naar de pagina. */
 @Composable
-private fun Bron(k: KaartjeEntity, onPagina: () -> Unit) {
+internal fun Bron(k: KaartjeEntity, onPagina: () -> Unit) {
     Column {
-        Text("“${k.bronzin}”", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (k.bronzin.isNotEmpty()) Text("“${k.bronzin}”", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             Bronvraag.paginaLabel(k.paginaNr, k.paginaNr), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.clickable(role = Role.Button, onClick = onPagina).padding(vertical = 8.dp)

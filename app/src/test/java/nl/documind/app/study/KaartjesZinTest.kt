@@ -21,6 +21,10 @@ class KaartjesZinTest {
         assertEquals("Een lozingsactiviteit met in- en uitvoer.", Kaartjes.heleZin("Een lozingsacti- viteit met in- en uitvoer. Meer.", "Een lozingsactiviteit"))
 
     @Test
+    fun afkortingIsGeenZinseinde() =
+        assertEquals("Ondernemer is ieder die zelfstandig werkt (art. 7 lid 1 Wet OB).", Kaartjes.heleZin("Ondernemer is ieder die zelfstandig werkt (art. 7 lid 1 Wet OB). De rechtsvorm maakt niet uit.", "Ondernemer is ieder die zelfstandig"))
+
+    @Test
     fun legeRegelIsOokEenEinde() = assertEquals("zonder punt einde", Kaartjes.heleZin(tekst, "zonder punt einde"))
 
     @Test

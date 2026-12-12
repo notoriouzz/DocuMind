@@ -210,9 +210,11 @@ data class StapelEntity(
     val delenKlaar: Int = 0,
     val klaar: Boolean = false,
     val aangemaaktOp: Long,
+    /** Percentage goed in de laatste quiz over deze stapel; null = nog niet gedaan. */
+    val score: Int? = null,
 )
 
-/** Eén flashcard. [bronzin] staat letterlijk in het document, op pagina [paginaNr] (0-based). */
+/** Eén flashcard. [bronzin] staat letterlijk in het document, op pagina [paginaNr] (0-based); leeg als het antwoord zelf uit het document komt. */
 @Entity(
     tableName = "kaartjes",
     foreignKeys = [ForeignKey(entity = StapelEntity::class, parentColumns = ["id"], childColumns = ["stapelId"], onDelete = ForeignKey.CASCADE)],

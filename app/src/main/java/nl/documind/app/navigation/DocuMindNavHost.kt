@@ -39,6 +39,7 @@ import nl.documind.app.ui.studeren.NieuweStudieScherm
 import nl.documind.app.ui.studeren.OefenScherm
 import nl.documind.app.ui.studeren.SamenvattingScherm
 import nl.documind.app.ui.studeren.SamenvattingenScherm
+import nl.documind.app.ui.studeren.QuizScherm
 import nl.documind.app.ui.studeren.StapelScherm
 import nl.documind.app.ui.studeren.StuderenScherm
 import nl.documind.app.ui.viewer.ViewerScherm
@@ -101,6 +102,7 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
                 StuderenScherm(
                     onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } },
                     onFlashcards = { navController.navigate(Flashcards()) { launchSingleTop = true } },
+                    onQuiz = { navController.navigate(Flashcards(quiz = true)) { launchSingleTop = true } },
                     onInstellingen = naarInstellingen,
                 )
             }
@@ -122,9 +124,10 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
                 SamenvattingScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
             }
 
-            composable<Flashcards> {
+            composable<Flashcards> { plek ->
+                val quiz = plek.toRoute<Flashcards>().quiz
                 FlashcardsScherm(
-                    onTerug = terug, onOpen = { id -> navController.navigate(Stapel(id)) },
+                    onTerug = terug, onOpen = { id -> navController.navigate(if (quiz) Quiz(id) else Stapel(id)) { launchSingleTop = true } },
                     onOefenen = { navController.navigate(Oefenen()) { launchSingleTop = true } },
                     onNieuw = { documentId -> navController.navigate(NieuweStudie(Studiesoort.FLASHCARDS, documentId)) { launchSingleTop = true } },
                 )
@@ -132,9 +135,11 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             composable<Stapel> {
                 StapelScherm(
                     onTerug = terug, onOefenen = { id -> navController.navigate(Oefenen(id)) { launchSingleTop = true } },
+                    onQuiz = { id -> navController.navigate(Quiz(id)) { launchSingleTop = true } },
                     onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) },
                 )
             }
+            composable<Quiz> { QuizScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) }) }
             composable<Oefenen> { OefenScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) }) }
 
             composable<Viewer> {

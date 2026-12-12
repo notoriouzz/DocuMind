@@ -136,7 +136,9 @@
     <string name="hulp_samenvatten">Samenvatten</string>
     <string name="hulp_samenvatten_tekst">Ga naar Studeren → Samenvattingen en tik op +. In een geopend document kan het ook via ⋮ → Samenvattingen.\n\nVink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
     <string name="hulp_flashcards">Flashcards</string>
-    <string name="hulp_flashcards_tekst">Ga naar Studeren → Flashcards en tik op +. In een geopend document kan het ook via ⋮ → Flashcards. Je kiest hoofdstukken of pagina\'s, net als bij samenvatten. De AI maakt daar kaartjes van met een vraag en een antwoord.\n\nOnder elk antwoord staat de zin uit het document waar het vandaan komt. Tik op het paginanummer om die na te lezen. Klopt een kaartje niet? Tik erop in de stapel om het te verbeteren of te verwijderen.\n\nBij Oefenen bedenk je eerst zelf het antwoord. Daarna kies je hoe goed je het wist: Opnieuw (niet geweten), Moeilijk, Goed of Makkelijk. Onder elke knop staat wanneer het kaartje terugkomt. Hoe beter je het weet, hoe langer dat duurt. Zo herhaal je vooral wat je nog niet kent.</string>
+    <string name="hulp_flashcards_tekst">Ga naar Studeren → Flashcards en tik op +. In een geopend document kan het ook via ⋮ → Flashcards. Je kiest hoofdstukken of pagina\'s, net als bij samenvatten. De AI maakt daar kaartjes van met een vraag en een antwoord.\n\nStaan er al genummerde vragen met \"Antwoord:\" in het document, dan neemt de app die letterlijk over. Dat is betrouwbaarder. Haal het vinkje weg als je toch kaartjes van de AI wilt.\n\nDe AI maakt fouten. Lees nieuwe kaartjes daarom één keer na voordat je ermee leert.\n\nOnder elk antwoord staat de zin uit het document waar het vandaan komt. Tik op het paginanummer om die na te lezen. Klopt een kaartje niet? Tik erop in de stapel om het te verbeteren of te verwijderen.\n\nBij Oefenen bedenk je eerst zelf het antwoord. Daarna kies je hoe goed je het wist: Opnieuw (niet geweten), Moeilijk, Goed of Makkelijk. Onder elke knop staat wanneer het kaartje terugkomt. Hoe beter je het weet, hoe langer dat duurt. Zo herhaal je vooral wat je nog niet kent.</string>
+    <string name="hulp_quiz">Quiz</string>
+    <string name="hulp_quiz_tekst">Ga naar Studeren → Quiz en kies een stapel flashcards, of tik op Quiz in een stapel. Je krijgt hoogstens tien meerkeuzevragen per ronde. Na elk antwoord zie je meteen of het goed is, met de zin uit het document erbij.\n\nDe foute keuzes zijn antwoorden van andere kaartjes uit dezelfde stapel. Een grotere stapel geeft daarom een betere quiz. Klopt een vraag niet, verbeter dan het kaartje in de stapel.\n\nAan het eind zie je de score en kun je de foute vragen opnieuw doen. De quiz verandert niets aan het schema van Oefenen.</string>
     <string name="hulp_privacy">Privacy</string>
     <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nStaat de back-up van Android aan, dan kan Android gegevens van apps meenemen in die back-up, ook die van DocuMind. Dat regel je in de instellingen van je telefoon.</string>
 
@@ -355,6 +357,10 @@
     <string name="samenvatting_wissen_uitleg">Het document zelf blijft staan.</string>
     <string name="flashcards_leeg">Nog geen flashcards. Tik op + en kies van welke hoofdstukken of pagina\'s je kaartjes wilt.</string>
     <string name="flashcards_nieuw">Nieuwe flashcards</string>
+    <plurals name="flashcards_eigen">
+        <item quantity="one">Neem de %d vraag over die al in het document staat (zonder AI, meteen klaar)</item>
+        <item quantity="other">Neem de %d vragen over die al in het document staan (zonder AI, meteen klaar)</item>
+    </plurals>
     <string name="flashcards_maken">Kaartjes maken</string>
     <string name="flashcards_geen">Hier kwamen geen bruikbare kaartjes uit. Probeer andere pagina\'s.</string>
     <string name="flashcards_wissen_titel">Stapel verwijderen?</string>
@@ -391,12 +397,25 @@
     </plurals>
     <string name="tijd_mnd">%1$d mnd</string>
     <string name="tijd_jaar">%1$d jaar</string>
+    <string name="quiz_leeg">De quiz gebruikt je flashcards, en die zijn er nog niet. Tik op + en kies van welke hoofdstukken of pagina\'s je kaartjes wilt.</string>
+    <string name="quiz_te_klein">Deze stapel heeft te weinig verschillende antwoorden voor een quiz. Maak een stapel van meer pagina\'s.</string>
+    <string name="quiz_laatst">laatst %1$d%% goed</string>
+    <string name="quiz_vraag">Vraag %1$d van %2$d</string>
+    <string name="quiz_goed">Goed</string>
+    <string name="quiz_fout">Fout</string>
+    <string name="quiz_volgende">Volgende</string>
+    <string name="quiz_uitslag_knop">Naar de uitslag</string>
+    <string name="quiz_uitslag">%1$d van %2$d goed</string>
+    <string name="quiz_alles_goed">Alles goed. Knap gedaan!</string>
+    <string name="quiz_nalezen">Deze had je fout:</string>
+    <string name="quiz_fouten_opnieuw">Fouten opnieuw</string>
+    <string name="quiz_nieuwe_ronde">Nieuwe ronde</string>
     <string name="melding_flashcards">DocuMind maakt flashcards</string>
     <string name="melding_samenvatten">DocuMind vat samen</string>
     <string name="melding_studie_stap">%1$s: stap %2$d van %3$d</string>
     <string name="studeren_samenvatten_uitleg">Hoofdstukken of pagina\'s naar keuze samenvatten.</string>
     <string name="studeren_flashcards_uitleg">Kaartjes met vraag en antwoord, herhaald op het juiste moment.</string>
-    <string name="studeren_quiz_uitleg">Meerkeuzevragen om jezelf te overhoren.</string>
+    <string name="studeren_quiz_uitleg">Meerkeuzevragen over je flashcards, met een score.</string>
     <string name="studeren_mindmap_uitleg">De opbouw van een document als overzichtskaart.</string>
     <string name="chat_voorbeelden">Voorbeeldvragen</string>
     <string-array name="chat_voorbeelden_documenten">

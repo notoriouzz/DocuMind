@@ -51,8 +51,8 @@ private val hulpen = listOf(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onInstellingen: () -> Unit) {
-    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.flashcards to onFlashcards)
+fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onQuiz: () -> Unit, onInstellingen: () -> Unit) {
+    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.flashcards to onFlashcards, R.string.quiz to onQuiz)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {

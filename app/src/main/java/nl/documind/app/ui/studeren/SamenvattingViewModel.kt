@@ -26,6 +26,7 @@ import nl.documind.app.ai.LlmEngine
 import nl.documind.app.ai.ModelToestand
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.db.DocumentEntity
+import nl.documind.app.data.db.KaartjeEntity
 import nl.documind.app.data.db.SamenvattingDeel
 import nl.documind.app.data.db.SamenvattingRegel
 import nl.documind.app.data.db.VerwerkStatus
@@ -103,6 +104,10 @@ class NieuweStudieViewModel(
         private set
     var fout by mutableStateOf<String?>(null)
         private set
+    /** Vragen die al in het gekozen deel van het document staan (alleen bij flashcards). */
+    var eigenVragen by mutableStateOf(emptyList<KaartjeEntity>())
+        private set
+    var neemEigen by mutableStateOf(true)
     private var bezig = false
     private var schatting: Job? = null
 
@@ -161,6 +166,7 @@ class NieuweStudieViewModel(
         schatting?.cancel()
         val d = document
         val k = keuze
+        eigenVragen = emptyList()
         if (d == null || k == null) { minuten = null; return }
         schatting = viewModelScope.launch {
             val plan = if (k is Keuze.Hoofdstukken) k.nummers.mapNotNull { hoofdstukken?.getOrNull(it) } else samenvatter.plan(d.id, k)
@@ -169,6 +175,7 @@ class NieuweStudieViewModel(
                 Studiesoort.FLASHCARDS -> plan.sumOf { it.delen.size } * SECONDEN_PER_DEEL
             }
             minuten = ceil(seconden / 60.0).toInt().coerceAtLeast(1)
+            if (soort == Studiesoort.FLASHCARDS) eigenVragen = kaartjes.eigenVragen(d.id, k)
         }
     }
 
@@ -180,11 +187,12 @@ class NieuweStudieViewModel(
         viewModelScope.launch {
             try {
                 val echteNaam = naam.ifBlank { Samenvatplan.naam(k, hoofdstukken.orEmpty()) }
+                val eigen = if (neemEigen) eigenVragen else emptyList()
                 val id = when (soort) {
                     Studiesoort.SAMENVATTING -> samenvatter.maakAan(d.id, k, echteNaam)
-                    Studiesoort.FLASHCARDS -> kaartjes.maakAan(d.id, k, echteNaam)
+                    Studiesoort.FLASHCARDS -> kaartjes.maakAan(d.id, k, echteNaam, eigen)
                 }
-                StudieWorker.start(app, soort, id)
+                if (eigen.isEmpty()) StudieWorker.start(app, soort, id)
                 onGemaakt(id)
             } catch (e: IllegalStateException) { // geen tekst op deze pagina's
                 fout = e.message
@@ -197,7 +205,7 @@ class NieuweStudieViewModel(
     companion object {
         /** Gemeten op de S22+ (zie PROJECT_STATUS.md, 6.1). */
         private const val SECONDEN_PER_STAP = 15
-        private const val SECONDEN_PER_DEEL = 25
+        private const val SECONDEN_PER_DEEL = 32
 
         val Factory = viewModelFactory {
             initializer {

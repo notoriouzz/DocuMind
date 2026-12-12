@@ -233,7 +233,15 @@ private fun Maakbalk(viewModel: NieuweStudieViewModel, onMaak: () -> Unit) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(viewModel.naam, viewModel::zetNaam, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.naam)) }, singleLine = true)
             viewModel.fout?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-            val minuten = viewModel.minuten
+            val eigen = viewModel.eigenVragen.size
+            if (eigen > 0) Row(
+                Modifier.fillMaxWidth().toggleable(viewModel.neemEigen, role = Role.Checkbox) { viewModel.neemEigen = it }.heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(viewModel.neemEigen, onCheckedChange = null)
+                Text(pluralStringResource(R.plurals.flashcards_eigen, eigen, eigen), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp))
+            }
+            val minuten = if (eigen > 0 && viewModel.neemEigen) null else viewModel.minuten
             if (minuten != null && minuten >= LANG) Grijs(stringResource(R.string.samenvatting_lang))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val paginas = pluralStringResource(R.plurals.samenvatting_paginas, viewModel.paginas, viewModel.paginas)

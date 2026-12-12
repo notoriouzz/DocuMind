@@ -366,6 +366,9 @@ interface KaartjeDao {
     @Query("UPDATE stapels SET klaar = 1 WHERE id = :id")
     suspend fun isKlaar(id: Long)
 
+    @Query("UPDATE stapels SET score = :score WHERE id = :id")
+    suspend fun zetScore(id: Long, score: Int)
+
     @Query("DELETE FROM stapels WHERE id = :id")
     suspend fun verwijder(id: Long)
 

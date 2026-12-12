@@ -140,4 +140,15 @@ class StructuurBouwerTest {
         b.voegPaginaToe(1, "Hoofdstuk 3 Regels\nmeer tekst")
         assertEquals(1, b.resultaat().first.size)
     }
+
+    @Test
+    fun streepjeNaHetNummerEnInhoudsopgaveMetPuntjes() {
+        assertEquals(3 to "Hoofdstuk 1 – Les 1: Inleiding en begrippen", KopHerkenner.herken("Hoofdstuk 1 – Les 1: Inleiding en begrippen"))
+        assertEquals(2 to "Bijlage – Overzicht van uitspraken", KopHerkenner.herken("Bijlage – Overzicht van uitspraken"))
+        assertNull(KopHerkenner.herken("Hoofdstuk 1 – Les 1: Inleiding en begrippen...........................5"))
+        assertNull(KopHerkenner.herken("Hoofdstuk 1 – zoals gezegd – gaat over begrippen"))
+        val b = StructuurBouwer()
+        b.voegPaginaToe(0, "Hoofdstuk 3 – Les 3: Onroerende zaken en\noverdrachtsbelasting\nDit is tekst.")
+        assertEquals("Hoofdstuk 3 – Les 3: Onroerende zaken en overdrachtsbelasting", b.resultaat().first.single().titel)
+    }
 }
