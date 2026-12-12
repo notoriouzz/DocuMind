@@ -123,7 +123,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten) en 6.2 (flashcards) zijn klaar, 6.3 (quiz) is de volgende. Daar dezelfde keuze van hoofdstukken/pagina's (`NieuweStudieScherm`) en de vaste regelvorm uit `Kaartjes.kt` gebruiken, geen JSON. De oude `git stash` "wip 6.2 flashcards" is overbodig en mag weg als Tartaruzz dat goed vindt.
+**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten) en 6.2 (flashcards) zijn klaar, 6.3 (quiz) is de volgende. Daar dezelfde keuze van hoofdstukken/pagina's (`NieuweStudieScherm`) en de vaste regelvorm uit `Kaartjes.kt` gebruiken, geen JSON.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
