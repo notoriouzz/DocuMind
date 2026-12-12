@@ -62,6 +62,7 @@ fun LeesMenu(
     onDelen: () -> Unit,
     onVraagAi: () -> Unit,
     onSamenvatting: () -> Unit,
+    onFlashcards: () -> Unit,
 ) {
     DropdownMenu(expanded = open, onDismissRequest = onSluit) {
         DropdownMenuItem(
@@ -73,6 +74,11 @@ fun LeesMenu(
             text = { Text(stringResource(R.string.samenvattingen)) },
             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_samenvatting), null) },
             onClick = onSamenvatting
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.flashcards)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_flashcards), null) },
+            onClick = onFlashcards
         )
         HorizontalDivider()
         DropdownMenuItem(

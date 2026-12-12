@@ -135,6 +135,8 @@
     <string name="hulp_vragen_tekst">Ga naar het tabblad AI en tik op +. Kies of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
     <string name="hulp_samenvatten">Samenvatten</string>
     <string name="hulp_samenvatten_tekst">Ga naar Studeren → Samenvattingen en tik op +. In een geopend document kan het ook via ⋮ → Samenvattingen.\n\nVink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
+    <string name="hulp_flashcards">Flashcards</string>
+    <string name="hulp_flashcards_tekst">Ga naar Studeren → Flashcards en tik op +. In een geopend document kan het ook via ⋮ → Flashcards. Je kiest hoofdstukken of pagina\'s, net als bij samenvatten. De AI maakt daar kaartjes van met een vraag en een antwoord.\n\nOnder elk antwoord staat de zin uit het document waar het vandaan komt. Tik op het paginanummer om die na te lezen. Klopt een kaartje niet? Tik erop in de stapel om het te verbeteren of te verwijderen.\n\nBij Oefenen bedenk je eerst zelf het antwoord. Daarna kies je hoe goed je het wist: Opnieuw (niet geweten), Moeilijk, Goed of Makkelijk. Onder elke knop staat wanneer het kaartje terugkomt. Hoe beter je het weet, hoe langer dat duurt. Zo herhaal je vooral wat je nog niet kent.</string>
     <string name="hulp_privacy">Privacy</string>
     <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nStaat de back-up van Android aan, dan kan Android gegevens van apps meenemen in die back-up, ook die van DocuMind. Dat regel je in de instellingen van je telefoon.</string>
 
@@ -331,7 +333,7 @@
     <string name="samenvatting_bereik">Het document heeft pagina 1 tot en met %1$d.</string>
     <string name="samenvatting_wacht_op_tekst">De tekst van dit document wordt nog gelezen. Daarna kun je het samenvatten.</string>
     <string name="samenvatting_maken">Samenvatten</string>
-    <string name="samenvatting_verder">Verder samenvatten</string>
+    <string name="samenvatting_verder">Verdergaan</string>
     <string name="samenvatting_lang">Duurt lang: je telefoon wordt warm. Kies liever minder, of leg hem aan de oplader.</string>
     <plurals name="samenvatting_paginas">
         <item quantity="one">%d pagina</item>
@@ -341,18 +343,57 @@
         <item quantity="one">± %d minuut</item>
         <item quantity="other">± %d minuten</item>
     </plurals>
-    <string name="samenvatting_bezig">Bezig met samenvatten…</string>
+    <string name="samenvatting_bezig">Bezig…</string>
     <string name="samenvatting_voortgang">Stap %1$d van %2$d</string>
     <string name="samenvatting_niet_af">Nog niet af</string>
-    <string name="samenvatting_mislukt">Samenvatten is gestopt: %1$s</string>
+    <string name="samenvatting_mislukt">Gestopt: %1$s</string>
     <string name="samenvatting_kort">In het kort</string>
     <string name="samenvatting_uitgebreid">Uitgebreider</string>
     <string name="samenvatting_controleer">Gemaakt door AI. Controleer belangrijke dingen in de tekst zelf.</string>
     <string name="samenvatting_naam_wijzigen">Naam wijzigen</string>
     <string name="samenvatting_wissen_titel">Samenvatting verwijderen?</string>
     <string name="samenvatting_wissen_uitleg">Het document zelf blijft staan.</string>
+    <string name="flashcards_leeg">Nog geen flashcards. Tik op + en kies van welke hoofdstukken of pagina\'s je kaartjes wilt.</string>
+    <string name="flashcards_nieuw">Nieuwe flashcards</string>
+    <string name="flashcards_maken">Kaartjes maken</string>
+    <string name="flashcards_geen">Hier kwamen geen bruikbare kaartjes uit. Probeer andere pagina\'s.</string>
+    <string name="flashcards_wissen_titel">Stapel verwijderen?</string>
+    <string name="flashcards_wissen_uitleg">Alle kaartjes in deze stapel gaan weg, met je voortgang. Het document blijft staan.</string>
+    <plurals name="kaartjes">
+        <item quantity="one">%d kaartje</item>
+        <item quantity="other">%d kaartjes</item>
+    </plurals>
+    <plurals name="kaartjes_nog">
+        <item quantity="one">Nog %d kaartje</item>
+        <item quantity="other">Nog %d kaartjes</item>
+    </plurals>
+    <string name="kaartjes_te_doen">%1$d te doen</string>
+    <string name="kaartje_wijzigen">Kaartje</string>
+    <string name="kaartje_vraag">Vraag</string>
+    <string name="kaartje_antwoord">Antwoord</string>
+    <string name="oefenen">Oefenen</string>
+    <string name="oefenen_aantal">Oefenen (%1$d)</string>
+    <string name="oefenen_alles">Alles oefenen (%1$d)</string>
+    <string name="oefenen_volgende_keer">Alles gedaan. Het volgende kaartje komt over %1$s.</string>
+    <string name="oefenen_toon">Toon antwoord</string>
+    <string name="oefenen_hoe_goed">Hoe goed wist je het?</string>
+    <string name="oefenen_opnieuw">Opnieuw</string>
+    <string name="oefenen_moeilijk">Moeilijk</string>
+    <string name="oefenen_goed">Goed</string>
+    <string name="oefenen_makkelijk">Makkelijk</string>
+    <string name="oefenen_klaar">Klaar voor nu</string>
+    <string name="oefenen_klaar_uitleg">Je kaartjes komen vanzelf terug op het moment dat je ze bijna vergeet.</string>
+    <string name="tijd_min">%1$d min</string>
+    <string name="tijd_uur">%1$d uur</string>
+    <plurals name="tijd_dagen">
+        <item quantity="one">%d dag</item>
+        <item quantity="other">%d dagen</item>
+    </plurals>
+    <string name="tijd_mnd">%1$d mnd</string>
+    <string name="tijd_jaar">%1$d jaar</string>
+    <string name="melding_flashcards">DocuMind maakt flashcards</string>
     <string name="melding_samenvatten">DocuMind vat samen</string>
-    <string name="melding_samenvatten_stap">%1$s: stap %2$d van %3$d</string>
+    <string name="melding_studie_stap">%1$s: stap %2$d van %3$d</string>
     <string name="studeren_samenvatten_uitleg">Hoofdstukken of pagina\'s naar keuze samenvatten.</string>
     <string name="studeren_flashcards_uitleg">Kaartjes met vraag en antwoord, herhaald op het juiste moment.</string>
     <string name="studeren_quiz_uitleg">Meerkeuzevragen om jezelf te overhoren.</string>

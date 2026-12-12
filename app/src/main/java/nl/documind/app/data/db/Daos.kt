@@ -6,6 +6,7 @@ import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -340,6 +341,73 @@ interface SamenvattingDao {
     @Query("DELETE FROM samenvattingen WHERE id = :id")
     suspend fun verwijder(id: Long)
 }
+
+/** Flashcards (6.2). Een nieuw kaartje heeft volgende = 0 en is dus meteen aan de beurt. */
+@Dao
+interface KaartjeDao {
+    @Query(STAPELS + "GROUP BY s.id ORDER BY s.aangemaaktOp DESC")
+    fun volgStapels(nu: Long): Flow<List<StapelRegel>>
+
+    @Query(STAPELS + "WHERE s.id = :id GROUP BY s.id")
+    fun volgStapel(id: Long, nu: Long): Flow<StapelRegel?>
+
+    @Query("SELECT * FROM stapels WHERE id = :id")
+    suspend fun haal(id: Long): StapelEntity?
+
+    @Insert
+    suspend fun voegStapelToe(stapel: StapelEntity): Long
+
+    @Query("UPDATE stapels SET naam = :naam WHERE id = :id")
+    suspend fun hernoem(id: Long, naam: String)
+
+    @Query("UPDATE stapels SET delenKlaar = :delen WHERE id = :id")
+    suspend fun zetDelenKlaar(id: Long, delen: Int)
+
+    @Query("UPDATE stapels SET klaar = 1 WHERE id = :id")
+    suspend fun isKlaar(id: Long)
+
+    @Query("DELETE FROM stapels WHERE id = :id")
+    suspend fun verwijder(id: Long)
+
+    @Query("SELECT * FROM kaartjes WHERE stapelId = :stapelId ORDER BY id")
+    fun volgKaartjes(stapelId: Long): Flow<List<KaartjeEntity>>
+
+    @Query("SELECT vraag FROM kaartjes WHERE stapelId = :stapelId")
+    suspend fun vragen(stapelId: Long): List<String>
+
+    /** Aan de beurt, eerst wat je al kent en dan nieuwe; [stapelId] 0 = alle stapels. */
+    @Query("SELECT k.*, s.documentId FROM kaartjes k JOIN stapels s ON s.id = k.stapelId WHERE k.volgende <= :nu AND (:stapelId = 0 OR k.stapelId = :stapelId) ORDER BY k.laatst = 0, k.volgende, k.id LIMIT :max")
+    suspend fun aanDeBeurt(stapelId: Long, nu: Long, max: Int): List<KaartjeRegel>
+
+    @Insert
+    suspend fun voegToe(kaartjes: List<KaartjeEntity>)
+
+    /** Kaartjes en voortgang samen, anders komen er na een onderbreking dubbele. */
+    @Transaction
+    suspend fun bewaarDeel(id: Long, delen: Int, kaartjes: List<KaartjeEntity>) {
+        voegToe(kaartjes)
+        zetDelenKlaar(id, delen)
+    }
+
+    @Update
+    suspend fun werkBij(kaartje: KaartjeEntity)
+
+    @Query("UPDATE kaartjes SET vraag = :vraag, antwoord = :antwoord WHERE id = :id")
+    suspend fun wijzigTekst(id: Long, vraag: String, antwoord: String)
+
+    @Query("DELETE FROM kaartjes WHERE id = :id")
+    suspend fun verwijderKaartje(id: Long)
+
+    private companion object {
+        const val STAPELS = "SELECT s.*, d.titel AS document, COUNT(k.id) AS totaal, COALESCE(SUM(k.volgende <= :nu), 0) AS aanDeBeurt " +
+            "FROM stapels s JOIN documenten d ON d.id = s.documentId LEFT JOIN kaartjes k ON k.stapelId = s.id "
+    }
+}
+
+/** Stapel met de titel van het document en hoeveel kaartjes er zijn en nu aan de beurt zijn. */
+data class StapelRegel(@Embedded val stapel: StapelEntity, val document: String, val totaal: Int, val aanDeBeurt: Int)
+
+data class KaartjeRegel(@Embedded val kaartje: KaartjeEntity, val documentId: Long)
 
 /** Samenvatting met de titel van het document erbij. */
 data class SamenvattingRegel(@Embedded val samenvatting: SamenvattingEntity, val document: String)

@@ -62,6 +62,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 
 ## Valkuilen
 - **sherpa-onnx 2.x niet gebruiken:** daar is espeak-ng uit, Piper-stemmen geven dan stil "Failed to convert … to token IDs". Blijf op 1.13.x (AAR in `app/libs`, alleen arm64).
+- **Vaste vorm uit de AI:** `patroon` (regex) gebruiken, geen JSON-schema: met JSON schrijft het model soms honderden lege regels (± 2× zo traag, gemeten 12-12-2026).
 - Database op de telefoon lezen: SQL naar `/data/local/tmp/k.sql` pushen, dan `adb shell "run-as nl.documind.app sh -c 'sqlite3 databases/documind.db < /data/local/tmp/k.sql'"`. In Git Bash eerst `export MSYS_NO_PATHCONV=1` en pc-paden als `C:/...` schrijven.
 - Modellen staan op de telefoon in `no_backup/model/` (`model.litertlm`, `zoekmodel.litertlm`), stem in `no_backup/stem/`; op de pc in `Desktop\app\modellen`.
 - Structuur/inhoudsopgave heeft een versienummer (`StructuurBouwer.VERSIE`): ophogen laat de app alle documenten opnieuw indelen.

@@ -53,9 +53,11 @@ interface LlmEngine {
      * [systeem] = vaste instructie (bijv. "antwoord in het Nederlands"), [eerder] = het gesprek tot nu toe,
      * [temperatuur] = hoe vrij het model formuleert (0 = zo letterlijk/voorspelbaar mogelijk, 1 = creatief).
      * Antwoorden gaan om de beurt: is het model nog bezig (bijv. met een samenvatting), dan wacht de vraag.
+     * [patroon] = reguliere expressie waar het antwoord altijd aan voldoet (behalve als het te lang wordt: dan is het afgekapt).
+     * Geen JSON: gemeten 12-12-2026 schrijft het model daar soms honderden lege regels in (KaartjesKwaliteitTest).
      * Stoppen = het verzamelen van de Flow annuleren.
      */
-    fun antwoord(vraag: String, systeem: String? = null, eerder: List<ChatBericht> = emptyList(), temperatuur: Double = 0.6): Flow<String>
+    fun antwoord(vraag: String, systeem: String? = null, eerder: List<ChatBericht> = emptyList(), temperatuur: Double = 0.6, patroon: String? = null): Flow<String>
 
     /** Opnieuw kijken of er een modelbestand is (na importeren of verwijderen). */
     suspend fun modelGewijzigd()

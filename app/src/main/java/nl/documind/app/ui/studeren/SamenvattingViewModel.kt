@@ -29,20 +29,31 @@ import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.data.db.SamenvattingDeel
 import nl.documind.app.data.db.SamenvattingRegel
 import nl.documind.app.data.db.VerwerkStatus
-import nl.documind.app.navigation.NieuweSamenvatting
+import nl.documind.app.navigation.NieuweStudie
 import nl.documind.app.navigation.Samenvatting
 import nl.documind.app.navigation.Samenvattingen
 import nl.documind.app.study.Hoofdstuk
+import nl.documind.app.study.Kaartjes
 import nl.documind.app.study.Keuze
 import nl.documind.app.study.Samenvatplan
 import nl.documind.app.study.Samenvatter
-import nl.documind.app.work.SamenvatWorker
+import nl.documind.app.work.StudieWorker
+import nl.documind.app.work.Studiesoort
 import kotlin.math.ceil
 
 /** Stand van de achtergrondtaak: bezig (met voortgang), of gestopt met een fout. */
-data class SamenvatWerk(val bezig: Boolean = false, val klaar: Int = 0, val totaal: Int = 0, val fout: String? = null)
+data class StudieWerk(val bezig: Boolean = false, val klaar: Int = 0, val totaal: Int = 0, val fout: String? = null)
 
-private fun <T> ViewModel.inScherm(flow: Flow<T>, begin: T): StateFlow<T> = flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), begin)
+internal fun volgWerk(app: Application, soort: Studiesoort, id: Long): Flow<StudieWerk> = StudieWorker.volg(app, soort, id).map { info ->
+    when {
+        info == null -> StudieWerk()
+        !info.state.isFinished -> StudieWerk(bezig = true, info.progress.getInt(StudieWorker.KLAAR, 0), info.progress.getInt(StudieWorker.TOTAAL, 0))
+        info.state == WorkInfo.State.FAILED -> StudieWerk(fout = info.outputData.getString(StudieWorker.FOUT))
+        else -> StudieWerk()
+    }
+}
+
+internal fun <T> ViewModel.inScherm(flow: Flow<T>, begin: T): StateFlow<T> = flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), begin)
 
 /** De lijst met gemaakte samenvattingen. */
 class SamenvattingenViewModel(savedStateHandle: SavedStateHandle, samenvatter: Samenvatter) : ViewModel() {
@@ -59,14 +70,17 @@ class SamenvattingenViewModel(savedStateHandle: SavedStateHandle, samenvatter: S
     }
 }
 
-/** Kiezen waar een nieuwe samenvatting over gaat: document, hoofdstukken of pagina's, en de naam. */
-class NieuweSamenvattingViewModel(
+/** Kiezen waar een nieuwe samenvatting of stapel flashcards over gaat: document, hoofdstukken of pagina's, en de naam. */
+class NieuweStudieViewModel(
     savedStateHandle: SavedStateHandle,
     private val app: Application,
     documentRepository: DocumentRepository,
     private val samenvatter: Samenvatter,
+    private val kaartjes: Kaartjes,
     llm: LlmEngine,
 ) : ViewModel() {
+    private val route = savedStateHandle.toRoute<NieuweStudie>()
+    val soort = route.soort
     val model: StateFlow<ModelToestand> = llm.toestand
     val documenten: StateFlow<List<DocumentEntity>?> = inScherm(documentRepository.volgDocumenten().map { d -> d.sortedBy { it.titel.lowercase() } }, null)
 
@@ -94,9 +108,8 @@ class NieuweSamenvattingViewModel(
 
     init {
         viewModelScope.launch {
-            val gevraagd = savedStateHandle.toRoute<NieuweSamenvatting>().documentId
             val alle = documentRepository.volgDocumenten().first()
-            (alle.firstOrNull { it.id == gevraagd } ?: alle.singleOrNull())?.let { kies(it) }
+            (alle.firstOrNull { it.id == route.documentId } ?: alle.singleOrNull())?.let { kies(it) }
         }
     }
 
@@ -150,8 +163,12 @@ class NieuweSamenvattingViewModel(
         val k = keuze
         if (d == null || k == null) { minuten = null; return }
         schatting = viewModelScope.launch {
-            val stappen = Samenvatplan.stappen(if (k is Keuze.Hoofdstukken) k.nummers.mapNotNull { hoofdstukken?.getOrNull(it) } else samenvatter.plan(d.id, k))
-            minuten = ceil(stappen * SECONDEN_PER_STAP / 60.0).toInt().coerceAtLeast(1)
+            val plan = if (k is Keuze.Hoofdstukken) k.nummers.mapNotNull { hoofdstukken?.getOrNull(it) } else samenvatter.plan(d.id, k)
+            val seconden = when (soort) {
+                Studiesoort.SAMENVATTING -> Samenvatplan.stappen(plan) * SECONDEN_PER_STAP
+                Studiesoort.FLASHCARDS -> plan.sumOf { it.delen.size } * SECONDEN_PER_DEEL
+            }
+            minuten = ceil(seconden / 60.0).toInt().coerceAtLeast(1)
         }
     }
 
@@ -162,8 +179,12 @@ class NieuweSamenvattingViewModel(
         bezig = true
         viewModelScope.launch {
             try {
-                val id = samenvatter.maakAan(d.id, k, naam.ifBlank { Samenvatplan.naam(k, hoofdstukken.orEmpty()) })
-                SamenvatWorker.start(app, id)
+                val echteNaam = naam.ifBlank { Samenvatplan.naam(k, hoofdstukken.orEmpty()) }
+                val id = when (soort) {
+                    Studiesoort.SAMENVATTING -> samenvatter.maakAan(d.id, k, echteNaam)
+                    Studiesoort.FLASHCARDS -> kaartjes.maakAan(d.id, k, echteNaam)
+                }
+                StudieWorker.start(app, soort, id)
                 onGemaakt(id)
             } catch (e: IllegalStateException) { // geen tekst op deze pagina's
                 fout = e.message
@@ -176,12 +197,13 @@ class NieuweSamenvattingViewModel(
     companion object {
         /** Gemeten op de S22+ (zie PROJECT_STATUS.md, 6.1). */
         private const val SECONDEN_PER_STAP = 15
+        private const val SECONDEN_PER_DEEL = 25
 
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as DocuMindApp
                 val c = app.container
-                NieuweSamenvattingViewModel(createSavedStateHandle(), app, c.documentRepository, c.samenvatter, c.llmEngine)
+                NieuweStudieViewModel(createSavedStateHandle(), app, c.documentRepository, c.samenvatter, c.kaartjes, c.llmEngine)
             }
         }
     }
@@ -193,17 +215,10 @@ class SamenvattingViewModel(savedStateHandle: SavedStateHandle, private val app:
 
     val regel: StateFlow<SamenvattingRegel?> = inScherm(samenvatter.volg(id), null)
     val delen: StateFlow<List<SamenvattingDeel>> = inScherm(samenvatter.volgDelen(id), emptyList())
-    val werk: StateFlow<SamenvatWerk> = inScherm(SamenvatWorker.volg(app, id).map { info ->
-        when {
-            info == null -> SamenvatWerk()
-            !info.state.isFinished -> SamenvatWerk(bezig = true, info.progress.getInt(SamenvatWorker.KLAAR, 0), info.progress.getInt(SamenvatWorker.TOTAAL, 0))
-            info.state == WorkInfo.State.FAILED -> SamenvatWerk(fout = info.outputData.getString(SamenvatWorker.FOUT))
-            else -> SamenvatWerk()
-        }
-    }, SamenvatWerk(bezig = true))
+    val werk: StateFlow<StudieWerk> = inScherm(volgWerk(app, Studiesoort.SAMENVATTING, id), StudieWerk(bezig = true))
 
-    fun verder() = SamenvatWorker.start(app, id)
-    fun stop() = SamenvatWorker.stop(app, id)
+    fun verder() = StudieWorker.start(app, Studiesoort.SAMENVATTING, id)
+    fun stop() = StudieWorker.stop(app, Studiesoort.SAMENVATTING, id)
     fun hernoem(naam: String) { viewModelScope.launch { samenvatter.hernoem(id, naam) } }
     fun verwijder(naDien: () -> Unit) {
         stop()

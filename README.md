@@ -16,6 +16,7 @@
 - **Vragen over je documenten.** Stel een vraag over één document of over alles tegelijk. De AI draait op je telefoon en zet bij het antwoord op welke pagina het staat; tik op de bron om die pagina te openen. Een AI kan zich vergissen, dus controleer belangrijke antwoorden.
 - **AI-chat.** Gewoon een gesprek voeren kan ook. Gesprekken worden bewaard op je telefoon.
 - **Samenvatten.** Vink aan welke hoofdstukken je wilt, of kies pagina's, en geef de samenvatting een eigen naam. Je leest eerst de korte versie en klapt daaronder de uitgebreide open.
+- **Flashcards.** De AI maakt kaartjes van de hoofdstukken of pagina's die je kiest, met de zin uit het document erbij. Je kunt ze aanpassen. Bij het oefenen bepaalt de app wanneer je een kaartje weer ziet.
 - **Zoeken in alles.** Zoek in de tekst van al je documenten tegelijk. De treffers worden geel gemarkeerd op de pagina.
 - **Zoeken op betekenis.** Met een klein extra zoekmodel vindt de AI ook tekst die hetzelfde zegt in andere woorden.
 - **Voorlezen.** Een ingebouwde Nederlandse stem leest je document voor. De gesproken zin wordt gemarkeerd, zodat je kunt meelezen. Je kiest zelf de snelheid.
@@ -26,7 +27,7 @@
 - **Ordenen.** Mappen, tags, favorieten en een kaart "Verder lezen" die je terugbrengt naar waar je was.
 - **Licht en donker thema.**
 
-**Nog in de maak:** flashcards, quizzen en mindmaps. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
+**Nog in de maak:** quizzen en mindmaps. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
 
 ## Installeren
 

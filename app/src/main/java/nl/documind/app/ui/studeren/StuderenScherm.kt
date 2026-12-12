@@ -36,10 +36,10 @@ import nl.documind.app.R
 import nl.documind.app.ui.InstellingenKnop
 import nl.documind.app.ui.RuimteVoorPil
 
-private data class Studiehulp(@param:StringRes val titel: Int, @param:StringRes val uitleg: Int, @param:DrawableRes val icoon: Int, val klaar: Boolean = false)
+private data class Studiehulp(@param:StringRes val titel: Int, @param:StringRes val uitleg: Int, @param:DrawableRes val icoon: Int)
 
 private val hulpen = listOf(
-    Studiehulp(R.string.samenvattingen, R.string.studeren_samenvatten_uitleg, R.drawable.ic_onderdeel_samenvatting, klaar = true),
+    Studiehulp(R.string.samenvattingen, R.string.studeren_samenvatten_uitleg, R.drawable.ic_onderdeel_samenvatting),
     Studiehulp(R.string.flashcards, R.string.studeren_flashcards_uitleg, R.drawable.ic_onderdeel_flashcards),
     Studiehulp(R.string.quiz, R.string.studeren_quiz_uitleg, R.drawable.ic_onderdeel_quiz),
     Studiehulp(R.string.mindmaps, R.string.studeren_mindmap_uitleg, R.drawable.ic_onderdeel_mindmap),
@@ -51,7 +51,8 @@ private val hulpen = listOf(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StuderenScherm(onSamenvattingen: () -> Unit, onInstellingen: () -> Unit) {
+fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onInstellingen: () -> Unit) {
+    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.flashcards to onFlashcards)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -72,7 +73,8 @@ fun StuderenScherm(onSamenvattingen: () -> Unit, onInstellingen: () -> Unit) {
                 )
             }
             items(hulpen) { h ->
-                ElevatedCard(Modifier.fillMaxWidth().then(if (h.klaar) Modifier.clip(CardDefaults.elevatedShape).clickable(role = Role.Button, onClick = onSamenvattingen) else Modifier)) {
+                val onOpen = klaar[h.titel]
+                ElevatedCard(Modifier.fillMaxWidth().then(if (onOpen != null) Modifier.clip(CardDefaults.elevatedShape).clickable(role = Role.Button, onClick = onOpen) else Modifier)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -84,7 +86,7 @@ fun StuderenScherm(onSamenvattingen: () -> Unit, onInstellingen: () -> Unit) {
                             Text(stringResource(h.titel), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(h.uitleg), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (h.klaar) Icon(painterResource(R.drawable.ic_verder), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (onOpen != null) Icon(painterResource(R.drawable.ic_verder), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         else Text(
                             stringResource(R.string.binnenkort),
                             style = MaterialTheme.typography.labelMedium,

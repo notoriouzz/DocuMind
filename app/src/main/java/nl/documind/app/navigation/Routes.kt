@@ -1,6 +1,7 @@
 package nl.documind.app.navigation
 
 import kotlinx.serialization.Serializable
+import nl.documind.app.work.Studiesoort
 
 // Elk scherm heeft een "route": het adres waarmee je ernaartoe navigeert.
 // @Serializable laat Navigation Compose de route opslaan en herstellen
@@ -25,10 +26,17 @@ import kotlinx.serialization.Serializable
  */
 @Serializable data class Viewer(val documentId: Long, val pagina: Int = -1, val zoek: String = "")
 
-/** Studeren → Samenvattingen: de lijst (van één document, of 0 = alle), een nieuwe maken, en er één lezen (6.1). */
+/** Studeren → Samenvattingen: de lijst (van één document, of 0 = alle), en er één lezen (6.1). */
 @Serializable data class Samenvattingen(val documentId: Long = 0)
-@Serializable data class NieuweSamenvatting(val documentId: Long = 0)
 @Serializable data class Samenvatting(val id: Long)
+
+/** Studeren → Flashcards: de stapels, één stapel, en oefenen ([Oefenen.stapelId] 0 = uit alle stapels) (6.2). */
+@Serializable data class Flashcards(val documentId: Long = 0)
+@Serializable data class Stapel(val id: Long)
+@Serializable data class Oefenen(val stapelId: Long = 0)
+
+/** Hoofdstukken of pagina's kiezen voor een nieuwe samenvatting of stapel flashcards. */
+@Serializable data class NieuweStudie(val soort: Studiesoort, val documentId: Long = 0)
 
 /** Zoeken in de tekst van alle documenten. */
 @Serializable object Zoeken

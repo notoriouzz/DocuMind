@@ -34,6 +34,7 @@ interface AppContainer {
     val zoekModel: nl.documind.app.ai.ZoekModel
     val vectorDao: nl.documind.app.data.db.VectorDao
     val samenvatter: nl.documind.app.study.Samenvatter
+    val kaartjes: nl.documind.app.study.Kaartjes
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -59,4 +60,5 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
     override val vectorDao: nl.documind.app.data.db.VectorDao by lazy { database.vectorDao() }
     override val samenvatter: nl.documind.app.study.Samenvatter by lazy { nl.documind.app.study.Samenvatter(database, llmEngine) }
+    override val kaartjes: nl.documind.app.study.Kaartjes by lazy { nl.documind.app.study.Kaartjes(database, llmEngine, samenvatter) }
 }

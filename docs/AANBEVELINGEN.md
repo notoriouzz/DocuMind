@@ -58,6 +58,8 @@ Elk idee moest passen bij wat DocuMind is: **een offline studie-app voor (wet)do
 
 **Kosten:** alleen code. Geen nieuwe bibliotheek.
 
+**Uitkomst (12-12-2026, stap 6.2):** JSON afdwingen bleek op de telefoon traag, omdat het model soms honderden lege regels schrijft. Een vaste regelvorm met `ResponseFormat.regex` is ongeveer twee keer zo snel. De bronzin-controle werkt zoals bedacht.
+
 ### 2. Zoeken op betekenis: EmbeddingGemma 2 (één klein extra model, geen nieuwe bibliotheek)
 
 **Wat:** het model `embeddinggemma-2-text-270m` (Apache-2.0, 165 MB, niet afgeschermd, van `litert-community`). Het zet elk tekststuk om in een rij getallen die de *betekenis* vastlegt. LiteRT-LM heeft daar al een `EmbeddingEngine` voor. Er is dus geen nieuwe bibliotheek nodig.

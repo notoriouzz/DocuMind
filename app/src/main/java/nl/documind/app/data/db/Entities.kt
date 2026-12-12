@@ -1,12 +1,14 @@
 package nl.documind.app.data.db
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Fts4
 import androidx.room.FtsOptions
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import nl.documind.app.study.Geheugen
 
 // Tabellen van de database. Elke klasse met @Entity is één tabel; elk veld is een kolom.
 
@@ -191,6 +193,39 @@ data class SamenvattingDeel(
     val paginaVan: Int,
     val paginaTot: Int,
     val tekst: String,
+)
+
+/** Een stapel flashcards met een eigen naam (6.2). [keuze] = waarvan hij gemaakt is, zie [nl.documind.app.study.Keuze]. */
+@Entity(
+    tableName = "stapels",
+    foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("documentId")],
+)
+data class StapelEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val documentId: Long,
+    val naam: String,
+    val keuze: String,
+    /** Hoeveel delen van de tekst al kaartjes hebben (om te hervatten). */
+    val delenKlaar: Int = 0,
+    val klaar: Boolean = false,
+    val aangemaaktOp: Long,
+)
+
+/** Eén flashcard. [bronzin] staat letterlijk in het document, op pagina [paginaNr] (0-based). */
+@Entity(
+    tableName = "kaartjes",
+    foreignKeys = [ForeignKey(entity = StapelEntity::class, parentColumns = ["id"], childColumns = ["stapelId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("stapelId"), Index("volgende")],
+)
+data class KaartjeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val stapelId: Long,
+    val vraag: String,
+    val antwoord: String,
+    val bronzin: String,
+    val paginaNr: Int,
+    @Embedded val geheugen: Geheugen = Geheugen(),
 )
 
 /** Waar de tekst van een pagina vandaan komt. */

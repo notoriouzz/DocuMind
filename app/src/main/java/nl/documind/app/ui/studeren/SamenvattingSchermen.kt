@@ -79,6 +79,7 @@ import nl.documind.app.ui.chat.GeenModelKaart
 import nl.documind.app.ui.documenten.BevestigDialoog
 import nl.documind.app.ui.documenten.NaamDialoog
 import nl.documind.app.ui.instellingen.Uitklapkaart
+import nl.documind.app.work.Studiesoort
 
 /** Alles wat je hebt laten samenvatten, als compacte lijst. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -122,19 +123,20 @@ fun SamenvattingenScherm(
 /** Document, dan hoofdstukken aanvinken of pagina's invullen; naam, duur en de knop staan vast onderin. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NieuweSamenvattingScherm(
+fun NieuweStudieScherm(
     onTerug: () -> Unit,
     onInstellingen: () -> Unit,
     onGemaakt: (id: Long) -> Unit,
-    viewModel: NieuweSamenvattingViewModel = viewModel(factory = NieuweSamenvattingViewModel.Factory),
+    viewModel: NieuweStudieViewModel = viewModel(factory = NieuweStudieViewModel.Factory),
 ) {
     val model by viewModel.model.collectAsStateWithLifecycle()
     val documenten by viewModel.documenten.collectAsStateWithLifecycle()
     val document = viewModel.document
     val hoofdstukken = viewModel.hoofdstukken
     val geenModel = model.stand == ModelStand.GEEN_MODEL
+    val titel = if (viewModel.soort == Studiesoort.FLASHCARDS) R.string.flashcards_nieuw else R.string.samenvatting_nieuw
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.samenvatting_nieuw)) }, navigationIcon = { Terugknop(onTerug) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(titel)) }, navigationIcon = { Terugknop(onTerug) }) },
         // Bij pagina's blijft de balk staan, anders springt hij weg terwijl je een getal wijzigt
         bottomBar = { if (!geenModel && (viewModel.keuze != null || viewModel.opPaginas && document?.verwerkStatus == VerwerkStatus.KLAAR.name)) Maakbalk(viewModel) { viewModel.maak(onGemaakt) } },
     ) { binnen ->
@@ -173,7 +175,7 @@ fun NieuweSamenvattingScherm(
 }
 
 /** Aanvinklijst. Een gedeeld voorvoegsel ("Nota van toelichting ›") staat één keer als tussenkop. */
-private fun LazyListScope.hoofdstukkeuze(viewModel: NieuweSamenvattingViewModel) {
+private fun LazyListScope.hoofdstukkeuze(viewModel: NieuweStudieViewModel) {
     val hoofdstukken = viewModel.hoofdstukken.orEmpty()
     /** Onder welke tussenkop; de tekst vóór het eerste hoofdstuk van zo'n onderdeel staat er ook onder, als "Begin". */
     fun groep(i: Int): String {
@@ -213,7 +215,7 @@ private fun LazyListScope.hoofdstukkeuze(viewModel: NieuweSamenvattingViewModel)
 }
 
 @Composable
-private fun Paginakeuze(viewModel: NieuweSamenvattingViewModel, aantal: Int) {
+private fun Paginakeuze(viewModel: NieuweStudieViewModel, aantal: Int) {
     Column(Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val fout = viewModel.keuze == null
@@ -226,7 +228,7 @@ private fun Paginakeuze(viewModel: NieuweSamenvattingViewModel, aantal: Int) {
 }
 
 @Composable
-private fun Maakbalk(viewModel: NieuweSamenvattingViewModel, onMaak: () -> Unit) {
+private fun Maakbalk(viewModel: NieuweStudieViewModel, onMaak: () -> Unit) {
     Surface(tonalElevation = 3.dp) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(viewModel.naam, viewModel::zetNaam, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.naam)) }, singleLine = true)
@@ -236,7 +238,7 @@ private fun Maakbalk(viewModel: NieuweSamenvattingViewModel, onMaak: () -> Unit)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val paginas = pluralStringResource(R.plurals.samenvatting_paginas, viewModel.paginas, viewModel.paginas)
                 Grijs(if (viewModel.keuze == null) "" else if (minuten == null) paginas else paginas + " · " + pluralStringResource(R.plurals.samenvatting_minuten, minuten, minuten), Modifier.weight(1f))
-                Button(onClick = onMaak, enabled = viewModel.keuze != null) { Text(stringResource(R.string.samenvatting_maken)) }
+                Button(onClick = onMaak, enabled = viewModel.keuze != null) { Text(stringResource(if (viewModel.soort == Studiesoort.FLASHCARDS) R.string.flashcards_maken else R.string.samenvatting_maken)) }
             }
         }
     }
@@ -331,7 +333,7 @@ fun SamenvattingScherm(
 
 /** Eén regel met voortgang en Stoppen, of (gestopt) een knop om verder te gaan. */
 @Composable
-private fun Voortgang(werk: SamenvatWerk, onStop: () -> Unit, onVerder: () -> Unit) {
+internal fun Voortgang(werk: StudieWerk, onStop: () -> Unit, onVerder: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         if (werk.bezig) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -367,7 +369,7 @@ private fun Punten(tekst: String) {
 }
 
 @Composable
-private fun Grijs(tekst: String, modifier: Modifier = Modifier, maxRegels: Int = Int.MAX_VALUE) {
+internal fun Grijs(tekst: String, modifier: Modifier = Modifier, maxRegels: Int = Int.MAX_VALUE) {
     Text(tekst, modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = maxRegels, overflow = TextOverflow.Ellipsis)
 }
 
@@ -381,7 +383,7 @@ private fun Paginaknop(s: SamenvattingDeel, naar: (Int) -> Unit) {
 }
 
 @Composable
-private fun Terugknop(onTerug: () -> Unit) {
+internal fun Terugknop(onTerug: () -> Unit) {
     IconButton(onClick = onTerug) { Icon(painterResource(R.drawable.ic_terug), stringResource(R.string.terug)) }
 }
 

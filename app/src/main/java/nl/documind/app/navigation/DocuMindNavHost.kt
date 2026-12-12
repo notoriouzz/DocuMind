@@ -26,6 +26,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import nl.documind.app.R
 import nl.documind.app.ui.chat.ChatLijstScherm
 import nl.documind.app.ui.chat.ChatScherm
@@ -33,12 +34,16 @@ import nl.documind.app.ui.documenten.DocumentenScherm
 import nl.documind.app.ui.instellingen.HandleidingScherm
 import nl.documind.app.ui.instellingen.InstellingenScherm
 import nl.documind.app.ui.instellingen.OnderdelenScherm
-import nl.documind.app.ui.studeren.NieuweSamenvattingScherm
+import nl.documind.app.ui.studeren.FlashcardsScherm
+import nl.documind.app.ui.studeren.NieuweStudieScherm
+import nl.documind.app.ui.studeren.OefenScherm
 import nl.documind.app.ui.studeren.SamenvattingScherm
 import nl.documind.app.ui.studeren.SamenvattingenScherm
+import nl.documind.app.ui.studeren.StapelScherm
 import nl.documind.app.ui.studeren.StuderenScherm
 import nl.documind.app.ui.viewer.ViewerScherm
 import nl.documind.app.ui.zoeken.ZoekScherm
+import nl.documind.app.work.Studiesoort
 
 /** Eén knop in de pil onderin. */
 private data class Tab(val route: Any, @param:StringRes val titel: Int, @param:DrawableRes val icoon: Int)
@@ -92,25 +97,52 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             composable<AiChat> {
                 ChatLijstScherm(onOpen = { id -> navController.navigate(Chat(id)) }, onInstellingen = naarInstellingen)
             }
-            composable<Studeren> { StuderenScherm(onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } }, onInstellingen = naarInstellingen) }
+            composable<Studeren> { 
+                StuderenScherm(
+                    onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } },
+                    onFlashcards = { navController.navigate(Flashcards()) { launchSingleTop = true } },
+                    onInstellingen = naarInstellingen,
+                )
+            }
             composable<Samenvattingen> {
                 SamenvattingenScherm(
                     onTerug = terug, onOpen = { id -> navController.navigate(Samenvatting(id)) },
-                    onNieuw = { documentId -> navController.navigate(NieuweSamenvatting(documentId)) { launchSingleTop = true } },
+                    onNieuw = { documentId -> navController.navigate(NieuweStudie(Studiesoort.SAMENVATTING, documentId)) { launchSingleTop = true } },
                 )
             }
-            composable<NieuweSamenvatting> {
-                NieuweSamenvattingScherm(
+            composable<NieuweStudie> { plek ->
+                val soort = plek.toRoute<NieuweStudie>().soort
+                NieuweStudieScherm(
                     onTerug = terug, onInstellingen = naarInstellingen,
-                    // Terug vanaf de samenvatting gaat naar de lijst, niet naar het keuzescherm
-                    onGemaakt = { id -> navController.navigate(Samenvatting(id)) { popUpTo<NieuweSamenvatting> { inclusive = true } } },
+                    // Terug vanaf het resultaat gaat naar de lijst, niet naar het keuzescherm
+                    onGemaakt = { id -> navController.navigate(if (soort == Studiesoort.FLASHCARDS) Stapel(id) else Samenvatting(id)) { popUpTo<NieuweStudie> { inclusive = true } } },
                 )
             }
             composable<Samenvatting> {
                 SamenvattingScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
             }
 
-            composable<Viewer> { ViewerScherm(onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) }, onSamenvatting = { id -> navController.navigate(Samenvattingen(id)) }) }
+            composable<Flashcards> {
+                FlashcardsScherm(
+                    onTerug = terug, onOpen = { id -> navController.navigate(Stapel(id)) },
+                    onOefenen = { navController.navigate(Oefenen()) { launchSingleTop = true } },
+                    onNieuw = { documentId -> navController.navigate(NieuweStudie(Studiesoort.FLASHCARDS, documentId)) { launchSingleTop = true } },
+                )
+            }
+            composable<Stapel> {
+                StapelScherm(
+                    onTerug = terug, onOefenen = { id -> navController.navigate(Oefenen(id)) { launchSingleTop = true } },
+                    onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) },
+                )
+            }
+            composable<Oefenen> { OefenScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) }) }
+
+            composable<Viewer> {
+                ViewerScherm(
+                    onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) },
+                    onSamenvatting = { id -> navController.navigate(Samenvattingen(id)) }, onFlashcards = { id -> navController.navigate(Flashcards(id)) },
+                )
+            }
             composable<Instellingen> {
                 InstellingenScherm(
                     onTerug = terug,

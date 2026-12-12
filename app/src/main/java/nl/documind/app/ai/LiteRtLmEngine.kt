@@ -9,6 +9,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.ResponseFormat
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,7 +115,7 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
         }
     }
 
-    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double): Flow<String> = flow { beurt.withLock {
+    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double, patroon: String?): Flow<String> = flow { beurt.withLock {
         if (!laad()) throw IllegalStateException(_toestand.value.fout ?: redenNietBeschikbaar)
         val e = engine ?: throw IllegalStateException(redenNietBeschikbaar)
         val gesprek = e.createConversation(
@@ -124,13 +125,14 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
                 samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = temperatuur),
                 // Nooit eindeloos doorschrijven (bij herhaling): hoogstens ± 500 woorden
                 maxOutputToken = MAX_ANTWOORD,
+                enableResponseFormat = patroon != null,
             )
         )
         afgebroken = false
         lopend = gesprek
         uitlaadTaak?.cancel()
         try {
-            gesprek.sendMessageAsync(vraag).collect { emit(it.toString()) }
+            gesprek.sendMessageAsync(vraag, responseFormat = patroon?.let { ResponseFormat.regex(it) }).collect { emit(it.toString()) }
             if (afgebroken) throw IllegalStateException("Het model is tussendoor uit het geheugen gehaald.")
         } finally {
             // Afgebroken (stopknop, scherm dicht)? Dan eerst het rekenen stoppen, daarna opruimen

@@ -20,8 +20,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PaginaEntity::class, PaginaFts::class, KopEntity::class, StukEntity::class,
         BladwijzerEntity::class, NotitieEntity::class, MarkeerwoordEntity::class,
         GesprekEntity::class, BerichtEntity::class, StukFts::class, StukVectorEntity::class, SamenvattingEntity::class, SamenvattingDeel::class,
+        StapelEntity::class, KaartjeEntity::class,
     ],
-    version = 12,
+    version = 13,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
@@ -31,7 +32,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     // Versie 9: tabel "xp" weg (gamificatie verwijderd, besluit Tartaruzz 11-12-2026; migratie [MIGRATIE_8_9]).
     // Versie 10: tabel "stukvectoren" voor zoeken op betekenis (alleen een nieuwe tabel: Room doet het zelf).
     // Versie 11: tabel "samenvattingen" (ook alleen een nieuwe tabel).
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11)],
+    // Versie 12: samenvattingen met naam en keuze (migratie [MIGRATIE_11_12]).
+    // Versie 13: tabellen "stapels" en "kaartjes" voor flashcards (alleen nieuwe tabellen).
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11), AutoMigration(from = 12, to = 13)],
 )
 abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao
@@ -45,6 +48,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun ophaalDao(): OphaalDao
     abstract fun vectorDao(): VectorDao
     abstract fun samenvattingDao(): SamenvattingDao
+    abstract fun kaartjeDao(): KaartjeDao
 
     companion object {
         const val BESTANDSNAAM = "documind.db"
