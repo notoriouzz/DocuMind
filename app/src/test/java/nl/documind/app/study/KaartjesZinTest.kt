@@ -25,6 +25,12 @@ class KaartjesZinTest {
         assertEquals("Ondernemer is ieder die zelfstandig werkt (art. 7 lid 1 Wet OB).", Kaartjes.heleZin("Ondernemer is ieder die zelfstandig werkt (art. 7 lid 1 Wet OB). De rechtsvorm maakt niet uit.", "Ondernemer is ieder die zelfstandig"))
 
     @Test
+    fun nummerVanHetVolgendeLidHoortErNietBij() {
+        assertEquals("De voorzitter stelt een werkgroep samen.", Kaartjes.heleZin("1. De voorzitter stelt een werkgroep samen. 2. De secretaris deelt dat mee.", "De voorzitter stelt een werkgroep"))
+        assertEquals("De voorzitter handelt volgens art. 7.", Kaartjes.heleZin("De voorzitter handelt volgens art. 7. De secretaris niet.", "De voorzitter handelt volgens"))
+    }
+
+    @Test
     fun legeRegelIsOokEenEinde() = assertEquals("zonder punt einde", Kaartjes.heleZin(tekst, "zonder punt einde"))
 
     @Test

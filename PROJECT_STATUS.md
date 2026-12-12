@@ -25,7 +25,7 @@ Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 4 Documentverwerking (tag `v0.4.0`, 11-11-2026)
 - [x] 4b Lezen, luisteren, delen (tag `v0.5.0`, 11-11-2026; de gamificatie uit 4b.5 is op 11-12-2026 weer verwijderd)
 - [x] 5 Lokale AI (`v0.6.0`, 11-12-2026) — vervolg 5.7 en 5.8 ook klaar
-- [ ] 6 Studiefuncties
+- [x] 6 Studiefuncties (`v0.7.0`, 12-12-2026)
 - [ ] 7 Optimalisatie
 - [ ] 8 Eindproduct
 
@@ -150,12 +150,19 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - **Waarom ook de tekst:** met alleen de afbeelding las het model kleine letters fout ("hoogstens twee" in plaats van veertien) en haalde het een tabel door elkaar. Met de tekst erbij klopten dezelfde vragen. De pagina in twee helften sturen hielp niet, en meer beelddetail (meer dan 280 tokens) weigert dit model.
   - **Vraag inspreken:** microfoon naast het lege invoerveld, hoogstens 29 s. Het model schrijft de vraag uit in het invoerveld en je verstuurt hem zelf. Meteen laten beantwoorden gaf slechte antwoorden. Gemeten met de ingebouwde stem als spreker: 6 van 8 vragen goed of bijna goed uitgeschreven, ± 2 s per vraag. Met geluid op de achtergrond gaat het slechter en komen er soms woorden bij.
   - **Geheugen:** ± 700 MB extra (3,0 GB in plaats van 2,35 GB). Daarom laadt de app dit deel pas bij de eerste pagina- of spraakvraag; omschakelen duurt ± 4 s.
-  - **Getest op de S22+:** nieuwe en vervolgvraag, gescande pagina, heropenen, omschakelen, microfoon weigeren en toestaan, opnemen tot en met uitschrijven, opname annuleren. 101 unit + 50 telefoontests, lint 0 fouten. **Niet getest:** een echte stem die in de microfoon praat.
+  - **Getest op de S22+:** nieuwe en vervolgvraag, gescande pagina, heropenen, omschakelen, microfoon weigeren en toestaan, opnemen tot en met uitschrijven, opname annuleren. 101 unit + 50 telefoontests, lint 0 fouten. Met een echte stem getest door Tartaruzz: werkt goed.
+
+- [x] 6.7 Eindtest fase 6 (12-12-2026), versie 0.7.0 (versionCode 7), tag `v0.7.0`.
+  - **Nagelopen op de S22+:** samenvatting van 2 pagina's (21 s), flashcards van 2 pagina's (4 kaartjes), oefenen, quiz met uitslag, mindmap en vragen over een pagina. Ook een pagina-vraag terwijl de flashcards gemaakt werden: het model schakelt om en de kaartjes komen gewoon af.
+  - **Opgelost:** de bronzin bij een kaartje eindigde soms op het nummer van het volgende lid ("… samen. 2."). Dat geldt voor nieuwe kaartjes.
+  - **Grens, grote tabellen:** 4 vragen over een volle tabel (Omgevingsbesluit p. 56): 2 goed, 1 onvolledig, 1 fout. De app waarschuwt er nu voor bij "Vraag over deze pagina". Idee voor later: de kolommen met hun plek op de pagina aan het model geven.
+  - Kromme vragen ("Wie bestaat de Commissie…") komen nog steeds voor; dat is bekend van 6.2.
+  - 102 unit + 50 telefoontests, lint 0 fouten.
 
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten), 6.2 (flashcards), 6.3 (quiz), 6.3b (Word en meer), 6.4 (mindmap), 6.5 (meelezen per woord, AI-kleurtags en meer) en 6.6 (vraag over een pagina, vraag inspreken) zijn klaar. De volgende is 6.7: de eindtest van fase 6.
+**Waar we zijn:** fase 6 (studiefuncties) is afgerond: versie 0.7.0, tag `v0.7.0` (12-12-2026). De volgende is fase 7, optimalisatie.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -163,9 +170,8 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 
 *De Windows-versie staat op pauze (besluit Tartaruzz 12-12-2026), zie `docs/WINDOWS.md`.*
 
-1. [ ] **6.7 Eindtest fase 6:** alle studiefuncties één keer samen nalopen, daarna versie 0.7.0 en tag `v0.7.0`. **Nodig van Tartaruzz:** een paar vragen inspreken met de eigen stem; dat is nog niet getest.
-2. [ ] **Fase 7, optimalisatie.** Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
-3. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
+1. [ ] **Fase 7, optimalisatie.** Eerst meten, dan pas verbeteren: opstarttijd, geheugen zonder en met model, accu en grootte van de app, ook met een release-build (tot nu toe is alleen de debug-versie gebruikt). Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
+2. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.

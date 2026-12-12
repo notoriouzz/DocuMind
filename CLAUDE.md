@@ -58,7 +58,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
 
 ## Afgerond
-- Fase 4 (documentverwerking, `v0.4.0`), 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`) en 5 (lokale AI, `v0.6.0`, 11-12-2026). Details in `PROJECT_STATUS.md`.
+- Fase 4 (documentverwerking, `v0.4.0`), 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`), 5 (lokale AI, `v0.6.0`, 11-12-2026) en 6 (studiefuncties, `v0.7.0`, 12-12-2026). Details in `PROJECT_STATUS.md`.
 - **Ontwerp (besluiten Tartaruzz 11-12-2026):** geen startmenu; vier hoofdschermen Documenten · Zoeken · AI · Studeren in een **zwevende, compacte pil** onderin (alleen pictogrammen, **+** in het midden: PDF importeren / op AI nieuw gesprek). Bibliotheek is opgegaan in Documenten. Nieuwe studiefuncties komen in het tabblad Studeren. Niet terug naar tegels of een vaste balk zonder overleg.
 - **Gamificatie (XP, levels, badges, paletten) is verwijderd** (besluit Tartaruzz 11-12-2026: geen toegevoegde waarde). Niet opnieuw voorstellen; code staat nog in tag `v0.5.0`.
 - Code of bestanden van andere projecten alleen met een licentie die bij GPL-3.0 past (GPL-3.0, Apache-2.0, MIT, BSD, CC0; **niet** GPL-2.0-only), met bronvermelding in `docs/LICENTIES.md` én in `OnderdelenScherm.kt` (Instellingen → Open-source onderdelen, met de licentietekst in `assets/licenties/`). Nieuwe functie? Ook een onderwerp in de Handleiding (`HandleidingScherm.kt`). Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).

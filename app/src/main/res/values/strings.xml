@@ -322,7 +322,7 @@
     <string name="vraag_over_document">Vraag de AI over dit document</string>
     <string name="vraag_over_pagina">Vraag over deze pagina</string>
     <string name="chat_pagina">Pagina %1$d</string>
-    <string name="chat_uitleg_pagina">De AI bekijkt de pagina zelf, met de tabellen, figuren en foto\'s erop, en leest de tekst. Kleine letters in een afbeelding leest hij soms verkeerd: controleer belangrijke dingen op de pagina.</string>
+    <string name="chat_uitleg_pagina">De AI bekijkt de pagina zelf, met de tabellen, figuren en foto\'s erop, en leest de tekst. Bij een grote tabel mist hij soms iets of haalt hij kolommen door elkaar, en kleine letters in een afbeelding leest hij soms verkeerd: controleer belangrijke dingen op de pagina.</string>
     <string name="chat_label_pagina">Antwoorden uit pagina %1$d van „%2$s”</string>
     <string name="chat_bekijkt_pagina">Pagina bekijken…</string>
     <string name="chat_vraag_pagina">Vraag iets over deze pagina…</string>

@@ -102,6 +102,8 @@ class Kaartjes(private val db: DocuMindDatabase, private val llm: LlmEngine, pri
         private const val MAX_BRONZIN = 350
         /** Niet na een afkorting: "art. 7", "bijv. een" (daarna komt een cijfer of kleine letter). */
         private val ZINSEINDE = Regex("""[.!?](?=\s+[^\p{Ll}\d\s]|\s*$)|\n\s*\n""")
+        /** "… van deskundigen samen. 2.": het nummer van het volgende lid. Niet na een kort woord, want dat is een afkorting ("art. 7."). */
+        private val VOLGEND_NUMMER = Regex("""(?<=\p{L}{5}[.!?]) \d{1,2}[.)]$""")
         /** "beslis- termijn" → "beslistermijn", maar "in- en uitvoer" blijft. */
         private val AFBREEKSTREEPJE = Regex("""(\p{L})-\s+(?!(?:en|of)\b)(\p{Ll})""")
 
@@ -156,7 +158,7 @@ class Kaartjes(private val db: DocuMindDatabase, private val llm: LlmEngine, pri
             val van = plekken[i]
             val tot = plekken[i + gezocht.length - 1] + 1
             val einde = ZINSEINDE.find(tekst, tot)?.let { it.range.first + 1 } ?: tekst.length
-            val zin = tekst.substring(van, einde).replace(AFBREEKSTREEPJE, "$1$2").replace(Regex("""\s+"""), " ").trim()
+            val zin = tekst.substring(van, einde).replace(AFBREEKSTREEPJE, "$1$2").replace(Regex("""\s+"""), " ").trim().replace(VOLGEND_NUMMER, "")
             return if (zin.length <= MAX_BRONZIN) zin else zin.take(MAX_BRONZIN).substringBeforeLast(' ') + "…"
         }
 
