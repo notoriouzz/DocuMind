@@ -108,6 +108,8 @@ Elk idee moest passen bij wat DocuMind is: **een offline studie-app voor (wet)do
 
 ### 7. Mindmap = inhoudsopgave + markmap
 
+**Stand 12-12-2026: gebouwd in 6.4, zonder markmap.** Zelf getekend in Compose uit dezelfde koppen; een WebView met JavaScript bleek niet nodig.
+
 **Wat:** `markmap` (MIT, ★13,4k, actief) tekent van een Markdown-lijst een interactieve mindmap, offline in een WebView. Alternatief: `mind-elixir-core` (MIT, ★3,2k).
 
 **Waarom lui en sterk:** we hebben de structuur al: koppen (Hoofdstuk › Afdeling › Artikel) staan in de tabel `koppen`. Daarvan maak je in een paar regels Markdown, en markmap tekent de mindmap. Zo heb je **zonder AI** al een werkende mindmap van elk document. De AI kan er later per tak een korte samenvatting bij zetten (via punt 1).

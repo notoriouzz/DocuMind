@@ -24,6 +24,7 @@ class DocumentRepository(private val db: DocuMindDatabase, private val opslag: D
 
     // ---------- Documenten ----------
     fun volgDocumenten(): Flow<List<DocumentEntity>> = documenten.volgAlle()
+    fun volgMetKoppen(): Flow<List<DocumentEntity>> = documenten.volgMetKoppen()
     fun volgDocument(id: Long): Flow<DocumentEntity?> = documenten.volg(id)
     suspend fun haalDocument(id: Long): DocumentEntity? = documenten.haal(id)
 

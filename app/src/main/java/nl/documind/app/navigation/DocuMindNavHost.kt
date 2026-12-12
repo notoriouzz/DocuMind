@@ -35,6 +35,8 @@ import nl.documind.app.ui.instellingen.HandleidingScherm
 import nl.documind.app.ui.instellingen.InstellingenScherm
 import nl.documind.app.ui.instellingen.OnderdelenScherm
 import nl.documind.app.ui.studeren.FlashcardsScherm
+import nl.documind.app.ui.studeren.MindmapScherm
+import nl.documind.app.ui.studeren.MindmapsScherm
 import nl.documind.app.ui.studeren.NieuweStudieScherm
 import nl.documind.app.ui.studeren.OefenScherm
 import nl.documind.app.ui.studeren.SamenvattingScherm
@@ -103,6 +105,7 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
                     onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } },
                     onFlashcards = { navController.navigate(Flashcards()) { launchSingleTop = true } },
                     onQuiz = { navController.navigate(Flashcards(quiz = true)) { launchSingleTop = true } },
+                    onMindmaps = { navController.navigate(Mindmaps) { launchSingleTop = true } },
                     onInstellingen = naarInstellingen,
                 )
             }
@@ -142,10 +145,14 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             composable<Quiz> { QuizScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) }) }
             composable<Oefenen> { OefenScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) }) }
 
+            composable<Mindmaps> { MindmapsScherm(onTerug = terug, onOpen = { id -> navController.navigate(Mindmap(id)) { launchSingleTop = true } }) }
+            composable<Mindmap> { MindmapScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) }) }
+
             composable<Viewer> {
                 ViewerScherm(
                     onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) },
                     onSamenvatting = { id -> navController.navigate(Samenvattingen(id)) }, onFlashcards = { id -> navController.navigate(Flashcards(id)) },
+                    onMindmap = { id -> navController.navigate(Mindmap(id)) },
                 )
             }
             composable<Instellingen> {

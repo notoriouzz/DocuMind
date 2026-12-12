@@ -132,15 +132,20 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - **Getest:** een cursussamenvatting van 68 pagina's als docx en doc (134 koppen, via de oude PDF waren dat er 7; beide 84 vragen overgenomen) en een e-boek van 176 pagina's, samen binnen een halve minuut. Eén testdocument in vijf soorten staat in `app/src/androidTest/assets/invoer`; ook 750 expres beschadigde bestanden: geen vastloper.
   - **Grenzen:** opmaak is eenvoudiger dan in Word. Bij `.doc` gaan vet/cursief, afbeeldingen, voetnoten en automatische nummers niet mee. Afbeeldingen als EMF/WMF/SVG worden overgeslagen. Delen geeft de PDF. Test-`.doc` en `.rtf` komen uit LibreOffice, niet uit Word zelf; een bestand met wachtwoord is alleen voor odt nagebootst. PowerPoint en Excel kunnen (nog) niet.
 
+- [x] 6.4 Mindmap (12-12-2026): Studeren → Mindmaps, of het menu in een document. De koppen van het document als uitklapbare kaart; schuiven, zoomen, en onderin de volledige titel met een knop naar de pagina. Zonder AI.
+  - **Keuze:** zelf getekend in Compose (`study/Mindmap.kt`, `ui/studeren/MindmapSchermen.kt`) in plaats van markmap in een WebView. Dat scheelt een download, een licentie en een ingebouwde browser, en thema, lettergrootte en schermlezer werken vanzelf mee.
+  - **Getest op de S22+:** Omgevingsbesluit (417 pagina's, 438 koppen) en een Word-samenvatting (68 pagina's, 134 koppen); uitklappen, slepen, naar de pagina en terug naar dezelfde plek, licht en donker. Knijpen om te zoomen is niet getest: dat kan niet via adb.
+  - **Grens:** een mindmap is zo goed als de herkende koppen. Uit een PDF komen er vaak minder dan uit het Word-bestand.
+
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten), 6.2 (flashcards) en 6.3 (quiz) zijn klaar, 6.4 (mindmap) is de volgende.
+**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten), 6.2 (flashcards), 6.3 (quiz), 6.3b (Word en meer) en 6.4 (mindmap) zijn klaar, 6.5 (kruiswoordpuzzel) is de volgende.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
 **Open taken, in deze volgorde:**
-1. [ ] **Fase 6, studiefuncties** (krijgen hun plek in het tabblad Studeren): ~~samenvatten~~ (klaar); ~~flashcards~~ (klaar); ~~quiz~~ (klaar); mindmap (koppen → markmap); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
+1. [ ] **Fase 6, studiefuncties** (krijgen hun plek in het tabblad Studeren): ~~samenvatten~~ (klaar); ~~flashcards~~ (klaar); ~~quiz~~ (klaar); ~~mindmap~~ (klaar); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
 2. [ ] **Fase 7, optimalisatie.** Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 3. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
 4. [ ] **Daarna: DocuMind voor Windows** (wens Tartaruzz 12-12-2026, pas starten als deze app helemaal klaar is). Een desktop-app die ook volledig offline op lokale AI draait, maar veel krachtiger: een groter model dan op de telefoon past (meer context, betere antwoorden, sneller samenvatten). Eerst uitzoeken en voorleggen: hardware van de pc (videokaart, geheugen), AI-motor en model (ook Colibri opnieuw bekijken: voor de telefoon afgewezen omdat het een pc-motor is, zie `docs/AANBEVELINGEN.md`), wat van deze app herbruikbaar is (Kotlin/Compose draait ook op Windows), en of documenten tussen telefoon en pc uitgewisseld moeten worden.

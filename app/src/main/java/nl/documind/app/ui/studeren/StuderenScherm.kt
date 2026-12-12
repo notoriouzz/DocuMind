@@ -45,14 +45,11 @@ private val hulpen = listOf(
     Studiehulp(R.string.mindmaps, R.string.studeren_mindmap_uitleg, R.drawable.ic_onderdeel_mindmap),
 )
 
-/**
- * Eén plek voor de studiehulpen. Wat nog gebouwd wordt (fase 6) staat er met "Binnenkort",
- * zonder knoppen die nergens heen gaan.
- */
+/** Eén plek voor de studiehulpen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onQuiz: () -> Unit, onInstellingen: () -> Unit) {
-    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.flashcards to onFlashcards, R.string.quiz to onQuiz)
+fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onQuiz: () -> Unit, onMindmaps: () -> Unit, onInstellingen: () -> Unit) {
+    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.flashcards to onFlashcards, R.string.quiz to onQuiz, R.string.mindmaps to onMindmaps)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -73,8 +70,8 @@ fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onQui
                 )
             }
             items(hulpen) { h ->
-                val onOpen = klaar[h.titel]
-                ElevatedCard(Modifier.fillMaxWidth().then(if (onOpen != null) Modifier.clip(CardDefaults.elevatedShape).clickable(role = Role.Button, onClick = onOpen) else Modifier)) {
+                val onOpen = klaar.getValue(h.titel)
+                ElevatedCard(Modifier.fillMaxWidth().clip(CardDefaults.elevatedShape).clickable(role = Role.Button, onClick = onOpen)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -86,13 +83,7 @@ fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onQui
                             Text(stringResource(h.titel), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(h.uitleg), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (onOpen != null) Icon(painterResource(R.drawable.ic_verder), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else Text(
-                            stringResource(R.string.binnenkort),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
+                        Icon(painterResource(R.drawable.ic_verder), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

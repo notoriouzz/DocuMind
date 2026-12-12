@@ -16,6 +16,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DocumentDao {
+    /** Documenten met minstens één herkende kop, voor de mindmap. */
+    @Query("SELECT * FROM documenten WHERE id IN (SELECT documentId FROM koppen) ORDER BY titel COLLATE NOCASE")
+    fun volgMetKoppen(): Flow<List<DocumentEntity>>
+
     @Query("SELECT * FROM documenten ORDER BY toegevoegdOp DESC")
     fun volgAlle(): Flow<List<DocumentEntity>>
 
