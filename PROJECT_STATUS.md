@@ -183,7 +183,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 ## Fase 8 – eindproduct
 - [x] 8.1 Eigen sleutel (12-12-2026, akkoord Tartaruzz). `Desktop\app\sleutel\` (buiten het project, nooit in Git): `documind.jks` + `sleutel.properties`. RSA 4096, geldig tot 2076, op naam van "Tartaruzz, DocuMind" (deze naam is voor iedereen zichtbaar in de app). Debug en release gebruiken allebei deze sleutel; ontbreekt de map, dan gebruikt Gradle de tijdelijke sleutel van Android Studio.
   - SHA-256 van het certificaat: `c38bcae63b3af797fda17d86fe6211e54a22975eded94452c8da96284f264dee`.
-  - De app is daarvoor één keer verwijderd en opnieuw geïnstalleerd. Alle gegevens teruggezet uit een kopie in `Desktop\app\backups\telefoon-2026-12-12\`, elk bestand met SHA-256 gecontroleerd.
+  - De app is daarvoor één keer verwijderd en opnieuw geïnstalleerd. Alle gegevens teruggezet uit een kopie op de pc, elk bestand met SHA-256 gecontroleerd; die kopie is daarna verwijderd (akkoord Tartaruzz).
   - **Nodig van Tartaruzz:** de map `sleutel` ook op een andere plek bewaren (bijvoorbeeld een USB-stick). Zonder sleutel is bijwerken nooit meer mogelijk.
 
 ## Volgende taak
