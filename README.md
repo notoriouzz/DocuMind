@@ -1,75 +1,106 @@
-# DocuMind 📄
+<p align="center">
+  <img src="docs/logo.svg" width="120" alt="DocuMind logo">
+</p>
 
-**Lees, doorzoek en beluister je documenten, en stel er vragen over aan een AI op je telefoon. Volledig offline.**
+<h1 align="center">DocuMind</h1>
 
-[![Licentie](https://img.shields.io/badge/Licentie-GPL--3.0-blue)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Android%2016%2B-3DDC84)](#installeren)
-[![Taal](https://img.shields.io/badge/Taal-Kotlin-7F52FF)](#)
-[![Status](https://img.shields.io/badge/Status-in%20ontwikkeling-E0A030)](PROJECT_STATUS.md)
+<p align="center"><b>Read, search and listen to your documents, and ask an AI on your phone about them. Fully offline.</b></p>
 
-> **English:** DocuMind is an offline Android app (Dutch interface) to import, search, read aloud and study PDF, Word and other text documents, with an on-device AI model that answers questions with page references. No account, no internet permission, no Google Play services. Licensed under GPL-3.0.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License: GPL-3.0"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Platform-Android%2016%2B-3DDC84" alt="Platform: Android 16 or newer"></a>
+  <a href="app/src/main/java/nl/documind/app"><img src="https://img.shields.io/badge/Language-Kotlin-7F52FF" alt="Language: Kotlin"></a>
+  <a href="https://github.com/notoriouzz/DocuMind/releases/latest/download/DocuMind.apk"><img src="https://img.shields.io/badge/Download-APK-2EE6C8" alt="Download the APK"></a>
+</p>
+
+<p align="center"><b>English</b> · <a href="README.nl.md">Nederlands</a></p>
 
 ---
 
-## Functies
+> **Good to know:** the app itself is in Dutch and works best with Dutch documents. The menu names below are the ones you see in the app.
 
-- **PDF, Word en meer.** Importeer PDF, Word (docx en doc), OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Alles wat geen PDF is, zet de app op je telefoon zelf om.
-- **Vragen over je documenten.** Stel een vraag over één document of over alles tegelijk. De AI draait op je telefoon en zet bij het antwoord op welke pagina het staat; tik op de bron om die pagina te openen. Een AI kan zich vergissen, dus controleer belangrijke antwoorden.
-- **Vraag over deze pagina.** De AI bekijkt de pagina zelf, ook de tabellen, figuren en foto's, en beantwoordt je vraag erover.
-- **Vraag inspreken.** Tik op de microfoon en stel je vraag hardop. De app schrijft hem uit, zodat je hem kunt nakijken voordat je hem verstuurt.
-- **AI-chat.** Gewoon een gesprek voeren kan ook. Gesprekken worden bewaard op je telefoon.
-- **Samenvatten.** Vink aan welke hoofdstukken je wilt, of kies pagina's, en geef de samenvatting een eigen naam. Je leest eerst de korte versie en klapt daaronder de uitgebreide open.
-- **Flashcards.** De AI maakt kaartjes van de hoofdstukken of pagina's die je kiest, met de zin uit het document erbij. Je kunt ze aanpassen. Bij het oefenen bepaalt de app wanneer je een kaartje weer ziet. Staan er al vragen met antwoorden in je document, dan neemt de app die letterlijk over.
-- **Quiz.** Meerkeuzevragen over je flashcards, met meteen de uitslag, de bron en een score.
-- **Mindmap.** Zie de opbouw van een document als uitklapbare kaart en spring vanaf elk onderdeel naar de pagina.
-- **Zoeken in alles.** Zoek in de tekst van al je documenten tegelijk. De treffers worden geel gemarkeerd op de pagina.
-- **Zoeken op betekenis.** Met een klein extra zoekmodel vindt de AI ook tekst die hetzelfde zegt in andere woorden.
-- **Voorlezen.** Een ingebouwde Nederlandse stem leest je document voor. Het woord dat je hoort wordt gemarkeerd, zodat je kunt meelezen. Je kiest zelf de snelheid.
-- **Gescande pagina's.** Staat er alleen een foto van de tekst in de PDF, dan herkent de app de tekst zelf (OCR).
-- **Inhoudsopgave.** DocuMind herkent hoofdstukken, paragrafen en artikelen, zodat je er direct naartoe springt.
-- **Leesmodus.** Kies wit, beige of nacht als paginakleur, of lees alleen de tekst in je eigen lettergrootte.
-- **Bladwijzers, notities en markeerwoorden.** Geef belangrijke woorden in het hele document een kleur, of laat de AI ze kiezen, en deel je notities als tekst.
-- **Ordenen.** Mappen, tags, favorieten en een kaart "Verder lezen" die je terugbrengt naar waar je was.
-- **Licht en donker thema.**
+## Features
 
-**Gepland:** een koppeling met Anki, na versie 1. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
+**Reading**
+- **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub).
+- **Scanned pages.** The app recognises the text on a scan or photo inside a PDF (OCR, Dutch).
+- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear.
+- **Search.** Search all your documents at once. Matches are highlighted in yellow on the page.
+- **Table of contents.** Jump straight to a chapter, section or article.
+- **Comfortable reading.** White, beige or night pages, or just the text in your own font size.
+- **Notes and organising.** Bookmarks, notes, coloured words, folders, tags and favourites.
 
-## Installeren
+**Asking the AI**
+- **About your documents.** You get an answer with the page number. Tap the source to open that page.
+- **About one page.** The AI also looks at tables, figures and photos. It sometimes misses things in large tables.
+- **With your voice.** Speak your question and check it before you send it.
 
-Je hebt een telefoon nodig met **Android 16 of nieuwer** en een 64-bits ARM-processor. Voor de AI is ± 8 GB werkgeheugen aan te raden. DocuMind is getest op een Galaxy S22+.
+**Studying**
+- **Summaries** of the chapters or pages you choose, short and detailed.
+- **Flashcards** with the sentence from the document. The app decides when you see a card again.
+- **Quiz** with multiple-choice questions about your flashcards.
+- **Mind map** of how your document is structured.
 
-Er is nog geen kant-en-klare download. Tot die tijd bouw je de app zelf op een Windows-pc met [Android Studio](https://developer.android.com/studio):
+An AI can make mistakes. Check important answers in the document itself.
 
-1. Download deze repository en open PowerShell in de map.
-2. Haal de voorleesstem op, bouw de app en zet hem op je telefoon (aangesloten met USB-foutopsporing aan):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\haal-stem.ps1
-   powershell -ExecutionPolicy Bypass -File scripts\build.ps1
-   powershell -ExecutionPolicy Bypass -File scripts\installeer-app.ps1
-   ```
-3. Open **DocuMind** en tik op **+** om je eerste document te importeren.
+Planned: a connection with Anki.
 
-**Bijwerken:** installeer de nieuwe versie over de oude heen. Je gegevens blijven staan.
+## Install
 
-### AI-modellen toevoegen
+**You need:** a phone with Android 16 or newer and a 64-bit ARM processor. For the AI, 8 GB of memory is recommended. DocuMind is tested on a Galaxy S22+.
 
-De modellen zitten niet in de app. Download ze op je telefoon en importeer ze daarna in DocuMind. Zonder modellen werkt alles behalve de AI.
+### Option 1: directly on your phone (recommended)
 
-| Model | Waarvoor | Grootte | Importeren via |
+1. On your phone, tap **Download** at the top of this page. You can also open the [latest release](https://github.com/notoriouzz/DocuMind/releases/latest) and choose **DocuMind.apk**.
+2. Open the file. If Android asks whether to allow apps from this source, allow it once. If Google Play Protect warns about an unknown app, tap **More details → Install anyway**. You see this because the app doesn't come from the Play Store.
+3. Open **DocuMind** and tap **+** to add your first document.
+
+### Option 2: from a computer
+
+Turn on USB debugging on your phone, connect it and install the downloaded APK with [adb](https://developer.android.com/tools/adb):
+
+```powershell
+adb install -r DocuMind.apk
+```
+
+### Option 3: build it yourself
+
+You need Windows and [Android Studio](https://developer.android.com/studio). Download this repository, connect your phone and run this in PowerShell, in the project folder:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+powershell -ExecutionPolicy Bypass -File scripts\haal-stem.ps1
+.\gradlew.bat installRelease
+```
+
+The first script downloads the Dutch voice (21 MB). An app you build yourself has a different signature from the download, so you can't install one over the other.
+
+### Add the AI (optional)
+
+Reading, searching and read aloud work right away. For the AI you add a free model once:
+
+| Model | What for | Size | Import via |
 |---|---|---|---|
-| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Vragen en chat | 2,6 GB | Instellingen → AI-model |
-| [`embeddinggemma-2-text-270m.litertlm`](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm) | Zoeken op betekenis (optioneel) | 165 MB | Instellingen → Zoeken op betekenis |
+| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Questions, summaries and flashcards | 2.6 GB | Instellingen → AI-model |
+| [`embeddinggemma-2-text-270m.litertlm`](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm) | Also find text that says the same in other words | 165 MB | Instellingen → Zoeken op betekenis |
+
+Download the file on your phone and import it in DocuMind (**Instellingen** means Settings). After that you can delete the download. While importing, the model is on your phone twice, so keep about 6 GB free.
+
+### Updating
+
+Download the new version and install it over the old one. Your data stays.
 
 ## Privacy
 
-DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Je documenten, vragen en notities worden op je telefoon verwerkt en bewaard. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt. De microfoon gaat alleen aan als jij op de microfoonknop tikt, en de opname wordt niet bewaard.
+- No account, no ads, no tracking. The app has no internet permission, so it can't send anything by itself.
+- Sharing only happens when you tap share.
+- The microphone only turns on when you tap it. The recording is not kept.
+- DocuMind is not part of Android's backup. If you remove the app or switch phones, you lose the documents, cards and notes in DocuMind. Keep your original files yourself.
 
-DocuMind doet niet mee met de back-up van Android, zodat je documenten niet in een cloud terechtkomen. Verwijder je de app of neem je een andere telefoon, dan gaan je documenten, kaartjes en gesprekken in DocuMind dus niet mee. Bewaar je originele bestanden zelf.
+## Support and contributing
 
-## Steun en meehelpen
+Enjoying the app? You can buy me a coffee on [Ko-fi](https://ko-fi.com/tartaruzz). Something not working? Open an issue in this repository. Want to help build it? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Vind je de app fijn? Je kunt me op een koffie trakteren via [Ko-fi](https://ko-fi.com/tartaruzz). Iets gevonden dat niet werkt? Open een issue in deze repository. Wil je meebouwen, lees dan [CONTRIBUTING.md](CONTRIBUTING.md).
+## License
 
-## Licentie
-
-© 2026 Tartaruzz. DocuMind is open source onder de [GNU General Public License v3.0](LICENSE). Je mag de app gebruiken, aanpassen en verspreiden, zolang je een versie die je verspreidt ook onder de GPL-3.0 beschikbaar maakt, met de broncode. De gebruikte onderdelen staan in [docs/LICENTIES.md](docs/LICENTIES.md) en in de app onder **Instellingen → Open-source onderdelen**.
+© 2026 Tartaruzz. DocuMind is open source under the [GNU General Public License v3.0](LICENSE). You may use, change and share the app. If you share a changed version, it must also be under the GPL-3.0, with its source code. The components used are listed in [docs/LICENTIES.md](docs/LICENTIES.md) and in the app under **Instellingen → Open-source onderdelen**.

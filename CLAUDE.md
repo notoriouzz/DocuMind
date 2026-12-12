@@ -50,6 +50,8 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Scripts komen in `scripts\` (PowerShell, idempotent, met J/N-bevestiging bij wijzigingen, compatibel met 5.1, opgeslagen als UTF-8 met BOM).
 
 ## Git en GitHub
+- **GitHub-pagina in twee talen (besluit Tartaruzz 13-12-2026):** Engels is de basis (`README.md`, `CONTRIBUTING.md`), Nederlands ernaast (`README.nl.md`, `CONTRIBUTING.nl.md`). Altijd allebei bijwerken. Functies kort houden; badges: licentie, platform, taal, download.
+- **Geen reservekopie-functie in de app** (besluit Tartaruzz 13-12-2026). Niet opnieuw voorstellen.
 - Repo `notoriouzz/DocuMind` op GitHub, open source (GPL-3.0). Branch `main` moet altijd bouwen.
 - **De repo blijft privé tot alles helemaal klaar is (besluit Tartaruzz 12-12-2026).** Pas openbaar zetten na fase 8, als Tartaruzz zegt dat het klaar is; "ga door" telt niet als toestemming. Eerst de controle "Vóór openbaar zetten" in `PROJECT_STATUS.md` afwerken.
 - **Geen persoonsgegevens in de repo** (ook niet in commitberichten): geen echte naam (schrijf "Tartaruzz"), geen e-mailadres, geen pc-paden met gebruikersnaam (schrijf `$env:USERPROFILE\...` of `Desktop\app\...`), geen serienummers. Geschiedenis is op 12-12-2026 opgeschoond. Controle vóór elke push: `git grep -n -i -E "<voornaam>|<serienummer>"` geeft niets.

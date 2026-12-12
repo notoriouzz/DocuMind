@@ -1,58 +1,49 @@
-# Bijdragen aan DocuMind
+# Contributing to DocuMind
 
-Leuk dat je wilt helpen! DocuMind is een offline Android-app met een Nederlandse interface.
+**English** · [Nederlands](CONTRIBUTING.nl.md)
 
-## Spelregels
-- **Offline en privé:** geen Google Play-services, Firebase, cloud-API's, advertenties, trackers of verplichte accounts. Documenten verlaten de telefoon nooit.
-- **Licentie:** bijdragen vallen onder de GPL-3.0 (zie `LICENSE`). Neem alleen code of bestanden over met een licentie die daarbij past (GPL-3.0, Apache-2.0, MIT, BSD, CC0) en vermeld de bron in `docs/LICENTIES.md`.
-- **Nieuwe bibliotheek?** Open eerst een issue: welke licentie, wordt hij onderhouden, werkt hij op Android 16+.
-- **Geen grote bestanden of persoonsgegevens:** geen modellen (`*.litertlm`, `*.tflite`, `*.gguf`), APK's, sleutels, eigen PDF's, namen, paden of serienummers. Testdata alleen openbaar (zie `testdata/BRONNEN.md`).
-- Taal: interface en documentatie in het Nederlands; code in het Nederlands zoals de bestaande code.
+Thanks for wanting to help! DocuMind is an offline Android app with a Dutch interface.
 
-## Bouwen
-Android Studio (met JDK uit Studio) en de Android SDK (API 37.1). Haal eerst de voorleesstem op, dan bouwen en testen:
+## Ground rules
+- **Offline and private:** no Google Play services, Firebase, cloud APIs, ads, trackers or required accounts. Documents never leave the phone.
+- **License:** contributions fall under the GPL-3.0 (see `LICENSE`). Only reuse code or files with a compatible license (GPL-3.0, Apache-2.0, MIT, BSD, CC0) and credit the source in `docs/LICENTIES.md`.
+- **New library?** Open an issue first: which license, is it maintained, does it work on Android 16+.
+- **No large files or personal data:** no models (`*.litertlm`, `*.tflite`, `*.gguf`), APKs, keys, your own PDFs, names, paths or serial numbers. Test data must be public (see `testdata/BRONNEN.md`).
+- **Language:** the interface, the code and the notes in `docs/` are in Dutch, like the existing code. The README and this page exist in English and Dutch; change both. Issues and pull requests are welcome in English or Dutch.
+
+## Building
+You need Android Studio (with its own JDK) and the Android SDK (API 37.1). Get the voice first, then build and test:
 ```powershell
 .\scripts\haal-stem.ps1
 .\gradlew.bat assembleDebug testDebugUnitTest lintDebug
 ```
-Telefoontests (de app blijft geïnstalleerd):
+`.\gradlew.bat installRelease` puts the fast version for daily use on a connected phone.
+
+Tests on the phone (the app stays installed):
 ```powershell
 .\gradlew.bat connectedDebugAndroidTest "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"
 ```
-Laat die vlag en de aanhalingstekens staan: zonder de vlag verwijdert Gradle na afloop de app met alle documenten en modellen.
+Keep that flag and the quotes. Without the flag, Gradle removes the app afterwards, with all documents and models.
 
-AI-kwaliteitstest (alleen handmatig, duurt minuten, met het model en het Omgevingsbesluit op de telefoon; uitslag in Logcat onder `DocuMindKwaliteit`):
+AI quality test (only by hand, takes minutes, needs the model and the Omgevingsbesluit on the phone; results in Logcat under `DocuMindKwaliteit`):
 ```powershell
 .\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.ai=1" "-Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest" "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"
 ```
 
 ## Scripts
-Voor PowerShell 5.1 en 7:
+For PowerShell 5.1 and 7:
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1           # bouwen + unit tests + lint
-powershell -ExecutionPolicy Bypass -File scripts\installeer-app.ps1  # APK op de telefoon zetten
-powershell -ExecutionPolicy Bypass -File scripts\test-alles.ps1      # alles + tests op de telefoon
-powershell -ExecutionPolicy Bypass -File scripts\backup.ps1          # zip naar ..\backups
-. .\scripts\ui-hulp.ps1                                               # Tik/Teksten/Foto: app bedienen via adb
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1           # build + unit tests + lint
+powershell -ExecutionPolicy Bypass -File scripts\installeer-app.ps1  # put the APK on the phone
+powershell -ExecutionPolicy Bypass -File scripts\test-alles.ps1      # everything + tests on the phone
+powershell -ExecutionPolicy Bypass -File scripts\backup.ps1          # zip to ..\backups
+. .\scripts\ui-hulp.ps1                                               # Tik/Teksten/Foto: control the app via adb
 ```
-Zijn er meer toestellen verbonden (bijv. een emulator)? Zet dan eerst `$env:ANDROID_SERIAL='<serienummer>'` (het nummer zie je met `adb devices`); `installeer-app.ps1` kiest anders zelf het echte toestel.
+More than one device connected (an emulator, for example)? Set `$env:ANDROID_SERIAL='<serial number>'` first; `adb devices` shows the number. Otherwise `installeer-app.ps1` picks the real device.
 
-## Testtelefoon inrichten (bijv. na een reset)
-1. Op de telefoon: Ontwikkelaarsopties → **USB-foutopsporing** aan, kabel erin, "Toestaan" tikken.
-2. App installeren en testen met `scripts\test-alles.ps1`.
-3. Modellen erop zetten: importeren in de app (zie [README](README.md#ai-modellen-toevoegen)) of via USB, hier vanuit de map `Desktop\app\modellen`:
-   ```powershell
-   adb push $env:USERPROFILE\Desktop\app\modellen\gemma-4-E2B-it.litertlm /data/local/tmp/m.litertlm
-   adb shell "run-as nl.documind.app sh -c 'mkdir -p no_backup/model && cp /data/local/tmp/m.litertlm no_backup/model/model.litertlm'"
-   adb shell rm /data/local/tmp/m.litertlm
-   adb push $env:USERPROFILE\Desktop\app\modellen\embeddinggemma-2-text-270m.litertlm /data/local/tmp/z.litertlm
-   adb shell "run-as nl.documind.app sh -c 'cp /data/local/tmp/z.litertlm no_backup/model/zoekmodel.litertlm'"
-   adb shell rm /data/local/tmp/z.litertlm
-   ```
-4. Voorlezen: de stem zit in de app als je `scripts\haal-stem.ps1` vóór het bouwen hebt uitgevoerd. Zonder stem gebruikt de app het voorleesprogramma van Android, bijvoorbeeld SherpaTTS via F-Droid met de stem **nl_NL-alex-medium**.
-5. Testdocumenten staan in `testdata\` (zie `testdata/BRONNEN.md`); kopieer ze naar Downloads en importeer ze in de app.
+Setting up a test phone step by step is described in the [Dutch version](CONTRIBUTING.nl.md#testtelefoon-inrichten-bijv-na-een-reset).
 
 ## Pull requests
-- Eén onderwerp per pull request, met een korte uitleg en hoe je het getest hebt (welk toestel/Android-versie).
-- `main` moet altijd bouwen; unit tests en lint moeten slagen.
-- Commitberichten: `faseN: korte omschrijving` of gewoon een korte omschrijving in het Nederlands.
+- One subject per pull request, with a short explanation and how you tested it (device and Android version).
+- `main` must always build; unit tests and lint must pass.
+- Commit messages: a short description, in Dutch or English.

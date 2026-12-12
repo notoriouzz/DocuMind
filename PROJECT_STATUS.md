@@ -188,6 +188,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 8.2 Controle op persoonsgegevens (13-12-2026): bestanden, hele geschiedenis, commitberichten, auteurs, tags en metagegevens van de testbestanden zijn schoon; ook het wachtwoord van de sleutel staat nergens. **Vlak voor het openbaar zetten nog één keer herhalen.**
 - [x] 8.3 README bijgewerkt (back-up staat uit, optimalisatie is klaar). Logo is er al sinds 3.1 (`docs/logo.svg`).
 - [ ] 8.4 Schermafbeeldingen: vier gemaakt (vraag met bron, voorlezen, samenvatting, mindmap), nog niet in de repo. Pas toevoegen als Tartaruzz zegt dat de app definitief klaar is.
+- [x] 8.5 GitHub-pagina in het Engels met Nederlandse versie ernaast, logo, korte functies en drie manieren om te installeren (13-12-2026, wens Tartaruzz). **De Download-knop werkt pas na de eerste release:** het bestand moet daar precies `DocuMind.apk` heten.
 
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
