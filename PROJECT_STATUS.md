@@ -180,6 +180,12 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - **Geprobeerd, niet gedaan:** vooruit gokken (*speculative decoding*, MTP): het model kan het, maar op deze GPU geen winst (samenvatting 14,2 s tegen 13,7 s, laden 2 s langer). Contextvenster 4096 in plaats van 8192: 7% sneller en 250 MB minder, maar te klein voor vragen over documenten.
   - 102 unit + 51 telefoontests, lint 0 fouten.
 
+## Fase 8 – eindproduct
+- [x] 8.1 Eigen sleutel (12-12-2026, akkoord Tartaruzz). `Desktop\app\sleutel\` (buiten het project, nooit in Git): `documind.jks` + `sleutel.properties`. RSA 4096, geldig tot 2076, op naam van "Tartaruzz, DocuMind" (deze naam is voor iedereen zichtbaar in de app). Debug en release gebruiken allebei deze sleutel; ontbreekt de map, dan gebruikt Gradle de tijdelijke sleutel van Android Studio.
+  - SHA-256 van het certificaat: `c38bcae63b3af797fda17d86fe6211e54a22975eded94452c8da96284f264dee`.
+  - De app is daarvoor één keer verwijderd en opnieuw geïnstalleerd. Alle gegevens teruggezet uit een kopie in `Desktop\app\backups\telefoon-2026-12-12\`, elk bestand met SHA-256 gecontroleerd.
+  - **Nodig van Tartaruzz:** de map `sleutel` ook op een andere plek bewaren (bijvoorbeeld een USB-stick). Zonder sleutel is bijwerken nooit meer mogelijk.
+
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
@@ -192,7 +198,6 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 *De Windows-versie staat op pauze (besluit Tartaruzz 12-12-2026), zie `docs/WINDOWS.md`.*
 
 1. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
-   - **Eigen sleutel voor de uitgave.** De release-versie gebruikt nu de tijdelijke sleutel van Android Studio. Bij de overstap moet de app één keer verwijderd en opnieuw geïnstalleerd worden, en dan zijn de gegevens op de telefoon weg. Eerst met Tartaruzz overleggen (en de sleutel goed bewaren: zonder sleutel zijn er nooit meer updates mogelijk).
    - Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**

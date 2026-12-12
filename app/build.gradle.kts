@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -12,6 +14,10 @@ plugins {
 room {
     schemaDirectory("$projectDir/schemas")
 }
+
+// De eigen sleutel staat buiten het project (nooit in Git). Geen sleutel (verse kloon)? Dan de tijdelijke sleutel van Android Studio.
+val sleutelMap = rootProject.file("../sleutel")
+val sleutel = sleutelMap.resolve("sleutel.properties").takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 android {
     namespace = "nl.documind.app"
@@ -35,10 +41,17 @@ android {
         }
     }
 
+    if (sleutel != null) signingConfigs.create("eigen") {
+        storeFile = sleutelMap.resolve(sleutel.getProperty("bestand"))
+        keyAlias = sleutel.getProperty("alias")
+        storePassword = sleutel.getProperty("wachtwoord")
+        keyPassword = storePassword
+    }
+
     buildTypes {
+        // Debug en release met dezelfde sleutel: dan zijn ze over elkaar heen te installeren zonder gegevens te verliezen
+        configureEach { signingConfig = signingConfigs.findByName("eigen") ?: signingConfigs.getByName("debug") }
         release {
-            // shortcut: zelfde sleutel als de debug-versie, zodat bijwerken op het testtoestel kan zonder gegevens te verliezen; eigen sleutel maken in fase 8, vóór de eerste uitgave
-            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
