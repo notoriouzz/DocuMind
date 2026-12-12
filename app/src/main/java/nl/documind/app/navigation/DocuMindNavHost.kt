@@ -151,6 +151,7 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             composable<Viewer> {
                 ViewerScherm(
                     onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) },
+                    onVraagPagina = { id, pagina -> navController.navigate(Chat(documentId = id, pagina = pagina)) },
                     onSamenvatting = { id -> navController.navigate(Samenvattingen(id)) }, onFlashcards = { id -> navController.navigate(Flashcards(id)) },
                     onMindmap = { id -> navController.navigate(Mindmap(id)) },
                 )

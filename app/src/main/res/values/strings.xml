@@ -133,7 +133,7 @@
     <string name="hulp_model">AI-model toevoegen</string>
     <string name="hulp_model_tekst">De AI werkt pas als je een model toevoegt. Dat hoeft maar één keer.\n\n1. Download gemma-4-E2B-it.litertlm (2,6 GB) van huggingface.co/litert-community.\n2. Ga naar Instellingen → AI-model en tik op Model importeren.\n3. Kies het bestand. Daarna mag je het uit Downloads verwijderen.\n\nWil je dat de AI ook tekst vindt met andere woorden dan jij gebruikt? Voeg dan op dezelfde manier embeddinggemma-2-text-270m.litertlm (165 MB) toe bij Zoeken op betekenis.</string>
     <string name="hulp_vragen">Vragen stellen aan de AI</string>
-    <string name="hulp_vragen_tekst">Ga naar het tabblad AI en tik op +. Kies of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
+    <string name="hulp_vragen_tekst">Ga naar het tabblad AI en tik op +. Kies of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”. Met “Vraag over deze pagina” bekijkt de AI de pagina zelf, ook de tabellen, figuren en foto\'s.\n\nLiever praten? Laat het veld leeg en tik op de microfoon. Je kunt hoogstens 29 seconden praten. De app schrijft je vraag uit; kijk hem na en verbeter hem als dat nodig is, en verstuur hem dan.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
     <string name="hulp_samenvatten">Samenvatten</string>
     <string name="hulp_samenvatten_tekst">Ga naar Studeren → Samenvattingen en tik op +. In een geopend document kan het ook via ⋮ → Samenvattingen.\n\nVink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
     <string name="hulp_flashcards">Flashcards</string>
@@ -143,7 +143,7 @@
     <string name="hulp_mindmap">Mindmap</string>
     <string name="hulp_mindmap_tekst">Ga naar Studeren → Mindmaps en kies een document, of open een document en kies Mindmap in het menu. Je ziet de opbouw van het document: hoofdstukken, paragrafen en kopjes.\n\nTik op een onderdeel om het uit of in te klappen. Onderin staat de volledige titel met een knop naar de pagina. Sleep om te schuiven en knijp met twee vingers om te zoomen.\n\nDe mindmap komt uit de koppen van het document, zonder AI. Heb je een Word-bestand, importeer dan dat in plaats van de PDF: de app neemt alle koppen uit Word over, en uit een PDF herkent hij er vaak minder.</string>
     <string name="hulp_privacy">Privacy</string>
-    <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nStaat de back-up van Android aan, dan kan Android gegevens van apps meenemen in die back-up, ook die van DocuMind. Dat regel je in de instellingen van je telefoon.</string>
+    <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nDe microfoon gaat alleen aan als jij op de microfoonknop tikt. De opname wordt niet bewaard.\n\nDocuMind doet niet mee met de back-up van Android. Op een nieuwe telefoon begin je dus leeg.</string>
 
     <!-- PDF-viewer -->
     <string name="pagina_nummer">Pagina %1$d</string>
@@ -320,6 +320,18 @@
     <string name="chat_alle_documenten">Alle documenten</string>
     <string name="chat_label_document">Antwoorden uit „%1$s”</string>
     <string name="vraag_over_document">Vraag de AI over dit document</string>
+    <string name="vraag_over_pagina">Vraag over deze pagina</string>
+    <string name="chat_pagina">Pagina %1$d</string>
+    <string name="chat_uitleg_pagina">De AI bekijkt de pagina zelf, met de tabellen, figuren en foto\'s erop, en leest de tekst. Kleine letters in een afbeelding leest hij soms verkeerd: controleer belangrijke dingen op de pagina.</string>
+    <string name="chat_label_pagina">Antwoorden uit pagina %1$d van „%2$s”</string>
+    <string name="chat_bekijkt_pagina">Pagina bekijken…</string>
+    <string name="chat_vraag_pagina">Vraag iets over deze pagina…</string>
+    <string name="chat_inspreken">Vraag inspreken</string>
+    <string name="chat_luistert">Luistert… %1$d van %2$d s</string>
+    <string name="chat_klaar_met_praten">Klaar met praten</string>
+    <string name="chat_schrijft_uit">Je vraag uitschrijven…</string>
+    <string name="microfoon_uit">Microfoon staat uit</string>
+    <string name="microfoon_uit_uitleg">Geef DocuMind toegang tot de microfoon om je vraag in te spreken. De opname blijft op je telefoon en wordt niet bewaard.</string>
 
     <!-- Navigatie onderin (ontwerp optie C, 12-2026) -->
     <string name="zoeken">Zoeken</string>
@@ -437,6 +449,11 @@
         <item>Wat zijn de belangrijkste punten?</item>
         <item>Welke begrippen worden uitgelegd?</item>
         <item>Vat hoofdstuk 1 samen</item>
+    </string-array>
+    <string-array name="chat_voorbeelden_pagina">
+        <item>Leg deze pagina eenvoudig uit</item>
+        <item>Wat staat er in de tabel of figuur?</item>
+        <item>Wat moet ik hiervan onthouden?</item>
     </string-array>
     <string-array name="chat_voorbeelden_algemeen">
         <item>Hoe leer ik een tekst het best?</item>

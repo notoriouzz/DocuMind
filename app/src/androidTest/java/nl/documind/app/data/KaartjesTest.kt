@@ -39,7 +39,7 @@ class KaartjesTest {
         override suspend fun laad() = true
         override suspend fun ontlaad() = Unit
         override suspend fun modelGewijzigd() = Unit
-        override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double, patroon: String?): Flow<String> = flow {
+        override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double, patroon: String?, beeld: ByteArray?, geluid: ByteArray?): Flow<String> = flow {
             emit(if ("JA|NEE" in patroon.orEmpty()) oordeel else antwoorden.removeFirstOrNull() ?: error("op"))
         }
     }

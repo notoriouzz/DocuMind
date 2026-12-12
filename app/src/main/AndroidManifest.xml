@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- Een vraag aan de AI inspreken; Android vraagt het pas bij het eerste gebruik. De opname blijft in het werkgeheugen. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <!-- Mag zien welke voorleesprogramma's (tekst-naar-spraak) er geïnstalleerd zijn -->
     <queries>
         <intent>

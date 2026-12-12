@@ -36,6 +36,21 @@ object Bronvraag {
         "Herhaal jezelf niet. Staat het antwoord niet in de fragmenten, antwoord dan alleen: \"Dat staat niet in de gevonden fragmenten.\" " +
         "Antwoord in het Nederlands."
 
+    /**
+     * Instructie voor een vraag over één pagina (6.6). De tekst gaat altijd mee naast de afbeelding: kleine letters leest het
+     * model uit het beeld alleen verkeerd ("hoogstens twee" in plaats van veertien, gemeten 12-12-2026).
+     */
+    const val SYSTEEM_PAGINA = "Je bent DocuMind. Je krijgt één pagina uit een document: als afbeelding en als uitgelezen tekst. " +
+        "Beantwoord de vraag alleen met wat op deze pagina staat, geen eigen kennis. Neem namen en getallen precies over uit de tekst. " +
+        "Gebruik de afbeelding voor tabellen, figuren, foto's en de indeling van de pagina. " +
+        "Staat het antwoord er niet, antwoord dan alleen: \"Dat staat niet op deze pagina.\" Antwoord kort en in het Nederlands."
+
+    /** Meer tekst past niet op een gewone pagina; zo blijft er altijd ruimte voor het antwoord. */
+    private const val MAX_PAGINATEKST = 8000
+
+    fun paginaBericht(vraag: String, tekst: String): String =
+        if (tekst.isBlank()) vraag.trim() else "Tekst van deze pagina:\n${tekst.trim().take(MAX_PAGINATEKST)}\n\nVraag: ${vraag.trim()}"
+
     /** Lage temperatuur: het model formuleert voorspelbaar en dicht bij de tekst. */
     const val TEMPERATUUR = 0.1
 
@@ -54,8 +69,8 @@ object Bronvraag {
     fun paginaLabel(van: Int, tot: Int): String = if (tot > van) "p. ${van + 1}–${tot + 1}" else "p. ${van + 1}"
 
     /** Bronnen opslaan in het bericht: "documentId:van:tot" gescheiden door ";", in de volgorde [1], [2] … */
-    fun bewaar(fragmenten: List<Fragment>): String =
-        fragmenten.joinToString(";") { "${it.documentId}:${it.paginaVan}:${it.paginaTot}" }
+    fun bewaar(bronnen: List<Bron>): String =
+        bronnen.joinToString(";") { "${it.documentId}:${it.paginaVan}:${it.paginaTot}" }
 
     fun lees(bronnen: String): List<Bron> =
         bronnen.split(';').mapNotNull { deel ->

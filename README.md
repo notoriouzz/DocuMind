@@ -15,6 +15,8 @@
 
 - **PDF, Word en meer.** Importeer PDF, Word (docx en doc), OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Alles wat geen PDF is, zet de app op je telefoon zelf om.
 - **Vragen over je documenten.** Stel een vraag over één document of over alles tegelijk. De AI draait op je telefoon en zet bij het antwoord op welke pagina het staat; tik op de bron om die pagina te openen. Een AI kan zich vergissen, dus controleer belangrijke antwoorden.
+- **Vraag over deze pagina.** De AI bekijkt de pagina zelf, ook de tabellen, figuren en foto's, en beantwoordt je vraag erover.
+- **Vraag inspreken.** Tik op de microfoon en stel je vraag hardop. De app schrijft hem uit, zodat je hem kunt nakijken voordat je hem verstuurt.
 - **AI-chat.** Gewoon een gesprek voeren kan ook. Gesprekken worden bewaard op je telefoon.
 - **Samenvatten.** Vink aan welke hoofdstukken je wilt, of kies pagina's, en geef de samenvatting een eigen naam. Je leest eerst de korte versie en klapt daaronder de uitgebreide open.
 - **Flashcards.** De AI maakt kaartjes van de hoofdstukken of pagina's die je kiest, met de zin uit het document erbij. Je kunt ze aanpassen. Bij het oefenen bepaalt de app wanneer je een kaartje weer ziet. Staan er al vragen met antwoorden in je document, dan neemt de app die letterlijk over.
@@ -30,7 +32,7 @@
 - **Ordenen.** Mappen, tags, favorieten en een kaart "Verder lezen" die je terugbrengt naar waar je was.
 - **Licht en donker thema.**
 
-**Nog in de maak:** een vraag stellen over een afbeelding of met je stem. Een koppeling met Anki komt na versie 1. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
+**Nog in de maak:** de app sneller en zuiniger maken. Een koppeling met Anki komt na versie 1. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
 
 ## Installeren
 
@@ -60,7 +62,7 @@ De modellen zitten niet in de app. Download ze op je telefoon en importeer ze da
 
 ## Privacy
 
-DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Je documenten, vragen en notities worden op je telefoon verwerkt en bewaard. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.
+DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Je documenten, vragen en notities worden op je telefoon verwerkt en bewaard. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt. De microfoon gaat alleen aan als jij op de microfoonknop tikt, en de opname wordt niet bewaard.
 
 Staat de back-up van Android aan, dan kan Android zelf gegevens van apps meenemen in die back-up, ook die van DocuMind. Je regelt dat in de instellingen van je telefoon.
 

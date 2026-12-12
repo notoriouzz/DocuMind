@@ -50,6 +50,6 @@ import nl.documind.app.work.Studiesoort
 
 /**
  * Eén AI-gesprek; [gesprekId] 0 = nieuw gesprek (wordt gemaakt bij de eerste vraag).
- * [documentId] ≠ 0: nieuw gesprek over dat ene document (vanuit de viewer).
+ * [documentId] ≠ 0: nieuw gesprek over dat ene document (vanuit de viewer); [pagina] ≥ 0: alleen over die pagina.
  */
-@Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0)
+@Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0, val pagina: Int = -1)

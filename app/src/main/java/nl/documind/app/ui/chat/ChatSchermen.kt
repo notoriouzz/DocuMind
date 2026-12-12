@@ -1,5 +1,11 @@
 package nl.documind.app.ui.chat
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +36,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,17 +57,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
 import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.ModelStand
+import nl.documind.app.ai.Spraak
 import nl.documind.app.ui.InstellingenKnop
 import nl.documind.app.ui.RuimteVoorPil
 import nl.documind.app.ui.documenten.BevestigDialoog
@@ -179,12 +191,23 @@ fun ChatScherm(
     val titels by viewModel.titels.collectAsStateWithLifecycle()
     val bereik by viewModel.bereik.collectAsStateWithLifecycle()
     val documentId by viewModel.documentId.collectAsStateWithLifecycle()
+    val pagina by viewModel.pagina.collectAsStateWithLifecycle()
+    val inspreken by viewModel.inspreken.collectAsStateWithLifecycle()
+    val ingesproken by viewModel.ingesproken.collectAsStateWithLifecycle()
     val metDocumenten = bereik != Bereik.ALGEMEEN
     val documentTitel = titels[documentId]
     val lopend by viewModel.lopend.collectAsStateWithLifecycle()
     val fout by viewModel.fout.collectAsStateWithLifecycle()
     val model by viewModel.model.collectAsStateWithLifecycle()
     var invoer by rememberSaveable { mutableStateOf("") }
+    // Ingesproken vraag: komt in het invoerveld, zodat je hem kunt nakijken voor je verstuurt
+    LaunchedEffect(ingesproken) { ingesproken?.let { invoer = it; viewModel.vraagOvergenomen() } }
+    val context = LocalContext.current
+    var microfoonUit by rememberSaveable { mutableStateOf(false) }
+    @SuppressLint("MissingPermission") // alleen na toestemming
+    val vraagMicrofoon = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { mag ->
+        if (mag) viewModel.startInspreken() else microfoonUit = true
+    }
     val lijst = rememberLazyListState()
     val bezig = lopend != null
     val nieuw = gesprek == null && berichten.isEmpty() && !bezig
@@ -213,6 +236,10 @@ fun ChatScherm(
                     Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.chat_waarover), style = MaterialTheme.typography.titleSmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (documentTitel != null && pagina >= 0) FilterChip(
+                                selected = bereik == Bereik.PAGINA, onClick = { viewModel.zetBereik(Bereik.PAGINA) },
+                                label = { Text(stringResource(R.string.chat_pagina, pagina + 1)) },
+                            )
                             if (documentTitel != null) FilterChip(
                                 selected = bereik == Bereik.DOCUMENT, onClick = { viewModel.zetBereik(Bereik.DOCUMENT) },
                                 label = { Text(stringResource(R.string.chat_dit_document, documentTitel), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -222,13 +249,25 @@ fun ChatScherm(
                             FilterChip(selected = bereik == Bereik.ALGEMEEN, onClick = { viewModel.zetBereik(Bereik.ALGEMEEN) }, label = { Text(stringResource(R.string.chat_algemeen)) })
                         }
                         Text(
-                            stringResource(if (metDocumenten) R.string.chat_uitleg_documenten else R.string.chat_uitleg),
+                            stringResource(
+                                when (bereik) {
+                                    Bereik.PAGINA -> R.string.chat_uitleg_pagina
+                                    Bereik.ALGEMEEN -> R.string.chat_uitleg
+                                    else -> R.string.chat_uitleg_documenten
+                                }
+                            ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
                         )
                         // Voorbeeldvragen: tik = de vraag staat in het invoerveld (je kunt hem nog aanpassen)
                         Text(stringResource(R.string.chat_voorbeelden), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            stringArrayResource(if (metDocumenten) R.array.chat_voorbeelden_documenten else R.array.chat_voorbeelden_algemeen).forEach { vraag ->
+                            stringArrayResource(
+                                when (bereik) {
+                                    Bereik.PAGINA -> R.array.chat_voorbeelden_pagina
+                                    Bereik.ALGEMEEN -> R.array.chat_voorbeelden_algemeen
+                                    else -> R.array.chat_voorbeelden_documenten
+                                }
+                            ).forEach { vraag ->
                                 SuggestionChip(onClick = { invoer = vraag }, label = { Text(vraag) })
                             }
                         }
@@ -236,7 +275,8 @@ fun ChatScherm(
                 }
                 if (!nieuw && metDocumenten) item {
                     Text(
-                        if (bereik == Bereik.DOCUMENT && documentTitel != null) stringResource(R.string.chat_label_document, documentTitel)
+                        if (bereik == Bereik.PAGINA && documentTitel != null) stringResource(R.string.chat_label_pagina, pagina + 1, documentTitel)
+                        else if (bereik == Bereik.DOCUMENT && documentTitel != null) stringResource(R.string.chat_label_document, documentTitel)
                         else stringResource(R.string.chat_label_documenten), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 items(berichten, key = { it.id }) { b ->
@@ -257,6 +297,7 @@ fun ChatScherm(
                                         when {
                                             l.zoekt -> R.string.chat_zoekt
                                             model.stand == ModelStand.LADEN || model.stand == ModelStand.NIET_GELADEN -> R.string.model_status_laden
+                                            bereik == Bereik.PAGINA -> R.string.chat_bekijkt_pagina
                                             l.bronnen.isNotEmpty() -> R.string.chat_leest
                                             else -> R.string.chat_denkt_na
                                         }
@@ -271,13 +312,19 @@ fun ChatScherm(
             }
 
             // Invoer onderaan
-            Row(
+            val praat = inspreken
+            if (praat != null) InspreekBalk(praat, onKlaar = viewModel::klaarMetInspreken, onAnnuleer = viewModel::annuleerInspreken)
+            else Row(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
                 OutlinedTextField(
                     value = invoer, onValueChange = { invoer = it },
-                    placeholder = { Text(stringResource(if (metDocumenten) R.string.chat_vraag_documenten else R.string.chat_typ_vraag)) },
+                    placeholder = { Text(stringResource(when (bereik) {
+                        Bereik.PAGINA -> R.string.chat_vraag_pagina
+                        Bereik.ALGEMEEN -> R.string.chat_typ_vraag
+                        else -> R.string.chat_vraag_documenten
+                    })) },
                     maxLines = 5,
                     enabled = model.stand != ModelStand.GEEN_MODEL,
                     modifier = Modifier.weight(1f),
@@ -287,14 +334,54 @@ fun ChatScherm(
                     FilledIconButton(onClick = viewModel::stop, modifier = Modifier.size(52.dp)) {
                         Icon(painterResource(R.drawable.ic_stop), stringResource(R.string.chat_stop))
                     }
+                } else if (invoer.isBlank()) {
+                    // Leeg veld: inspreken in plaats van versturen
+                    FilledTonalIconButton(
+                        onClick = { vraagMicrofoon.launch(Manifest.permission.RECORD_AUDIO) },
+                        enabled = model.stand != ModelStand.GEEN_MODEL,
+                        modifier = Modifier.size(52.dp),
+                    ) { Icon(painterResource(R.drawable.ic_microfoon), stringResource(R.string.chat_inspreken)) }
                 } else {
                     FilledIconButton(
                         onClick = { viewModel.stuur(invoer); invoer = "" },
-                        enabled = invoer.isNotBlank() && model.stand != ModelStand.GEEN_MODEL,
+                        enabled = model.stand != ModelStand.GEEN_MODEL,
                         modifier = Modifier.size(52.dp),
                     ) { Icon(painterResource(R.drawable.ic_versturen), stringResource(R.string.chat_versturen)) }
                 }
             }
+        }
+    }
+
+    if (microfoonUit) AlertDialog(
+        onDismissRequest = { microfoonUit = false },
+        title = { Text(stringResource(R.string.microfoon_uit)) },
+        text = { Text(stringResource(R.string.microfoon_uit_uitleg)) },
+        confirmButton = {
+            TextButton(onClick = {
+                microfoonUit = false
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()))
+            }) { Text(stringResource(R.string.naar_instellingen)) }
+        },
+        dismissButton = { TextButton(onClick = { microfoonUit = false }) { Text(stringResource(R.string.annuleren)) } },
+    )
+}
+
+/** In plaats van het invoerveld zolang je praat, en daarna terwijl het model de vraag uitschrijft. */
+@Composable
+private fun InspreekBalk(stand: Inspreken, onKlaar: () -> Unit, onAnnuleer: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (stand.schrijft) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        else Icon(painterResource(R.drawable.ic_microfoon), null, tint = MaterialTheme.colorScheme.error)
+        Text(
+            if (stand.schrijft) stringResource(R.string.chat_schrijft_uit) else stringResource(R.string.chat_luistert, stand.seconden, Spraak.MAX_SECONDEN),
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onAnnuleer) { Text(stringResource(R.string.annuleren)) }
+        if (!stand.schrijft) FilledIconButton(onClick = onKlaar, modifier = Modifier.size(52.dp)) {
+            Icon(painterResource(R.drawable.ic_vinkje), stringResource(R.string.chat_klaar_met_praten))
         }
     }
 }

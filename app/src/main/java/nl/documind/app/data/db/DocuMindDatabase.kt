@@ -22,7 +22,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         GesprekEntity::class, BerichtEntity::class, StukFts::class, StukVectorEntity::class, SamenvattingEntity::class, SamenvattingDeel::class,
         StapelEntity::class, KaartjeEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
@@ -36,7 +36,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     // Versie 13: tabellen "stapels" en "kaartjes" voor flashcards (alleen nieuwe tabellen).
     // Versie 14: laatste quizscore per stapel (alleen een nieuwe kolom).
     // Versie 15: markeerwoorden die de AI koos (alleen een nieuwe kolom).
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11), AutoMigration(from = 12, to = 13), AutoMigration(from = 13, to = 14), AutoMigration(from = 14, to = 15)],
+    // Versie 16: gesprek over één pagina (alleen een nieuwe kolom).
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11), AutoMigration(from = 12, to = 13), AutoMigration(from = 13, to = 14), AutoMigration(from = 14, to = 15), AutoMigration(from = 15, to = 16)],
 )
 abstract class DocuMindDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao

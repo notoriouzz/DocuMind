@@ -57,9 +57,7 @@ class RagTest {
     @Test
     fun bronnenEnPaginaverwijzingen() {
         val bronnen = listOf(Bron(3, 11, 11), Bron(3, 40, 41))
-        val opgeslagen = Bronvraag.bewaar(listOf(
-            Fragment(3, "Wet", 11, 11, "", "a", 1.0), Fragment(3, "Wet", 40, 41, "", "b", 1.0)
-        ))
+        val opgeslagen = Bronvraag.bewaar(bronnen)
         assertEquals("3:11:11;3:40:41", opgeslagen)
         assertEquals(bronnen, Bronvraag.lees(opgeslagen))
         assertEquals(setOf(1, 2), Bronvraag.genoemd("Dat mag [1]. Ook hier [1, 2]."))
@@ -70,5 +68,11 @@ class RagTest {
     fun berichtBevatGenummerdeFragmentenEnVraag() {
         val b = Bronvraag.bericht("Wat geldt?", listOf(Fragment(1, "Omgevingsbesluit", 9, 9, "Artikel 4.24", " Tekst A ", 1.0)))
         assertEquals("Fragmenten:\n\n[1] Omgevingsbesluit, p. 10 (Artikel 4.24)\nTekst A\n\nVraag: Wat geldt?", b)
+    }
+
+    @Test
+    fun paginaBerichtHeeftDeTekstErbij() {
+        assertEquals("Tekst van deze pagina:\nArtikel 1\n\nVraag: Wat geldt?", Bronvraag.paginaBericht(" Wat geldt? ", "Artikel 1\n"))
+        assertEquals("Wat staat er?", Bronvraag.paginaBericht("Wat staat er?", " ")) // alleen een afbeelding
     }
 }

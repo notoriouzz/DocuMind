@@ -99,6 +99,7 @@ private const val MAX_ZOOM = 4f
 fun ViewerScherm(
     onTerug: () -> Unit,
     onVraagAi: (documentId: Long) -> Unit,
+    onVraagPagina: (documentId: Long, pagina: Int) -> Unit,
     onSamenvatting: (documentId: Long) -> Unit,
     onFlashcards: (documentId: Long) -> Unit,
     onMindmap: (documentId: Long) -> Unit,
@@ -231,7 +232,9 @@ fun ViewerScherm(
                                     menuOpen = false
                                     scope.launch { viewModel.teDelen()?.let { Delen.pdfs(context, listOf(it)) } }
                                 },
-                                onVraagAi = { menuOpen = false; onVraagAi(viewModel.documentId) },
+                                // Voorlezen op pauze: anders hoort de microfoon van het gesprek de stem
+                                onVraagAi = { menuOpen = false; viewModel.pauzeerVoorlezen(); onVraagAi(viewModel.documentId) },
+                                onVraagPagina = { menuOpen = false; viewModel.pauzeerVoorlezen(); onVraagPagina(viewModel.documentId, huidigePagina) },
                                 onSamenvatting = { menuOpen = false; onSamenvatting(viewModel.documentId) },
                                 onFlashcards = { menuOpen = false; onFlashcards(viewModel.documentId) },
                                 onMindmap = if (koppen.isEmpty()) null else ({ menuOpen = false; onMindmap(viewModel.documentId) }),

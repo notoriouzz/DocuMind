@@ -61,6 +61,7 @@ fun LeesMenu(
     onMarkeren: () -> Unit,
     onDelen: () -> Unit,
     onVraagAi: () -> Unit,
+    onVraagPagina: () -> Unit,
     onSamenvatting: () -> Unit,
     onFlashcards: () -> Unit,
     /** null = geen koppen herkend, dus geen mindmap. */
@@ -71,6 +72,11 @@ fun LeesMenu(
             text = { Text(stringResource(R.string.vraag_over_document)) },
             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_chat), null) },
             onClick = onVraagAi
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.vraag_over_pagina)) },
+            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_documenten), null) },
+            onClick = onVraagPagina
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.samenvattingen)) },

@@ -311,6 +311,8 @@ data class GesprekEntity(
     val gewijzigdOp: Long,
     @ColumnInfo(defaultValue = "0") val metDocumenten: Boolean = false,
     val documentId: Long? = null,
+    /** Gesprek over één pagina van het document (0-based); null = het hele document. */
+    val pagina: Int? = null,
 )
 
 /** Eén bericht in een gesprek. [bronnen] = "documentId:pagina" gescheiden door ";" (fase 5.3), leeg = geen. */

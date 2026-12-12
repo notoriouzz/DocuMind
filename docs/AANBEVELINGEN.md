@@ -90,7 +90,7 @@ Elk idee moest passen bij wat DocuMind is: **een offline studie-app voor (wet)do
 **Waarom sterk:**
 - **"Vraag over deze pagina"** met de pagina als afbeelding. Handig voor tabellen, schema's en kaarten die onze tekstextractie mist, en voor scans.
 - **Vraag inspreken** zonder aparte spraakherkenning: het model hoort de vraag zelf.
-- Het zit al in het model dat je hebt. Wel nog meten: geheugen, snelheid en Nederlands.
+- Het zit al in het model dat je hebt. Gebouwd en gemeten op 12-12-2026: zie stap 6.6 in `PROJECT_STATUS.md`.
 
 ### 5. Leren met het beste herhaalschema: FSRS
 

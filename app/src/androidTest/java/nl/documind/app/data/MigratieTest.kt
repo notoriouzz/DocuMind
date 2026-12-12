@@ -187,7 +187,19 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie15Naar16HoudtGesprekken() {
+        helper.createDatabase(DB16, 15).apply {
+            execSQL("INSERT INTO gesprekken (id, titel, aangemaaktOp, gewijzigdOp, metDocumenten, documentId) VALUES (3, 'Vraag', 1, 1, 1, 2)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB16, 16, true)
+        db.query("SELECT titel, documentId, pagina FROM gesprekken").use { c -> c.moveToFirst(); assertEquals("Vraag", c.getString(0)); assertEquals(2, c.getInt(1)); assertTrue(c.isNull(2)) }
+        db.close()
+    }
+
     private companion object {
+        const val DB16 = "migratie-test-16.db"
         const val DB15 = "migratie-test-15.db"
         const val DB14 = "migratie-test-14.db"
         const val DB12 = "migratie-test-12.db"

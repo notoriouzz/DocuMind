@@ -16,9 +16,9 @@ class ChatRepository(db: DocuMindDatabase) {
     fun volgBerichten(gesprekId: Long): Flow<List<BerichtEntity>> = dao.volgBerichten(gesprekId)
 
     /** Nieuw gesprek; de titel is het begin van de eerste vraag. */
-    suspend fun nieuwGesprek(eersteVraag: String, metDocumenten: Boolean = false, documentId: Long? = null): Long {
+    suspend fun nieuwGesprek(eersteVraag: String, metDocumenten: Boolean = false, documentId: Long? = null, pagina: Int? = null): Long {
         val nu = System.currentTimeMillis()
-        return dao.voegGesprekToe(GesprekEntity(titel = titelVan(eersteVraag), aangemaaktOp = nu, gewijzigdOp = nu, metDocumenten = metDocumenten, documentId = documentId))
+        return dao.voegGesprekToe(GesprekEntity(titel = titelVan(eersteVraag), aangemaaktOp = nu, gewijzigdOp = nu, metDocumenten = metDocumenten, documentId = documentId, pagina = pagina))
     }
 
     suspend fun voegToe(gesprekId: Long, vanGebruiker: Boolean, tekst: String, bronnen: String = ""): Long {

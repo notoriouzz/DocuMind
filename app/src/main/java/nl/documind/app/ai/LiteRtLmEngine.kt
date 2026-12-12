@@ -3,6 +3,7 @@ package nl.documind.app.ai
 import android.content.Context
 import android.util.Log
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -43,6 +44,8 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
     /** Het model geeft één antwoord tegelijk; een volgende vraag wacht hier op zijn beurt. */
     private val beurt = Mutex()
     private var engine: Engine? = null
+    /** Is het deel voor beeld en geluid ook geladen? */
+    private var metZintuigen = false
     @Volatile private var lopend: Conversation? = null
     /** Model wordt uitgeladen terwijl het nog schrijft: het halve antwoord telt dan niet als af. */
     @Volatile private var afgebroken = false
@@ -69,9 +72,16 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
 
     private fun beginToestand() = ModelToestand(if (opslag.bestand != null) ModelStand.NIET_GELADEN else ModelStand.GEEN_MODEL)
 
-    override suspend fun laad(): Boolean = slot.withLock {
+    override suspend fun laad(): Boolean = laad(zintuigen = false)
+
+    private suspend fun laad(zintuigen: Boolean): Boolean = slot.withLock {
         uitlaadTaak?.cancel()
-        if (engine != null) return@withLock true
+        engine?.let { e ->
+            if (metZintuigen || !zintuigen) return@withLock true
+            // Opnieuw laden, nu met beeld en geluid erbij
+            withContext(Dispatchers.Default) { runCatching { e.close() } }
+            engine = null
+        }
         val bestand = opslag.bestand ?: run { _toestand.value = ModelToestand(ModelStand.GEEN_MODEL); return@withLock false }
         _toestand.value = ModelToestand(ModelStand.LADEN)
         withContext(Dispatchers.Default) {
@@ -82,6 +92,8 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
                     EngineConfig(
                         modelPath = bestand.absolutePath,
                         backend = backend,
+                        visionBackend = if (zintuigen) backend else null,
+                        audioBackend = if (zintuigen) Backend.CPU() else null,
                         maxNumTokens = MAX_TOKENS,
                         cacheDir = context.cacheDir.path,
                     )
@@ -89,8 +101,9 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
                 try {
                     e.initialize()
                     engine = e
+                    metZintuigen = zintuigen
                     _toestand.value = ModelToestand(ModelStand.KLAAR, rekenaar = naam, laadtijdMs = System.currentTimeMillis() - start)
-                    Log.i(TAG, "Model geladen op $naam in ${System.currentTimeMillis() - start} ms")
+                    Log.i(TAG, "Model geladen op $naam${if (zintuigen) " met beeld en geluid" else ""} in ${System.currentTimeMillis() - start} ms")
                     planUitladen()
                     return@withContext true
                 } catch (t: Throwable) {
@@ -115,8 +128,8 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
         }
     }
 
-    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double, patroon: String?): Flow<String> = flow { beurt.withLock {
-        if (!laad()) throw IllegalStateException(_toestand.value.fout ?: redenNietBeschikbaar)
+    override fun antwoord(vraag: String, systeem: String?, eerder: List<ChatBericht>, temperatuur: Double, patroon: String?, beeld: ByteArray?, geluid: ByteArray?): Flow<String> = flow { beurt.withLock {
+        if (!laad(zintuigen = beeld != null || geluid != null)) throw IllegalStateException(_toestand.value.fout ?: redenNietBeschikbaar)
         val e = engine ?: throw IllegalStateException(redenNietBeschikbaar)
         val gesprek = e.createConversation(
             ConversationConfig(
@@ -132,7 +145,9 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
         lopend = gesprek
         uitlaadTaak?.cancel()
         try {
-            gesprek.sendMessageAsync(vraag, responseFormat = patroon?.let { ResponseFormat.regex(it) }).collect { emit(it.toString()) }
+            // Volgorde zoals in de voorbeelden van Google: de afbeelding vóór de vraag, het geluid na de opdracht
+            val inhoud = listOfNotNull(beeld?.let { Content.ImageBytes(it) }, Content.Text(vraag), geluid?.let { Content.AudioBytes(it) })
+            gesprek.sendMessageAsync(Contents.of(inhoud), responseFormat = patroon?.let { ResponseFormat.regex(it) }).collect { emit(it.toString()) }
             if (afgebroken) throw IllegalStateException("Het model is tussendoor uit het geheugen gehaald.")
         } finally {
             // Afgebroken (stopknop, scherm dicht)? Dan eerst het rekenen stoppen, daarna opruimen
