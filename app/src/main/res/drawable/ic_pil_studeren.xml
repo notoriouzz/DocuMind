@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Afstudeerhoed, dunne lijnen voor de balk onderin (eigen tekening) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,4.5L21.5,9L12,13.5L2.5,9ZM6.5,11V15.5C6.5,17 9,18.5 12,18.5S17.5,17 17.5,15.5V11M21.5,9V14.5"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

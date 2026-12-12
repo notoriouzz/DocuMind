@@ -40,6 +40,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.res.pluralStringResource
 import nl.documind.app.R
 import nl.documind.app.data.Markeerkleur
 import nl.documind.app.data.db.MarkeerwoordEntity
@@ -146,6 +151,10 @@ fun MarkeerDialoog(
     woorden: List<MarkeerwoordEntity>,
     onVoegToe: (String, Markeerkleur) -> Unit,
     onVerwijder: (Long) -> Unit,
+    /** null = er is geen AI-model. */
+    ai: AiKleuren?,
+    onAi: () -> Unit,
+    onAiWissen: () -> Unit,
     onSluit: () -> Unit,
 ) {
     var nieuw by rememberSaveable { mutableStateOf("") }
@@ -156,6 +165,7 @@ fun MarkeerDialoog(
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.woorden_markeren_uitleg), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (ai != null) AiWoorden(ai, woorden.any { it.doorAi }, onAi, onAiWissen)
                 woorden.forEach { w ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(18.dp).background(Color(w.kleur or 0xFF000000L), CircleShape))
@@ -190,4 +200,28 @@ fun MarkeerDialoog(
         },
         confirmButton = { TextButton(onClick = onSluit) { Text(stringResource(R.string.klaar)) } }
     )
+}
+
+/** De AI woorden laten kiezen uit de pagina's die je leest, met wat de kleuren betekenen. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AiWoorden(ai: AiKleuren, heeftAiWoorden: Boolean, onKies: () -> Unit, onWissen: () -> Unit) {
+    val uitleg = when (ai) {
+        AiKleuren.Rust -> stringResource(R.string.ai_woorden_uitleg)
+        AiKleuren.Bezig -> stringResource(R.string.ai_woorden_bezig)
+        AiKleuren.GeenTekst -> stringResource(R.string.geen_tekst_op_pagina)
+        is AiKleuren.Klaar -> pluralStringResource(R.plurals.ai_woorden_klaar, ai.uitslag.aantal, ai.uitslag.aantal, ai.uitslag.van + 1, ai.uitslag.tot + 1)
+        is AiKleuren.Fout -> stringResource(R.string.ai_woorden_fout, ai.reden)
+    }
+    Text(uitleg, style = MaterialTheme.typography.bodySmall, color = if (ai is AiKleuren.Fout) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilledTonalButton(onClick = onKies, enabled = ai != AiKleuren.Bezig) {
+            if (ai == AiKleuren.Bezig) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(stringResource(R.string.ai_woorden_kiezen))
+        }
+        if (heeftAiWoorden && ai != AiKleuren.Bezig) TextButton(onClick = onWissen) { Text(stringResource(R.string.ai_woorden_wissen)) }
+    }
 }

@@ -88,7 +88,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 4b.3 Bladwijzers (lintje op de pagina), notities per pagina (maken/bewerken/verwijderen), overzicht met sprong naar pagina, eigen markeerwoorden in 4 kleuren (overal in het document gekleurd via searchText). Database v5 (handmatige migratie + test). 33 unit + 25 telefoontests; op de S22+ getest. Let op: testnotitie, bladwijzer en markeerwoord "omgevingsplan" staan nog in het Omgevingsbesluit (pagina 20)
 - [x] 4b.4 Delen via het Android-deelmenu (`ui/Delen.kt`, FileProvider `${applicationId}.bestanden`, alleen `cache/delen/`): PDF delen vanuit het documentmenu (⋮), de viewer (⋮ → PDF delen) en meerdere tegelijk bij selecteren; kopie met leesbare naam ("Titel.pdf"), oude kopieën na 1 uur weg. Bladwijzers + notities als tekst delen vanuit het notitie-overzicht. Getest op de S22+: PDF komt aan (op de telefoon staat alleen de printdienst als ontvanger, dus Android slaat het keuzemenu over), notities tonen het deelmenu. Samenvattingen volgen in fase 6
 - [x] ~~4b.5 Gamificatie~~ **Verwijderd op 11-12-2026 (besluit Tartaruzz: geen toegevoegde waarde).** Database v9 haalt de tabel `xp` weg (migratie 8→9 + test); paletten, prestatiesscherm, XP-balk en instelling zijn weg. Oorspronkelijk: (aan/uit in Instellingen, standaard aan; `study/Spel.kt` = regels, `study/GamificatieRepository.kt`, `ui/spel/SpelUi.kt`): XP in Room-tabel `xp` (database v6, AutoMigration 5→6 + test) met unieke sleutel per actie: pagina 4 s in beeld of beluisterd 1 XP (per pagina 1× per dag), bladwijzer 2, markeerwoord 3, notitie 10, document 20 (flashcard 25 / samenvatting 50 klaar voor fase 6). Levels (drempels 0/100/300/600/1000 …), XP-balk in de kop van het startscherm (level, balk, 🔥 reeks, badge-plekken, ✅ uitdagingen), scherm Prestaties (uitdagingen met voortgang, 10 badges, paletten, uitleg). Dagelijkse uitdagingen uit `assets/uitdagingen.json` (1 lees- + 2 andere per dag, vast per dag, bonus-XP, nieuw om middernacht). "Level omhoog!"-melding bovenaan met wat er vrijkwam. 7 kleurenpaletten (Standaard, Oceaan 2, Bos 3, Koraal 4, Lavendel 5, Robijn 7, Goud 10), gaan ook voor dynamische kleuren. 42 unit + 26 telefoontests; op de S22+ getest (XP lezen, uitdaging + bonus, level omhoog, palet, aan/uit). Let op: 20 XP van de test (7 pagina's Omgevingsbesluit) staan in de telefoon
-- Later (fase 6): kruiswoordpuzzel, AI-kleurtags
+- ~~Later: kruiswoordpuzzel~~ (geschrapt 12-12-2026); AI-kleurtags: zie 6.5
 
 
 ## Fase 5 – stappen (plan in `CLAUDE.md`)
@@ -137,19 +137,26 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - **Getest op de S22+:** Omgevingsbesluit (417 pagina's, 438 koppen) en een Word-samenvatting (68 pagina's, 134 koppen); uitklappen, slepen, naar de pagina en terug naar dezelfde plek, licht en donker. Knijpen om te zoomen is niet getest: dat kan niet via adb.
   - **Grens:** een mindmap is zo goed als de herkende koppen. Uit een PDF komen er vaak minder dan uit het Word-bestand.
 
+- [x] 6.5 Vijf wensen van Tartaruzz (12-12-2026).
+  - **Meelezen per woord:** het woord dat klinkt wordt oranje, in de PDF en in "Alleen tekst". De ingebouwde stem geeft geen woordtijden, dus de app schat ze: verdeeld naar woordlengte, met de hoorbare pauzes na leestekens als houvast (`IngebouwdeStem.woordBegin`). Gemeten op de S22+ met 4 zinnen: gemiddeld ± 0,1 s ernaast, hoogstens ± 0,3 s. Bij een los voorleesprogramma geldt de tijd die dat programma doorgeeft, anders de hele zin; **dat pad is niet getest**.
+  - **AI-kleurtags:** viewer → ⋮ → Woorden markeren → "Laat de AI woorden kiezen" (`study/Kleurtags.kt`). Uit hoogstens 7.000 tekens vanaf de huidige pagina: begrippen geel, namen blauw, getallen en termijnen groen. Alleen woorden die letterlijk in de tekst staan. "AI-woorden wissen" laat eigen woorden staan (database v15, kolom `doorAi`). Gemeten: 2 pagina's wettekst 18 s, ± 3 pagina's samenvatting 16 s, elk 8 woorden. Markeerwoorden zijn nu ook zichtbaar in "Alleen tekst".
+  - **Back-up uit:** `allowBackup="false"` en alles uitgesloten in `data_extraction_rules.xml`. Gevolg: op een nieuwe telefoon begin je leeg.
+  - **Dunne lijnpictogrammen** in de balk onderin (eigen tekening, `ic_pil_*`).
+  - **Licht thema en letters op 2×:** bijna alle schermen bekeken. Opgelost: afgekapte knoppen bij Oefenen (nu 2 × 2), de lijstweergave (gegevens onder de naam), mindmapblokken die niet meegroeiden, titels die midden in een woord braken of wegvielen. In het lichte thema zelf geen fouten gevonden. Niet bekeken: handleiding, licentieteksten, een lopend AI-gesprek en het selecteren van documenten.
+  - 98 unit + 49 telefoontests, lint 0 fouten.
+
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten), 6.2 (flashcards), 6.3 (quiz), 6.3b (Word en meer) en 6.4 (mindmap) zijn klaar, 6.5 (kruiswoordpuzzel) is de volgende.
+**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten), 6.2 (flashcards), 6.3 (quiz), 6.3b (Word en meer) , 6.4 (mindmap) en 6.5 (meelezen per woord, AI-kleurtags en meer) zijn klaar. De volgende is 6.6: Gemma 4 beeld en audio.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
 **Open taken, in deze volgorde:**
 
-0. [ ] **DocuMind voor Windows: nu eerst** (besluit Tartaruzz 12-12-2026; vervangt "pas starten als deze app klaar is"). Vooronderzoek, metingen en advies: `docs/WINDOWS.md`. Volgende stap: antwoord van Tartaruzz over de modelproef (downloads) en de bouwroute, daarna het ontwerp. Nog niets bouwen of installeren.
+*De Windows-versie staat op pauze (besluit Tartaruzz 12-12-2026), zie `docs/WINDOWS.md`.*
 
-De Android-app staat op pauze, vastgelegd met tag `android-tussenstand-2026-12-12` (t/m mindmap). Als die weer aan de beurt is:
-1. [ ] **Fase 6, studiefuncties** (krijgen hun plek in het tabblad Studeren): ~~samenvatten~~ (klaar); ~~flashcards~~ (klaar); ~~quiz~~ (klaar); ~~mindmap~~ (klaar); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
+1. [ ] **6.6 Gemma 4 beeld en audio:** "vraag over deze pagina" (met afbeelding) en een ingesproken vraag.
 2. [ ] **Fase 7, optimalisatie.** Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 3. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
 
@@ -159,7 +166,7 @@ De Android-app staat op pauze, vastgelegd met tag `android-tussenstand-2026-12-1
 - [ ] README afmaken als alles definitief klaar is: schermafbeeldingen (kopje tussen Functies en Installeren, map `screenshots/`), logo, en een Download-badge met de eerste release. Eerder geen afbeeldingen (besluit Tartaruzz 12-12-2026).
 - [ ] Persoonsgegevens opnieuw controleren: bestanden, hele geschiedenis, commitberichten, tags en PDF-metadata in `testdata/`.
 
-**Ideeën die Tartaruzz nog kan kiezen (niet gestart):** meelezen per woord in plaats van per zin (de stem geeft geen woordtijden; zou geschat moeten worden); dunne lijn-pictogrammen in de pil (zoals Tartaruzz' voorbeeld), licht thema en grote letters nog nalopen met UI/UX Pro Max.
+**Na de v1-release:** koppeling met Anki (besluit Tartaruzz 12-12-2026).
 
 **Nog te melden aan Tartaruzz als dat niet gebeurd is:** het antwoord over wetten.overheid.nl (vervalt) en Colibri (niet toepasbaar) staan in `docs/AANBEVELINGEN.md`.
 

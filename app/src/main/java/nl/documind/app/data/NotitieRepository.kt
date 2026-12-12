@@ -40,11 +40,12 @@ class NotitieRepository(db: DocuMindDatabase) {
 
     suspend fun verwijderNotitie(id: Long) = dao.verwijderNotitie(id)
 
-    suspend fun voegMarkeerwoordToe(documentId: Long, woord: String, kleur: Markeerkleur) {
+    suspend fun voegMarkeerwoordToe(documentId: Long, woord: String, kleur: Markeerkleur, doorAi: Boolean = false) {
         val schoon = woord.trim()
         if (schoon.length < 2) return
-        dao.voegMarkeerwoordToe(MarkeerwoordEntity(documentId = documentId, woord = schoon, kleur = kleur.argb))
+        dao.voegMarkeerwoordToe(MarkeerwoordEntity(documentId = documentId, woord = schoon, kleur = kleur.argb, doorAi = doorAi))
     }
 
     suspend fun verwijderMarkeerwoord(id: Long) = dao.verwijderMarkeerwoord(id)
+    suspend fun wisAiMarkeerwoorden(documentId: Long) = dao.wisAiMarkeerwoorden(documentId)
 }

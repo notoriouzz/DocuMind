@@ -42,6 +42,10 @@ import nl.documind.app.DocuMindApp
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.navigation.Viewer
 import nl.documind.app.pdf.PdfLezer
+import nl.documind.app.ai.LlmEngine
+import nl.documind.app.ai.ModelStand
+import nl.documind.app.study.Kleurtags
+import kotlinx.coroutines.CancellationException
 
 sealed interface ViewerStatus {
     data object Laden : ViewerStatus
@@ -51,6 +55,15 @@ sealed interface ViewerStatus {
     enum class Reden { NIET_GEVONDEN, BESTAND_WEG, ONLEESBAAR }
 }
 
+/** Hoe het staat met het kiezen van woorden door de AI. */
+sealed interface AiKleuren {
+    data object Rust : AiKleuren
+    data object Bezig : AiKleuren
+    data object GeenTekst : AiKleuren
+    data class Klaar(val uitslag: Kleurtags.Uitslag) : AiKleuren
+    data class Fout(val reden: String) : AiKleuren
+}
+
 class ViewerViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: DocumentRepository,
@@ -58,6 +71,8 @@ class ViewerViewModel(
     private val app: Application,
     private val instellingen: InstellingenRepository,
     private val notities: NotitieRepository,
+    private val kleurtags: Kleurtags,
+    llm: LlmEngine,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
@@ -91,11 +106,11 @@ class ViewerViewModel(
         v.start(vanafPagina)
     }
 
-    /** Vlakken van de zin die nu voorgelezen wordt: pagina (0-based, -1 = geen) en plekken in PDF-punten. */
+    /** Vlakken van het woord dat nu voorgelezen wordt: pagina (0-based, -1 = geen) en plekken in PDF-punten. */
     private val _voorleesVlakken = MutableStateFlow(-1 to emptyList<RectF>())
     val voorleesVlakken: StateFlow<Pair<Int, List<RectF>>> = _voorleesVlakken.asStateFlow()
 
-    /** Zoekt bij elke nieuwe zin de plek op de pagina; de volgende zin wordt ná de vorige gezocht. */
+    /** Zoekt bij elke nieuwe zin de plek op de pagina (de volgende zin ná de vorige) en loopt daarna per woord mee. */
     private suspend fun volgVoorleesZin(v: Voorlezer) {
         var laatste: Pair<Int, RectF?> = -1 to null
         v.status.map { it.pagina to it.zin }.distinctUntilChanged().collectLatest { (pagina, zin) ->
@@ -103,11 +118,15 @@ class ViewerViewModel(
             if (pagina < 0 || zin.isBlank()) { laatste = -1 to null; _voorleesVlakken.value = -1 to emptyList(); return@collectLatest }
             val l = lezer ?: return@collectLatest
             val vanaf = laatste.takeIf { it.first == pagina }?.second
-            var vlakken = l.zinVlakken(pagina, zin, vanaf)
+            var plek = l.zinPlek(pagina, zin, vanaf)
             // Niets gevonden na de vorige zin (bijv. teruggesprongen)? Dan op de hele pagina zoeken
-            if (vlakken.isEmpty() && vanaf != null) vlakken = l.zinVlakken(pagina, zin, null)
-            if (vlakken.isNotEmpty()) laatste = pagina to vlakken.last()
-            _voorleesVlakken.value = pagina to vlakken
+            if (plek.vlakken.isEmpty() && vanaf != null) plek = l.zinPlek(pagina, zin, null)
+            if (plek.vlakken.isNotEmpty()) laatste = pagina to plek.vlakken.last()
+            v.status.map { it.woord }.distinctUntilChanged().collect { w ->
+                // Woord niet gevonden op de pagina? Dan het vorige laten staan; onbekend welk woord → de hele zin
+                val woord = (w downTo 0).firstNotNullOfOrNull { plek.perWoord.getOrNull(it)?.ifEmpty { null } }
+                _voorleesVlakken.value = pagina to (woord ?: plek.vlakken)
+            }
         }
     }
 
@@ -169,6 +188,29 @@ class ViewerViewModel(
     fun verwijderNotitie(id: Long) { viewModelScope.launch { notities.verwijderNotitie(id) } }
     fun voegMarkeerwoordToe(woord: String, kleur: Markeerkleur) { viewModelScope.launch { notities.voegMarkeerwoordToe(documentId, woord, kleur) } }
     fun verwijderMarkeerwoord(id: Long) { viewModelScope.launch { notities.verwijderMarkeerwoord(id) } }
+
+    // ---------- AI-kleurtags ----------
+    val aiBeschikbaar: StateFlow<Boolean> = llm.toestand.map { it.stand != ModelStand.GEEN_MODEL }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), llm.isBeschikbaar)
+    private val _aiKleuren = MutableStateFlow<AiKleuren>(AiKleuren.Rust)
+    val aiKleuren: StateFlow<AiKleuren> = _aiKleuren.asStateFlow()
+
+    /** De AI kiest belangrijke woorden uit de tekst vanaf [pagina] en geeft ze een kleur. */
+    fun kiesAiWoorden(pagina: Int) {
+        if (_aiKleuren.value == AiKleuren.Bezig) return
+        _aiKleuren.value = AiKleuren.Bezig
+        viewModelScope.launch {
+            _aiKleuren.value = try {
+                kleurtags.kies(documentId, pagina)?.let(AiKleuren::Klaar) ?: AiKleuren.GeenTekst
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AiKleuren.Fout(e.message.orEmpty())
+            }
+        }
+    }
+
+    fun wisAiWoorden() { viewModelScope.launch { notities.wisAiMarkeerwoorden(documentId); _aiKleuren.value = AiKleuren.Rust } }
 
     private val _status = MutableStateFlow<ViewerStatus>(ViewerStatus.Laden)
     val status: StateFlow<ViewerStatus> = _status.asStateFlow()
@@ -241,7 +283,7 @@ class ViewerViewModel(
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
                 val app = this[APPLICATION_KEY] as DocuMindApp
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository)
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository, c.kleurtags, c.llmEngine)
             }
         }
     }

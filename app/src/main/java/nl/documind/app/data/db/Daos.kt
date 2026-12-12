@@ -231,6 +231,9 @@ interface NotitieDao {
 
     @Query("DELETE FROM markeerwoorden WHERE id = :id")
     suspend fun verwijderMarkeerwoord(id: Long)
+
+    @Query("DELETE FROM markeerwoorden WHERE documentId = :documentId AND doorAi = 1")
+    suspend fun wisAiMarkeerwoorden(documentId: Long)
 }
 
 /** Gesprek met het laatste bericht, voor de lijst. */

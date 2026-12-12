@@ -56,7 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,6 +81,7 @@ import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.navigation.Mindmap as MindmapRoute
 import nl.documind.app.rag.Kop
 import nl.documind.app.study.Knoop
+import nl.documind.app.ui.NEDERLANDS
 import nl.documind.app.study.Mindmap
 import nl.documind.app.study.Plek
 
@@ -143,8 +143,6 @@ private val TUSSEN = 24.dp
 private val RIJ_TUSSEN = 10.dp
 private val RAND = 12.dp
 private const val REGELS = 4
-/** Voor het afbreken van lange woorden. */
-private val NEDERLANDS = LocaleList("nl")
 
 /** De mindmap: schuiven, zoomen, en op een onderdeel tikken om het uit te klappen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -174,9 +172,12 @@ private fun Kaart(viewModel: MindmapViewModel, plekken: List<Plek>, modifier: Mo
     val dichtheid = LocalDensity.current
     val scope = rememberCoroutineScope()
     var beweging by remember { mutableStateOf<Job?>(null) }
-    // Ruimte voor vier regels, ook bij een grote letter
-    val hoogte = with(dichtheid) { (MaterialTheme.typography.bodySmall.lineHeight * REGELS).toDp() } + 12.dp
-    fun x(p: Plek): Dp = RAND + (BREEDTE + TUSSEN) * p.knoop.diepte
+    // Ruimte voor vier regels, ook bij een grote letter. Android vergroot kleine letters meer dan grote, dus meten aan de letter zelf.
+    val stijl = MaterialTheme.typography.bodySmall
+    val vergroting = with(dichtheid) { stijl.fontSize.toDp().value } / stijl.fontSize.value
+    val hoogte = (stijl.lineHeight.value * REGELS * vergroting + 12).dp
+    val breedte = BREEDTE * vergroting.coerceIn(1f, 1.5f)
+    fun x(p: Plek): Dp = RAND + (breedte + TUSSEN) * p.knoop.diepte
     fun y(p: Plek): Dp = RAND + (hoogte + RIJ_TUSSEN) * p.rij
 
     BoxWithConstraints(
@@ -210,7 +211,7 @@ private fun Kaart(viewModel: MindmapViewModel, plekken: List<Plek>, modifier: Mo
                 beweging?.cancel()
                 viewModel.schuif = vast
                 if (gaatOpen) { // … en schuift dan naar het midden, zodat de nieuwe onderdelen rechts in beeld zijn
-                    val rechts = (x(p) + BREEDTE * 2 + TUSSEN + RAND).toPx() * viewModel.schaal
+                    val rechts = (x(p) + breedte * 2 + TUSSEN + RAND).toPx() * viewModel.schaal
                     val doel = Offset(minOf(vast.x, breedtePx - rechts), hoogtePx / 2f - (y(nieuw) + hoogte / 2).toPx() * viewModel.schaal)
                     beweging = scope.launch { animate(Offset.VectorConverter, vast, doel) { nu, _ -> viewModel.schuif = nu } }
                 }
@@ -227,11 +228,11 @@ private fun Kaart(viewModel: MindmapViewModel, plekken: List<Plek>, modifier: Mo
                     translationX = viewModel.schuif?.x ?: 0f; translationY = viewModel.schuif?.y ?: 0f
                     alpha = if (viewModel.schuif == null) 0f else 1f
                 }
-                .size(x(plekken.maxBy { it.knoop.diepte }) + BREEDTE + RAND, y(plekken.maxBy { it.rij }) + hoogte + RAND)
+                .size(x(plekken.maxBy { it.knoop.diepte }) + breedte + RAND, y(plekken.maxBy { it.rij }) + hoogte + RAND)
                 .drawBehind {
                     for (p in plekken) {
                         val ouder = opPlek[p.ouder ?: continue] ?: continue
-                        val van = Offset((x(ouder) + BREEDTE).toPx(), (y(ouder) + hoogte / 2).toPx())
+                        val van = Offset((x(ouder) + breedte).toPx(), (y(ouder) + hoogte / 2).toPx())
                         val tot = Offset(x(p).toPx(), (y(p) + hoogte / 2).toPx())
                         val midden = (van.x + tot.x) / 2
                         drawPath(Path().apply { moveTo(van.x, van.y); cubicTo(midden, van.y, midden, tot.y, tot.x, tot.y) }, lijn, style = Stroke(1.5.dp.toPx()))
@@ -239,7 +240,7 @@ private fun Kaart(viewModel: MindmapViewModel, plekken: List<Plek>, modifier: Mo
                 }
         ) {
             for (p in plekken) key(p.knoop.nr) {
-                Onderdeel(p.knoop, p.knoop.nr in viewModel.open, p.knoop.nr == viewModel.gekozen, Modifier.offset(x(p), y(p)).size(BREEDTE, hoogte)) { tik(p) }
+                Onderdeel(p.knoop, p.knoop.nr in viewModel.open, p.knoop.nr == viewModel.gekozen, Modifier.offset(x(p), y(p)).size(breedte, hoogte)) { tik(p) }
             }
         }
     }

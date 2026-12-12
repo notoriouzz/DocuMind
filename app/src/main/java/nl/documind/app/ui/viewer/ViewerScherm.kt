@@ -89,6 +89,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import nl.documind.app.R
+import androidx.compose.ui.text.style.TextOverflow
 import nl.documind.app.pdf.PdfLezer
 
 private const val MAX_ZOOM = 4f
@@ -114,6 +115,8 @@ fun ViewerScherm(
     val bladwijzers by viewModel.bladwijzers.collectAsStateWithLifecycle()
     val notitieLijst by viewModel.notitieLijst.collectAsStateWithLifecycle()
     val markeerwoorden by viewModel.markeerwoorden.collectAsStateWithLifecycle()
+    val aiBeschikbaar by viewModel.aiBeschikbaar.collectAsStateWithLifecycle()
+    val aiKleuren by viewModel.aiKleuren.collectAsStateWithLifecycle()
     var notitieBewerken by remember { mutableStateOf<NotitieBewerking?>(null) }
     var overzichtOpen by rememberSaveable { mutableStateOf(false) }
     var markerenOpen by rememberSaveable { mutableStateOf(false) }
@@ -280,6 +283,8 @@ fun ViewerScherm(
                     laad = viewModel::paginaTekst,
                     voorleesPagina = voorlezen.pagina,
                     voorleesZin = voorlezen.zin,
+                    voorleesWoord = voorlezen.woord,
+                    markeerwoorden = markeerwoorden,
                 ) else Paginas(
                     s.maten, pdfLijst, laad = viewModel::pagina,
                     // Markeren alleen op pagina's met een treffer
@@ -340,6 +345,9 @@ fun ViewerScherm(
             woorden = markeerwoorden,
             onVoegToe = viewModel::voegMarkeerwoordToe,
             onVerwijder = viewModel::verwijderMarkeerwoord,
+            ai = if (aiBeschikbaar) aiKleuren else null,
+            onAi = { viewModel.kiesAiWoorden(huidigePagina) },
+            onAiWissen = viewModel::wisAiWoorden,
             onSluit = { markerenOpen = false },
         )
     }
@@ -494,7 +502,7 @@ private fun Pagina(
                 }
             }
         }
-        // Zin die nu voorgelezen wordt: lichtblauw
+        // Woord dat nu voorgelezen wordt: oranje
         if (voorlezen.isNotEmpty()) {
             Canvas(Modifier.fillMaxSize()) {
                 val schaal = size.width / maat.width
@@ -590,7 +598,7 @@ private fun InhoudRegel(titel: String, pagina: Int, inspringen: Int, huidig: Boo
         Text(
             titel,
             style = if (inspringen == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
+            maxLines = 4, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         Text(pagina.toString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

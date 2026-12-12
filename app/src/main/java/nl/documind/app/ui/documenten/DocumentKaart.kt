@@ -69,6 +69,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import nl.documind.app.R
+import nl.documind.app.ui.metAfbreken
 import nl.documind.app.data.DocumentWeergave
 import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.data.db.MapEntity
@@ -128,7 +129,7 @@ fun DocumentKaart(
                             tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(top = 4.dp, end = 4.dp).size(18.dp)
                         )
                     }
-                    Text(document.titel, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(document.titel, style = MaterialTheme.typography.titleMedium.metAfbreken(), maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
                     pluralStringResource(R.plurals.aantal_paginas, document.aantalPaginas, document.aantalPaginas) +

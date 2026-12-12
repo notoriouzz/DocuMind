@@ -55,6 +55,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import nl.documind.app.ui.metAfbreken
 import nl.documind.app.data.ImportResultaat
 import nl.documind.app.invoer.Bestandslezer
 import nl.documind.app.data.Lijstvorm
@@ -177,7 +180,7 @@ fun DocumentenScherm(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                 )
             } else TopAppBar(
-                title = { Text(stringResource(R.string.documenten)) },
+                title = { Text(stringResource(R.string.documenten), maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = LocalTextStyle.current.fontSize)) },
                 actions = {
                     IconButton(onClick = { if (zoekOpen) viewModel.zoek(""); zoekOpen = !zoekOpen }) {
                         Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_op_titel))
@@ -322,7 +325,7 @@ private fun VerderLezenKaart(document: DocumentEntity, onOpen: () -> Unit) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.verder_lezen), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            Text(document.titel, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(document.titel, style = MaterialTheme.typography.titleMedium.metAfbreken(), maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onPrimaryContainer)
             Text(
                 stringResource(R.string.pagina_van, pagina, document.aantalPaginas),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer

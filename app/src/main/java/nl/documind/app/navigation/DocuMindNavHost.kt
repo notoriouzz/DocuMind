@@ -52,10 +52,10 @@ import nl.documind.app.work.Studiesoort
 private data class Tab(val route: Any, @param:StringRes val titel: Int, @param:DrawableRes val icoon: Int)
 
 private val tabs = listOf(
-    Tab(Documenten, R.string.documenten, R.drawable.ic_onderdeel_documenten),
-    Tab(Zoeken, R.string.zoeken, R.drawable.ic_zoeken),
-    Tab(AiChat, R.string.ai, R.drawable.ic_onderdeel_chat),
-    Tab(Studeren, R.string.studeren, R.drawable.ic_onderdeel_flashcards),
+    Tab(Documenten, R.string.documenten, R.drawable.ic_pil_documenten),
+    Tab(Zoeken, R.string.zoeken, R.drawable.ic_pil_zoeken),
+    Tab(AiChat, R.string.ai, R.drawable.ic_pil_chat),
+    Tab(Studeren, R.string.studeren, R.drawable.ic_pil_studeren),
 )
 
 /**

@@ -37,8 +37,24 @@ class LeesmodusTest {
     @Test
     fun voorgelezenZinWordtInAlineaGevonden() {
         val alinea = "Eerste zin hier. Rijkswateren zijn de  watersystemen of onderdelen daarvan. Slot."
-        val bereik = zinBereik(alinea, "Rijkswateren zijn de watersystemen of onderdelen daarvan.")
-        assertEquals("Rijkswateren zijn de  watersystemen of onderdelen daarvan.", alinea.substring(bereik!!.first, bereik.last + 1))
-        assertEquals(null, zinBereik(alinea, "Deze zin staat er niet in."))
+        val zin = "Rijkswateren zijn de watersystemen of onderdelen daarvan."
+        assertEquals(listOf("0 Rijkswateren zijn de  watersystemen of onderdelen daarvan."), gemarkeerd(listOf(alinea), zin, -1))
+        assertEquals(listOf("0 watersystemen"), gemarkeerd(listOf(alinea), zin, 3))
+        assertEquals(emptyList<String>(), gemarkeerd(listOf(alinea), "Deze zin staat er niet in.", 0))
+        assertEquals(emptyList<String>(), gemarkeerd(listOf(alinea), "", -1))
     }
+
+    @Test
+    fun woordWordtOokInDeVolgendeAlineaGevonden() {
+        val alineas = listOf("Het bevoegd gezag wijst aan:", "a. water;", "Het bevoegd gezag beslist over b. lucht.")
+        val zin = "a. water; Het bevoegd gezag beslist over b. lucht."
+        assertEquals(listOf("1 water;"), gemarkeerd(alineas, zin, 1))
+        assertEquals(listOf("2 gezag"), gemarkeerd(alineas, zin, 4))
+        // Zelfde begin als de eerste alinea: de plek met de meeste gelijke woorden telt
+        assertEquals(listOf("2 beslist"), gemarkeerd(alineas, "Het bevoegd gezag beslist over b. lucht.", 3))
+        assertEquals(listOf("1 a. water;", "2 Het bevoegd gezag beslist over b. lucht."), gemarkeerd(alineas, zin, -1))
+    }
+
+    private fun gemarkeerd(alineas: List<String>, zin: String, woord: Int) =
+        voorleesBereiken(alineas, zin, woord).map { (a, r) -> "$a ${alineas[a].substring(r)}" }
 }

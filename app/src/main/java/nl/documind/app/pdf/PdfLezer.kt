@@ -14,6 +14,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.roundToInt
 
+/** De woorden van een zin, gesplitst op witruimte. Voorlezen en markeren tellen allebei zo. */
+fun String.woorden(): List<String> = split(Regex("\\s+")).filter { it.isNotEmpty() }
+
 /**
  * Houdt één geopende PDF vast om pagina's te tekenen.
  * PdfRenderer kan maar één pagina tegelijk openen; het [slot] zorgt dat dat nooit tegelijk gebeurt.
@@ -83,19 +86,23 @@ class PdfLezer private constructor(
         }
     }
 
+    /** Waar een voorgelezen zin staat: [vlakken] per regel, en per woord (leeg = niet gevonden). */
+    class ZinPlek(val vlakken: List<RectF>, val perWoord: List<List<RectF>>)
+
     /**
      * Plek van een voorgelezen [zin] op pagina [index] (in PDF-punten), voor het markeren tijdens voorlezen.
      * De zin wordt in groepjes van hoogstens 4 woorden gezocht, steeds ná het vorige stukje (leesvolgorde);
      * lukt een groepje niet (bijv. over een regeleinde heen), dan met minder woorden. [vanaf] = einde van de vorige zin.
      */
-    suspend fun zinVlakken(index: Int, zin: String, vanaf: RectF?): List<RectF> = withContext(Dispatchers.IO) {
-        val woorden = zin.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (woorden.isEmpty()) return@withContext emptyList()
+    suspend fun zinPlek(index: Int, zin: String, vanaf: RectF?): ZinPlek = withContext(Dispatchers.IO) {
+        val woorden = zin.woorden()
+        val niets = ZinPlek(emptyList(), emptyList())
         slot.withLock {
-            if (gesloten) return@withLock emptyList()
+            if (gesloten) return@withLock niets
             runCatching {
                 renderer.openPage(index).use { pagina ->
                     val uit = mutableListOf<RectF>()
+                    val perWoord = MutableList(woorden.size) { emptyList<RectF>() }
                     var vorige = vanaf
                     var i = 0
                     while (i < woorden.size) {
@@ -107,6 +114,14 @@ class PdfLezer private constructor(
                             }
                             if (treffer != null) {
                                 uit += treffer.bounds
+                                // Binnen het groepje elk woord apart, van links naar rechts ("de" staat ook in "beide")
+                                var vorigWoord: RectF? = null
+                                for (w in i until i + n) {
+                                    perWoord[w] = if (n == 1) treffer.bounds else pagina.searchText(woorden[w]).map { it.bounds }.firstOrNull { b ->
+                                        b.isNotEmpty() && treffer.bounds.any { it.contains(b.first().centerX(), b.first().centerY()) } && naVorige(b.first(), vorigWoord, alleenDichtbij = false)
+                                    }.orEmpty()
+                                    vorigWoord = perWoord[w].lastOrNull() ?: vorigWoord
+                                }
                                 vorige = treffer.bounds.last()
                                 break
                             }
@@ -114,9 +129,9 @@ class PdfLezer private constructor(
                         }
                         i += maxOf(n, 1) // niet gevonden → woord overslaan
                     }
-                    voegRegelsSamen(uit)
+                    ZinPlek(voegRegelsSamen(uit), perWoord)
                 }
-            }.getOrDefault(emptyList())
+            }.getOrDefault(niets)
         }
     }
 

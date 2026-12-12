@@ -125,9 +125,9 @@
     <string name="hulp_lezen">Lezen</string>
     <string name="hulp_lezen_tekst">Tik op een document om het te openen. Je komt terug op de pagina waar je gebleven was.\n\nKnijp met twee vingers om in te zoomen, of tik twee keer. Tik op de paginateller om naar een andere pagina te gaan. Via Inhoud spring je naar een hoofdstuk of artikel.\n\nIn het menu ⋮ kies je een paginakleur (wit, beige of nacht) of “Alleen tekst” met je eigen lettergrootte.</string>
     <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
-    <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
+    <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\nBij Woorden markeren kan ook de AI woorden kiezen, uit de pagina’s die je leest. Begrippen worden geel, namen blauw, getallen en termijnen groen. Met AI-woorden wissen haal je die weer weg; je eigen woorden blijven staan.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
     <string name="hulp_voorlezen">Voorlezen</string>
-    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. De gesproken zin krijgt een kleur, zodat je kunt meelezen.\n\nOnderin kun je pauzeren, stoppen en de snelheid kiezen.</string>
+    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nOnderin kun je pauzeren, stoppen en de snelheid kiezen.</string>
     <string name="hulp_zoeken">Zoeken</string>
     <string name="hulp_zoeken_tekst">Het tabblad Zoeken zoekt in de tekst van al je documenten. Alle woorden die je typt moeten op de pagina staan; het begin van een woord is genoeg.\n\nTik op een resultaat om de pagina te openen. De treffers zijn geel. Met de pijltjes ga je naar de vorige of volgende pagina met een treffer.</string>
     <string name="hulp_model">AI-model toevoegen</string>
@@ -257,6 +257,15 @@
     <string name="nog_geen_notities">Nog geen bladwijzers of notities in dit document.</string>
     <string name="woorden_markeren">Woorden markeren</string>
     <string name="woorden_markeren_uitleg">Deze woorden krijgen overal in dit document een kleur. Hoofdletters maken niet uit.</string>
+    <string name="ai_woorden_kiezen">Laat de AI woorden kiezen</string>
+    <string name="ai_woorden_wissen">AI-woorden wissen</string>
+    <string name="ai_woorden_uitleg">De AI kiest belangrijke woorden vanaf de pagina die je leest: begrippen geel, namen blauw, getallen en termijnen groen.</string>
+    <string name="ai_woorden_bezig">De AI leest de tekst. Dit duurt ongeveer een kwart minuut.</string>
+    <plurals name="ai_woorden_klaar">
+        <item quantity="one">%1$d nieuw woord gekozen uit pagina %2$d–%3$d.</item>
+        <item quantity="other">%1$d nieuwe woorden gekozen uit pagina %2$d–%3$d.</item>
+    </plurals>
+    <string name="ai_woorden_fout">De AI kon geen woorden kiezen. %1$s</string>
     <string name="nieuw_woord">Nieuw woord</string>
     <string name="toevoegen">Toevoegen</string>
     <!-- AI-model (fase 5) -->

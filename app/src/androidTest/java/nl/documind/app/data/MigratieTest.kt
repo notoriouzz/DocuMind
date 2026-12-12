@@ -175,7 +175,20 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie14Naar15HoudtEigenMarkeerwoorden() {
+        helper.createDatabase(DB15, 14).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            execSQL("INSERT INTO markeerwoorden (documentId, woord, kleur) VALUES (1, 'water', 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB15, 15, true)
+        db.query("SELECT woord, doorAi FROM markeerwoorden").use { c -> c.moveToFirst(); assertEquals("water", c.getString(0)); assertEquals(0, c.getInt(1)) }
+        db.close()
+    }
+
     private companion object {
+        const val DB15 = "migratie-test-15.db"
         const val DB14 = "migratie-test-14.db"
         const val DB12 = "migratie-test-12.db"
         const val DB13 = "migratie-test-13.db"

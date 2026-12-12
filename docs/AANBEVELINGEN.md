@@ -16,8 +16,8 @@
 | Wetten.overheid.nl-import | **Nee.** DocuMind is voor álle documenten, niet alleen wetten. Het was bedoeld als extra importbron naast PDF; vervalt. |
 | Gemma 4 E4B ("Grondig") | **Nee.** ± 2× trager is een no-go. |
 | Samenvatten in lagen | **Ja** |
-| Kruiswoordpuzzel | **Ja** |
-| Anki-koppeling | **Akkoord** |
+| Kruiswoordpuzzel | **Nee**, geschrapt (12-12-2026; was nog niet gebouwd) |
+| Anki-koppeling | **Akkoord**, na de v1-release |
 | Tekst selecteren | **Wachten** tot `androidx.pdf` 1.0 stabiel is |
 | Colibri | **Niet toepasbaar**, zie hieronder |
 
@@ -129,7 +129,7 @@ De Basiswettenbestand-gegevens (BWB) zijn **open data (CC0)**. Via de SRU-zoekdi
 ### Lange documenten samenvatten in lagen
 Het model kan ± 8.000 tokens tegelijk lezen; het Omgevingsbesluit is veel groter. Aanpak: eerst per artikel of afdeling samenvatten, daarna die samenvattingen per hoofdstuk, en daarna het hele document ("map-reduce"). Onze koppenstructuur maakt de indeling gratis. Op de achtergrond met een melding, zoals de OCR.
 
-### Kruiswoordpuzzel (staat al op de lijst)
+### Kruiswoordpuzzel (geschrapt 12-12-2026)
 Het algoritme van `Crossword-Layout-Generator` (MIT): woorden op een raster leggen met zoveel mogelijk kruisingen. Dat is klein genoeg om zelf in Kotlin te schrijven. Woorden komen uit je markeerwoorden en flashcards; de AI maakt de omschrijvingen via punt 1.
 
 ### Samenwerken met Anki
@@ -186,7 +186,7 @@ De Jetpack-bibliotheek `androidx.pdf` (1.0.0-beta01) heeft tekstselectie en aant
    2. Flashcards met JSON en bronzin-controle, plus FSRS (1 en 5).
    3. Quiz.
    4. Mindmap via de koppen en markmap (7).
-   5. Kruiswoordpuzzel.
+   5. ~~Kruiswoordpuzzel~~ (geschrapt 12-12-2026).
 
 4. **Fase 6b (optioneel):** voorlezen ingebouwd met sherpa-onnx (3), vraag over een pagina-afbeelding of ingesproken vraag (4), de modus "Grondig" met E4B.
 5. **Fase 7, optimalisatie:** geheugen (± 330–460 MB zonder model; 2,2 GB met), opstarttijd, accu.

@@ -116,6 +116,8 @@ data class MarkeerwoordEntity(
     val woord: String,
     /** Kleur als ARGB-getal (zie Markeerkleur). */
     val kleur: Long,
+    /** Gekozen door de AI (zo kun je die in één keer wissen, zonder je eigen woorden). */
+    @ColumnInfo(defaultValue = "0") val doorAi: Boolean = false,
 )
 
 /** Een stuk tekst van ± 400 woorden, voor de AI (fase 5), met de pagina's waar het staat. */

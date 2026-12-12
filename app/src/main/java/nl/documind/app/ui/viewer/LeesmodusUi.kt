@@ -30,7 +30,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +39,7 @@ import nl.documind.app.R
 import nl.documind.app.data.Instellingen
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.LeesKleur
+import nl.documind.app.data.db.MarkeerwoordEntity
 import nl.documind.app.rag.KopHerkenner
 
 /** Huidige paginakleur, voor alle onderdelen van de viewer. */
@@ -159,6 +159,8 @@ fun TekstWeergave(
     laad: suspend (Int) -> String?,
     voorleesPagina: Int = -1,
     voorleesZin: String = "",
+    voorleesWoord: Int = -1,
+    markeerwoorden: List<MarkeerwoordEntity> = emptyList(),
 ) {
     val (papier, inkt) = Leesmodus.kleuren(LocalLeesKleur.current)
     LazyColumn(
@@ -174,23 +176,29 @@ fun TekstWeergave(
                     style = MaterialTheme.typography.labelMedium,
                     color = inkt.copy(alpha = 0.55f)
                 )
-                val t = tekst
+                val alineas = remember(tekst) { tekst?.let(Leesmodus::alineas) }
+                val voorlezen = if (nr == voorleesPagina && alineas != null) voorleesBereiken(alineas, voorleesZin, voorleesWoord) else emptyMap()
                 when {
-                    t == null -> Unit
-                    t.isBlank() -> Text(stringResource(R.string.geen_tekst_op_pagina), color = inkt.copy(alpha = 0.55f), fontSize = (grootte - 2).sp)
-                    else -> Leesmodus.alineas(t).forEach { alinea ->
+                    alineas == null -> Unit
+                    alineas.isEmpty() -> Text(stringResource(R.string.geen_tekst_op_pagina), color = inkt.copy(alpha = 0.55f), fontSize = (grootte - 2).sp)
+                    else -> alineas.forEachIndexed { i, alinea ->
                         val kop = KopHerkenner.herken(alinea) != null
                         val zichtbaar = if (kop) KopHerkenner.netjes(alinea) else alinea
-                        // Zin die nu voorgelezen wordt: lichtblauwe achtergrond
-                        val bereik = if (nr == voorleesPagina && voorleesZin.isNotBlank()) zinBereik(alinea, voorleesZin) else null
+                        // Woord dat nu voorgelezen wordt: oranje achtergrond (een kop helemaal, die ziet er hier anders uit)
+                        val bereik = voorlezen[i]?.let { if (kop) zichtbaar.indices else it }
                         // Gemarkeerde alinea vanzelf in beeld schuiven (een pagina kan langer zijn dan het scherm)
                         val inBeeld = remember { BringIntoViewRequester() }
                         if (bereik != null) LaunchedEffect(voorleesZin) { inBeeld.bringIntoView() }
                         Text(
                             modifier = Modifier.bringIntoViewRequester(inBeeld),
-                            text = if (bereik == null || kop) AnnotatedString(zichtbaar) else buildAnnotatedString {
+                            text = buildAnnotatedString {
                                 append(zichtbaar)
-                                addStyle(SpanStyle(background = Color(VOORLEES_KLEUR)), bereik.first, bereik.last + 1)
+                                markeerwoorden.forEach { m ->
+                                    Regex(Regex.escape(m.woord), RegexOption.IGNORE_CASE).findAll(zichtbaar).forEach {
+                                        addStyle(SpanStyle(background = Color(m.kleur)), it.range.first, it.range.last + 1)
+                                    }
+                                }
+                                bereik?.let { addStyle(SpanStyle(background = Color(VOORLEES_KLEUR)), it.first, it.last + 1) }
                             },
                             color = inkt,
                             fontSize = if (kop) (grootte + 2).sp else grootte.sp,

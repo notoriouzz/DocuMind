@@ -22,15 +22,15 @@
 - **Mindmap.** Zie de opbouw van een document als uitklapbare kaart en spring vanaf elk onderdeel naar de pagina.
 - **Zoeken in alles.** Zoek in de tekst van al je documenten tegelijk. De treffers worden geel gemarkeerd op de pagina.
 - **Zoeken op betekenis.** Met een klein extra zoekmodel vindt de AI ook tekst die hetzelfde zegt in andere woorden.
-- **Voorlezen.** Een ingebouwde Nederlandse stem leest je document voor. De gesproken zin wordt gemarkeerd, zodat je kunt meelezen. Je kiest zelf de snelheid.
+- **Voorlezen.** Een ingebouwde Nederlandse stem leest je document voor. Het woord dat je hoort wordt gemarkeerd, zodat je kunt meelezen. Je kiest zelf de snelheid.
 - **Gescande pagina's.** Staat er alleen een foto van de tekst in de PDF, dan herkent de app de tekst zelf (OCR).
 - **Inhoudsopgave.** DocuMind herkent hoofdstukken, paragrafen en artikelen, zodat je er direct naartoe springt.
 - **Leesmodus.** Kies wit, beige of nacht als paginakleur, of lees alleen de tekst in je eigen lettergrootte.
-- **Bladwijzers, notities en markeerwoorden.** Geef belangrijke woorden in het hele document een kleur en deel je notities als tekst.
+- **Bladwijzers, notities en markeerwoorden.** Geef belangrijke woorden in het hele document een kleur, of laat de AI ze kiezen, en deel je notities als tekst.
 - **Ordenen.** Mappen, tags, favorieten en een kaart "Verder lezen" die je terugbrengt naar waar je was.
 - **Licht en donker thema.**
 
-**Nog in de maak:** een kruiswoordpuzzel en een koppeling met Anki. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
+**Nog in de maak:** een vraag stellen over een afbeelding of met je stem. Een koppeling met Anki komt na versie 1. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
 
 ## Installeren
 

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.groteLetters
 import nl.documind.app.data.db.KaartjeEntity
 import nl.documind.app.rag.Bronvraag
 import nl.documind.app.study.Beoordeling
@@ -89,8 +90,8 @@ fun FlashcardsScherm(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(s.stapel.naam, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Grijs(pluralStringResource(R.plurals.kaartjes, s.totaal, s.totaal) + " · " + s.document, maxRegels = 1)
+                        Text(s.stapel.naam, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Grijs(pluralStringResource(R.plurals.kaartjes, s.totaal, s.totaal) + " · " + s.document, maxRegels = 2)
                     }
                     val label = when {
                         viewModel.quiz -> s.stapel.score?.let { stringResource(R.string.quiz_laatst, it) }
@@ -252,8 +253,8 @@ fun OefenScherm(
             if (!viewModel.omgedraaid) Button(onClick = viewModel::draaiOm, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.oefenen_toon)) }
             else {
                 Grijs(stringResource(R.string.oefenen_hoe_goed))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Beoordeling.entries.forEach { b ->
+                Beoordeling.entries.chunked(if (groteLetters()) 2 else 4).forEach { knoppen -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    knoppen.forEach { b ->
                         FilledTonalButton(onClick = { viewModel.beoordeel(b) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = PaddingValues(2.dp)) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(stringResource(KNOPPEN[b.ordinal]), style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -261,7 +262,7 @@ fun OefenScherm(
                             }
                         }
                     }
-                }
+                } }
             }
         }
     }

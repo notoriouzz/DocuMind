@@ -65,6 +65,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.metAfbreken
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
 import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.ModelStand
 import nl.documind.app.data.db.SamenvattingDeel
@@ -106,8 +109,8 @@ fun SamenvattingenScherm(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(r.samenvatting.naam, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Grijs(onderregel(r), maxRegels = 1)
+                        Text(r.samenvatting.naam, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Grijs(onderregel(r), maxRegels = 2)
                     }
                     if (!r.samenvatting.klaar) Text(
                         stringResource(R.string.samenvatting_niet_af), style = MaterialTheme.typography.labelMedium,
@@ -165,7 +168,9 @@ fun NieuweStudieScherm(
             else item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)) {
                     listOf(R.string.samenvatting_hoofdstukken to false, R.string.samenvatting_paginas_kiezen to true).forEachIndexed { i, (naam, opPaginas) ->
-                        SegmentedButton(viewModel.opPaginas == opPaginas, onClick = { viewModel.zetOpPaginas(opPaginas) }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(naam)) }
+                        SegmentedButton(viewModel.opPaginas == opPaginas, onClick = { viewModel.zetOpPaginas(opPaginas) }, shape = SegmentedButtonDefaults.itemShape(i, 2), icon = {}) {
+                            Text(stringResource(naam), maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = LocalTextStyle.current.fontSize))
+                        }
                     }
                 }
             }
@@ -206,8 +211,8 @@ private fun LazyListScope.hoofdstukkeuze(viewModel: NieuweStudieViewModel) {
         ) {
             Checkbox(aan, onCheckedChange = null)
             Text(
-                if (h.titel == groep) Samenvatplan.BEGIN else h.titel.substringAfterLast(Samenvatplan.PIJL), style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
+                if (h.titel == groep) Samenvatplan.BEGIN else h.titel.substringAfterLast(Samenvatplan.PIJL), style = MaterialTheme.typography.bodyMedium.metAfbreken(),
+                maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
             )
             Grijs(Bronvraag.paginaLabel(h.paginaVan, h.paginaTot))
         }

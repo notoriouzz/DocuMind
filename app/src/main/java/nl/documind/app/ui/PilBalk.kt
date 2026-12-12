@@ -68,7 +68,7 @@ fun PilBalk(items: List<PilItem>, plusNaam: String, onPlus: () -> Unit, modifier
                 .semantics { contentDescription = plusNaam },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(nl.documind.app.R.drawable.ic_toevoegen), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp))
+            Icon(painterResource(nl.documind.app.R.drawable.ic_pil_plus), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp))
         }
     }
 }

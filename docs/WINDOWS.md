@@ -1,5 +1,7 @@
 # DocuMind voor Windows: vooronderzoek
 
+> **Op pauze (besluit Tartaruzz 12-12-2026).** Voorwaarde was: 68 pagina's samenvatten in ± 5 minuten. Deze laptop doet er met het betere model ± 40 minuten over (doorgerekend). Het kan weer op tafel met een pc met NVIDIA-kaart, of als het op de achtergrond mag duren.
+
 *Onderzoek van 12-12-2026, op verzoek van Tartaruzz. Nog niets gebouwd. Wat gemeten is staat er als "gemeten"; de rest komt uit bronnen of is een schatting.*
 
 ## Conclusie

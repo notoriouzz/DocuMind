@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import nl.documind.app.data.LeesKleur
+import nl.documind.app.pdf.woorden
 import nl.documind.app.rag.KopHerkenner
 
 /** Kleuren van de leesmodus: papier (achtergrond) en inkt (tekst). */
@@ -78,22 +79,28 @@ object Leesmodus {
     }
 }
 
-/** Kleur van de zin die voorgelezen wordt (lichtblauw, doorzichtig). */
-const val VOORLEES_KLEUR = 0x6640A0FFL
+/** Kleur van het woord dat voorgelezen wordt (oranje, doorzichtig): anders dan alle markeerkleuren. */
+const val VOORLEES_KLEUR = 0x80FF9800L
 
 /**
- * Waar staat de voorgelezen [zin] in [alinea]? Zoekt het begin (eerste 3 woorden) en het eind (laatste 3 woorden),
- * waarbij witruimte niet uitmaakt. Begint de zin hier niet, dan null. Loopt de zin door naar de volgende alinea,
- * dan tot het eind van deze alinea.
+ * Waar staat het voorgelezen [woord] van [zin]? Geeft de alinea (plek in [alineas]) met het bereik daarin.
+ * Een zin kan over meer alinea's lopen (korte stukjes leest de stem samen). [woord] -1 = de hele zin; leeg = niet gevonden.
  */
-fun zinBereik(alinea: String, zin: String): IntRange? {
-    val woorden = zin.split(Regex("\\s+")).filter { it.isNotEmpty() }
-    if (woorden.isEmpty()) return null
-    fun patroon(w: List<String>) = Regex(w.joinToString("\\s+") { Regex.escape(it) })
-    val begin = patroon(woorden.take(3)).find(alinea) ?: return null
-    val eind = patroon(woorden.takeLast(3)).find(alinea, begin.range.first)
-    return begin.range.first..(eind?.range?.last ?: alinea.lastIndex)
+fun voorleesBereiken(alineas: List<String>, zin: String, woord: Int): Map<Int, IntRange> {
+    val gezocht = zin.woorden()
+    if (gezocht.isEmpty()) return emptyMap()
+    val plekken = alineas.flatMapIndexed { a, tekst -> WOORD.findAll(tekst).map { Triple(a, it.range, it.value) } }
+    // De plek waar de meeste woorden gelijk zijn: "Het bevoegd gezag …" kan vaker op een pagina beginnen
+    fun gelijk(p: Int) = gezocht.indices.count { plekken.getOrNull(p + it)?.third == gezocht[it] }
+    val begin = plekken.indices.filter { plekken[it].third == gezocht[0] }.maxByOrNull(::gelijk) ?: return emptyMap()
+    if (gelijk(begin) < minOf(3, gezocht.size)) return emptyMap()
+    return plekken.drop(begin).take(gezocht.size)
+        .let { if (woord < 0) it else listOfNotNull(it.getOrNull(woord)) }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, r) -> r.first().first..r.last().last }
 }
+
+private val WOORD = Regex("""\S+""")
 
 /** Een gekleurd vlak over de pagina (in PDF-punten), bijv. een zoektreffer of eigen markeerwoord. */
 data class Markering(val vlak: android.graphics.RectF, val kleur: Long)

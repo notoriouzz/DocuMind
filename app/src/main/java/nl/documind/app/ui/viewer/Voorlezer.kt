@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import nl.documind.app.pdf.woorden
 import java.util.Locale
 
 /** Wat de voorleesbalk moet tonen. */
@@ -25,6 +26,8 @@ data class VoorleesStatus(
     val snelheid: Float = 1f,
     /** Zin die nu uitgesproken wordt (leeg = geen), om te markeren. */
     val zin: String = "",
+    /** Woord van [zin] (zie [woorden]) dat nu klinkt; -1 = onbekend, dan de hele zin markeren. */
+    val woord: Int = -1,
 ) {
     enum class Stand {
         UIT,
@@ -128,7 +131,7 @@ class Voorlezer(
     fun stop() {
         tts?.stop()
         leesTaak?.cancel()
-        _status.update { it.copy(stand = VoorleesStatus.Stand.UIT, pagina = -1, zin = "") }
+        _status.update { it.copy(stand = VoorleesStatus.Stand.UIT, pagina = -1, zin = "", woord = -1) }
     }
 
     /** Opruimen (bij het verlaten van de viewer). */
@@ -169,13 +172,18 @@ class Voorlezer(
         }
         t.setSpeechRate(_status.value.snelheid)
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String) {
-                // Deze zin begint nu → doorgeven, zodat de viewer hem kan markeren
+            // Deze zin begint nu → doorgeven, zodat de viewer hem kan markeren
+            override fun onStart(utteranceId: String) = meld(utteranceId) { -1 }
+            // Niet elk voorleesprogramma geeft door bij welk woord het is; anders blijft de hele zin gemarkeerd
+            override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) =
+                meld(utteranceId) { zin -> zin.take(start + 1).woorden().size - 1 }
+
+            private fun meld(utteranceId: String, woord: (String) -> Int) {
                 val delen = utteranceId.removeSuffix(LAATSTE).split('-')
                 val p = delen.getOrNull(0)?.toIntOrNull() ?: return
                 val i = delen.getOrNull(1)?.toIntOrNull() ?: return
                 val (zp, zinnen) = paginaZinnen
-                if (zp == p) zinnen.getOrNull(i)?.let { zin -> _status.update { it.copy(zin = zin) } }
+                if (zp == p) zinnen.getOrNull(i)?.let { zin -> _status.update { it.copy(zin = zin, woord = woord(zin)) } }
             }
             override fun onDone(utteranceId: String) {
                 // Laatste stuk van een pagina klaar → volgende pagina
@@ -205,13 +213,13 @@ class Voorlezer(
             }
             val t = tts ?: return@launch
             if (tekst == null) {
-                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "") }
+                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "", woord = -1) }
                 return@launch
             }
             // Zin voor zin uitspreken: zo weten we steeds welke zin klinkt
             val stukken = zinnen(tekst, TextToSpeech.getMaxSpeechInputLength() - 100)
             paginaZinnen = p to stukken
-            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "") }
+            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "", woord = -1) }
             stukken.forEachIndexed { i, stuk ->
                 val id = if (i == stukken.lastIndex) "$p-$i$LAATSTE" else "$p-$i"
                 t.speak(stuk, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, id)
@@ -231,13 +239,13 @@ class Voorlezer(
                 p++
             }
             if (tekst == null) {
-                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "") }
+                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "", woord = -1) }
                 return@launch
             }
             val stukken = zinnen(tekst, STEM_MAX_TEKENS)
             paginaZinnen = p to stukken
-            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "") }
-            val gesproken = s.spreek(stukken, _status.value.snelheid) { i -> _status.update { it.copy(zin = stukken[i]) } }
+            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "", woord = -1) }
+            val gesproken = s.spreek(stukken, _status.value.snelheid) { i, w -> _status.update { it.copy(zin = stukken[i], woord = w) } }
             if (gesproken == 0) {
                 // Geen geluid (stem kapot of tekst onuitspreekbaar): niet door alle pagina's vliegen, maar overschakelen
                 android.util.Log.w("DocuMindStem", "Geen geluid op pagina $p: verder met de Android-voorleesfunctie")

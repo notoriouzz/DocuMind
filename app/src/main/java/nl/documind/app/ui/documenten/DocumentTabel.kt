@@ -29,6 +29,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import nl.documind.app.R
+import androidx.compose.ui.res.pluralStringResource
+import nl.documind.app.ui.metAfbreken
+import nl.documind.app.ui.groteLetters
 import nl.documind.app.data.DocumentWeergave
 import java.time.Instant
 import java.time.ZoneId
@@ -56,6 +59,7 @@ fun DocumentTabel(
     onOpnieuwLezen: (Long) -> Unit,
 ) {
     val context = LocalContext.current
+    val groot = groteLetters() // dan passen de kolommen niet: de gegevens onder de naam
     LazyColumn(contentPadding = PaddingValues(bottom = nl.documind.app.ui.RuimteVoorPil + 8.dp)) {
         stickyHeader {
             Row(
@@ -64,15 +68,19 @@ fun DocumentTabel(
             ) {
                 if (selecteerModus) Spacer(Modifier.width(32.dp))
                 Kop(stringResource(R.string.kolom_naam), null, TextAlign.Start)
-                Kop(stringResource(R.string.kolom_paginas), BREEDTE_PAGINAS, TextAlign.End)
-                Kop(stringResource(R.string.kolom_grootte), BREEDTE_GROOTTE, TextAlign.End)
-                Kop(stringResource(R.string.kolom_toegevoegd), BREEDTE_DATUM, TextAlign.End)
+                if (!groot) {
+                    Kop(stringResource(R.string.kolom_paginas), BREEDTE_PAGINAS, TextAlign.End)
+                    Kop(stringResource(R.string.kolom_grootte), BREEDTE_GROOTTE, TextAlign.End)
+                    Kop(stringResource(R.string.kolom_toegevoegd), BREEDTE_DATUM, TextAlign.End)
+                }
             }
             HorizontalDivider()
         }
         items(lijst, key = { it.document.id }) { w ->
             val d = w.document
             val gekozen = d.id in geselecteerd
+            val grootte = Formatter.formatShortFileSize(context, d.grootteBytes)
+            val datum = DATUM.format(Instant.ofEpochMilli(d.toegevoegdOp).atZone(ZoneId.systemDefault()))
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -96,13 +104,19 @@ fun DocumentTabel(
                                 tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(end = 4.dp).width(16.dp)
                             )
                         }
-                        Text(d.titel, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(d.titel, style = MaterialTheme.typography.bodyMedium.metAfbreken(), maxLines = if (groot) 3 else 2, overflow = TextOverflow.Ellipsis)
                     }
+                    if (groot) Text(
+                        pluralStringResource(R.plurals.aantal_paginas, d.aantalPaginas, d.aantalPaginas) + " · $grootte · $datum",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     VerwerkRegel(d, onOpnieuw = { onOpnieuwLezen(d.id) })
                 }
-                Cel(d.aantalPaginas.toString(), BREEDTE_PAGINAS)
-                Cel(Formatter.formatShortFileSize(context, d.grootteBytes), BREEDTE_GROOTTE)
-                Cel(DATUM.format(Instant.ofEpochMilli(d.toegevoegdOp).atZone(ZoneId.systemDefault())), BREEDTE_DATUM)
+                if (!groot) {
+                    Cel(d.aantalPaginas.toString(), BREEDTE_PAGINAS)
+                    Cel(grootte, BREEDTE_GROOTTE)
+                    Cel(datum, BREEDTE_DATUM)
+                }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         }
