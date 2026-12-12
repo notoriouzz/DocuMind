@@ -145,10 +145,13 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
 **Open taken, in deze volgorde:**
+
+0. [ ] **DocuMind voor Windows: nu eerst** (besluit Tartaruzz 12-12-2026; vervangt "pas starten als deze app klaar is"). Vooronderzoek, metingen en advies: `docs/WINDOWS.md`. Volgende stap: antwoord van Tartaruzz over de modelproef (downloads) en de bouwroute, daarna het ontwerp. Nog niets bouwen of installeren.
+
+De Android-app staat op pauze, vastgelegd met tag `android-tussenstand-2026-12-12` (t/m mindmap). Als die weer aan de beurt is:
 1. [ ] **Fase 6, studiefuncties** (krijgen hun plek in het tabblad Studeren): ~~samenvatten~~ (klaar); ~~flashcards~~ (klaar); ~~quiz~~ (klaar); ~~mindmap~~ (klaar); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
 2. [ ] **Fase 7, optimalisatie.** Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 3. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
-4. [ ] **Daarna: DocuMind voor Windows** (wens Tartaruzz 12-12-2026, pas starten als deze app helemaal klaar is). Een desktop-app die ook volledig offline op lokale AI draait, maar veel krachtiger: een groter model dan op de telefoon past (meer context, betere antwoorden, sneller samenvatten). Eerst uitzoeken en voorleggen: hardware van de pc (videokaart, geheugen), AI-motor en model (ook Colibri opnieuw bekijken: voor de telefoon afgewezen omdat het een pc-motor is, zie `docs/AANBEVELINGEN.md`), wat van deze app herbruikbaar is (Kotlin/Compose draait ook op Windows), en of documenten tussen telefoon en pc uitgewisseld moeten worden.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.

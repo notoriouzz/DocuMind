@@ -7,6 +7,8 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Project: DocuMind, offline Android-app voor documentanalyse en studiemateriaal (zie `docs/ANALYSE.md`). **Open source, GPL-3.0** (besluit Tartaruzz 12-12-2026, nodig voor de ingebouwde stem met espeak-ng). Maker in de app en documentatie: **Tartaruzz**.
 - Lees bij de start van elke sessie `PROJECT_STATUS.md`. Werk het bij na elke afgeronde stap en geef na elke fase een korte status.
 
+- **Windows-versie (besluit Tartaruzz 12-12-2026):** die heeft nu voorrang; de Android-app staat op pauze. Onderzoek en advies: `docs/WINDOWS.md`.
+
 ## Omgeving
 - Windows 11, PowerShell 7 (`pwsh`) en 5.1, Android Studio 2026.2.2, `JAVA_HOME` = Studio-JBR (JDK 25), `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`.
 - Testtoestel (serienummer: `adb devices`): Galaxy S22+ (SM-S906B, Exynos 2200, 8 GB), sinds 12-2026 LineageOS 24.0 = Android 17 (API 37), via USB-ADB (`adb` staat in PATH). App bedienen via adb: `. .\scripts\ui-hulp.ps1`.
@@ -61,6 +63,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Nog voor later (fase 6): kruiswoordpuzzel uit belangrijke woorden, AI-kleurtags. Code of bestanden van andere projecten alleen met een licentie die bij GPL-3.0 past (GPL-3.0, Apache-2.0, MIT, BSD, CC0; **niet** GPL-2.0-only), met bronvermelding in `docs/LICENTIES.md` én in `OnderdelenScherm.kt` (Instellingen → Open-source onderdelen, met de licentietekst in `assets/licenties/`). Nieuwe functie? Ook een onderwerp in de Handleiding (`HandleidingScherm.kt`). Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
 
 ## Valkuilen
+- **AI-modellen testen op de laptop (16 GB):** eerst het vrije geheugen controleren en nooit twee modellen tegelijk. Via LM Studio zakte het tot 0,5 GB vrij. `llama-server` rechtstreeks starten, met bewaking, en daarna afsluiten.
 - **sherpa-onnx 2.x niet gebruiken:** daar is espeak-ng uit, Piper-stemmen geven dan stil "Failed to convert … to token IDs". Blijf op 1.13.x (AAR in `app/libs`, alleen arm64).
 - **Vaste vorm uit de AI:** `patroon` (regex) gebruiken, geen JSON-schema: met JSON schrijft het model soms honderden lege regels (± 2× zo traag, gemeten 12-12-2026).
 - **Het model bedenkt geen betrouwbare foute antwoorden** en ± 1 op de 4 AI-kaartjes klopt inhoudelijk niet (gemeten 12-12-2026). Waar het kan tekst uit het document zelf gebruiken; AI-uitvoer altijd laten nakijken of nalezen.
