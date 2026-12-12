@@ -32,7 +32,7 @@
 - **Ordenen.** Mappen, tags, favorieten en een kaart "Verder lezen" die je terugbrengt naar waar je was.
 - **Licht en donker thema.**
 
-**Nog in de maak:** de app sneller en zuiniger maken. Een koppeling met Anki komt na versie 1. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
+**Gepland:** een koppeling met Anki, na versie 1. In [PROJECT_STATUS.md](PROJECT_STATUS.md) lees je hoe ver het is.
 
 ## Installeren
 
@@ -64,7 +64,7 @@ De modellen zitten niet in de app. Download ze op je telefoon en importeer ze da
 
 DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Je documenten, vragen en notities worden op je telefoon verwerkt en bewaard. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt. De microfoon gaat alleen aan als jij op de microfoonknop tikt, en de opname wordt niet bewaard.
 
-Staat de back-up van Android aan, dan kan Android zelf gegevens van apps meenemen in die back-up, ook die van DocuMind. Je regelt dat in de instellingen van je telefoon.
+DocuMind doet niet mee met de back-up van Android, zodat je documenten niet in een cloud terechtkomen. Verwijder je de app of neem je een andere telefoon, dan gaan je documenten, kaartjes en gesprekken in DocuMind dus niet mee. Bewaar je originele bestanden zelf.
 
 ## Steun en meehelpen
 

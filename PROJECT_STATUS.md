@@ -181,10 +181,13 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - 102 unit + 51 telefoontests, lint 0 fouten.
 
 ## Fase 8 – eindproduct
-- [x] 8.1 Eigen sleutel (12-12-2026, akkoord Tartaruzz). `Desktop\app\sleutel\` (buiten het project, nooit in Git): `documind.jks` + `sleutel.properties`. RSA 4096, geldig tot 2076, op naam van "Tartaruzz, DocuMind" (deze naam is voor iedereen zichtbaar in de app). Debug en release gebruiken allebei deze sleutel; ontbreekt de map, dan gebruikt Gradle de tijdelijke sleutel van Android Studio.
+- [x] 8.1 Eigen sleutel (12-12-2026, akkoord Tartaruzz). `$env:USERPROFILE\appkeys\documind\` (buiten het project, nooit in Git): `documind.jks` + `sleutel.properties`. RSA 4096, geldig tot 2076, op naam van "Tartaruzz, DocuMind" (deze naam is voor iedereen zichtbaar in de app). Debug en release gebruiken allebei deze sleutel; ontbreekt de map, dan gebruikt Gradle de tijdelijke sleutel van Android Studio.
   - SHA-256 van het certificaat: `c38bcae63b3af797fda17d86fe6211e54a22975eded94452c8da96284f264dee`.
   - De app is daarvoor één keer verwijderd en opnieuw geïnstalleerd. Alle gegevens teruggezet uit een kopie op de pc, elk bestand met SHA-256 gecontroleerd; die kopie is daarna verwijderd (akkoord Tartaruzz).
-  - **Nodig van Tartaruzz:** de map `sleutel` ook op een andere plek bewaren (bijvoorbeeld een USB-stick). Zonder sleutel is bijwerken nooit meer mogelijk.
+  - **Nodig van Tartaruzz:** de map `appkeys\documind` ook op een andere plek bewaren (bijvoorbeeld een USB-stick). Zonder sleutel is bijwerken nooit meer mogelijk.
+- [x] 8.2 Controle op persoonsgegevens (13-12-2026): bestanden, hele geschiedenis, commitberichten, auteurs, tags en metagegevens van de testbestanden zijn schoon; ook het wachtwoord van de sleutel staat nergens. **Vlak voor het openbaar zetten nog één keer herhalen.**
+- [x] 8.3 README bijgewerkt (back-up staat uit, optimalisatie is klaar). Logo is er al sinds 3.1 (`docs/logo.svg`).
+- [ ] 8.4 Schermafbeeldingen: vier gemaakt (vraag met bron, voorlezen, samenvatting, mindmap), nog niet in de repo. Pas toevoegen als Tartaruzz zegt dat de app definitief klaar is.
 
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
@@ -204,7 +207,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.
 - [x] README in dezelfde opbouw als TeamCreatorr (12-12-2026); technische uitleg staat nu in `CONTRIBUTING.md`.
 - [ ] README afmaken als alles definitief klaar is: schermafbeeldingen (kopje tussen Functies en Installeren, map `screenshots/`), logo, en een Download-badge met de eerste release. Eerder geen afbeeldingen (besluit Tartaruzz 12-12-2026).
-- [ ] Persoonsgegevens opnieuw controleren: bestanden, hele geschiedenis, commitberichten, tags en PDF-metadata in `testdata/`.
+- [ ] Persoonsgegevens vlak voor het openbaar zetten nog één keer controleren, zoals bij 8.2.
 
 **Na de v1-release:** koppeling met Anki (besluit Tartaruzz 12-12-2026).
 

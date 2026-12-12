@@ -16,7 +16,7 @@ room {
 }
 
 // De eigen sleutel staat buiten het project (nooit in Git). Geen sleutel (verse kloon)? Dan de tijdelijke sleutel van Android Studio.
-val sleutelMap = rootProject.file("../sleutel")
+val sleutelMap = File(System.getProperty("user.home"), "appkeys/documind")
 val sleutel = sleutelMap.resolve("sleutel.properties").takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 android {
