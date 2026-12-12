@@ -136,21 +136,22 @@ class MigratieTest {
     }
 
     @Test
-    fun versie10Naar11MaaktSamenvattingen() {
-        helper.createDatabase(DB11, 10).apply {
+    fun versie10Naar12MaaktSamenvattingen() {
+        helper.createDatabase(DB12, 10).apply {
             execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
             close()
         }
-        val db = helper.runMigrationsAndValidate(DB11, 11, true)
+        val db = helper.runMigrationsAndValidate(DB12, 12, true, DocuMindDatabase.MIGRATIE_11_12)
         db.execSQL("PRAGMA foreign_keys = ON")
-        db.execSQL("INSERT INTO samenvattingen (documentId, laag, volgorde, hoofdstuk, titel, paginaVan, paginaTot, tekst) VALUES (1, 0, 0, 0, 'Wet', 0, 0, 'Kort')")
-        db.execSQL("DELETE FROM documenten WHERE id = 1") // samenvatting gaat mee weg
-        db.query("SELECT COUNT(*) FROM samenvattingen").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+        db.execSQL("INSERT INTO samenvattingen (id, documentId, naam, keuze, paginaVan, paginaTot, klaar, aangemaaktOp) VALUES (7, 1, 'Pagina 1', 'p0-0', 0, 0, 1, 1)")
+        db.execSQL("INSERT INTO samenvatting_delen (samenvattingId, laag, volgorde, hoofdstuk, titel, paginaVan, paginaTot, tekst) VALUES (7, 1, 0, 0, '', 0, 0, 'Kort')")
+        db.execSQL("DELETE FROM documenten WHERE id = 1") // samenvatting en delen gaan mee weg
+        db.query("SELECT (SELECT COUNT(*) FROM samenvattingen) + (SELECT COUNT(*) FROM samenvatting_delen)").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
         db.close()
     }
 
     private companion object {
-        const val DB11 = "migratie-test-11.db"
+        const val DB12 = "migratie-test-12.db"
         const val DB9 = "migratie-test-9.db"
         const val DB8 = "migratie-test-8.db"
         const val DB7 = "migratie-test-7.db"

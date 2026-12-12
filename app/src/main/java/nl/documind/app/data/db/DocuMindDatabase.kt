@@ -19,9 +19,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DocumentEntity::class, MapEntity::class, TagEntity::class, DocumentTagEntity::class,
         PaginaEntity::class, PaginaFts::class, KopEntity::class, StukEntity::class,
         BladwijzerEntity::class, NotitieEntity::class, MarkeerwoordEntity::class,
-        GesprekEntity::class, BerichtEntity::class, StukFts::class, StukVectorEntity::class, SamenvattingEntity::class,
+        GesprekEntity::class, BerichtEntity::class, StukFts::class, StukVectorEntity::class, SamenvattingEntity::class, SamenvattingDeel::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
@@ -51,7 +51,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
 
         fun maak(context: Context): DocuMindDatabase =
             Room.databaseBuilder(context, DocuMindDatabase::class.java, BESTANDSNAAM)
-                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5, MIGRATIE_7_8, MIGRATIE_8_9)
+                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5, MIGRATIE_7_8, MIGRATIE_8_9, MIGRATIE_11_12)
                 .build()
 
         /**
@@ -102,6 +102,16 @@ abstract class DocuMindDatabase : RoomDatabase() {
         val MIGRATIE_8_9 = object : Migration(8, 9) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("DROP TABLE IF EXISTS `xp`")
+            }
+        }
+
+        /** Versie 11 → 12: samenvattingen krijgen een naam en een eigen keuze (hoofdstukken of pagina's); versie 11 is nooit uitgebracht. */
+        val MIGRATIE_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE `samenvattingen`")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `samenvattingen` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `naam` TEXT NOT NULL, `keuze` TEXT NOT NULL, `paginaVan` INTEGER NOT NULL, `paginaTot` INTEGER NOT NULL, `klaar` INTEGER NOT NULL, `aangemaaktOp` INTEGER NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_samenvattingen_documentId` ON `samenvattingen` (`documentId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `samenvatting_delen` (`samenvattingId` INTEGER NOT NULL, `laag` INTEGER NOT NULL, `volgorde` INTEGER NOT NULL, `hoofdstuk` INTEGER NOT NULL, `titel` TEXT NOT NULL, `paginaVan` INTEGER NOT NULL, `paginaTot` INTEGER NOT NULL, `tekst` TEXT NOT NULL, PRIMARY KEY(`samenvattingId`, `laag`, `volgorde`), FOREIGN KEY(`samenvattingId`) REFERENCES `samenvattingen`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
             }
         }
 

@@ -155,22 +155,39 @@ class StukVectorEntity(
 @Entity(tableName = "stukken_fts")
 data class StukFts(val context: String, val tekst: String)
 
-/**
- * Eén stuk samenvatting (6.1). [laag] 0 = hele document, 1 = hoofdstuk, 2 = deel van een hoofdstuk.
- * [hoofdstuk] = [volgorde] van het hoofdstuk waar een deel bij hoort (bij laag 0: 0).
- */
+/** Een samenvatting met een eigen naam (6.1). [keuze] = waarvan hij gemaakt is, zie [nl.documind.app.study.Keuze]. */
 @Entity(
     tableName = "samenvattingen",
-    primaryKeys = ["documentId", "laag", "volgorde"],
     foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("documentId")],
 )
 data class SamenvattingEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val documentId: Long,
+    val naam: String,
+    val keuze: String,
+    /** 0-based. */
+    val paginaVan: Int,
+    val paginaTot: Int,
+    val klaar: Boolean = false,
+    val aangemaaktOp: Long,
+)
+
+/**
+ * Eén stuk tekst van een samenvatting. [laag] 0 = het geheel, 1 = hoofdstuk, 2 = deel van een hoofdstuk.
+ * [hoofdstuk] = [volgorde] van het hoofdstuk waar een deel bij hoort.
+ */
+@Entity(
+    tableName = "samenvatting_delen",
+    primaryKeys = ["samenvattingId", "laag", "volgorde"],
+    foreignKeys = [ForeignKey(entity = SamenvattingEntity::class, parentColumns = ["id"], childColumns = ["samenvattingId"], onDelete = ForeignKey.CASCADE)],
+)
+data class SamenvattingDeel(
+    val samenvattingId: Long,
     val laag: Int,
     val volgorde: Int,
     val hoofdstuk: Int,
     val titel: String,
-    /** 0-based. */
     val paginaVan: Int,
     val paginaTot: Int,
     val tekst: String,

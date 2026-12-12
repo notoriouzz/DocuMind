@@ -2,6 +2,7 @@ package nl.documind.app.data.db
 
 import androidx.room.Dao
 import androidx.room.Delete
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -306,24 +307,42 @@ data class DocumentTitel(val id: Long, val titel: String)
 /** Samenvattingen in lagen (6.1). */
 @Dao
 interface SamenvattingDao {
-    @Query("SELECT * FROM samenvattingen WHERE documentId = :documentId ORDER BY laag, volgorde")
-    fun volg(documentId: Long): Flow<List<SamenvattingEntity>>
+    @Query("SELECT s.*, d.titel AS document FROM samenvattingen s JOIN documenten d ON d.id = s.documentId ORDER BY s.aangemaaktOp DESC")
+    fun volgAlle(): Flow<List<SamenvattingRegel>>
 
-    @Query("SELECT * FROM samenvattingen WHERE documentId = :documentId")
-    suspend fun van(documentId: Long): List<SamenvattingEntity>
+    @Query("SELECT s.*, d.titel AS document FROM samenvattingen s JOIN documenten d ON d.id = s.documentId WHERE s.id = :id")
+    fun volg(id: Long): Flow<SamenvattingRegel?>
 
-    /** Documenten met een (deel van een) samenvatting; [SamenvattingStand.klaar] = ook het hele document is samengevat. */
-    @Query("SELECT documentId, MIN(laag) = 0 AS klaar FROM samenvattingen GROUP BY documentId")
-    fun volgStand(): Flow<List<SamenvattingStand>>
+    @Query("SELECT * FROM samenvatting_delen WHERE samenvattingId = :id ORDER BY laag, volgorde")
+    fun volgDelen(id: Long): Flow<List<SamenvattingDeel>>
+
+    @Query("SELECT * FROM samenvatting_delen WHERE samenvattingId = :id")
+    suspend fun delen(id: Long): List<SamenvattingDeel>
+
+    @Query("SELECT * FROM samenvattingen WHERE id = :id")
+    suspend fun haal(id: Long): SamenvattingEntity?
+
+    @Insert
+    suspend fun voegToe(samenvatting: SamenvattingEntity): Long
 
     @Upsert
-    suspend fun bewaar(samenvatting: SamenvattingEntity)
+    suspend fun bewaar(deel: SamenvattingDeel)
 
-    @Query("DELETE FROM samenvattingen WHERE documentId = :documentId")
-    suspend fun wis(documentId: Long)
+    @Query("UPDATE samenvattingen SET naam = :naam WHERE id = :id")
+    suspend fun hernoem(id: Long, naam: String)
+
+    @Query("UPDATE samenvattingen SET klaar = 1 WHERE id = :id")
+    suspend fun isKlaar(id: Long)
+
+    @Query("DELETE FROM samenvatting_delen WHERE samenvattingId = :id")
+    suspend fun wisDelen(id: Long)
+
+    @Query("DELETE FROM samenvattingen WHERE id = :id")
+    suspend fun verwijder(id: Long)
 }
 
-data class SamenvattingStand(val documentId: Long, val klaar: Boolean)
+/** Samenvatting met de titel van het document erbij. */
+data class SamenvattingRegel(@Embedded val samenvatting: SamenvattingEntity, val document: String)
 
 /** Betekenis-vectoren van de tekststukken (5.7). */
 @Dao

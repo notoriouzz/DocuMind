@@ -16,16 +16,17 @@ import kotlinx.coroutines.flow.map
 import nl.documind.app.DocuMindApp
 import nl.documind.app.R
 
-/** Vat op de achtergrond één document samen (6.1), met een melding. Afgebroken? Dan later verder waar het was. */
+/** Maakt op de achtergrond één samenvatting (6.1), met een melding. Afgebroken? Dan later verder waar het was. */
 class SamenvatWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    private val id = inputData.getLong(SAMENVATTING, 0)
 
     override suspend fun doWork(): Result {
         val container = (applicationContext as DocuMindApp).container
-        val documentId = inputData.getLong(DOCUMENT, 0)
-        val titel = container.documentRepository.haalDocument(documentId)?.titel ?: return Result.success()
+        val titel = container.samenvatter.naam(id) ?: return Result.success() // intussen verwijderd
         setForeground(melding(titel, 0, 0))
         return try {
-            container.samenvatter.maak(documentId) { klaar, totaal ->
+            container.samenvatter.maak(id) { klaar, totaal ->
                 setProgress(workDataOf(KLAAR to klaar, TOTAAL to totaal))
                 setForeground(melding(titel, klaar, totaal))
             }
@@ -43,30 +44,30 @@ class SamenvatWorker(context: Context, params: WorkerParameters) : CoroutineWork
     private fun melding(titel: String, klaar: Int, totaal: Int): ForegroundInfo {
         val ctx = applicationContext
         val tekst = if (totaal > 0) ctx.getString(R.string.melding_samenvatten_stap, titel, klaar, totaal) else titel
-        return werkMelding(ctx, MELDING_ID, R.drawable.ic_onderdeel_samenvatting, ctx.getString(R.string.melding_samenvatten), tekst, klaar, totaal)
+        return werkMelding(ctx, MELDING_ID + id.toInt(), R.drawable.ic_onderdeel_samenvatting, ctx.getString(R.string.melding_samenvatten), tekst, klaar, totaal)
     }
 
     companion object {
-        private const val DOCUMENT = "documentId"
+        private const val SAMENVATTING = "samenvatting"
         const val KLAAR = "klaar"
         const val TOTAAL = "totaal"
         const val FOUT = "fout"
-        private const val MELDING_ID = 1002
+        private const val MELDING_ID = 2000
 
-        private fun naam(documentId: Long) = "samenvatten-$documentId"
+        private fun naam(id: Long) = "samenvatting-$id"
 
-        fun start(context: Context, documentId: Long) {
+        fun start(context: Context, id: Long) {
             WorkManager.getInstance(context).enqueueUniqueWork(
-                naam(documentId), ExistingWorkPolicy.KEEP,
-                OneTimeWorkRequestBuilder<SamenvatWorker>().setInputData(workDataOf(DOCUMENT to documentId)).build(),
+                naam(id), ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<SamenvatWorker>().setInputData(workDataOf(SAMENVATTING to id)).build(),
             )
         }
 
-        fun stop(context: Context, documentId: Long) {
-            WorkManager.getInstance(context).cancelUniqueWork(naam(documentId))
+        fun stop(context: Context, id: Long) {
+            WorkManager.getInstance(context).cancelUniqueWork(naam(id))
         }
 
-        fun volg(context: Context, documentId: Long): Flow<WorkInfo?> =
-            WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(naam(documentId)).map { it.lastOrNull() }
+        fun volg(context: Context, id: Long): Flow<WorkInfo?> =
+            WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(naam(id)).map { it.lastOrNull() }
     }
 }

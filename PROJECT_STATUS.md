@@ -1,6 +1,6 @@
 # PROJECT_STATUS – DocuMind
 
-Laatst bijgewerkt: 11-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
+Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
 
 ## Kernbeslissingen
 - Kotlin + Jetpack Compose (Material 3), MVVM, één app-module, handmatige DI (`AppContainer`)
@@ -106,25 +106,33 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 
 - [x] Instellingen in de opzet van TeamCreatorr (12-12-2026, wens Tartaruzz): koppen boven de kaarten; nieuw: **Hulp** (Handleiding met 8 uitklapbare onderwerpen), **Steun** (Ko-fi, opent de browser), **Over** (versie met logo, maker, broncode, Open-source onderdelen). Onderdelen staan op een eigen scherm met uitklapkaarten en de volledige licentietekst. libjpeg en libpng (zitten in Tesseract4Android) ontbraken in de bronvermelding en zijn toegevoegd. Getest op de S22+. De link Broncode werkt voor anderen pas als de repo openbaar is.
 
-## Volgende taak
-*Bijgewerkt 11-12-2026 (avond). Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
+## Fase 6 – stappen
+- [x] 6.0 Instellingen met Hulp, Steun en Over; handleiding en open-source onderdelen met licenties (12-12-2026)
+- [x] 6.1 Samenvatten (12-12-2026). Studeren → Samenvattingen, of in een document via ⋮.
+  - **Kiezen (wens Tartaruzz):** één of meer hoofdstukken aanvinken, of pagina's van–tot. Herkent de app geen hoofdstukken (of meer dan 40), dan alleen pagina's. Vooraf staat er hoeveel pagina's en hoelang. De app stelt een naam voor ("Hoofdstuk 4, 8 en 11", "Pagina 3–10"); aanpassen kan meteen of later.
+  - **Werking:** elk deel (± 7.000 tekens) → hoofdstuk → geheel (`study/Samenvatter.kt`), op de achtergrond (`work/SamenvatWorker.kt`), elke stap bewaard, dus stoppen en verdergaan kan. Database v12: `samenvattingen` + `samenvatting_delen`.
+  - **Gemeten op de S22+:** 11 pagina's (toelichting hoofdstuk 11) in 7 stappen: 1 minuut 40; ± 14 s per stap; telefoon 31 °C. Het hele Omgevingsbesluit (417 p.) zou ± 65 minuten duren: **niet getest**, wel met waarschuwing mogelijk.
+  - **Taalkwaliteit:** met 14.000 tekens per keer maakte het model kapotte woorden ("milieueukenmerken", "merbeoordeling") en halve zinnen. Korter (± 6.000) plus "schrijf volledige zinnen" loste het meeste op, maar kost meer stappen (eerst 60 s, nu 100 s voor hetzelfde hoofdstuk). Af en toe nog een tik- of grammaticafout; dat is de grens van een klein model.
+  - De toelichting en bijlagen van een wet zijn nu eigen onderdelen (`StructuurBouwer.VERSIE` 6); voorheen hingen ze onder het laatste artikel.
 
-**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Volgende: fase 6 (studiefuncties).
+## Volgende taak
+*Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
+
+**Waar we zijn:** fase 5 (lokale AI) is afgerond: versie 0.6.0, tag `v0.6.0` (11-12-2026). Ook klaar: 5.7 (zoeken op betekenis) en 5.8 (ingebouwde stem). Fase 6 loopt: 6.1 (samenvatten) is klaar, 6.2 (flashcards) is de volgende. Een half af begin van 6.2 staat op de pc in `git stash` ("wip 6.2 flashcards": FSRS-6 met tests is af, schermen nog niet). Daar dezelfde keuze van hoofdstukken/pagina's gebruiken als bij samenvatten.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
 **Open taken, in deze volgorde:**
-1. [ ] **Fase 6, studiefuncties** (krijgen hun plek in het tabblad Studeren): samenvatten in lagen; flashcards met JSON en bronzin-controle + eigen FSRS; quiz; mindmap (koppen → markmap); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
+1. [ ] **Fase 6, studiefuncties** (krijgen hun plek in het tabblad Studeren): ~~samenvatten~~ (klaar); flashcards met JSON en bronzin-controle + eigen FSRS; quiz; mindmap (koppen → markmap); kruiswoordpuzzel; Anki-koppeling. Daarna Gemma 4 beeld/audio ("vraag over deze pagina", ingesproken vraag).
 2. [ ] **Fase 7, optimalisatie.** Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 3. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
+4. [ ] **Daarna: DocuMind voor Windows** (wens Tartaruzz 12-12-2026, pas starten als deze app helemaal klaar is). Een desktop-app die ook volledig offline op lokale AI draait, maar veel krachtiger: een groter model dan op de telefoon past (meer context, betere antwoorden, sneller samenvatten). Eerst uitzoeken en voorleggen: hardware van de pc (videokaart, geheugen), AI-motor en model (ook Colibri opnieuw bekijken: voor de telefoon afgewezen omdat het een pc-motor is, zie `docs/AANBEVELINGEN.md`), wat van deze app herbruikbaar is (Kotlin/Compose draait ook op Windows), en of documenten tussen telefoon en pc uitgewisseld moeten worden.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.
 - [x] README in dezelfde opbouw als TeamCreatorr (12-12-2026); technische uitleg staat nu in `CONTRIBUTING.md`.
 - [ ] README afmaken als alles definitief klaar is: schermafbeeldingen (kopje tussen Functies en Installeren, map `screenshots/`), logo, en een Download-badge met de eerste release. Eerder geen afbeeldingen (besluit Tartaruzz 12-12-2026).
 - [ ] Persoonsgegevens opnieuw controleren: bestanden, hele geschiedenis, commitberichten, tags en PDF-metadata in `testdata/`.
-
-**Gevonden, nog op te lossen (klein):** de toelichting achter in het Omgevingsbesluit (p. ± 45–260) hangt in de stukken nog onder de laatste kop "Artikel 15.2 (citeertitel)". Een kop als "Nota van toelichting"/"TOELICHTING" zou het pad moeten afsluiten (`StructuurBouwer`). Daarna kan het zoeken stukken uit de wet en uit de toelichting beter uit elkaar houden.
 
 **Ideeën die Tartaruzz nog kan kiezen (niet gestart):** meelezen per woord in plaats van per zin (de stem geeft geen woordtijden; zou geschat moeten worden); dunne lijn-pictogrammen in de pil (zoals Tartaruzz' voorbeeld), licht thema en grote letters nog nalopen met UI/UX Pro Max.
 

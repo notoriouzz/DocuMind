@@ -5,57 +5,93 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.takeWhile
 import nl.documind.app.ai.LlmEngine
 import nl.documind.app.data.db.DocuMindDatabase
+import nl.documind.app.data.db.SamenvattingDeel
 import nl.documind.app.data.db.SamenvattingEntity
-import nl.documind.app.data.db.SamenvattingStand
+import nl.documind.app.data.db.SamenvattingRegel
 import nl.documind.app.data.db.StukEntity
 import nl.documind.app.rag.Bronvraag
 
 /** Een stuk tekst dat in één keer door het model gaat. */
 data class Deel(val paginaVan: Int, val paginaTot: Int, val tekst: String)
 
-/** Een hoofdstuk (of blok pagina's) met zijn delen. */
+/** Een hoofdstuk (of gekozen pagina's) met zijn delen. */
 data class Hoofdstuk(val titel: String, val delen: List<Deel>) {
     val paginaVan get() = delen.first().paginaVan
-    val paginaTot get() = delen.last().paginaTot
+    val paginaTot get() = delen.maxOf { it.paginaTot }
 }
 
-/** Verdeelt een document in hoofdstukken en delen die het model in één keer kan lezen. */
-object Samenvatplan {
-    /** ± 4500 tokens: past met instructie en antwoord ruim binnen de 8192 van het model. */
-    const val MAX_TEKENS = 14_000
-    /** Meer "hoofdstukken" dan dit (bijv. alleen losse artikelen)? Dan is een indeling in blokken overzichtelijker. */
-    const val MAX_HOOFDSTUKKEN = 40
-    /** Vanaf meer delen dan dit wordt een onderdeel verder verdeeld. */
-    const val GROOT = 12
+/** Waar een samenvatting over gaat: aangevinkte hoofdstukken (plek in de lijst) of pagina's (0-based). */
+sealed interface Keuze {
+    data class Hoofdstukken(val nummers: List<Int>) : Keuze
+    data class Paginas(val van: Int, val tot: Int) : Keuze
 
-    fun maak(stukken: List<StukEntity>): List<Hoofdstuk> {
-        if (stukken.isEmpty()) return emptyList()
-        // Op de bovenste kop; heeft het hele document er maar één ("Boek 1"), dan op de kop daaronder
-        for (diepte in 1..3) {
-            val groepen = opeenvolgend(stukken) { it.context.split(" › ").take(diepte).joinToString(" › ") }
-            if (groepen.size in 2..MAX_HOOFDSTUKKEN) return groepen.flatMap { (kop, s) -> splits(kop.substringAfterLast(" › "), s) }
-            if (groepen.size > MAX_HOOFDSTUKKEN) break
-        }
-        // Geen bruikbare koppen: elk deel is een eigen blok pagina's
-        return delen(stukken).map { Hoofdstuk("", listOf(it)) }
+    /** Zoals het in de database staat: "h4,5" of "p0-9". */
+    fun alsTekst(): String = when (this) {
+        is Hoofdstukken -> "h" + nummers.joinToString(",")
+        is Paginas -> "p$van-$tot"
     }
 
-    /** Hoe vaak het model aan de beurt is: elk deel, elk hoofdstuk met meer delen, en het hele document. */
+    companion object {
+        fun lees(tekst: String): Keuze =
+            if (tekst.startsWith("h")) Hoofdstukken(tekst.drop(1).split(",").map { it.toInt() })
+            else tekst.drop(1).split("-").let { (van, tot) -> Paginas(van.toInt(), tot.toInt()) }
+    }
+}
+
+/** Verdeelt een document in hoofdstukken en delen die het model in één keer goed kan lezen. */
+object Samenvatplan {
+    /** Gemeten (SamenvatKwaliteitTest): bij 14.000 tekens maakt het model kapotte woorden, bij 6.000 niet. */
+    const val MAX_TEKENS = 7_000
+    /** Meer "hoofdstukken" dan dit (bijv. alleen losse artikelen)? Dan zijn pagina's kiezen overzichtelijker. */
+    const val MAX_HOOFDSTUKKEN = 40
+    /** Vanaf meer delen dan dit wordt een onderdeel verder verdeeld. */
+    const val GROOT = 24
+    /** Tussen een onderdeel en een hoofdstuk daarbinnen: "Nota van toelichting › Hoofdstuk 1". */
+    const val PIJL = " › "
+
+    /** De hoofdstukken van een document; leeg als de app er geen onderscheid in kan maken. */
+    fun hoofdstukken(stukken: List<StukEntity>): List<Hoofdstuk> {
+        // Op de bovenste kop; heeft het hele document er maar één ("Boek 1"), dan op de kop daaronder
+        for (diepte in 1..3) {
+            val groepen = opeenvolgend(stukken) { it.context.split(PIJL).take(diepte).joinToString(PIJL) }
+            if (groepen.size > MAX_HOOFDSTUKKEN) break
+            if (groepen.size >= 2) return knipOpKop(groepen.flatMap { (kop, s) -> splits(kop.substringAfterLast(PIJL), s) })
+                .map { (kop, s) -> Hoofdstuk(kop, delen(s)) }
+        }
+        return emptyList()
+    }
+
+    /** Hoe vaak het model aan de beurt is: elk deel, elk hoofdstuk met meer delen, en bij meer hoofdstukken het geheel. */
     fun stappen(plan: List<Hoofdstuk>): Int =
         plan.sumOf { h -> h.delen.size + if (h.delen.size > 1) 1 else 0 } + if (plan.size > 1) 1 else 0
 
     /** Een heel groot onderdeel (zoals een toelichting) verder verdelen op de hoofdstukken die erin staan. */
-    private fun splits(titel: String, stukken: List<StukEntity>): List<Hoofdstuk> {
-        val heel = Hoofdstuk(titel, delen(stukken))
-        if (heel.delen.size <= GROOT) return listOf(heel)
+    private fun splits(titel: String, stukken: List<StukEntity>): List<Pair<String, List<StukEntity>>> {
+        if (delen(stukken).size <= GROOT) return listOf(titel to stukken)
         return opeenvolgend(stukken) { s ->
-            val h = s.context.split(" › ").firstOrNull { it.startsWith("Hoofdstuk ") }
-            if (h == null || h == titel) titel else "$titel › $h"
-        }.map { (kop, s) -> Hoofdstuk(kop, delen(s)) }
+            val h = s.context.split(PIJL).firstOrNull { it.startsWith("Hoofdstuk ") }
+            if (h == null || h == titel) titel else titel + PIJL + h
+        }
     }
 
-    private fun delen(stukken: List<StukEntity>): List<Deel> =
-        inPorties(stukken, { it.tekst.length + it.context.length + 4 }).map { p ->
+    /** Een stuk kan beginnen met het staartje van het vorige hoofdstuk: dat hoort dáár. */
+    private fun knipOpKop(groepen: List<Pair<String, List<StukEntity>>>): List<Pair<String, List<StukEntity>>> {
+        val uit = mutableListOf<Pair<String, List<StukEntity>>>()
+        for ((kop, stukken) in groepen) {
+            val eerste = stukken.first()
+            val knip = eerste.tekst.indexOf(kop.substringAfterLast(PIJL).removeSuffix("…"), ignoreCase = true)
+            val vorige = uit.lastOrNull()
+            if (vorige == null || kop.isEmpty() || knip <= 0) uit += kop to stukken
+            else {
+                uit[uit.lastIndex] = vorige.first to vorige.second + eerste.copy(tekst = eerste.tekst.take(knip).trim(), context = vorige.second.last().context, paginaTot = eerste.paginaVan)
+                uit += kop to listOf(eerste.copy(tekst = eerste.tekst.drop(knip))) + stukken.drop(1)
+            }
+        }
+        return uit
+    }
+
+    fun delen(stukken: List<StukEntity>): List<Deel> =
+        inPorties(stukken) { it.tekst.length + it.context.length + 4 }.map { p ->
             Deel(p.first().paginaVan, p.maxOf { it.paginaTot }, p.joinToString("\n\n") { if (it.context.isEmpty()) it.tekst else "[${it.context}]\n${it.tekst}" })
         }
 
@@ -72,13 +108,43 @@ object Samenvatplan {
     }
 
     fun punten(regels: List<String>): Int = regels.count(::isPunt)
-    private fun isPunt(regel: String) = regel.trimStart().let { it.startsWith("- ") || it.startsWith("* ") || it.startsWith("• ") }
+    fun isPunt(regel: String) = regel.trimStart().let { it.startsWith("- ") || it.startsWith("* ") || it.startsWith("• ") }
 
     /** Alles tot en met punt [max]. Het model houdt zich niet altijd aan het gevraagde aantal en valt dan in herhaling. */
     fun kap(tekst: String, max: Int): String {
         var n = 0
         return tekst.lines().takeWhile { !isPunt(it) || ++n <= max }.joinToString("\n").trim()
     }
+
+    private val GENUMMERD = Regex("""^(.*\bHoofdstuk) (\d+[a-z]?)\b.*$""")
+
+    /** Voorstel voor de naam: "Hoofdstuk 4 Bevoegd gezag", "Hoofdstuk 4, 5 en 8", "Hoofdstuk 4–10" of "Pagina 3–10". */
+    fun naam(keuze: Keuze, hoofdstukken: List<Hoofdstuk>): String = when (keuze) {
+        is Keuze.Paginas -> if (keuze.van == keuze.tot) "Pagina ${keuze.van + 1}" else "Pagina ${keuze.van + 1}–${keuze.tot + 1}"
+        is Keuze.Hoofdstukken -> {
+            val titels = keuze.nummers.mapNotNull { hoofdstukken.getOrNull(it)?.titel }.map { it.ifEmpty { BEGIN } }
+            val nummers = titels.mapNotNull { GENUMMERD.matchEntire(it)?.destructured }
+            when {
+                titels.isEmpty() -> ""
+                titels.size == 1 -> omgekeerd(titels[0])
+                titels.size == hoofdstukken.size -> "Hele document"
+                nummers.size == titels.size && nummers.distinctBy { it.component1() }.size == 1 -> {
+                    val n = nummers.map { it.component2() }
+                    omgekeerd(nummers[0].component1() + " " + if (n.size <= 4) n.dropLast(1).joinToString(", ") + " en " + n.last() else "${n.first()}–${n.last()}")
+                }
+                else -> omgekeerd(titels[0]) + " en ${titels.size - 1} meer"
+            }
+        }
+    }
+
+    /** "Nota › Hoofdstuk 4 Geld…" → "Hoofdstuk 4 Geld (Nota)": het belangrijkste vooraan, dat blijft zichtbaar als er weinig plek is. */
+    fun omgekeerd(titel: String): String {
+        val kort = titel.substringAfterLast(PIJL).removeSuffix("…")
+        return if (PIJL in titel) "$kort (${titel.substringBeforeLast(PIJL)})" else kort
+    }
+
+    /** Tekst vóór de eerste kop. */
+    const val BEGIN = "Begin"
 
     private fun opeenvolgend(stukken: List<StukEntity>, sleutel: (StukEntity) -> String): List<Pair<String, List<StukEntity>>> {
         val uit = mutableListOf<Pair<String, MutableList<StukEntity>>>()
@@ -91,35 +157,58 @@ object Samenvatplan {
 }
 
 /**
- * Vat een document samen in lagen (6.1): eerst elk deel, daarvan een samenvatting per hoofdstuk,
- * en daarvan één korte samenvatting van het hele document. Elke stap wordt meteen bewaard:
+ * Vat gekozen hoofdstukken of pagina's samen in lagen (6.1): eerst elk deel, daarvan een samenvatting per
+ * hoofdstuk, en daarvan één korte samenvatting van het geheel. Elke stap wordt meteen bewaard:
  * afgebroken = de volgende keer verder waar het was.
  */
 class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) {
     private val dao = db.samenvattingDao()
 
-    fun volg(documentId: Long): Flow<List<SamenvattingEntity>> = dao.volg(documentId)
-    fun volgStand(): Flow<List<SamenvattingStand>> = dao.volgStand()
-    suspend fun wis(documentId: Long) = dao.wis(documentId)
-    suspend fun stappen(documentId: Long): Int = Samenvatplan.stappen(plan(documentId))
+    fun volgAlle(): Flow<List<SamenvattingRegel>> = dao.volgAlle()
+    fun volg(id: Long): Flow<SamenvattingRegel?> = dao.volg(id)
+    fun volgDelen(id: Long): Flow<List<SamenvattingDeel>> = dao.volgDelen(id)
+    suspend fun naam(id: Long): String? = dao.haal(id)?.naam
+    suspend fun hernoem(id: Long, naam: String) = dao.hernoem(id, naam.trim())
+    suspend fun verwijder(id: Long) = dao.verwijder(id)
 
-    private suspend fun plan(documentId: Long) = Samenvatplan.maak(db.structuurDao().stukken(documentId))
+    suspend fun hoofdstukken(documentId: Long): List<Hoofdstuk> = Samenvatplan.hoofdstukken(db.structuurDao().stukken(documentId))
 
-    suspend fun maak(documentId: Long, voortgang: suspend (klaar: Int, totaal: Int) -> Unit) {
-        val titel = db.documentDao().haal(documentId)?.titel ?: return
-        val plan = plan(documentId)
-        check(plan.isNotEmpty()) { "Dit document heeft geen tekst om samen te vatten." }
+    /** Wat er voor [keuze] samengevat wordt. */
+    suspend fun plan(documentId: Long, keuze: Keuze): List<Hoofdstuk> = when (keuze) {
+        is Keuze.Hoofdstukken -> hoofdstukken(documentId).filterIndexed { i, _ -> i in keuze.nummers }
+        is Keuze.Paginas -> db.structuurDao().paginas(documentId, keuze.van, keuze.tot - keuze.van + 1)
+            .filter { it.paginaNr <= keuze.tot && it.tekst.isNotBlank() }
+            .map { StukEntity(documentId = documentId, volgorde = it.paginaNr, paginaVan = it.paginaNr, paginaTot = it.paginaNr, context = "", tekst = it.tekst) }
+            .let { if (it.isEmpty()) emptyList() else listOf(Hoofdstuk("", Samenvatplan.delen(it))) }
+    }
+
+    suspend fun maakAan(documentId: Long, keuze: Keuze, naam: String): Long {
+        val plan = plan(documentId, keuze)
+        check(plan.isNotEmpty()) { "Er staat geen tekst op deze pagina's." }
+        return dao.voegToe(
+            SamenvattingEntity(
+                documentId = documentId, naam = naam.trim(), keuze = keuze.alsTekst(),
+                paginaVan = plan.first().paginaVan, paginaTot = plan.maxOf { it.paginaTot }, aangemaaktOp = System.currentTimeMillis(),
+            )
+        )
+    }
+
+    suspend fun maak(id: Long, voortgang: suspend (klaar: Int, totaal: Int) -> Unit) {
+        val samenvatting = dao.haal(id) ?: return
+        val titel = db.documentDao().haal(samenvatting.documentId)?.titel ?: return
+        val plan = plan(samenvatting.documentId, Keuze.lees(samenvatting.keuze))
+        check(plan.isNotEmpty()) { "Er is geen tekst om samen te vatten." }
         val totaal = Samenvatplan.stappen(plan)
-        // Nieuwe indeling van het document sinds de vorige keer? Dan klopt het oude niet meer en begint het opnieuw.
-        var bestaand = dao.van(documentId).associateBy { it.laag to it.volgorde }
-        if (!past(plan, bestaand)) { dao.wis(documentId); bestaand = emptyMap() }
+        // Is het document sinds de vorige keer anders ingedeeld? Dan klopt het oude niet meer en begint het opnieuw.
+        var bestaand = dao.delen(id).associateBy { it.laag to it.volgorde }
+        if (!past(plan, bestaand)) { dao.wisDelen(id); bestaand = emptyMap() }
 
         var stap = 0
         voortgang(0, totaal)
         /** Bewaarde samenvatting, of een nieuwe van het model. */
         suspend fun neem(laag: Int, volgorde: Int, hoofdstuk: Int, kop: String, van: Int, tot: Int, tekst: suspend () -> String): String {
             val uit = bestaand[laag to volgorde]?.tekst ?: tekst().also {
-                dao.bewaar(SamenvattingEntity(documentId, laag, volgorde, hoofdstuk, kop, van, tot, it))
+                dao.bewaar(SamenvattingDeel(id, laag, volgorde, hoofdstuk, kop, van, tot, it))
             }
             voortgang(++stap, totaal)
             return uit
@@ -140,21 +229,22 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
             }
             naam to tekst
         }
-        if (plan.size > 1) neem(DOCUMENT, 0, 0, titel, plan.first().paginaVan, plan.last().paginaTot) { voegSamen(DOCUMENT_OPDRACHT, titel, perHoofdstuk.map { (naam, tekst) -> "$naam:\n$tekst" }) }
-        // Klein document: de enige samenvatting ís de samenvatting van het document
-        else dao.bewaar(SamenvattingEntity(documentId, DOCUMENT, 0, 0, titel, plan[0].paginaVan, plan[0].paginaTot, perHoofdstuk[0].second))
+        // Bij meer hoofdstukken ook het geheel; anders ís de samenvatting van dat ene hoofdstuk het geheel
+        if (plan.size > 1) neem(GEHEEL, 0, 0, "", plan.first().paginaVan, plan.maxOf { it.paginaTot }) {
+            voegSamen(GEHEEL_OPDRACHT, titel, perHoofdstuk.map { (naam, tekst) -> "$naam:\n$tekst" })
+        }
+        dao.isKlaar(id)
     }
 
-    /** Horen de bewaarde samenvattingen bij deze indeling? (zelfde pagina's per hoofdstuk en deel) */
-    private fun past(plan: List<Hoofdstuk>, bestaand: Map<Pair<Int, Int>, SamenvattingEntity>): Boolean {
+    /** Horen de bewaarde delen bij deze indeling? (zelfde pagina's per hoofdstuk en deel) */
+    private fun past(plan: List<Hoofdstuk>, bestaand: Map<Pair<Int, Int>, SamenvattingDeel>): Boolean {
         val delen = plan.filter { it.delen.size > 1 }.flatMap { it.delen }
         return bestaand.values.all { s ->
-            val (van, tot) = when (s.laag) {
-                HOOFDSTUK -> plan.getOrNull(s.volgorde)?.let { it.paginaVan to it.paginaTot }
-                DEEL_LAAG -> delen.getOrNull(s.volgorde)?.let { it.paginaVan to it.paginaTot }
-                else -> plan.first().paginaVan to plan.last().paginaTot
-            } ?: return false
-            s.paginaVan == van && s.paginaTot == tot
+            when (s.laag) {
+                HOOFDSTUK -> plan.getOrNull(s.volgorde)?.let { it.paginaVan == s.paginaVan && it.paginaTot == s.paginaTot } == true
+                DEEL_LAAG -> delen.getOrNull(s.volgorde)?.let { it.paginaVan == s.paginaVan && it.paginaTot == s.paginaTot } == true
+                else -> plan.size > 1
+            }
         }
     }
 
@@ -171,7 +261,7 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
     private suspend fun vraag(opdracht: String, naam: String, tekst: String): String {
         val start = System.currentTimeMillis()
         val uit = StringBuilder()
-        llm.antwoord("$opdracht\n\nOnderwerp: $naam\n\nTekst:\n$tekst", systeem = SYSTEEM, temperatuur = TEMPERATUUR)
+        llm.antwoord(bericht(opdracht, naam, tekst), systeem = SYSTEEM, temperatuur = TEMPERATUUR)
             .takeWhile { uit.append(it); Samenvatplan.punten(uit.lines()) <= MAX_PUNTEN } // genoeg punten: het model stopt meteen
             .collect { }
         val antwoord = Samenvatplan.kap(uit.toString(), MAX_PUNTEN)
@@ -182,19 +272,22 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
 
     companion object {
         private const val TAG = "DocuMindSamenvatten"
-        const val DOCUMENT = 0
+        const val GEHEEL = 0
         const val HOOFDSTUK = 1
         const val DEEL_LAAG = 2
 
         const val TEMPERATUUR = 0.1
         const val MAX_PUNTEN = 6
         const val SYSTEEM = "Je vat teksten samen voor iemand die ze moet leren. Gebruik alleen de gegeven tekst, geen eigen kennis. " +
-            "Neem begrippen, namen, getallen en termijnen precies over. Schrijf in gewoon, duidelijk Nederlands. " +
+            "Neem begrippen, namen, getallen en termijnen precies over. Schrijf in gewoon, duidelijk Nederlands, in volledige en goed lopende zinnen. " +
             "Begin meteen met de samenvatting, zonder inleiding of afsluiting, en herhaal jezelf niet."
-        private const val DEEL = "Vat deze tekst samen in 3 tot 5 korte punten van hoogstens 25 woorden. Noem alleen het belangrijkste, geen opsomming van losse gevallen. Zet elk punt op een eigen regel die begint met \"- \"."
-        private const val HOOFDSTUK_OPDRACHT = "Hieronder staan samenvattingen van opeenvolgende delen. Maak er één samenvatting van: " +
-            "eerst één zin die zegt waar het over gaat, daarna de 4 tot 6 belangrijkste punten van hoogstens 25 woorden, elk op een eigen regel die begint met \"- \"."
-        private const val DOCUMENT_OPDRACHT = "Hieronder staan de samenvattingen per hoofdstuk van één document. Schrijf een korte samenvatting van het hele document: " +
-            "eerst 2 of 3 zinnen die zeggen waar het document over gaat en voor wie het is, daarna de 5 belangrijkste punten van hoogstens 25 woorden, elk op een eigen regel die begint met \"- \"."
+        const val DEEL = "Vat deze tekst samen in 3 tot 5 punten. Noem alleen het belangrijkste. " +
+            "Schrijf elk punt als één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \"."
+        private const val HOOFDSTUK_OPDRACHT = "Hieronder staan samenvattingen van opeenvolgende delen. Maak er één samenvatting van die het begin, het midden én het einde dekt: " +
+            "eerst één zin die zegt waar het over gaat, daarna de 4 tot 6 belangrijkste punten. Elk punt is één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \"."
+        private const val GEHEEL_OPDRACHT = "Hieronder staan samenvattingen per hoofdstuk uit één document. Schrijf een korte samenvatting van het geheel: " +
+            "eerst 2 of 3 zinnen die zeggen waar het over gaat, daarna de 5 belangrijkste punten. Elk punt is één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \"."
+
+        fun bericht(opdracht: String, naam: String, tekst: String) = "$opdracht\n\nOnderwerp: $naam\n\nTekst:\n$tekst"
     }
 }

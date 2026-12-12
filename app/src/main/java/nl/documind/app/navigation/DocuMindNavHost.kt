@@ -33,6 +33,7 @@ import nl.documind.app.ui.documenten.DocumentenScherm
 import nl.documind.app.ui.instellingen.HandleidingScherm
 import nl.documind.app.ui.instellingen.InstellingenScherm
 import nl.documind.app.ui.instellingen.OnderdelenScherm
+import nl.documind.app.ui.studeren.NieuweSamenvattingScherm
 import nl.documind.app.ui.studeren.SamenvattingScherm
 import nl.documind.app.ui.studeren.SamenvattingenScherm
 import nl.documind.app.ui.studeren.StuderenScherm
@@ -91,13 +92,25 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             composable<AiChat> {
                 ChatLijstScherm(onOpen = { id -> navController.navigate(Chat(id)) }, onInstellingen = naarInstellingen)
             }
-            composable<Studeren> { StuderenScherm(onSamenvattingen = { navController.navigate(Samenvattingen) { launchSingleTop = true } }, onInstellingen = naarInstellingen) }
-            composable<Samenvattingen> { SamenvattingenScherm(onTerug = terug, onOpen = { id -> navController.navigate(Samenvatting(id)) }) }
+            composable<Studeren> { StuderenScherm(onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } }, onInstellingen = naarInstellingen) }
+            composable<Samenvattingen> {
+                SamenvattingenScherm(
+                    onTerug = terug, onOpen = { id -> navController.navigate(Samenvatting(id)) },
+                    onNieuw = { documentId -> navController.navigate(NieuweSamenvatting(documentId)) { launchSingleTop = true } },
+                )
+            }
+            composable<NieuweSamenvatting> {
+                NieuweSamenvattingScherm(
+                    onTerug = terug, onInstellingen = naarInstellingen,
+                    // Terug vanaf de samenvatting gaat naar de lijst, niet naar het keuzescherm
+                    onGemaakt = { id -> navController.navigate(Samenvatting(id)) { popUpTo<NieuweSamenvatting> { inclusive = true } } },
+                )
+            }
             composable<Samenvatting> {
-                SamenvattingScherm(onTerug = terug, onInstellingen = naarInstellingen, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
+                SamenvattingScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
             }
 
-            composable<Viewer> { ViewerScherm(onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) }, onSamenvatting = { id -> navController.navigate(Samenvatting(id)) }) }
+            composable<Viewer> { ViewerScherm(onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) }, onSamenvatting = { id -> navController.navigate(Samenvattingen(id)) }) }
             composable<Instellingen> {
                 InstellingenScherm(
                     onTerug = terug,

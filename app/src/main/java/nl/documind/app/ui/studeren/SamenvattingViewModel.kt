@@ -1,6 +1,9 @@
 package nl.documind.app.ui.studeren
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -10,14 +13,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
 import androidx.work.WorkInfo
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nl.documind.app.DocuMindApp
@@ -25,80 +26,195 @@ import nl.documind.app.ai.LlmEngine
 import nl.documind.app.ai.ModelToestand
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.db.DocumentEntity
-import nl.documind.app.data.db.SamenvattingEntity
+import nl.documind.app.data.db.SamenvattingDeel
+import nl.documind.app.data.db.SamenvattingRegel
 import nl.documind.app.data.db.VerwerkStatus
+import nl.documind.app.navigation.NieuweSamenvatting
 import nl.documind.app.navigation.Samenvatting
+import nl.documind.app.navigation.Samenvattingen
+import nl.documind.app.study.Hoofdstuk
+import nl.documind.app.study.Keuze
+import nl.documind.app.study.Samenvatplan
 import nl.documind.app.study.Samenvatter
 import nl.documind.app.work.SamenvatWorker
+import kotlin.math.ceil
 
 /** Stand van de achtergrondtaak: bezig (met voortgang), of gestopt met een fout. */
 data class SamenvatWerk(val bezig: Boolean = false, val klaar: Int = 0, val totaal: Int = 0, val fout: String? = null)
 
-/** Samenvatting van één document: bekijken, maken, stoppen en verwijderen. */
-@OptIn(ExperimentalCoroutinesApi::class)
-class SamenvattingViewModel(
+private fun <T> ViewModel.inScherm(flow: Flow<T>, begin: T): StateFlow<T> = flow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), begin)
+
+/** De lijst met gemaakte samenvattingen. */
+class SamenvattingenViewModel(savedStateHandle: SavedStateHandle, samenvatter: Samenvatter) : ViewModel() {
+    /** 0 = van alle documenten. */
+    val documentId = savedStateHandle.toRoute<Samenvattingen>().documentId
+    /** null = nog niet geladen. */
+    val regels: StateFlow<List<SamenvattingRegel>?> =
+        inScherm(samenvatter.volgAlle().map { alle -> alle.filter { documentId == 0L || it.samenvatting.documentId == documentId } }, null)
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { SamenvattingenViewModel(createSavedStateHandle(), (this[APPLICATION_KEY] as DocuMindApp).container.samenvatter) }
+        }
+    }
+}
+
+/** Kiezen waar een nieuwe samenvatting over gaat: document, hoofdstukken of pagina's, en de naam. */
+class NieuweSamenvattingViewModel(
     savedStateHandle: SavedStateHandle,
     private val app: Application,
-    documenten: DocumentRepository,
+    documentRepository: DocumentRepository,
     private val samenvatter: Samenvatter,
     llm: LlmEngine,
 ) : ViewModel() {
-
-    val documentId = savedStateHandle.toRoute<Samenvatting>().documentId
-
-    val document: StateFlow<DocumentEntity?> = documenten.volgDocument(documentId).inScherm(null)
-    /** null = nog niet geladen. */
-    val samenvattingen: StateFlow<List<SamenvattingEntity>?> = samenvatter.volg(documentId).inScherm(null)
     val model: StateFlow<ModelToestand> = llm.toestand
+    val documenten: StateFlow<List<DocumentEntity>?> = inScherm(documentRepository.volgDocumenten().map { d -> d.sortedBy { it.titel.lowercase() } }, null)
 
-    val werk: StateFlow<SamenvatWerk> = SamenvatWorker.volg(app, documentId).map { info ->
+    var document by mutableStateOf<DocumentEntity?>(null)
+        private set
+    /** null = nog aan het laden; leeg = geen hoofdstukken herkend. */
+    var hoofdstukken by mutableStateOf<List<Hoofdstuk>?>(null)
+        private set
+    var gekozen by mutableStateOf(emptySet<Int>())
+        private set
+    var opPaginas by mutableStateOf(false)
+        private set
+    var van by mutableStateOf("")
+        private set
+    var tot by mutableStateOf("")
+        private set
+    /** Zelf ingetypte naam; null = het voorstel van de app. */
+    private var eigenNaam by mutableStateOf<String?>(null)
+    var minuten by mutableStateOf<Int?>(null)
+        private set
+    var fout by mutableStateOf<String?>(null)
+        private set
+    private var bezig = false
+    private var schatting: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val gevraagd = savedStateHandle.toRoute<NieuweSamenvatting>().documentId
+            val alle = documentRepository.volgDocumenten().first()
+            (alle.firstOrNull { it.id == gevraagd } ?: alle.singleOrNull())?.let { kies(it) }
+        }
+    }
+
+    /** De keuze als die klopt, anders null. */
+    val keuze: Keuze?
+        get() {
+            val d = document ?: return null
+            if (d.verwerkStatus != VerwerkStatus.KLAAR.name) return null
+            if (!opPaginas) return if (gekozen.isEmpty()) null else Keuze.Hoofdstukken(gekozen.sorted())
+            val v = van.toIntOrNull() ?: return null
+            val t = tot.toIntOrNull() ?: return null
+            return if (v in 1..t && t <= d.aantalPaginas) Keuze.Paginas(v - 1, t - 1) else null
+        }
+
+    val naam: String get() = eigenNaam ?: keuze?.let { Samenvatplan.naam(it, hoofdstukken.orEmpty()) }.orEmpty()
+
+    val paginas: Int
+        get() = when (val k = keuze) {
+            null -> 0
+            is Keuze.Paginas -> k.tot - k.van + 1
+            is Keuze.Hoofdstukken -> k.nummers.mapNotNull { hoofdstukken?.getOrNull(it) }.flatMapTo(mutableSetOf()) { it.paginaVan..it.paginaTot }.size
+        }
+
+    fun kies(d: DocumentEntity) {
+        document = d
+        hoofdstukken = null
+        gekozen = emptySet()
+        van = "1"
+        tot = minOf(d.aantalPaginas, 10).toString()
+        eigenNaam = null
+        viewModelScope.launch {
+            val h = samenvatter.hoofdstukken(d.id)
+            if (document?.id != d.id) return@launch
+            hoofdstukken = h
+            opPaginas = h.isEmpty()
+            schat()
+        }
+    }
+
+    fun wissel(nummer: Int) { gekozen = if (nummer in gekozen) gekozen - nummer else gekozen + nummer; schat() }
+    fun alles(aan: Boolean) { gekozen = if (aan) hoofdstukken.orEmpty().indices.toSet() else emptySet(); schat() }
+    fun zetOpPaginas(aan: Boolean) { opPaginas = aan; schat() }
+    fun zetVan(t: String) { van = t.filter { it.isDigit() }.take(5); schat() }
+    fun zetTot(t: String) { tot = t.filter { it.isDigit() }.take(5); schat() }
+    fun zetNaam(t: String) { eigenNaam = t }
+
+    private fun schat() {
+        fout = null
+        schatting?.cancel()
+        val d = document
+        val k = keuze
+        if (d == null || k == null) { minuten = null; return }
+        schatting = viewModelScope.launch {
+            val stappen = Samenvatplan.stappen(if (k is Keuze.Hoofdstukken) k.nummers.mapNotNull { hoofdstukken?.getOrNull(it) } else samenvatter.plan(d.id, k))
+            minuten = ceil(stappen * SECONDEN_PER_STAP / 60.0).toInt().coerceAtLeast(1)
+        }
+    }
+
+    fun maak(onGemaakt: (Long) -> Unit) {
+        val d = document ?: return
+        val k = keuze ?: return
+        if (bezig) return
+        bezig = true
+        viewModelScope.launch {
+            try {
+                val id = samenvatter.maakAan(d.id, k, naam.ifBlank { Samenvatplan.naam(k, hoofdstukken.orEmpty()) })
+                SamenvatWorker.start(app, id)
+                onGemaakt(id)
+            } catch (e: IllegalStateException) { // geen tekst op deze pagina's
+                fout = e.message
+            } finally {
+                bezig = false
+            }
+        }
+    }
+
+    companion object {
+        /** Gemeten op de S22+ (zie PROJECT_STATUS.md, 6.1). */
+        private const val SECONDEN_PER_STAP = 15
+
+        val Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as DocuMindApp
+                val c = app.container
+                NieuweSamenvattingViewModel(createSavedStateHandle(), app, c.documentRepository, c.samenvatter, c.llmEngine)
+            }
+        }
+    }
+}
+
+/** Eén samenvatting: lezen, verdergaan, stoppen, naam wijzigen en verwijderen. */
+class SamenvattingViewModel(savedStateHandle: SavedStateHandle, private val app: Application, private val samenvatter: Samenvatter) : ViewModel() {
+    private val id = savedStateHandle.toRoute<Samenvatting>().id
+
+    val regel: StateFlow<SamenvattingRegel?> = inScherm(samenvatter.volg(id), null)
+    val delen: StateFlow<List<SamenvattingDeel>> = inScherm(samenvatter.volgDelen(id), emptyList())
+    val werk: StateFlow<SamenvatWerk> = inScherm(SamenvatWorker.volg(app, id).map { info ->
         when {
             info == null -> SamenvatWerk()
             !info.state.isFinished -> SamenvatWerk(bezig = true, info.progress.getInt(SamenvatWorker.KLAAR, 0), info.progress.getInt(SamenvatWorker.TOTAAL, 0))
             info.state == WorkInfo.State.FAILED -> SamenvatWerk(fout = info.outputData.getString(SamenvatWorker.FOUT))
             else -> SamenvatWerk()
         }
-    }.inScherm(SamenvatWerk())
+    }, SamenvatWerk(bezig = true))
 
-    /** Geschatte duur in minuten; null als het document nog niet ingedeeld is. */
-    val minuten: StateFlow<Int?> = document.map { it?.verwerkStatus == VerwerkStatus.KLAAR.name }.distinctUntilChanged()
-        .mapLatest { klaar -> if (klaar) (samenvatter.stappen(documentId) * SECONDEN_PER_STAP / 60).coerceAtLeast(1) else null }
-        .inScherm(null)
-
-    fun start() = SamenvatWorker.start(app, documentId)
-    fun stop() = SamenvatWorker.stop(app, documentId)
-    fun wis() { viewModelScope.launch { samenvatter.wis(documentId) } }
-
-    private fun <T> Flow<T>.inScherm(begin: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), begin)
+    fun verder() = SamenvatWorker.start(app, id)
+    fun stop() = SamenvatWorker.stop(app, id)
+    fun hernoem(naam: String) { viewModelScope.launch { samenvatter.hernoem(id, naam) } }
+    fun verwijder(naDien: () -> Unit) {
+        stop()
+        viewModelScope.launch { samenvatter.verwijder(id); naDien() }
+    }
 
     companion object {
-        /** Gemeten op de S22+ (zie PROJECT_STATUS.md, 6.1). */
-        private const val SECONDEN_PER_STAP = 18
-
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as DocuMindApp
-                val c = app.container
-                SamenvattingViewModel(createSavedStateHandle(), app, c.documentRepository, c.samenvatter, c.llmEngine)
-            }
-        }
-    }
-}
-
-/** Document in de lijst; [klaar] null = nog geen samenvatting, false = deels. */
-data class SamenvattingRegel(val document: DocumentEntity, val klaar: Boolean?)
-
-class SamenvattingenViewModel(documenten: DocumentRepository, samenvatter: Samenvatter) : ViewModel() {
-    val regels: StateFlow<List<SamenvattingRegel>?> = combine(documenten.volgDocumenten(), samenvatter.volgStand()) { docs, stand ->
-        val klaar = stand.associate { it.documentId to it.klaar }
-        docs.sortedBy { it.titel.lowercase() }.map { SamenvattingRegel(it, klaar[it.id]) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                SamenvattingenViewModel(c.documentRepository, c.samenvatter)
+                SamenvattingViewModel(createSavedStateHandle(), app, app.container.samenvatter)
             }
         }
     }

@@ -25,9 +25,10 @@ import kotlinx.serialization.Serializable
  */
 @Serializable data class Viewer(val documentId: Long, val pagina: Int = -1, val zoek: String = "")
 
-/** Studeren → Samenvattingen: lijst met documenten, en de samenvatting van één document (6.1). */
-@Serializable object Samenvattingen
-@Serializable data class Samenvatting(val documentId: Long)
+/** Studeren → Samenvattingen: de lijst (van één document, of 0 = alle), een nieuwe maken, en er één lezen (6.1). */
+@Serializable data class Samenvattingen(val documentId: Long = 0)
+@Serializable data class NieuweSamenvatting(val documentId: Long = 0)
+@Serializable data class Samenvatting(val id: Long)
 
 /** Zoeken in de tekst van alle documenten. */
 @Serializable object Zoeken
