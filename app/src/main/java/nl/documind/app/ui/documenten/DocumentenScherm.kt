@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -137,10 +138,18 @@ fun DocumentenScherm(
         if (importVraag) { onImportGestart(); importeren() }
     }
 
+    // Naar het nieuwe document scrollen zodra het in de lijst staat; anders blijft het boven de rand verstopt
+    val lijstStand = rememberLazyListState()
+    var scrollNaar by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(scrollNaar, documenten) {
+        val plek = documenten?.indexOfFirst { it.document.id == scrollNaar } ?: -1
+        if (plek >= 0) { lijstStand.scrollToItem(plek); scrollNaar = null }
+    }
+
     // Uitkomst van een import één keer tonen, en de nieuwe documenten laten lezen
     LaunchedEffect(import.resultaten) {
         val resultaten = import.resultaten ?: return@LaunchedEffect
-        if (resultaten.any { it is ImportResultaat.Gelukt }) TekstLeesWorker.start(context)
+        resultaten.filterIsInstance<ImportResultaat.Gelukt>().lastOrNull()?.let { scrollNaar = it.documentId; TekstLeesWorker.start(context) }
         snackbar.showSnackbar(importMelding(resources, resultaten), withDismissAction = true, duration = SnackbarDuration.Long)
         viewModel.resultatenGetoond()
     }
@@ -226,6 +235,7 @@ fun DocumentenScherm(
                 lijst.isEmpty() && !import.bezig -> LegeTekst(stringResource(R.string.documenten_leeg))
                 lijstvorm == Lijstvorm.LIJST -> DocumentTabel(
                     lijst = lijst,
+                    stand = lijstStand,
                     selecteerModus = selecteerModus,
                     geselecteerd = selectie.toSet(),
                     onOpen = onOpen,
@@ -234,6 +244,7 @@ fun DocumentenScherm(
                     onOpnieuwLezen = { id -> viewModel.opnieuwLezen(id); TekstLeesWorker.start(context) },
                 )
                 else -> LazyColumn(
+                    state = lijstStand,
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = RuimteVoorPil + 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

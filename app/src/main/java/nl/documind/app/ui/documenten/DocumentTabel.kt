@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ private val BREEDTE_DATUM = 76.dp
 @Composable
 fun DocumentTabel(
     lijst: List<DocumentWeergave>,
+    stand: LazyListState,
     selecteerModus: Boolean,
     geselecteerd: Set<Long>,
     onOpen: (Long) -> Unit,
@@ -60,7 +62,7 @@ fun DocumentTabel(
 ) {
     val context = LocalContext.current
     val groot = groteLetters() // dan passen de kolommen niet: de gegevens onder de naam
-    LazyColumn(contentPadding = PaddingValues(bottom = nl.documind.app.ui.RuimteVoorPil + 8.dp)) {
+    LazyColumn(state = stand, contentPadding = PaddingValues(bottom = nl.documind.app.ui.RuimteVoorPil + 8.dp)) {
         stickyHeader {
             Row(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 12.dp, vertical = 10.dp),

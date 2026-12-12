@@ -96,7 +96,7 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) {
         private const val TAG = "DocuMindStem"
         private const val ASSETS = "stem"
         /** Ophogen bij een andere stem: dan wordt hij opnieuw uit de app gekopieerd. */
-        private const val VERSIE = "alex-medium-int8-1"
+        private const val VERSIE = "alex-medium-int8-2"
 
         /**
          * Bij welk sample elk woord van [zin] ongeveer begint. De stem geeft geen tijden per woord, dus dit is een
@@ -131,7 +131,7 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) {
 
         /**
          * Laadt de stem, of null als hij niet in de app zit (verse kloon zonder `scripts\haal-stem.ps1`) of niet laadt;
-         * dan gebruikt de [Voorlezer] de voorleesfunctie van Android. Eerste keer: ± 37 MB uit de app naar de opslag kopiëren.
+         * dan gebruikt de [Voorlezer] de voorleesfunctie van Android. Eerste keer: ± 20 MB uit de app naar de opslag kopiëren.
          */
         suspend fun maak(context: Context): IngebouwdeStem? = withContext(Dispatchers.IO) {
             try {

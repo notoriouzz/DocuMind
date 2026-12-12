@@ -26,7 +26,7 @@ Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 4b Lezen, luisteren, delen (tag `v0.5.0`, 11-11-2026; de gamificatie uit 4b.5 is op 11-12-2026 weer verwijderd)
 - [x] 5 Lokale AI (`v0.6.0`, 11-12-2026) — vervolg 5.7 en 5.8 ook klaar
 - [x] 6 Studiefuncties (`v0.7.0`, 12-12-2026)
-- [ ] 7 Optimalisatie
+- [x] 7 Optimalisatie (`v0.8.0`, 12-12-2026)
 - [ ] 8 Eindproduct
 
 ## Fase 1 – stappen
@@ -159,10 +159,31 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - Kromme vragen ("Wie bestaat de Commissie…") komen nog steeds voor; dat is bekend van 6.2.
   - 102 unit + 50 telefoontests, lint 0 fouten.
 
+## Fase 7 – optimalisatie
+- [x] 7.1 Gemeten en verbeterd (12-12-2026), versie 0.8.0 (versionCode 8), tag `v0.8.0`. Metingen op de S22+:
+
+  | | Debug (tot nu toe) | Release (nu) |
+  |---|---|---|
+  | Koude start (mediaan van 7) | 837 ms | 237 ms |
+  | Grootte van de app | 137 MB | 84 MB |
+  | Geheugen, documentenlijst | 151 MB | 97 MB |
+  | Geheugen, na 12× vegen in 417 pagina's | 358 MB | 295 MB |
+  | Geheugen, op de achtergrond | 143 MB | 80 MB |
+  | Haperende beelden bij vegen | 0,85% | 0% |
+
+  - **Release-versie** is de versie voor dagelijks gebruik: `.\gradlew.bat installRelease`. Zelfde sleutel als debug, dus over elkaar heen te installeren. `run-as` (database lezen) werkt alleen met debug.
+  - **Stem:** uitspraakwoordenboeken van ± 100 andere talen en twee ongebruikte bibliotheken gaan niet meer mee (`app/build.gradle.kts`). Nederlands en Engels blijven. Op de telefoon 37 → 21 MB. Laadtijd en spreektijd gelijk (3× gemeten); nieuwe test `StemTest`.
+  - **Accu:** in rust tekent de app niets (0 beelden in 20 s, 50 ms rekentijd). Verbruik tijdens AI-werk is niet gemeten: de telefoon hing aan de kabel.
+  - **Offline en privacy:** de app heeft geen toestemming voor internet (`INTERNET` ontbreekt in de release-versie), dus er kan niets verstuurd worden.
+  - **Getest in de release-versie:** zoeken, AI-vraag met zoeken op betekenis, flashcards (1 pagina, 26 s), voorlezen met meelezen, import met OCR.
+  - **Opgelost:** na het importeren stond het nieuwe document boven de rand van de lijst verstopt; de lijst scrollt er nu naartoe.
+  - **Geprobeerd, niet gedaan:** vooruit gokken (*speculative decoding*, MTP): het model kan het, maar op deze GPU geen winst (samenvatting 14,2 s tegen 13,7 s, laden 2 s langer). Contextvenster 4096 in plaats van 8192: 7% sneller en 250 MB minder, maar te klein voor vragen over documenten.
+  - 102 unit + 51 telefoontests, lint 0 fouten.
+
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** fase 6 (studiefuncties) is afgerond: versie 0.7.0, tag `v0.7.0` (12-12-2026). De volgende is fase 7, optimalisatie.
+**Waar we zijn:** fase 7 (optimalisatie) is afgerond: versie 0.8.0, tag `v0.8.0` (12-12-2026). Op de telefoon staat de release-versie. De volgende is fase 8, het eindproduct.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -170,8 +191,9 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 
 *De Windows-versie staat op pauze (besluit Tartaruzz 12-12-2026), zie `docs/WINDOWS.md`.*
 
-1. [ ] **Fase 7, optimalisatie.** Eerst meten, dan pas verbeteren: opstarttijd, geheugen zonder en met model, accu en grootte van de app, ook met een release-build (tot nu toe is alleen de debug-versie gebruikt). Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
-2. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
+1. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
+   - **Eigen sleutel voor de uitgave.** De release-versie gebruikt nu de tijdelijke sleutel van Android Studio. Bij de overstap moet de app één keer verwijderd en opnieuw geïnstalleerd worden, en dan zijn de gegevens op de telefoon weg. Eerst met Tartaruzz overleggen (en de sleutel goed bewaren: zonder sleutel zijn er nooit meer updates mogelijk).
+   - Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.

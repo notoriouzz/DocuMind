@@ -24,8 +24,8 @@ android {
         minSdk = 36
         targetSdk = 37
         // versionCode: geheel getal, moet bij elke uitgave omhoog. versionName: wat de gebruiker ziet (= Git-tag zonder "v").
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -37,11 +37,23 @@ android {
 
     buildTypes {
         release {
+            // shortcut: zelfde sleutel als de debug-versie, zodat bijwerken op het testtoestel kan zonder gegevens te verliezen; eigen sleutel maken in fase 8, vóór de eerste uitgave
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
+    }
+    packaging {
+        // De stem gebruikt alleen de JNI-variant; deze twee zijn voor C- en C++-programma's (5 MB)
+        jniLibs.excludes += setOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
+    }
+    androidResources {
+        // Uitspraakwoordenboeken van ± 100 andere talen weglaten (16 MB uitgepakt). Engels blijft voor Engelse woorden in de tekst.
+        // Iets gewijzigd? Dan IngebouwdeStem.VERSIE ophogen.
+        ignoreAssetsPatterns += file("src/main/assets/stem/espeak-ng-data").list().orEmpty()
+            .filter { it.endsWith("_dict") && it != "nl_dict" && it != "en_dict" }.map { "!$it" }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

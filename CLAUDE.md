@@ -41,7 +41,8 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 ## Commando's
 - Bouwen: `.\gradlew.bat assembleDebug`
 - Unit tests: `.\gradlew.bat testDebugUnitTest` · Lint: `.\gradlew.bat lintDebug`
-- Installeren: `adb install -r app\build\outputs\apk\debug\app-debug.apk`
+- Installeren (debug, voor tests): `adb install -r app\build\outputs\apk\debug\app-debug.apk`
+- **Release op de telefoon (altijd na het testen terugzetten, 3× zo snel):** `.\gradlew.bat installRelease`. `run-as` werkt alleen met de debug-versie.
 - Alles in één keer (bouwen, unit tests, lint, installeren, telefoontests, starttest): `.\scripts\test-alles.ps1 -Ja`
 - Telefoontests: `.\gradlew.bat connectedDebugAndroidTest "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"`. **Altijd met die vlag**, ook bij één testklasse: anders wist Gradle na afloop de app, inclusief modellen en documenten. Aanhalingstekens zijn nodig: PowerShell knipt `-Pandroid.…` anders bij de punt in tweeën.
 - AI-kwaliteitstest (± 2 min per variant, uitslag in Logcat-tag `DocuMindKwaliteit`): `.\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.ai=1" "-Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest" "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"`
@@ -58,12 +59,14 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Testdata alleen openbaar (bijv. wetteksten van wetten.overheid.nl) in `testdata/`.
 
 ## Afgerond
-- Fase 4 (documentverwerking, `v0.4.0`), 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`), 5 (lokale AI, `v0.6.0`, 11-12-2026) en 6 (studiefuncties, `v0.7.0`, 12-12-2026). Details in `PROJECT_STATUS.md`.
+- Fase 4 (documentverwerking, `v0.4.0`), 4b (voorlezen, leesmodus, notities, delen, `v0.5.0`), 5 (lokale AI, `v0.6.0`, 11-12-2026), 6 (studiefuncties, `v0.7.0`, 12-12-2026) en 7 (optimalisatie, `v0.8.0`, 12-12-2026). Details in `PROJECT_STATUS.md`.
 - **Ontwerp (besluiten Tartaruzz 11-12-2026):** geen startmenu; vier hoofdschermen Documenten · Zoeken · AI · Studeren in een **zwevende, compacte pil** onderin (alleen pictogrammen, **+** in het midden: PDF importeren / op AI nieuw gesprek). Bibliotheek is opgegaan in Documenten. Nieuwe studiefuncties komen in het tabblad Studeren. Niet terug naar tegels of een vaste balk zonder overleg.
 - **Gamificatie (XP, levels, badges, paletten) is verwijderd** (besluit Tartaruzz 11-12-2026: geen toegevoegde waarde). Niet opnieuw voorstellen; code staat nog in tag `v0.5.0`.
 - Code of bestanden van andere projecten alleen met een licentie die bij GPL-3.0 past (GPL-3.0, Apache-2.0, MIT, BSD, CC0; **niet** GPL-2.0-only), met bronvermelding in `docs/LICENTIES.md` én in `OnderdelenScherm.kt` (Instellingen → Open-source onderdelen, met de licentietekst in `assets/licenties/`). Nieuwe functie? Ook een onderwerp in de Handleiding (`HandleidingScherm.kt`). Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
 
 ## Valkuilen
+- **Snelheid van de AI is uitgezocht (12-12-2026):** speculative decoding (MTP) en een kleiner contextvenster leveren op deze telefoon niets bruikbaars op. Pas opnieuw meten bij een nieuwe LiteRT-LM of een ander model.
+- **Stembestanden gewijzigd** (ook de lijst in `build.gradle.kts`)? Dan `IngebouwdeStem.VERSIE` ophogen.
 - **AI-modellen testen op de laptop (16 GB):** eerst het vrije geheugen controleren en nooit twee modellen tegelijk. Via LM Studio zakte het tot 0,5 GB vrij. `llama-server` rechtstreeks starten, met bewaking, en daarna afsluiten.
 - **sherpa-onnx 2.x niet gebruiken:** daar is espeak-ng uit, Piper-stemmen geven dan stil "Failed to convert … to token IDs". Blijf op 1.13.x (AAR in `app/libs`, alleen arm64).
 - **Vaste vorm uit de AI:** `patroon` (regex) gebruiken, geen JSON-schema: met JSON schrijft het model soms honderden lege regels (± 2× zo traag, gemeten 12-12-2026).
