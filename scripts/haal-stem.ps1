@@ -37,7 +37,8 @@ try {
     Write-Info 'Downloaden...'
     Invoke-WebRequest -Uri $url -OutFile $archief -UseBasicParsing
     Write-Info 'Uitpakken...'
-    & tar.exe -xjf $archief -C $tijdelijk
+    # Het tar-programma van Windows zelf: dat van Git snapt paden met C: niet
+    & (Join-Path $env:SystemRoot 'System32\tar.exe') -xjf $archief -C $tijdelijk
     if ($LASTEXITCODE -ne 0) { throw 'Uitpakken mislukt (tar).' }
     $bron = Join-Path $tijdelijk $naam
     New-Item -ItemType Directory -Force $doel | Out-Null

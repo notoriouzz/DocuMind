@@ -27,7 +27,7 @@ Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 5 Lokale AI (`v0.6.0`, 11-12-2026) — vervolg 5.7 en 5.8 ook klaar
 - [x] 6 Studiefuncties (`v0.7.0`, 12-12-2026)
 - [x] 7 Optimalisatie (`v0.8.0`, 12-12-2026)
-- [ ] 8 Eindproduct
+- [x] 8 Eindproduct (`v1.0.0`, 13-12-2026); repo openbaar zetten moet nog
 
 ## Fase 1 – stappen
 - [x] 1.1 Inventarisatie (`01-check-omgeving.ps1`)
@@ -187,13 +187,15 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
   - **Nodig van Tartaruzz:** de map `appkeys\documind` ook op een andere plek bewaren (bijvoorbeeld een USB-stick). Zonder sleutel is bijwerken nooit meer mogelijk.
 - [x] 8.2 Controle op persoonsgegevens (13-12-2026): bestanden, hele geschiedenis, commitberichten, auteurs, tags en metagegevens van de testbestanden zijn schoon; ook het wachtwoord van de sleutel staat nergens. **Vlak voor het openbaar zetten nog één keer herhalen.**
 - [x] 8.3 README bijgewerkt (back-up staat uit, optimalisatie is klaar). Logo is er al sinds 3.1 (`docs/logo.svg`).
-- [ ] 8.4 Schermafbeeldingen: vier gemaakt (vraag met bron, voorlezen, samenvatting, mindmap), nog niet in de repo. Pas toevoegen als Tartaruzz zegt dat de app definitief klaar is.
+- [x] 8.4 Schermafbeeldingen in `screenshots/` en in beide README's (13-12-2026): vraag met bron, voorlezen, samenvatting, mindmap. Alleen openbare wettekst in beeld.
 - [x] 8.5 GitHub-pagina in het Engels met Nederlandse versie ernaast, logo, korte functies en drie manieren om te installeren (13-12-2026, wens Tartaruzz). **De Download-knop werkt pas na de eerste release:** het bestand moet daar precies `DocuMind.apk` heten.
+- [x] 8.6 **Versie 1.0.0** (versionCode 9), tag `v1.0.0`, GitHub-release met `DocuMind.apk` (13-12-2026, akkoord Tartaruzz). 102 unit + 51 telefoontests, lint 0 fouten. "Zelf bouwen" getest vanaf een verse kopie: zelfde app. Opgelost: `haal-stem.ps1` gebruikte het tar-programma van Git als dat vooraan in het pad stond.
+  - **Nieuwe versie uitbrengen:** versie ophogen in `app/build.gradle.kts`, testen, committen, taggen, `assembleRelease`, APK kopiëren als `DocuMind.apk` en `gh release create vX.Y.Z DocuMind.apk`. De bestandsnaam moet precies zo blijven, anders werkt de Download-knop niet.
 
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** fase 7 (optimalisatie) is afgerond: versie 0.8.0, tag `v0.8.0` (12-12-2026). Op de telefoon staat de release-versie. De volgende is fase 8, het eindproduct.
+**Waar we zijn:** versie 1.0.0 is uitgebracht in de privé-repo (13-12-2026). Alleen het openbaar zetten moet nog, als Tartaruzz dat zegt.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -201,13 +203,14 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 
 *De Windows-versie staat op pauze (besluit Tartaruzz 12-12-2026), zie `docs/WINDOWS.md`.*
 
-1. [ ] **Fase 8, eindproduct**, met als allerlaatste stap de repo openbaar zetten (alleen als Tartaruzz zegt dat alles klaar is).
+1. [ ] **Repo openbaar zetten**, alleen als Tartaruzz dat uitdrukkelijk zegt. Eerst de lijst hieronder.
+2. [ ] Daarna: koppeling met Anki.
    - Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.
 - [x] README in dezelfde opbouw als TeamCreatorr (12-12-2026); technische uitleg staat nu in `CONTRIBUTING.md`.
-- [ ] README afmaken als alles definitief klaar is: schermafbeeldingen (kopje tussen Functies en Installeren, map `screenshots/`), logo, en een Download-badge met de eerste release. Eerder geen afbeeldingen (besluit Tartaruzz 12-12-2026).
+- [x] README klaar: logo, schermafbeeldingen, Download-knop, Engels + Nederlands (13-12-2026).
 - [ ] Persoonsgegevens vlak voor het openbaar zetten nog één keer controleren, zoals bij 8.2.
 
 **Na de v1-release:** koppeling met Anki (besluit Tartaruzz 12-12-2026).

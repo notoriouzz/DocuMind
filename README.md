@@ -49,7 +49,7 @@ Planned: a connection with Anki.
 
 | Ask | Read aloud | Summary | Mind map |
 |---|---|---|---|
-| ![Ask](screenshots/vraag.png) | ![Read aloud](screenshots/lezen.png) | ![Summary](screenshots/samenvatting.png) | ![Mind map](screenshots/mindmap.png) |
+| <img src="screenshots/vraag.png" width="200" alt="Ask"> | <img src="screenshots/lezen.png" width="200" alt="Read aloud"> | <img src="screenshots/samenvatting.png" width="200" alt="Summary"> | <img src="screenshots/mindmap.png" width="200" alt="Mind map"> |
 
 ## Install
 

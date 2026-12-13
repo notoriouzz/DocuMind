@@ -47,7 +47,7 @@ De app is in het Nederlands en werkt het best met Nederlandse documenten. Geplan
 
 | Vragen | Voorlezen | Samenvatting | Mindmap |
 |---|---|---|---|
-| ![Vragen](screenshots/vraag.png) | ![Voorlezen](screenshots/lezen.png) | ![Samenvatting](screenshots/samenvatting.png) | ![Mindmap](screenshots/mindmap.png) |
+| <img src="screenshots/vraag.png" width="200" alt="Vragen"> | <img src="screenshots/lezen.png" width="200" alt="Voorlezen"> | <img src="screenshots/samenvatting.png" width="200" alt="Samenvatting"> | <img src="screenshots/mindmap.png" width="200" alt="Mindmap"> |
 
 ## Installeren
 
