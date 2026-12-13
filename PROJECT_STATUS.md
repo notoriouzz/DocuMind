@@ -9,7 +9,7 @@ Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - PDF: ingebouwde `PdfRenderer` (API 35+); OCR: Tesseract4Android (besluit 11-11-2026, ML Kit afgewezen)
 - AI: LiteRT-LM + Gemma 4 E2B (model los importeren, nooit in de APK of Git)
 - Opslag: Room (+FTS), DataStore, app-privé bestanden; achtergrondtaken via WorkManager
-- Werkmap: `$env:USERPROFILE\Desktop\app` · project (vanaf fase 2): `...\Desktop\app\DocuMind` · GitHub-repo `notoriouzz/DocuMind` (open source, GPL-3.0; **privé tot alles helemaal klaar is**, besluit Tartaruzz 12-12-2026)
+- Werkmap: `$env:USERPROFILE\Desktop\app` · project (vanaf fase 2): `...\Desktop\app\DocuMind` · GitHub-repo `notoriouzz/DocuMind` (open source, GPL-3.0; **openbaar sinds 13-12-2026**; eerder privé tot alles klaar was, besluit Tartaruzz 12-12-2026)
 - Scripts: `DocuMind\scripts\` (01–04 = installatie fase 1; `build`, `installeer-app`, `test-alles`, `backup` = dagelijks gebruik)
 - Details: `docs/ANALYSE.md` · Ideeën en aanbevelingen (onderzoek 12-2026): `docs/AANBEVELINGEN.md`
 
@@ -27,7 +27,7 @@ Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 5 Lokale AI (`v0.6.0`, 11-12-2026) — vervolg 5.7 en 5.8 ook klaar
 - [x] 6 Studiefuncties (`v0.7.0`, 12-12-2026)
 - [x] 7 Optimalisatie (`v0.8.0`, 12-12-2026)
-- [x] 8 Eindproduct (`v1.0.0`, 13-12-2026); repo openbaar zetten moet nog
+- [x] 8 Eindproduct (`v1.0.0`, 13-12-2026); repo openbaar sinds 13-12-2026
 
 ## Fase 1 – stappen
 - [x] 1.1 Inventarisatie (`01-check-omgeving.ps1`)
@@ -195,7 +195,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 ## Volgende taak
 *Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** versie 1.0.0 is uitgebracht in de privé-repo (13-12-2026). Alleen het openbaar zetten moet nog, als Tartaruzz dat zegt.
+**Waar we zijn:** versie 1.0.0 is uitgebracht en de repo is openbaar (13-12-2026, akkoord Tartaruzz). Download-knop en links getest zonder in te loggen.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -203,7 +203,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 
 *De Windows-versie staat op pauze (besluit Tartaruzz 12-12-2026), zie `docs/WINDOWS.md`.*
 
-1. [ ] **Repo openbaar zetten**, alleen als Tartaruzz dat uitdrukkelijk zegt. Eerst de lijst hieronder.
+1. [x] **Repo openbaar gezet** (13-12-2026).
 2. [ ] Daarna: koppeling met Anki.
    - Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 
@@ -211,7 +211,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.
 - [x] README in dezelfde opbouw als TeamCreatorr (12-12-2026); technische uitleg staat nu in `CONTRIBUTING.md`.
 - [x] README klaar: logo, schermafbeeldingen, Download-knop, Engels + Nederlands (13-12-2026).
-- [ ] Persoonsgegevens vlak voor het openbaar zetten nog één keer controleren, zoals bij 8.2.
+- [x] Persoonsgegevens vlak voor het openbaar zetten nog één keer gecontroleerd op een verse kopie van GitHub, ook in de ingepakte testbestanden: schoon (13-12-2026).
 
 **Na de v1-release:** koppeling met Anki (besluit Tartaruzz 12-12-2026).
 
