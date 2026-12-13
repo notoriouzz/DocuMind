@@ -45,6 +45,12 @@ An AI can make mistakes. Check important answers in the document itself.
 
 Planned: a connection with Anki.
 
+## Screenshots
+
+| Ask | Read aloud | Summary | Mind map |
+|---|---|---|---|
+| ![Ask](screenshots/vraag.png) | ![Read aloud](screenshots/lezen.png) | ![Summary](screenshots/samenvatting.png) | ![Mind map](screenshots/mindmap.png) |
+
 ## Install
 
 **You need:** a phone with Android 16 or newer and a 64-bit ARM processor. For the AI, 8 GB of memory is recommended. DocuMind is tested on a Galaxy S22+.

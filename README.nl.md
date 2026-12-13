@@ -43,6 +43,12 @@ Een AI kan zich vergissen. Controleer belangrijke antwoorden in het document zel
 
 De app is in het Nederlands en werkt het best met Nederlandse documenten. Gepland: een koppeling met Anki.
 
+## Schermafbeeldingen
+
+| Vragen | Voorlezen | Samenvatting | Mindmap |
+|---|---|---|---|
+| ![Vragen](screenshots/vraag.png) | ![Voorlezen](screenshots/lezen.png) | ![Samenvatting](screenshots/samenvatting.png) | ![Mindmap](screenshots/mindmap.png) |
+
 ## Installeren
 
 **Nodig:** een telefoon met Android 16 of nieuwer en een 64-bits ARM-processor. Voor de AI is 8 GB werkgeheugen aan te raden. DocuMind is getest op een Galaxy S22+.
