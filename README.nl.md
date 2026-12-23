@@ -47,7 +47,7 @@ De app is in het Nederlands en werkt het best met Nederlandse documenten.
 
 | Documenten | Voorlezen | Vragen | Samenvatting |
 |---|---|---|---|
-| <img src="screenshots/documenten.png" width="200" alt="Documenten"> | <img src="screenshots/lezen.png" width="200" alt="Voorlezen"> | <img src="screenshots/vraag.png" width="200" alt="Vragen"> | <img src="screenshots/samenvatting.png" width="200" alt="Samenvatting"> |
+| <img src="screenshots/documenten.png" width="170" alt="Documenten"> | <img src="screenshots/lezen.png" width="170" alt="Voorlezen"> | <img src="screenshots/vraag.png" width="170" alt="Vragen"> | <img src="screenshots/samenvatting.png" width="170" alt="Samenvatting"> |
 
 ## Installeren
 

@@ -47,7 +47,7 @@ An AI can make mistakes. Check important answers in the document itself.
 
 | Documents | Read aloud | Ask | Summary |
 |---|---|---|---|
-| <img src="screenshots/documenten.png" width="200" alt="Documents"> | <img src="screenshots/lezen.png" width="200" alt="Read aloud"> | <img src="screenshots/vraag.png" width="200" alt="Ask"> | <img src="screenshots/samenvatting.png" width="200" alt="Summary"> |
+| <img src="screenshots/documenten.png" width="170" alt="Documents"> | <img src="screenshots/lezen.png" width="170" alt="Read aloud"> | <img src="screenshots/vraag.png" width="170" alt="Ask"> | <img src="screenshots/samenvatting.png" width="170" alt="Summary"> |
 
 ## Install
 
