@@ -1,6 +1,6 @@
 # PROJECT_STATUS – DocuMind
 
-Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
+Laatst bijgewerkt: 23-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
 
 ## Kernbeslissingen
 - Kotlin + Jetpack Compose (Material 3), MVVM, één app-module, handmatige DI (`AppContainer`)
@@ -28,6 +28,7 @@ Laatst bijgewerkt: 12-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 6 Studiefuncties (`v0.7.0`, 12-12-2026)
 - [x] 7 Optimalisatie (`v0.8.0`, 12-12-2026)
 - [x] 8 Eindproduct (`v1.0.0`, 13-12-2026); repo openbaar sinds 13-12-2026
+- [ ] 9 Na versie 1: minder functies, voorlezen echt goed
 
 ## Fase 1 – stappen
 - [x] 1.1 Inventarisatie (`01-check-omgeving.ps1`)
@@ -192,8 +193,19 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 8.6 **Versie 1.0.0** (versionCode 9), tag `v1.0.0`, GitHub-release met `DocuMind.apk` (13-12-2026, akkoord Tartaruzz). 102 unit + 51 telefoontests, lint 0 fouten. "Zelf bouwen" getest vanaf een verse kopie: zelfde app. Opgelost: `haal-stem.ps1` gebruikte het tar-programma van Git als dat vooraan in het pad stond.
   - **Nieuwe versie uitbrengen:** versie ophogen in `app/build.gradle.kts`, testen, committen, taggen, `assembleRelease`, APK kopiëren als `DocuMind.apk` en `gh release create vX.Y.Z DocuMind.apk`. De bestandsnaam moet precies zo blijven, anders werkt de Download-knop niet.
 
+## Fase 9 – minder functies, voorlezen echt goed
+Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wordt de belangrijkste functie, en wat weinig oplevert gaat eruit.
+- [x] 9.1 Verwijderd (besluit Tartaruzz 23-12-2026): mindmap, flashcards door de AI, het plan voor Anki. Kaartjes maakt de app alleen nog van genummerde vragen met "Antwoord:" uit het document. **Bestaande stapels en kaartjes blijven staan.** De code staat nog in tag `v1.0.0`. De database is niet veranderd.
+- [x] 9.2 Voorlezen (23-12-2026):
+  - **Doorspelen** met het scherm uit of in een andere app. Android 17 dempte het geluid eerst zonder melding. Nu is er een dienst (`VoorleesService`) met bediening in de meldingen, op het vergrendelscherm en met een koptelefoon. Pauzeert bij ander geluid (daarna vanzelf verder) en als de koptelefoon losgaat. Na 10 minuten pauze stopt de dienst; in het document kun je dan nog verder.
+  - **Verder bij de zin** na pauze of een andere snelheid; eerst begon de pagina opnieuw.
+  - **Bediening:** zin terug/vooruit, slaaptimer (15/30/60 min), tikken op een zin om daar verder te gaan (PDF en tekstweergave), klein balkje op de hoofdschermen.
+  - **Tekst** (`Voorleestekst`): terugkerende kop- en voetregels en paginanummers worden overgeslagen, zinnen lopen door over de paginagrens. Omgevingsbesluit (417 pagina's): de voetregel stond op alle pagina's en wordt nu nog op 1 pagina gelezen; 146 zinnen lopen nu heel over de grens.
+  - Geen nieuwe bibliotheek. Nieuwe toestemmingen in het manifest: `FOREGROUND_SERVICE_MEDIA_PLAYBACK` en `WAKE_LOCK` (Android vraagt de gebruiker niets).
+  - Getest op de S22+ met het geluid op 0: 98 unit + 48 telefoontests, lint 0 fouten. **Niet getest:** met een echte koptelefoon, een echt telefoongesprek en urenlang luisteren.
+
 ## Volgende taak
-*Bijgewerkt 12-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
+*Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
 **Waar we zijn:** versie 1.0.0 is uitgebracht en de repo is openbaar (13-12-2026, akkoord Tartaruzz). Download-knop en links getest zonder in te loggen.
 
@@ -204,7 +216,13 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 *De Windows-versie staat op pauze (besluit Tartaruzz 12-12-2026), zie `docs/WINDOWS.md`.*
 
 1. [x] **Repo openbaar gezet** (13-12-2026).
-2. [ ] Daarna: koppeling met Anki.
+2. [x] Voorlezen afmaken (9.2).
+3. [ ] **Studeren vereenvoudigen:** voorstel ligt bij Tartaruzz: Flashcards en Quiz samen onder één knop "Oefenen", plus zelf kaartjes schrijven. Wacht op antwoord.
+4. [ ] Documenten makkelijker erin: "Openen met"/"Delen" vanuit mail en browser, en een papieren brief fotograferen.
+5. [ ] Tekst selecteren: kopiëren, markeren, "leg uit in gewone taal".
+6. [ ] Zoeken en AI samenvoegen tot één scherm.
+7. [ ] Samenvattingen en antwoorden laten voorlezen.
+8. [ ] AI-woordkleuring: vanzelf per pagina tijdens het lezen, met een uitleg van de kleuren (voorstel).
    - Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
@@ -212,8 +230,6 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] README in dezelfde opbouw als TeamCreatorr (12-12-2026); technische uitleg staat nu in `CONTRIBUTING.md`.
 - [x] README klaar: logo, schermafbeeldingen, Download-knop, Engels + Nederlands (13-12-2026).
 - [x] Persoonsgegevens vlak voor het openbaar zetten nog één keer gecontroleerd op een verse kopie van GitHub, ook in de ingepakte testbestanden: schoon (13-12-2026).
-
-**Na de v1-release:** koppeling met Anki (besluit Tartaruzz 12-12-2026).
 
 **Nog te melden aan Tartaruzz als dat niet gebeurd is:** het antwoord over wetten.overheid.nl (vervalt) en Colibri (niet toepasbaar) staan in `docs/AANBEVELINGEN.md`.
 

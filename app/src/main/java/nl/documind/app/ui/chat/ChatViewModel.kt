@@ -38,6 +38,7 @@ import nl.documind.app.data.db.BerichtEntity
 import nl.documind.app.data.db.GesprekEntity
 import nl.documind.app.data.db.GesprekOverzicht
 import nl.documind.app.navigation.Chat
+import nl.documind.app.ui.viewer.Voorlezer
 import nl.documind.app.pdf.PdfLezer
 import nl.documind.app.rag.Bron
 import nl.documind.app.rag.Bronvraag
@@ -68,6 +69,7 @@ class ChatViewModel(
     private val llm: LlmEngine,
     private val ophaler: Ophaler,
     private val documenten: DocumentRepository,
+    private val voorlezer: Voorlezer,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Chat>()
@@ -243,6 +245,7 @@ class ChatViewModel(
     fun startInspreken() {
         if (taak?.isActive == true || opname?.isActive == true) return
         _fout.value = null
+        voorlezer.pauzeer() // anders hoort de microfoon de stem
         klaarMetPraten = false
         _inspreken.value = Inspreken()
         opname = viewModelScope.launch {
@@ -278,7 +281,7 @@ class ChatViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                ChatViewModel(createSavedStateHandle(), c.chatRepository, c.llmEngine, c.ophaler, c.documentRepository)
+                ChatViewModel(createSavedStateHandle(), c.chatRepository, c.llmEngine, c.ophaler, c.documentRepository, c.voorlezer)
             }
         }
     }

@@ -2,8 +2,10 @@ package nl.documind.app.pdf
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Point
 import android.graphics.RectF
 import android.graphics.pdf.PdfRenderer
+import android.graphics.pdf.models.selection.SelectionBoundary
 import android.os.ParcelFileDescriptor
 import android.util.Size
 import androidx.core.graphics.createBitmap
@@ -83,6 +85,19 @@ class PdfLezer private constructor(
                     woorden.associateWith { w -> pagina.searchText(w).flatMap { it.bounds } }
                 }
             }.getOrDefault(emptyMap())
+        }
+    }
+
+    /** De tekst van pagina [index] vanaf het begin tot en met het punt [x], [y] (PDF-punten); null = daar staat geen tekst. */
+    suspend fun tekstTot(index: Int, x: Float, y: Float): String? = withContext(Dispatchers.IO) {
+        slot.withLock {
+            if (gesloten) return@withLock null
+            runCatching {
+                renderer.openPage(index).use { pagina ->
+                    pagina.selectContent(SelectionBoundary(0), SelectionBoundary(Point(x.roundToInt(), y.roundToInt())))
+                        ?.selectedTextContents?.joinToString("\n") { it.text }?.ifBlank { null }
+                }
+            }.getOrNull()
         }
     }
 

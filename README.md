@@ -24,7 +24,7 @@
 **Reading**
 - **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub).
 - **Scanned pages.** The app recognises the text on a scan or photo inside a PDF (OCR, Dutch).
-- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear.
+- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear. It keeps going with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there.
 - **Search.** Search all your documents at once. Matches are highlighted in yellow on the page.
 - **Table of contents.** Jump straight to a chapter, section or article.
 - **Comfortable reading.** White, beige or night pages, or just the text in your own font size.
@@ -37,19 +37,16 @@
 
 **Studying**
 - **Summaries** of the chapters or pages you choose, short and detailed.
-- **Flashcards** with the sentence from the document. The app decides when you see a card again.
+- **Flashcards** from questions and answers that are already in your document. The app decides when you see a card again.
 - **Quiz** with multiple-choice questions about your flashcards.
-- **Mind map** of how your document is structured.
 
 An AI can make mistakes. Check important answers in the document itself.
 
-Planned: a connection with Anki.
-
 ## Screenshots
 
-| Ask | Read aloud | Summary | Mind map |
-|---|---|---|---|
-| <img src="screenshots/vraag.png" width="200" alt="Ask"> | <img src="screenshots/lezen.png" width="200" alt="Read aloud"> | <img src="screenshots/samenvatting.png" width="200" alt="Summary"> | <img src="screenshots/mindmap.png" width="200" alt="Mind map"> |
+| Ask | Read aloud | Summary |
+|---|---|---|
+| <img src="screenshots/vraag.png" width="200" alt="Ask"> | <img src="screenshots/lezen.png" width="200" alt="Read aloud"> | <img src="screenshots/samenvatting.png" width="200" alt="Summary"> |
 
 ## Install
 
@@ -87,7 +84,7 @@ Reading, searching and read aloud work right away. For the AI you add a free mod
 
 | Model | What for | Size | Import via |
 |---|---|---|---|
-| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Questions, summaries and flashcards | 2.6 GB | Instellingen → AI-model |
+| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Questions and summaries | 2.6 GB | Instellingen → AI-model |
 | [`embeddinggemma-2-text-270m.litertlm`](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm) | Also find text that says the same in other words | 165 MB | Instellingen → Zoeken op betekenis |
 
 Download the file on your phone and import it in DocuMind (**Instellingen** means Settings). After that you can delete the download. While importing, the model is on your phone twice, so keep about 6 GB free.

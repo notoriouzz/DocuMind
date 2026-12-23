@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,10 +25,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** Extra hoogte boven de pil, als daar de voorleesbalk staat. */
+val LocalBovenPil = compositionLocalOf { 0.dp }
+
 /** Ruimte die lijsten en meldingen onderaan vrijhouden, zodat niets achter de zwevende pil verdwijnt. */
-val RuimteVoorPil = 88.dp
+val RuimteVoorPil: Dp @Composable get() = 88.dp + LocalBovenPil.current
 
 private val PilHoogte = 64.dp
 private val PlusUitsteek = 14.dp

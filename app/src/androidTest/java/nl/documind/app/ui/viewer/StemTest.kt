@@ -3,8 +3,10 @@ package nl.documind.app.ui.viewer
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,7 +20,9 @@ class StemTest {
         assumeNotNull("Stem niet opgehaald (scripts/haal-stem.ps1)", stem)
         val zinnen = listOf("Artikel 12, lid 3.", "De website van het smart grid project.", "De café-eigenaar.")
         val start = System.currentTimeMillis()
-        assertEquals(zinnen.size, stem!!.spreek(zinnen, 1f) { _, _ -> })
+        val gehoord = mutableSetOf<String>()
+        assertTrue(stem!!.spreek(zinnen.map(::Voorleeszin).asFlow(), 1f) { z, _ -> gehoord += z.tekst })
+        assertEquals(zinnen.toSet(), gehoord)
         Log.i("DocuMindStem", "Gesproken in ${System.currentTimeMillis() - start} ms")
         stem.sluit()
     }

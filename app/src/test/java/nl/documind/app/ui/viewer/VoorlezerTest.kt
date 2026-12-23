@@ -9,13 +9,13 @@ class VoorlezerTest {
     fun korteTekstBlijftHeelZonderRegeleinden() {
         assertEquals(
             listOf("Artikel 1 Allen die zich in Nederland bevinden, zijn vrij."),
-            Voorlezer.knip("Artikel 1\nAllen die zich in Nederland\nbevinden, zijn vrij.", 4000)
+            Voorleestekst.knip("Artikel 1\nAllen die zich in Nederland\nbevinden, zijn vrij.", 4000)
         )
     }
 
     @Test
     fun afbrekingsstreepjeWordtHersteld() {
-        assertEquals(listOf("ondersteunende kunstwerken."), Voorlezer.knip("ondersteu-\nnende kunstwerken.", 4000))
+        assertEquals(listOf("ondersteunende kunstwerken."), Voorleestekst.knip("ondersteu-\nnende kunstwerken.", 4000))
     }
 
     @Test
@@ -27,9 +27,9 @@ class VoorlezerTest {
                 "Dit is de tweede zin, ook lang genoeg hier;",
                 "en dit is het derde deel van de opsomming hier.",
             ),
-            Voorlezer.zinnen(tekst, 4000)
+            Voorleestekst.zinnen(tekst, 4000)
         )
-        assertTrue(Voorlezer.zinnen("  \n ", 4000).isEmpty())
+        assertTrue(Voorleestekst.zinnen("  \n ", 4000).isEmpty())
     }
 
     @Test
@@ -50,7 +50,7 @@ class VoorlezerTest {
     @Test
     fun langeTekstWordtBijZinseindeGeknipt() {
         val zin = "Dit is een zin van precies tien woorden lang hier. "
-        val stukken = Voorlezer.knip(zin.repeat(100), 1000)
+        val stukken = Voorleestekst.knip(zin.repeat(100), 1000)
         assertTrue(stukken.all { it.length <= 1000 })
         assertTrue(stukken.dropLast(1).all { it.endsWith(".") })
         assertEquals(zin.repeat(100).trim().replace(" ", ""), stukken.joinToString(" ").replace(" ", ""))

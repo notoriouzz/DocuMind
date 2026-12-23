@@ -36,6 +36,7 @@ interface AppContainer {
     val samenvatter: nl.documind.app.study.Samenvatter
     val kaartjes: nl.documind.app.study.Kaartjes
     val kleurtags: nl.documind.app.study.Kleurtags
+    val voorlezer: nl.documind.app.ui.viewer.Voorlezer
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -63,4 +64,5 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val samenvatter: nl.documind.app.study.Samenvatter by lazy { nl.documind.app.study.Samenvatter(database, llmEngine) }
     override val kaartjes: nl.documind.app.study.Kaartjes by lazy { nl.documind.app.study.Kaartjes(database, samenvatter) }
     override val kleurtags: nl.documind.app.study.Kleurtags by lazy { nl.documind.app.study.Kleurtags(samenvatter, notitieRepository, llmEngine) }
+    override val voorlezer: nl.documind.app.ui.viewer.Voorlezer by lazy { nl.documind.app.ui.viewer.Voorlezer(context, documentRepository) }
 }

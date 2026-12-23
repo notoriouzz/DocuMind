@@ -1,5 +1,13 @@
 package nl.documind.app.ui.viewer
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Column
 import android.graphics.Bitmap
 import nl.documind.app.ui.Delen
 import android.graphics.RectF
@@ -87,6 +95,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import nl.documind.app.R
 import androidx.compose.ui.text.style.TextOverflow
@@ -168,9 +177,15 @@ fun ViewerScherm(
     // Voorlezen: de pagina die voorgelezen wordt, komt vanzelf in beeld
     val voorlezen by viewModel.voorlezen.collectAsStateWithLifecycle()
     val voorleesVlakken by viewModel.voorleesVlakken.collectAsStateWithLifecycle()
-    LaunchedEffect(voorlezen.pagina) {
-        val p = voorlezen.pagina
-        if (voorlezen.stand == VoorleesStatus.Stand.LEZEN && p >= 0 && p != paginaInHetMidden(actieveLijst)) actieveLijst.animateScrollToItem(p)
+    // Zelf op een zin getikt: die staat al in beeld, dus niet naar het begin van die pagina springen
+    var getiktePagina by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(actieveLijst) {
+        // De eerste waarde overslaan: dan sta je al op de pagina die je zelf opende
+        snapshotFlow { voorlezen.pagina }.drop(1).collect { p ->
+            val getikt = p == getiktePagina
+            getiktePagina = -1
+            if (voorlezen.bezig && !getikt && p >= 0 && p != paginaInHetMidden(actieveLijst)) actieveLijst.animateScrollToItem(p)
+        }
     }
     BackHandler(enabled = zoekbalk) { zoekbalk = false; viewModel.zoek("") }
 
@@ -243,12 +258,14 @@ fun ViewerScherm(
             )
         },
         bottomBar = {
-            if (voorlezen.stand in listOf(VoorleesStatus.Stand.STARTEN, VoorleesStatus.Stand.LEZEN, VoorleesStatus.Stand.GEPAUZEERD, VoorleesStatus.Stand.KLAAR)) {
+            if (voorlezen.bezig || voorlezen.stand == VoorleesStatus.Stand.KLAAR) {
                 VoorleesBalk(
                     status = voorlezen,
-                    onAfspelen = { viewModel.startVoorlezen(if (voorlezen.stand == VoorleesStatus.Stand.GEPAUZEERD && voorlezen.pagina >= 0) voorlezen.pagina else huidigePagina) },
+                    onAfspelen = { if (voorlezen.stand == VoorleesStatus.Stand.GEPAUZEERD) viewModel.hervatVoorlezen() else viewModel.startVoorlezen(huidigePagina) },
                     onPauze = viewModel::pauzeerVoorlezen,
+                    onSpring = viewModel::springVoorlezen,
                     onSnelheid = viewModel::zetVoorleesSnelheid,
+                    onTimer = viewModel::zetVoorleesTimer,
                     onStop = viewModel::stopVoorlezen,
                 )
             }
@@ -286,6 +303,7 @@ fun ViewerScherm(
                     voorleesZin = voorlezen.zin,
                     voorleesWoord = voorlezen.woord,
                     markeerwoorden = markeerwoorden,
+                    onTik = if (voorlezen.bezig) ({ p, woord -> getiktePagina = p; viewModel.startVoorlezen(p, woord) }) else null,
                 ) else Paginas(
                     s.maten, pdfLijst, laad = viewModel::pagina,
                     // Markeren alleen op pagina's met een treffer
@@ -296,6 +314,7 @@ fun ViewerScherm(
                     bladwijzers = bladwijzers,
                     notitiePaginas = notitieLijst.map { it.paginaNr }.toSet(),
                     voorleesVlakken = voorleesVlakken,
+                    onTik = if (voorlezen.bezig) ({ p, x, y -> getiktePagina = p; viewModel.leesVanaf(p, x, y) }) else null,
                 )
             }
         } }
@@ -383,6 +402,7 @@ private fun paginaInHetMidden(lijst: LazyListState): Int {
  * Alle pagina's onder elkaar, met knijp-zoom.
  * - Twee vingers: zoomen en schuiven.  - Eén vinger: scrollen (en zijwaarts schuiven als ingezoomd).
  * - Dubbeltik: 2× inzoomen op die plek, of terug naar normaal.
+ * - Tik: [onTik] krijgt de pagina en de plek in PDF-punten.
  */
 @Composable
 private fun Paginas(
@@ -394,7 +414,10 @@ private fun Paginas(
     bladwijzers: Set<Int>,
     notitiePaginas: Set<Int>,
     voorleesVlakken: Pair<Int, List<RectF>>,
+    onTik: ((pagina: Int, x: Float, y: Float) -> Unit)?,
 ) {
+    val tik by rememberUpdatedState(onTik)
+    val pdfMaten by rememberUpdatedState(maten)
     var zoom by remember { mutableFloatStateOf(1f) }
     var verschuiving by remember { mutableStateOf(Offset.Zero) }
 
@@ -420,7 +443,15 @@ private fun Paginas(
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {
-                    detectTapGestures(onDoubleTap = { plek ->
+                    detectTapGestures(onTap = { plek ->
+                        val opLijst = (plek - verschuiving) / zoom
+                        val y = opLijst.y + lijst.layoutInfo.viewportStartOffset
+                        val item = lijst.layoutInfo.visibleItemsInfo.firstOrNull { y >= it.offset && y < it.offset + it.size }
+                        if (item != null) {
+                            val schaal = pdfMaten[item.index].width / (breedte - 2 * padding)
+                            tik?.invoke(item.index, (opLijst.x - padding) * schaal, (y - item.offset) * schaal)
+                        }
+                    }, onDoubleTap = { plek ->
                         if (zoom > 1f) {
                             zoom = 1f; verschuiving = Offset.Zero
                         } else {
@@ -606,33 +637,33 @@ private fun InhoudRegel(titel: String, pagina: Int, inspringen: Int, huidig: Boo
     }
 }
 
-/** Balk onderin tijdens het voorlezen: afspelen/pauze, pagina, snelheid en stoppen. */
+/** Balk onderin tijdens het voorlezen: zin terug, afspelen/pauze, zin vooruit, pagina, snelheid, slaaptimer en stoppen. */
 @Composable
 private fun VoorleesBalk(
     status: VoorleesStatus,
     onAfspelen: () -> Unit,
     onPauze: () -> Unit,
+    onSpring: (Int) -> Unit,
     onSnelheid: (Float) -> Unit,
+    onTimer: (Int) -> Unit,
     onStop: () -> Unit,
 ) {
     androidx.compose.material3.BottomAppBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        when (status.stand) {
-            VoorleesStatus.Stand.LEZEN -> IconButton(onClick = onPauze) {
-                Icon(painterResource(R.drawable.ic_pauze), contentDescription = stringResource(R.string.pauzeren))
-            }
-            VoorleesStatus.Stand.STARTEN -> CircularProgressIndicator(Modifier.padding(12.dp).height(24.dp))
-            else -> IconButton(onClick = onAfspelen) {
-                Icon(painterResource(R.drawable.ic_afspelen), contentDescription = stringResource(R.string.afspelen))
-            }
+        IconButton(onClick = { onSpring(-1) }, enabled = status.bezig) {
+            Icon(painterResource(R.drawable.ic_vorige_zin), contentDescription = stringResource(R.string.vorige_zin))
+        }
+        AfspeelKnop(status, onAfspelen, onPauze)
+        IconButton(onClick = { onSpring(1) }, enabled = status.bezig) {
+            Icon(painterResource(R.drawable.ic_volgende_zin), contentDescription = stringResource(R.string.volgende_zin))
         }
         Text(
             when (status.stand) {
                 VoorleesStatus.Stand.STARTEN -> stringResource(R.string.voorlezen_starten)
                 VoorleesStatus.Stand.KLAAR -> stringResource(R.string.voorlezen_klaar)
-                else -> stringResource(R.string.voorlezen_pagina, status.pagina + 1)
+                else -> stringResource(R.string.pagina_nummer, status.pagina + 1)
             },
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+            style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
         )
         // Snelheid: elke tik de volgende stap (0,75× → 1× → … → 2× → 0,75×)
         TextButton(onClick = {
@@ -641,11 +672,63 @@ private fun VoorleesBalk(
         }) {
             Text(stringResource(R.string.snelheid_x, status.snelheid.toString().removeSuffix(".0").replace('.', ',')))
         }
+        Box {
+            var open by remember { mutableStateOf(false) }
+            IconButton(onClick = { open = true }, enabled = status.bezig) {
+                Icon(
+                    painterResource(R.drawable.ic_slaaptimer),
+                    contentDescription = if (status.timer > 0) stringResource(R.string.slaaptimer_aan, status.timer) else stringResource(R.string.slaaptimer),
+                    tint = if (status.timer > 0) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                )
+            }
+            DropdownMenu(open, onDismissRequest = { open = false }) {
+                (listOf(0) + Voorlezer.TIMERS).forEach { minuten ->
+                    DropdownMenuItem(
+                        text = { Text(if (minuten == 0) stringResource(R.string.slaaptimer_uit) else stringResource(R.string.slaaptimer_na, minuten)) },
+                        leadingIcon = { RadioButton(status.timer == minuten, onClick = null) },
+                        onClick = { open = false; onTimer(minuten) },
+                    )
+                }
+            }
+        }
         IconButton(onClick = onStop) {
             Icon(painterResource(R.drawable.ic_sluiten), contentDescription = stringResource(R.string.voorlezen_stoppen))
         }
     }
 }
+
+@Composable
+private fun AfspeelKnop(status: VoorleesStatus, onAfspelen: () -> Unit, onPauze: () -> Unit) {
+    when (status.stand) {
+        VoorleesStatus.Stand.LEZEN -> IconButton(onClick = onPauze) {
+            Icon(painterResource(R.drawable.ic_pauze), contentDescription = stringResource(R.string.pauzeren))
+        }
+        VoorleesStatus.Stand.STARTEN -> CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp))
+        else -> IconButton(onClick = onAfspelen) {
+            Icon(painterResource(R.drawable.ic_afspelen), contentDescription = stringResource(R.string.afspelen))
+        }
+    }
+}
+
+/** Op de hoofdschermen, boven de pil: wat er voorgelezen wordt. Tik = naar het document. */
+@Composable
+fun VoorleesMini(status: VoorleesStatus, onOpen: () -> Unit, onAfspelen: () -> Unit, onPauze: () -> Unit, onStop: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(onClick = onOpen, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer, shadowElevation = 6.dp, modifier = modifier.fillMaxWidth().height(VoorleesMiniHoogte)) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(status.titel, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    if (status.pagina >= 0) stringResource(R.string.voorlezen_pagina, status.pagina + 1) else stringResource(R.string.voorlezen_starten),
+                    style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                )
+            }
+            AfspeelKnop(status, onAfspelen, onPauze)
+            IconButton(onClick = onStop) { Icon(painterResource(R.drawable.ic_sluiten), contentDescription = stringResource(R.string.voorlezen_stoppen)) }
+        }
+    }
+}
+
+val VoorleesMiniHoogte = 56.dp
 
 /** Uitleg als er geen (Nederlands) voorleesprogramma op de telefoon staat, met knoppen naar Android. */
 @Composable

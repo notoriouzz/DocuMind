@@ -7,6 +7,9 @@
     <!-- Lang verwerken op de achtergrond, zichtbaar met een melding -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Voorlezen gaat door als het scherm uit is of een andere app openstaat -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Een vraag aan de AI inspreken; Android vraagt het pas bij het eerste gebruik. De opname blijft in het werkgeheugen. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -54,6 +57,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/delen_paden" />
         </provider>
+
+        <service
+            android:name=".ui.viewer.VoorleesService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- WorkManager-dienst voor lang werk: soort "dataSync" (documenten verwerken) -->
         <service

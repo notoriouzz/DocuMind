@@ -22,7 +22,7 @@
 **Lezen**
 - **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub).
 - **Gescande pagina's.** De app herkent de tekst op een scan of foto in een PDF (OCR).
-- **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort.
+- **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan.
 - **Zoeken.** Zoek in al je documenten tegelijk. De treffers zijn geel op de pagina.
 - **Inhoudsopgave.** Spring direct naar een hoofdstuk, paragraaf of artikel.
 - **Prettig lezen.** Wit, beige of nacht als paginakleur, of alleen de tekst in je eigen lettergrootte.
@@ -35,19 +35,18 @@
 
 **Studeren**
 - **Samenvattingen** van de hoofdstukken of pagina's die je kiest, kort en uitgebreid.
-- **Flashcards** met de zin uit het document erbij. De app bepaalt wanneer je een kaartje weer ziet.
+- **Flashcards** uit vragen en antwoorden die al in je document staan. De app bepaalt wanneer je een kaartje weer ziet.
 - **Quiz** met meerkeuzevragen over je flashcards.
-- **Mindmap** van de opbouw van je document.
 
 Een AI kan zich vergissen. Controleer belangrijke antwoorden in het document zelf.
 
-De app is in het Nederlands en werkt het best met Nederlandse documenten. Gepland: een koppeling met Anki.
+De app is in het Nederlands en werkt het best met Nederlandse documenten.
 
 ## Schermafbeeldingen
 
-| Vragen | Voorlezen | Samenvatting | Mindmap |
-|---|---|---|---|
-| <img src="screenshots/vraag.png" width="200" alt="Vragen"> | <img src="screenshots/lezen.png" width="200" alt="Voorlezen"> | <img src="screenshots/samenvatting.png" width="200" alt="Samenvatting"> | <img src="screenshots/mindmap.png" width="200" alt="Mindmap"> |
+| Vragen | Voorlezen | Samenvatting |
+|---|---|---|
+| <img src="screenshots/vraag.png" width="200" alt="Vragen"> | <img src="screenshots/lezen.png" width="200" alt="Voorlezen"> | <img src="screenshots/samenvatting.png" width="200" alt="Samenvatting"> |
 
 ## Installeren
 
@@ -85,7 +84,7 @@ Lezen, zoeken en voorlezen werken meteen. Voor de AI voeg je één keer een grat
 
 | Model | Waarvoor | Grootte | Importeren via |
 |---|---|---|---|
-| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Vragen, samenvattingen en flashcards | 2,6 GB | Instellingen → AI-model |
+| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Vragen en samenvattingen | 2,6 GB | Instellingen → AI-model |
 | [`embeddinggemma-2-text-270m.litertlm`](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm) | Ook tekst vinden die hetzelfde zegt in andere woorden | 165 MB | Instellingen → Zoeken op betekenis |
 
 Download het bestand op je telefoon en importeer het in DocuMind. Daarna kun je de download verwijderen. Tijdens het importeren staat het model er even dubbel op, dus houd ± 6 GB vrij.

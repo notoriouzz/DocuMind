@@ -7,16 +7,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import nl.documind.app.DocuMindApp
+import nl.documind.app.ui.LocalBovenPil
 import nl.documind.app.ui.PilBalk
 import nl.documind.app.ui.PilItem
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -43,6 +52,10 @@ import nl.documind.app.ui.studeren.QuizScherm
 import nl.documind.app.ui.studeren.StapelScherm
 import nl.documind.app.ui.studeren.StuderenScherm
 import nl.documind.app.ui.viewer.ViewerScherm
+import nl.documind.app.ui.viewer.VoorleesMini
+import nl.documind.app.ui.viewer.VoorleesMiniHoogte
+import nl.documind.app.ui.viewer.VoorleesService
+import nl.documind.app.ui.viewer.VoorleesStatus
 import nl.documind.app.ui.zoeken.ZoekScherm
 import nl.documind.app.work.Studiesoort
 
@@ -63,7 +76,20 @@ private val tabs = listOf(
  * instellingen) openen daaroverheen, zonder pil, met een terugpijl.
  */
 @Composable
-fun DocuMindNavHost(navController: NavHostController = rememberNavController()) {
+fun DocuMindNavHost(
+    /** Document om te openen (getikt op de voorleesmelding); 0 = geen. */
+    openDocument: Long = 0,
+    onGeopend: () -> Unit = {},
+    navController: NavHostController = rememberNavController(),
+) {
+    val context = LocalContext.current
+    val voorlezer = remember { (context.applicationContext as DocuMindApp).container.voorlezer }
+    // Alleen wat de kleine balk toont: niet bij elk woord opnieuw tekenen
+    val voorlezen by remember { voorlezer.status.map { it.copy(zin = "", zinNr = -1, woord = -1) }.distinctUntilChanged() }.collectAsStateWithLifecycle(VoorleesStatus())
+    fun naarDocument(id: Long) {
+        val open = navController.currentBackStackEntry?.takeIf { it.destination.hasRoute<Viewer>() }?.toRoute<Viewer>()
+        if (open?.documentId != id) navController.navigate(Viewer(id))
+    }
     val terug: () -> Unit = { navController.navigateUp() }
     val huidig by navController.currentBackStackEntryAsState()
     val bestemming = huidig?.destination
@@ -80,7 +106,10 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
     var importVraag by rememberSaveable { mutableStateOf(false) }
     val opAi = bestemming?.hierarchy?.any { it.hasRoute(AiChat::class) } == true
 
-    Box(Modifier.fillMaxSize()) {
+    LaunchedEffect(openDocument) { if (openDocument != 0L) { naarDocument(openDocument); onGeopend() } }
+    val metMini = opTab && voorlezen.bezig
+
+    CompositionLocalProvider(LocalBovenPil provides if (metMini) VoorleesMiniHoogte + 8.dp else 0.dp) { Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = Documenten,
@@ -163,6 +192,11 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             }
         }
 
+        if (metMini) VoorleesMini(
+            voorlezen, onOpen = { naarDocument(voorlezen.documentId) },
+            onAfspelen = { voorlezer.hervat(); VoorleesService.start(context) }, onPauze = voorlezer::pauzeer, onStop = voorlezer::stop,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 98.dp),
+        )
         if (opTab) PilBalk(
             items = tabs.map { t ->
                 PilItem(t.icoon, stringResource(t.titel), bestemming?.hierarchy?.any { it.hasRoute(t.route::class) } == true) { naarTab(t.route) }
@@ -174,5 +208,5 @@ fun DocuMindNavHost(navController: NavHostController = rememberNavController()) 
             },
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
         )
-    }
+    } }
 }

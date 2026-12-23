@@ -6,18 +6,18 @@
 
 | Aanbeveling | Besluit |
 |---|---|
-| 1. Quiz/flashcards/mindmaps met gegarandeerde JSON + bronzin-controle | **Ja** |
+| 1. Quiz/flashcards/mindmaps met gegarandeerde JSON + bronzin-controle | Ja; flashcards door de AI **verwijderd op 23-12-2026** (± 1 op de 4 klopte niet) |
 | 2. Zoeken op betekenis (EmbeddingGemma 2) | **Ja** |
 | 3. Voorlezen ingebouwd (sherpa-onnx + Piper) | **Ja!** |
 | 4. Gemma 4 beeld en audio | **Ja** |
 | 5. FSRS-herhaalschema | **Ja** |
 | 6. Snowball-stemmer | **Ja** |
-| 7. Mindmap via koppen + markmap | **Ja** |
+| 7. Mindmap via koppen + markmap | Ja; **verwijderd op 23-12-2026** (geen toegevoegde waarde) |
 | Wetten.overheid.nl-import | **Nee.** DocuMind is voor álle documenten, niet alleen wetten. Het was bedoeld als extra importbron naast PDF; vervalt. |
 | Gemma 4 E4B ("Grondig") | **Nee.** ± 2× trager is een no-go. |
 | Samenvatten in lagen | **Ja** |
 | Kruiswoordpuzzel | **Nee**, geschrapt (12-12-2026; was nog niet gebouwd) |
-| Anki-koppeling | **Akkoord**, na de v1-release |
+| Anki-koppeling | **Nee** (23-12-2026) |
 | Tekst selecteren | **Wachten** tot `androidx.pdf` 1.0 stabiel is |
 | Colibri | **Niet toepasbaar**, zie hieronder |
 

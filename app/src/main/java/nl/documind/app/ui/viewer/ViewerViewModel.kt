@@ -42,10 +42,12 @@ import nl.documind.app.DocuMindApp
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.navigation.Viewer
 import nl.documind.app.pdf.PdfLezer
+import nl.documind.app.pdf.woorden
 import nl.documind.app.ai.LlmEngine
 import nl.documind.app.ai.ModelStand
 import nl.documind.app.study.Kleurtags
 import kotlinx.coroutines.CancellationException
+import java.util.TreeMap
 
 sealed interface ViewerStatus {
     data object Laden : ViewerStatus
@@ -73,6 +75,7 @@ class ViewerViewModel(
     private val notities: NotitieRepository,
     private val kleurtags: Kleurtags,
     llm: LlmEngine,
+    private val voorlezer: Voorlezer,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Viewer>()
@@ -92,37 +95,46 @@ class ViewerViewModel(
     suspend fun paginaTekst(nr: Int): String? = repository.paginaTekst(documentId, nr)
 
     // ---------- Voorlezen ----------
-    private var voorlezer: Voorlezer? = null
-    private val _voorlezen = MutableStateFlow(VoorleesStatus())
-    val voorlezen: StateFlow<VoorleesStatus> = _voorlezen.asStateFlow()
+    /** Alleen als het om dit document gaat; de [voorlezer] is er voor de hele app. */
+    val voorlezen: StateFlow<VoorleesStatus> = voorlezer.status
+        .map { if (it.documentId == documentId) it else VoorleesStatus(snelheid = it.snelheid) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, VoorleesStatus())
 
-    fun startVoorlezen(vanafPagina: Int) {
-        val aantal = (status.value as? ViewerStatus.Klaar)?.maten?.size ?: return
-        val v = voorlezer ?: Voorlezer(app, viewModelScope, aantal) { repository.paginaTekst(documentId, it) }.also { nieuw ->
-            voorlezer = nieuw
-            viewModelScope.launch { nieuw.status.collect { _voorlezen.value = it } }
-            viewModelScope.launch { volgVoorleesZin(nieuw) }
+    /** Begint op [vanafPagina], of met [woord] ≥ 0 bij de zin met dat woord. */
+    fun startVoorlezen(vanafPagina: Int, woord: Int = -1) {
+        val s = status.value as? ViewerStatus.Klaar ?: return
+        voorlezer.start(documentId, s.titel, s.maten.size, vanafPagina, woord)
+        VoorleesService.start(app)
+    }
+    fun hervatVoorlezen() { voorlezer.hervat(); VoorleesService.start(app) }
+
+    /** Op een PDF-pagina getikt tijdens het voorlezen, op [x], [y] in PDF-punten: verder bij die zin. */
+    fun leesVanaf(pagina: Int, x: Float, y: Float) {
+        viewModelScope.launch {
+            val ervoor = lezer?.tekstTot(pagina, x, y) ?: return@launch
+            startVoorlezen(pagina, Voorleestekst.maakSchoon(ervoor).woorden().size - 1)
         }
-        v.start(vanafPagina)
     }
 
     /** Vlakken van het woord dat nu voorgelezen wordt: pagina (0-based, -1 = geen) en plekken in PDF-punten. */
     private val _voorleesVlakken = MutableStateFlow(-1 to emptyList<RectF>())
     val voorleesVlakken: StateFlow<Pair<Int, List<RectF>>> = _voorleesVlakken.asStateFlow()
 
-    /** Zoekt bij elke nieuwe zin de plek op de pagina (de volgende zin ná de vorige) en loopt daarna per woord mee. */
-    private suspend fun volgVoorleesZin(v: Voorlezer) {
-        var laatste: Pair<Int, RectF?> = -1 to null
-        v.status.map { it.pagina to it.zin }.distinctUntilChanged().collectLatest { (pagina, zin) ->
-            // Lege zin = (opnieuw) begonnen aan een pagina, of gestopt → bij het begin van de pagina zoeken
-            if (pagina < 0 || zin.isBlank()) { laatste = -1 to null; _voorleesVlakken.value = -1 to emptyList(); return@collectLatest }
+    /** Zoekt bij elke nieuwe zin de plek op de pagina (ná de zin ervoor) en loopt daarna per woord mee. */
+    private suspend fun volgVoorleesZin() {
+        var opPagina = -1
+        /** Einde van elke gevonden zin op deze pagina, op volgorde. */
+        val eindes = TreeMap<Int, RectF>()
+        voorlezen.map { Triple(it.pagina, it.zinNr, it.zin) }.distinctUntilChanged().collectLatest { (pagina, nr, zin) ->
+            if (pagina < 0 || zin.isBlank()) { _voorleesVlakken.value = -1 to emptyList(); return@collectLatest }
+            if (pagina != opPagina) { eindes.clear(); opPagina = pagina }
             val l = lezer ?: return@collectLatest
-            val vanaf = laatste.takeIf { it.first == pagina }?.second
+            val vanaf = eindes.lowerEntry(nr)?.value
             var plek = l.zinPlek(pagina, zin, vanaf)
-            // Niets gevonden na de vorige zin (bijv. teruggesprongen)? Dan op de hele pagina zoeken
+            // Niets gevonden na de vorige zin? Dan op de hele pagina zoeken
             if (plek.vlakken.isEmpty() && vanaf != null) plek = l.zinPlek(pagina, zin, null)
-            if (plek.vlakken.isNotEmpty()) laatste = pagina to plek.vlakken.last()
-            v.status.map { it.woord }.distinctUntilChanged().collect { w ->
+            if (plek.vlakken.isNotEmpty()) eindes[nr] = plek.vlakken.last()
+            voorlezen.map { it.woord }.distinctUntilChanged().collect { w ->
                 // Woord niet gevonden op de pagina? Dan het vorige laten staan; onbekend welk woord → de hele zin
                 val woord = (w downTo 0).firstNotNullOfOrNull { plek.perWoord.getOrNull(it)?.ifEmpty { null } }
                 _voorleesVlakken.value = pagina to (woord ?: plek.vlakken)
@@ -130,9 +142,11 @@ class ViewerViewModel(
         }
     }
 
-    fun pauzeerVoorlezen() = voorlezer?.pauzeer()
-    fun stopVoorlezen() = voorlezer?.stop()
-    fun zetVoorleesSnelheid(snelheid: Float) = voorlezer?.zetSnelheid(snelheid)
+    fun pauzeerVoorlezen() = voorlezer.pauzeer()
+    fun stopVoorlezen() = voorlezer.stop()
+    fun zetVoorleesSnelheid(snelheid: Float) = voorlezer.zetSnelheid(snelheid)
+    fun springVoorlezen(stap: Int) = voorlezer.spring(stap)
+    fun zetVoorleesTimer(minuten: Int) = voorlezer.zetTimer(minuten)
 
     /** Inhoudsopgave (koppen); leeg zolang het document nog niet ingedeeld is of als er geen koppen zijn. */
     val koppen: StateFlow<List<KopEntity>> = repository.volgKoppen(documentId)
@@ -241,6 +255,7 @@ class ViewerViewModel(
         val geopend = withContext(Dispatchers.IO) { runCatching { PdfLezer.open(bestand) }.getOrNull() }
             ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.ONLEESBAAR) }
         lezer = geopend
+        viewModelScope.launch { volgVoorleesZin() }
         val aantal = geopend.aantalPaginas
         val eerste = geopend.paginaMaat(0)
             ?: return run { _status.value = ViewerStatus.Fout(ViewerStatus.Reden.ONLEESBAAR) }
@@ -270,8 +285,6 @@ class ViewerViewModel(
     }
 
     override fun onCleared() {
-        voorlezer?.sluit()
-        voorlezer = null
         val l = lezer ?: return
         // viewModelScope is nu al gestopt; sluiten in een eigen, niet-afbreekbare taak
         CoroutineScope(Dispatchers.IO + NonCancellable).launch { l.sluit() }
@@ -283,7 +296,7 @@ class ViewerViewModel(
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
                 val app = this[APPLICATION_KEY] as DocuMindApp
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository, c.kleurtags, c.llmEngine)
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository, c.kleurtags, c.llmEngine, c.voorlezer)
             }
         }
     }

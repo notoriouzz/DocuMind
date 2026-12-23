@@ -125,7 +125,7 @@
     <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
     <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\nBij Woorden markeren kan ook de AI woorden kiezen, uit de pagina’s die je leest. Begrippen worden geel, namen blauw, getallen en termijnen groen. Met AI-woorden wissen haal je die weer weg; je eigen woorden blijven staan.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
     <string name="hulp_voorlezen">Voorlezen</string>
-    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nOnderin kun je pauzeren, stoppen en de snelheid kiezen.</string>
+    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.</string>
     <string name="hulp_zoeken">Zoeken</string>
     <string name="hulp_zoeken_tekst">Het tabblad Zoeken zoekt in de tekst van al je documenten. Alle woorden die je typt moeten op de pagina staan; het begin van een woord is genoeg.\n\nTik op een resultaat om de pagina te openen. De treffers zijn geel. Met de pijltjes ga je naar de vorige of volgende pagina met een treffer.</string>
     <string name="hulp_model">AI-model toevoegen</string>
@@ -214,6 +214,12 @@
     <string name="voorlezen_stoppen">Voorlezen stoppen</string>
     <string name="voorlezen_starten">Voorlezen starten…</string>
     <string name="voorlezen_pagina">Voorlezen · pagina %1$d</string>
+    <string name="vorige_zin">Vorige zin</string>
+    <string name="volgende_zin">Volgende zin</string>
+    <string name="slaaptimer">Slaaptimer</string>
+    <string name="slaaptimer_aan">Slaaptimer staat op %1$d minuten</string>
+    <string name="slaaptimer_uit">Geen slaaptimer</string>
+    <string name="slaaptimer_na">Pauzeer na %1$d minuten</string>
     <string name="voorlezen_klaar">Einde van het document</string>
     <string name="snelheid_x">%1$s×</string>
     <string name="sluiten">Sluiten</string>
@@ -348,7 +354,7 @@
     <string name="samenvatting_hoofdstukken">Hoofdstukken</string>
     <string name="samenvatting_paginas_kiezen">Pagina\'s</string>
     <string name="samenvatting_alles">Alles</string>
-    <string name="samenvatting_geen_hoofdstukken">De app herkent geen hoofdstukken in dit document. Kies daarom van welke pagina\'s je een samenvatting wilt.</string>
+    <string name="samenvatting_geen_hoofdstukken">De app herkent geen hoofdstukken in dit document. Kies daarom welke pagina\'s je wilt gebruiken.</string>
     <string name="samenvatting_van">Van pagina</string>
     <string name="samenvatting_tot">Tot en met</string>
     <string name="samenvatting_bereik">Het document heeft pagina 1 tot en met %1$d.</string>

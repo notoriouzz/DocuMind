@@ -1,5 +1,12 @@
 package nl.documind.app.ui.viewer
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import nl.documind.app.pdf.woorden
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -160,7 +167,10 @@ fun TekstWeergave(
     voorleesZin: String = "",
     voorleesWoord: Int = -1,
     markeerwoorden: List<MarkeerwoordEntity> = emptyList(),
+    /** Getikt op het hoeveelste woord van een pagina; null = tikken doet niets. */
+    onTik: ((pagina: Int, woord: Int) -> Unit)? = null,
 ) {
+    val tik by rememberUpdatedState(onTik)
     val (papier, inkt) = Leesmodus.kleuren(LocalLeesKleur.current)
     LazyColumn(
         state = lijst,
@@ -188,8 +198,15 @@ fun TekstWeergave(
                         // Gemarkeerde alinea vanzelf in beeld schuiven (een pagina kan langer zijn dan het scherm)
                         val inBeeld = remember { BringIntoViewRequester() }
                         if (bereik != null) LaunchedEffect(voorleesZin) { inBeeld.bringIntoView() }
+                        var opmaak by remember { mutableStateOf<TextLayoutResult?>(null) }
                         Text(
-                            modifier = Modifier.bringIntoViewRequester(inBeeld),
+                            modifier = Modifier.bringIntoViewRequester(inBeeld).pointerInput(alineas) {
+                                detectTapGestures { plek ->
+                                    val teken = opmaak?.getOffsetForPosition(plek) ?: return@detectTapGestures
+                                    tik?.invoke(nr, alineas.take(i).sumOf { it.woorden().size } + (alinea.take(teken + 1).woorden().size - 1).coerceAtLeast(0))
+                                }
+                            },
+                            onTextLayout = { opmaak = it },
                             text = buildAnnotatedString {
                                 append(zichtbaar)
                                 markeerwoorden.forEach { m ->

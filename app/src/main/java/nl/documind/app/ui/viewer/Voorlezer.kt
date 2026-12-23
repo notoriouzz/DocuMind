@@ -1,37 +1,48 @@
 package nl.documind.app.ui.viewer
 
 import android.content.Context
-import android.content.Intent
-import android.provider.Settings
-import kotlinx.coroutines.delay
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import nl.documind.app.data.DocumentRepository
 import nl.documind.app.pdf.woorden
-import java.util.Locale
 
-/** Wat de voorleesbalk moet tonen. */
+/** Wat de voorleesbalk en de melding moeten tonen. */
 data class VoorleesStatus(
     val stand: Stand = Stand.UIT,
+    val documentId: Long = 0,
+    val titel: String = "",
     /** Pagina die nu voorgelezen wordt (0-based); -1 = geen. */
     val pagina: Int = -1,
     val snelheid: Float = 1f,
-    /** Zin die nu uitgesproken wordt (leeg = geen), om te markeren. */
+    /** Zin die nu uitgesproken wordt (leeg = geen), om te markeren. Alleen het stuk dat op [pagina] staat. */
     val zin: String = "",
+    /** Hoeveelste zin van de pagina; -1 = het einde van een zin die op de vorige pagina begon. */
+    val zinNr: Int = -1,
     /** Woord van [zin] (zie [woorden]) dat nu klinkt; -1 = onbekend, dan de hele zin markeren. */
     val woord: Int = -1,
+    /** Vanzelf pauzeren na zoveel minuten; 0 = uit. */
+    val timer: Int = 0,
 ) {
     enum class Stand {
         UIT,
-        /** Voorleesprogramma wordt gestart. */
+        /** De stem wordt geladen. */
         STARTEN,
         LEZEN,
         GEPAUZEERD,
@@ -42,275 +53,184 @@ data class VoorleesStatus(
         /** Einde van het document bereikt. */
         KLAAR,
     }
+
+    val speelt get() = stand == Stand.STARTEN || stand == Stand.LEZEN
+    /** Er is iets om mee verder te gaan of te stoppen. */
+    val bezig get() = speelt || stand == Stand.GEPAUZEERD
+}
+
+/** Iets dat zinnen kan uitspreken. */
+interface Stem {
+    /**
+     * Spreekt [zinnen] achter elkaar uit op [snelheid] (1 = normaal). [onWoord] krijgt de zin en het woord dat nu klinkt
+     * (-1 = onbekend), op de thread van de aanroeper. Keert terug als alles gespeeld is; annuleren breekt meteen af.
+     * @return false = deze stem geeft geen geluid.
+     */
+    suspend fun spreek(zinnen: Flow<Voorleeszin>, snelheid: Float, onWoord: (Voorleeszin, Int) -> Unit): Boolean
+    fun sluit()
 }
 
 /**
- * Leest de tekst van een document voor. Eerst met de ingebouwde stem ([IngebouwdeStem], 5.8); zit die niet in de app
- * of laadt hij niet, dan met de Android-voorleesfunctie (TextToSpeech) en elk geïnstalleerd voorleesprogramma.
- * Leest pagina voor pagina; zo kan de viewer meescrollen en kun je pauzeren en verdergaan.
- *
- * @param paginaTekst geeft de opgeslagen tekst van een pagina (null/leeg = overslaan).
+ * Leest een document voor. Eén voor de hele app, zodat het doorgaat als je het document verlaat; [VoorleesService] houdt
+ * het geluid op de achtergrond in leven. Alle functies aanroepen vanaf het hoofdthread.
+ * Eerst met de ingebouwde stem ([IngebouwdeStem], 5.8); zit die niet in de app of geeft hij geen geluid,
+ * dan met de voorleesfunctie van Android ([SysteemStem]).
  */
-class Voorlezer(
-    context: Context,
-    private val scope: CoroutineScope,
-    private val aantalPaginas: Int,
-    private val paginaTekst: suspend (Int) -> String?,
-) {
+class Voorlezer(context: Context, private val repository: DocumentRepository) {
+    private val appContext = context.applicationContext
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _status = MutableStateFlow(VoorleesStatus())
     val status: StateFlow<VoorleesStatus> = _status.asStateFlow()
 
-    private val appContext = context.applicationContext
-    private var tts: TextToSpeech? = null
-    private var klaarVoorGebruik = false
-    private var wachtendeStart: Int? = null
-    /** Ingebouwde stem: eenmalig laden; null-uitslag = Android-voorleesfunctie gebruiken. */
-    private var stemLader: Deferred<IngebouwdeStem?>? = null
-    private var stem: IngebouwdeStem? = null
-    /** De ingebouwde stem gaf voor een hele pagina geen geluid: verder met de Android-voorleesfunctie. */
-    private var stemWerktNiet = false
-    /** Lopende pagina met de ingebouwde stem (annuleren = pauze/stop). */
-    private var leesTaak: Job? = null
-    /** Zinnen van de pagina die nu gelezen wordt (index = nummer in het utterance-id). */
-    @Volatile private var paginaZinnen: Pair<Int, List<String>> = -1 to emptyList()
+    private var tekst: Voorleestekst? = null
+    /** Waar we zijn: na pauze of een andere snelheid gaat het hier verder. */
+    private var plek: Voorleeszin? = null
+    /** Zinnen die nog overgeslagen moeten worden: snel achter elkaar tikken telt op. */
+    private var sprong = 0
+    private var stem: Stem? = null
+    private val stemSlot = Mutex()
+    private var ingebouwdWerkt = true
+    private var taak: Job? = null
+    private var timer: Job? = null
 
-    /** Start (of hervat) bij [vanafPagina]. Laadt eerst de stem als dat nog niet gebeurd is. */
-    fun start(vanafPagina: Int) {
-        val lader = stemLader ?: scope.async { IngebouwdeStem.maak(appContext) }.also {
-            stemLader = it
-            _status.update { s -> s.copy(stand = VoorleesStatus.Stand.STARTEN) }
-        }
-        scope.launch {
-            stem = lader.await()?.takeIf { !stemWerktNiet }
-            if (stem != null) leesPagina(vanafPagina) else startSysteem(vanafPagina)
-        }
+    /** Begint op [pagina]; met [woord] ≥ 0 bij de zin waar dat woord van de pagina in staat. */
+    fun start(documentId: Long, titel: String, aantalPaginas: Int, pagina: Int, woord: Int = -1) {
+        val t = tekst?.takeIf { _status.value.documentId == documentId && _status.value.bezig }
+            ?: Voorleestekst(aantalPaginas) { repository.paginaTekst(documentId, it) }.also { tekst = it }
+        plek = null
+        sprong = 0
+        _status.update { it.copy(documentId = documentId, titel = titel, pagina = pagina, zin = "", zinNr = -1, woord = -1) }
+        speel { if (woord < 0) t.start(pagina) else t.bij(pagina, woord) }
     }
 
-    /** Android-voorleesfunctie: start het voorleesprogramma als dat nog niet loopt. */
-    private fun startSysteem(vanafPagina: Int) {
-        val t = tts
-        if (t == null) {
-            // Geen enkel voorleesprogramma? Dan antwoordt Android nooit; vooraf controleren.
-            val programma = voorkeursProgramma()
-            if (programma == null) {
-                _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_PROGRAMMA) }
-                return
-            }
-            _status.update { it.copy(stand = VoorleesStatus.Stand.STARTEN) }
-            wachtendeStart = vanafPagina
-            tts = TextToSpeech(appContext, { resultaat -> opgestart(resultaat) }, programma)
-            // Extra zekerheid: na 5 seconden nog niets gehoord → uitleg tonen
-            scope.launch {
-                delay(5_000)
-                if (_status.value.stand == VoorleesStatus.Stand.STARTEN && !klaarVoorGebruik) {
-                    sluit()
-                    _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_PROGRAMMA) }
-                }
-            }
-            return
-        }
-        if (!klaarVoorGebruik) { wachtendeStart = vanafPagina; return }
-        leesPagina(vanafPagina)
+    /** Verder bij de zin waar je was. */
+    fun hervat() {
+        if (_status.value.stand == VoorleesStatus.Stand.GEPAUZEERD) speel(::huidig)
     }
 
     fun pauzeer() {
-        tts?.stop()
-        leesTaak?.cancel()
-        _status.update { if (it.stand == VoorleesStatus.Stand.LEZEN) it.copy(stand = VoorleesStatus.Stand.GEPAUZEERD) else it }
+        if (!_status.value.speelt) return
+        taak?.cancel()
+        _status.update { it.copy(stand = VoorleesStatus.Stand.GEPAUZEERD) }
+    }
+
+    /** Eén zin terug (-1) of vooruit (1). Op pauze verspringt alleen de markering. */
+    fun spring(stap: Int) {
+        val t = tekst ?: return
+        val s = _status.value
+        if (!s.bezig) return
+        sprong += stap
+        val doel: suspend () -> Voorleeszin? = {
+            while (sprong != 0) {
+                val z = huidig()
+                plek = z?.let { if (sprong < 0) t.vorige(it) else t.volgende(it) } ?: z
+                sprong -= sprong.compareTo(0)
+            }
+            plek
+        }
+        if (s.speelt) speel(doel) else { taak?.cancel(); taak = scope.launch { doel()?.let { meld(it, -1) } } }
     }
 
     fun zetSnelheid(snelheid: Float) {
         _status.update { it.copy(snelheid = snelheid) }
-        tts?.setSpeechRate(snelheid)
-        // Lopende pagina opnieuw beginnen op de nieuwe snelheid
-        val s = _status.value
-        if (s.stand == VoorleesStatus.Stand.LEZEN && s.pagina >= 0) leesPagina(s.pagina)
+        if (_status.value.stand == VoorleesStatus.Stand.LEZEN) speel(::huidig)
     }
 
-    /** Helemaal stoppen; het voorleesprogramma blijft klaarstaan tot [sluit]. */
+    /** Pauzeert vanzelf na [minuten]; 0 = timer uit. */
+    fun zetTimer(minuten: Int) {
+        timer?.cancel()
+        _status.update { it.copy(timer = minuten) }
+        if (minuten > 0) timer = scope.launch {
+            delay(minuten * 60_000L)
+            _status.update { it.copy(timer = 0) }
+            pauzeer()
+        }
+    }
+
     fun stop() {
-        tts?.stop()
-        leesTaak?.cancel()
-        _status.update { it.copy(stand = VoorleesStatus.Stand.UIT, pagina = -1, zin = "", woord = -1) }
+        taak?.cancel()
+        timer?.cancel()
+        tekst = null
+        plek = null
+        _status.update { VoorleesStatus(snelheid = it.snelheid) }
     }
 
-    /** Opruimen (bij het verlaten van de viewer). */
-    fun sluit() {
-        leesTaak?.cancel()
-        stem?.sluit()
-        stem = null
-        stemLader = null
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
-        klaarVoorGebruik = false
-    }
-
-    /**
-     * Het voorleesprogramma (TTS-dienst) dat we gebruiken: de standaard uit de Android-instellingen, anders het eerste
-     * dat op de telefoon staat; null als er geen is. Zonder standaard kiest Android zelf alleen een systeemprogramma,
-     * dus SherpaTTS op een telefoon zonder Google (LineageOS) zou dan nooit starten.
-     */
-    private fun voorkeursProgramma(): String? {
-        val alle = appContext.packageManager
-            .queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0)
-            .map { it.serviceInfo.packageName }
-        val standaard = Settings.Secure.getString(appContext.contentResolver, Settings.Secure.TTS_DEFAULT_SYNTH)
-        return standaard?.takeIf { it in alle } ?: alle.firstOrNull()
-    }
-
-    private fun opgestart(resultaat: Int) {
-        val t = tts ?: return
-        if (resultaat != TextToSpeech.SUCCESS || t.engines.isEmpty()) {
-            _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_PROGRAMMA) }
-            return
-        }
-        val taal = t.setLanguage(Locale.forLanguageTag("nl-NL"))
-        if (taal == TextToSpeech.LANG_MISSING_DATA || taal == TextToSpeech.LANG_NOT_SUPPORTED) {
-            _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_NEDERLANDS) }
-            return
-        }
-        t.setSpeechRate(_status.value.snelheid)
-        t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            // Deze zin begint nu → doorgeven, zodat de viewer hem kan markeren
-            override fun onStart(utteranceId: String) = meld(utteranceId) { -1 }
-            // Niet elk voorleesprogramma geeft door bij welk woord het is; anders blijft de hele zin gemarkeerd
-            override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) =
-                meld(utteranceId) { zin -> zin.take(start + 1).woorden().size - 1 }
-
-            private fun meld(utteranceId: String, woord: (String) -> Int) {
-                val delen = utteranceId.removeSuffix(LAATSTE).split('-')
-                val p = delen.getOrNull(0)?.toIntOrNull() ?: return
-                val i = delen.getOrNull(1)?.toIntOrNull() ?: return
-                val (zp, zinnen) = paginaZinnen
-                if (zp == p) zinnen.getOrNull(i)?.let { zin -> _status.update { it.copy(zin = zin, woord = woord(zin)) } }
-            }
-            override fun onDone(utteranceId: String) {
-                // Laatste stuk van een pagina klaar → volgende pagina
-                if (utteranceId.endsWith(LAATSTE)) {
-                    val volgende = utteranceId.substringBefore('-').toInt() + 1
-                    if (_status.value.stand == VoorleesStatus.Stand.LEZEN) leesPagina(volgende)
-                }
-            }
-            @Deprecated("Verplicht voor oudere Android-versies")
-            override fun onError(utteranceId: String) = Unit
-            override fun onError(utteranceId: String, errorCode: Int) = Unit
-        })
-        klaarVoorGebruik = true
-        wachtendeStart?.let { wachtendeStart = null; leesPagina(it) }
-    }
-
-    /** Leest pagina [nr]; pagina's zonder tekst worden overgeslagen. */
-    private fun leesPagina(nr: Int) {
-        stem?.let { leesMetStem(it, nr); return }
+    /** Geheugen van de stem vrijgeven; de plek blijft bewaard. Doet niets terwijl er voorgelezen wordt. */
+    fun geefStemVrij() {
+        if (_status.value.speelt) return
+        val oud = taak
         scope.launch {
-            var p = nr
-            var tekst: String? = null
-            while (p < aantalPaginas) {
-                tekst = paginaTekst(p)?.takeIf { it.isNotBlank() }
-                if (tekst != null) break
-                p++
-            }
-            val t = tts ?: return@launch
-            if (tekst == null) {
-                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "", woord = -1) }
-                return@launch
-            }
-            // Zin voor zin uitspreken: zo weten we steeds welke zin klinkt
-            val stukken = zinnen(tekst, TextToSpeech.getMaxSpeechInputLength() - 100)
-            paginaZinnen = p to stukken
-            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "", woord = -1) }
-            stukken.forEachIndexed { i, stuk ->
-                val id = if (i == stukken.lastIndex) "$p-$i$LAATSTE" else "$p-$i"
-                t.speak(stuk, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, id)
+            oud?.cancelAndJoin()
+            stemSlot.withLock {
+                if (_status.value.speelt) return@withLock
+                val s = stem ?: return@withLock
+                stem = null
+                withContext(Dispatchers.IO) { s.sluit() }
             }
         }
     }
 
-    /** Pagina [nr] met de ingebouwde stem; daarna vanzelf de volgende pagina. */
-    private fun leesMetStem(s: IngebouwdeStem, nr: Int) {
-        leesTaak?.cancel()
-        leesTaak = scope.launch {
-            var p = nr
-            var tekst: String? = null
-            while (p < aantalPaginas) {
-                tekst = paginaTekst(p)?.takeIf { it.isNotBlank() }
-                if (tekst != null) break
-                p++
+    /** Is er gepauzeerd voordat de eerste zin bekend was, dan alsnog bij het begin van de pagina. */
+    private suspend fun huidig(): Voorleeszin? = plek ?: tekst?.start(_status.value.pagina.coerceAtLeast(0))
+
+    private fun speel(vanaf: suspend () -> Voorleeszin?) {
+        val oud = taak
+        if (stem == null || _status.value.stand != VoorleesStatus.Stand.LEZEN) _status.update { it.copy(stand = VoorleesStatus.Stand.STARTEN) }
+        taak = scope.launch {
+            oud?.cancelAndJoin()
+            val t = tekst ?: return@launch
+            plek = vanaf() ?: return@launch einde()
+            while (true) {
+                // Laden niet halverwege afbreken: dan blijft het geheugen van de stem bezet
+                val s = stemSlot.withLock { stem ?: withContext(NonCancellable) { maakStem().also { stem = it } } } ?: return@launch
+                ensureActive()
+                plek?.let { meld(it, -1) }
+                _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN) }
+                val zinnen = flow { var z = plek; while (z != null) { emit(z); z = t.volgende(z) } }
+                if (s.spreek(zinnen, _status.value.snelheid, ::meld) || s !is IngebouwdeStem) break
+                Log.w("DocuMindStem", "Geen geluid: verder met de Android-voorleesfunctie")
+                ingebouwdWerkt = false
+                stemSlot.withLock { stem = null; withContext(Dispatchers.IO) { s.sluit() } }
             }
-            if (tekst == null) {
-                _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "", woord = -1) }
-                return@launch
-            }
-            val stukken = zinnen(tekst, STEM_MAX_TEKENS)
-            paginaZinnen = p to stukken
-            _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN, pagina = p, zin = "", woord = -1) }
-            val gesproken = s.spreek(stukken, _status.value.snelheid) { i, w -> _status.update { it.copy(zin = stukken[i], woord = w) } }
-            if (gesproken == 0) {
-                // Geen geluid (stem kapot of tekst onuitspreekbaar): niet door alle pagina's vliegen, maar overschakelen
-                android.util.Log.w("DocuMindStem", "Geen geluid op pagina $p: verder met de Android-voorleesfunctie")
-                stemWerktNiet = true
-                stem = null
-                startSysteem(p)
-                return@launch
-            }
-            if (_status.value.stand == VoorleesStatus.Stand.LEZEN) leesMetStem(s, p + 1)
+            einde()
         }
+    }
+
+    private fun einde() {
+        timer?.cancel()
+        _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "", zinNr = -1, woord = -1, timer = 0) }
+    }
+
+    private suspend fun maakStem(): Stem? {
+        if (ingebouwdWerkt) IngebouwdeStem.maak(appContext)?.let { return it }
+        val (systeem, probleem) = SysteemStem.maak(appContext)
+        if (probleem != null) _status.update { it.copy(stand = probleem) }
+        return systeem
+    }
+
+    private fun meld(z: Voorleeszin, woord: Int) {
+        plek = z
+        val alle = z.tekst.woorden()
+        // Deel van de zin dat al op de volgende pagina staat
+        val verder = z.vervolg == 0 || z.vervolg > 0 && woord >= z.vervolg
+        val deel = when {
+            verder -> alle.drop(z.vervolg)
+            z.vervolg > 0 -> alle.take(z.vervolg)
+            else -> alle
+        }
+        val pagina = if (verder) z.pagina + 1 else z.pagina
+        val vorige = _status.value.pagina
+        _status.update {
+            it.copy(pagina = pagina, zin = deel.joinToString(" "), zinNr = if (verder) -1 else z.nr, woord = if (verder && woord >= 0) woord - z.vervolg else woord)
+        }
+        // Leespositie loopt mee, ook als het document niet open staat
+        if (pagina != vorige) _status.value.documentId.let { id -> scope.launch { repository.bewaarLeespositie(id, pagina) } }
     }
 
     companion object {
-        private const val LAATSTE = "-einde"
-        /** Langste stuk voor de ingebouwde stem: korte stukken = snelle start en nauwkeurig markeren. */
-        private const val STEM_MAX_TEKENS = 400
-
         /** Snelheden in de voorleesbalk. */
         val SNELHEDEN = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
-
-        /** Korter dan dit is meestal geen echte zin ("art.", "a.", "1.") en gaat samen met de volgende. */
-        private const val KORTSTE_ZIN = 40
-
-        /**
-         * Verdeelt de tekst van een pagina in zinnen (ook na ; en :), elk hoogstens [max] tekens.
-         * Heel korte stukjes worden samengevoegd met de volgende zin.
-         */
-        fun zinnen(tekst: String, max: Int): List<String> {
-            val schoon = maakSchoon(tekst)
-            if (schoon.isEmpty()) return emptyList()
-            val uit = mutableListOf<String>()
-            val buffer = StringBuilder()
-            for (deel in schoon.split(Regex("(?<=[.!?;:])\\s+"))) {
-                if (buffer.isNotEmpty()) buffer.append(' ')
-                buffer.append(deel)
-                if (buffer.length >= KORTSTE_ZIN) { uit += knip(buffer.toString(), max); buffer.clear() }
-            }
-            if (buffer.isNotEmpty()) uit += knip(buffer.toString(), max)
-            return uit
-        }
-
-        /** Afbrekingen herstellen en regeleinden binnen een zin (uit de PDF) vervangen door spaties. */
-        private fun maakSchoon(tekst: String) =
-            tekst.replace(Regex("-\\n(?=\\p{Ll})"), "").replace(Regex("\\s*\\n\\s*"), " ").trim()
-
-        /**
-         * Knipt lange tekst in stukken van hoogstens [max] tekens, bij voorkeur na een zin.
-         * Regeleinden binnen een zin (uit de PDF) worden spaties, zodat de stem niet hapert.
-         */
-        fun knip(tekst: String, max: Int): List<String> {
-            val schoon = maakSchoon(tekst)
-            if (schoon.length <= max) return listOf(schoon)
-            val uit = mutableListOf<String>()
-            var rest = schoon
-            while (rest.length > max) {
-                val stuk = rest.take(max)
-                val knip = maxOf(stuk.lastIndexOf(". "), stuk.lastIndexOf("? "), stuk.lastIndexOf("! "))
-                    .takeIf { it > max / 3 }?.plus(1)
-                    ?: stuk.lastIndexOf(' ').takeIf { it > 0 }
-                    ?: max
-                uit += rest.take(knip).trim()
-                rest = rest.drop(knip).trim()
-            }
-            if (rest.isNotEmpty()) uit += rest
-            return uit
-        }
+        /** Keuzes voor de slaaptimer, in minuten. */
+        val TIMERS = listOf(15, 30, 60)
     }
 }

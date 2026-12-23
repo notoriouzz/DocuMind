@@ -14,6 +14,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.documind.app.pdf.woorden
@@ -24,21 +25,17 @@ import kotlin.math.abs
  * Ingebouwde Nederlandse stem (5.8): Piper-stem "alex" (CC0) via sherpa-onnx (Apache-2.0), helemaal in de app.
  * Maakt zin voor zin audio en speelt die af; terwijl een zin klinkt, wordt de volgende al gemaakt (geen gaten).
  */
-class IngebouwdeStem private constructor(private val tts: OfflineTts) {
+class IngebouwdeStem private constructor(private val tts: OfflineTts) : Stem {
 
-    /**
-     * Spreekt [zinnen] achter elkaar uit op [snelheid] (1 = normaal). [onWoord] krijgt de zin en het woord dat nu klinkt.
-     * Keert terug als alles gespeeld is, met het aantal zinnen dat echt geluid gaf; annuleren (pauze, stop) breekt meteen af.
-     */
-    suspend fun spreek(zinnen: List<String>, snelheid: Float, onWoord: (zin: Int, woord: Int) -> Unit): Int = coroutineScope {
+    override suspend fun spreek(zinnen: Flow<Voorleeszin>, snelheid: Float, onWoord: (Voorleeszin, Int) -> Unit): Boolean = coroutineScope {
         val rate = tts.sampleRate()
-        val klaar = Channel<Triple<Int, FloatArray, List<Int>>>(capacity = 1)
+        val klaar = Channel<Triple<Voorleeszin, FloatArray, List<Int>>>(capacity = 1)
         val maker = launch(Dispatchers.Default) {
-            for ((i, zin) in zinnen.withIndex()) {
+            zinnen.collect { zin ->
                 ensureActive()
                 // generate() is niet tegelijk aan te roepen (nieuwe pagina terwijl de oude nog rekent): één tegelijk
-                val samples = synchronized(tts) { tts.generate(zin, 0, snelheid).samples }
-                klaar.send(Triple(i, samples, woordBegin(zin, samples, rate)))
+                val samples = synchronized(tts) { tts.generate(zin.tekst, 0, snelheid).samples }
+                klaar.send(Triple(zin, samples, woordBegin(zin.tekst, samples, rate)))
             }
             klaar.close()
         }
@@ -49,12 +46,12 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) {
             .build()
         var frames = 0L
         /** Alles wat klaarstaat om te klinken: vanaf welk frame welk woord. */
-        val rij = ArrayDeque<Triple<Long, Int, Int>>()
+        val rij = ArrayDeque<Triple<Long, Voorleeszin, Int>>()
         // Meekijken waar het geluid echt is: er staat altijd wat klaar in de buffer. Zelfde thread als het vullen van de rij.
         val volger = launch {
             while (true) {
                 val nu = track.playbackHeadPosition.toLong() and 0xffffffffL
-                var woord: Triple<Long, Int, Int>? = null
+                var woord: Triple<Long, Voorleeszin, Int>? = null
                 while (rij.firstOrNull()?.let { it.first <= nu } == true) woord = rij.removeFirst()
                 woord?.let { onWoord(it.second, it.third) }
                 delay(30)
@@ -62,10 +59,13 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) {
         }
         try {
             track.play()
-            var gesproken = 0
-            for ((i, samples, begin) in klaar) {
-                if (samples.isNotEmpty()) gesproken++
-                begin.forEachIndexed { w, b -> rij += Triple(frames + b, i, w) }
+            var gesproken = false
+            var stil = 0
+            for ((zin, samples, begin) in klaar) {
+                if (samples.isNotEmpty()) gesproken = true
+                // Stem kapot: niet stilletjes door het hele document vliegen
+                if (!gesproken && ++stil == STIL_MAX) return@coroutineScope false
+                begin.forEachIndexed { w, b -> rij += Triple(frames + b, zin, w) }
                 withContext(Dispatchers.IO) {
                     // In stukjes van 0,1 s schrijven, zodat pauzeren meteen werkt
                     var vanaf = 0
@@ -81,7 +81,7 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) {
             }
             // Wachten tot de laatste zin echt klaar is met klinken
             while (track.playbackHeadPosition.toLong() and 0xffffffffL < frames) delay(50)
-            gesproken
+            true
         } finally {
             maker.cancel()
             volger.cancel()
@@ -90,7 +90,7 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) {
         }
     }
 
-    fun sluit() = runCatching { synchronized(tts) { tts.release() } }
+    override fun sluit() { runCatching { synchronized(tts) { tts.release() } } }
 
     companion object {
         private const val TAG = "DocuMindStem"
@@ -128,6 +128,7 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) {
         }
 
         private const val STIL = 0.02f
+        private const val STIL_MAX = 5
 
         /**
          * Laadt de stem, of null als hij niet in de app zit (verse kloon zonder `scripts\haal-stem.ps1`) of niet laadt;
