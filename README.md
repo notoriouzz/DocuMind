@@ -81,14 +81,16 @@ The first script downloads the Dutch voice (21 MB). An app you build yourself ha
 
 ### Add the AI (optional)
 
-Reading, searching and read aloud work right away. For the AI you add a free model once:
+Reading, searching and read aloud work right away. You add the free AI once, without an account:
 
-| Model | What for | Size | Import via |
-|---|---|---|---|
-| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Questions and summaries | 2.6 GB | Instellingen → AI-model |
-| [`embeddinggemma-2-text-270m.litertlm`](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm) | Also find text that says the same in other words | 165 MB | Instellingen → Zoeken op betekenis |
+1. In DocuMind, open **Instellingen** (Settings) and tap **AI toevoegen** (Add AI).
+2. Tap **Downloaden**. Your browser downloads the right file (2.6 GB, so use Wi-Fi).
+3. Go back to DocuMind, tap **Bestand kiezen** (Choose file) and pick the download. The name may be a string of letters and numbers.
+4. Tap **Download verwijderen** (Delete download) to free up the space again.
 
-Download the file on your phone and import it in DocuMind (**Instellingen** means Settings). After that you can delete the download. While importing, the model is on your phone twice, so keep about 6 GB free.
+Do the same with **Slimmer zoeken** (165 MB) to also find text that says the same in other words. Keep about 6 GB free while adding the AI.
+
+The files are [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) and [EmbeddingGemma 2 Text 270M](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm), both Apache-2.0. The app links to the exact versions it was tested with.
 
 ### Updating
 

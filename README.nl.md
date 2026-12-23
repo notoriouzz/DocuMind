@@ -81,14 +81,16 @@ Het eerste script haalt de Nederlandse stem op (21 MB). Een zelfgebouwde app hee
 
 ### AI toevoegen (optioneel)
 
-Lezen, zoeken en voorlezen werken meteen. Voor de AI voeg je één keer een gratis model toe:
+Lezen, zoeken en voorlezen werken meteen. De gratis AI voeg je één keer toe, zonder account:
 
-| Model | Waarvoor | Grootte | Importeren via |
-|---|---|---|---|
-| [`gemma-4-E2B-it.litertlm`](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) | Vragen en samenvattingen | 2,6 GB | Instellingen → AI-model |
-| [`embeddinggemma-2-text-270m.litertlm`](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm) | Ook tekst vinden die hetzelfde zegt in andere woorden | 165 MB | Instellingen → Zoeken op betekenis |
+1. Ga in DocuMind naar **Instellingen** en tik op **AI toevoegen**.
+2. Tik op **Downloaden**. Je browser haalt het goede bestand op (2,6 GB, gebruik dus wifi).
+3. Ga terug naar DocuMind, tik op **Bestand kiezen** en kies de download. De naam kan uit losse letters en cijfers bestaan.
+4. Tik op **Download verwijderen** om de ruimte weer vrij te maken.
 
-Download het bestand op je telefoon en importeer het in DocuMind. Daarna kun je de download verwijderen. Tijdens het importeren staat het model er even dubbel op, dus houd ± 6 GB vrij.
+Doe hetzelfde met **Slimmer zoeken** (165 MB) om ook tekst te vinden die hetzelfde zegt in andere woorden. Houd tijdens het toevoegen ± 6 GB vrij.
+
+Het gaat om [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) en [EmbeddingGemma 2 Text 270M](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm), allebei Apache-2.0. De app linkt naar precies de versies waarmee hij getest is.
 
 ### Bijwerken
 

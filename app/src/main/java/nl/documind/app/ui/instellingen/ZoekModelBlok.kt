@@ -54,8 +54,7 @@ class ZoekModelViewModel(
     private val model: ZoekModel,
     private val vectoren: VectorDao,
 ) : ViewModel() {
-    private val _grootte = MutableStateFlow(model.opslag.bestand?.length() ?: 0L)
-    val grootte: StateFlow<Long> = _grootte.asStateFlow()
+    val grootte: StateFlow<Long> = model.opslag.grootte
 
     /** (stukken met vector, alle stukken) */
     val voortgang: StateFlow<Pair<Int, Int>> = combine(vectoren.volgAantal(), vectoren.volgAantalStukken()) { a, b -> a to b }
@@ -65,6 +64,10 @@ class ZoekModelViewModel(
     val import: StateFlow<Float?> = _import.asStateFlow()
     private val _melding = MutableStateFlow<String?>(null)
     val melding: StateFlow<String?> = _melding.asStateFlow()
+    /** Het bestand waaruit het model net is toegevoegd; dat mag nu weg uit Downloads. */
+    private val _download = MutableStateFlow<Uri?>(null)
+    val download: StateFlow<Uri?> = _download.asStateFlow()
+
     private var importTaak: Job? = null
 
     fun importeer(uri: Uri, teksten: AiModelViewModel.Teksten) {
@@ -81,8 +84,8 @@ class ZoekModelViewModel(
                 is ModelOpslag.Resultaat.TeWeinigRuimte -> teksten.teWeinigRuimte(r.nodig, r.vrij)
                 is ModelOpslag.Resultaat.Fout -> teksten.fout(r.melding)
             }
-            _grootte.value = model.opslag.bestand?.length() ?: 0L
             if (r == ModelOpslag.Resultaat.Gelukt) {
+                _download.value = uri
                 vectoren.wisAlles() // ander model = andere getallen
                 model.modelGewijzigd()
                 TekstLeesWorker.start(app)
@@ -92,12 +95,13 @@ class ZoekModelViewModel(
 
     fun annuleerImport() { importTaak?.cancel(); _import.value = null }
 
+    fun downloadOpgeruimd() { _download.value = null }
+
     fun verwijder() {
         viewModelScope.launch {
             model.modelGewijzigd()
             model.opslag.verwijder()
             vectoren.wisAlles()
-            _grootte.value = 0L
         }
     }
 
@@ -114,9 +118,8 @@ class ZoekModelViewModel(
 /** Inhoud van het blok "Zoeken op betekenis" in Instellingen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ZoekModelBlok(viewModel: ZoekModelViewModel = viewModel(factory = ZoekModelViewModel.Factory)) {
+fun ZoekModelBlok(onToevoegen: () -> Unit, viewModel: ZoekModelViewModel = viewModel(factory = ZoekModelViewModel.Factory)) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalResources.current
     val grootte by viewModel.grootte.collectAsStateWithLifecycle()
     val voortgang by viewModel.voortgang.collectAsStateWithLifecycle()
     val import by viewModel.import.collectAsStateWithLifecycle()
@@ -124,12 +127,7 @@ fun ZoekModelBlok(viewModel: ZoekModelViewModel = viewModel(factory = ZoekModelV
     var verwijderVragen by rememberSaveable { mutableStateOf(false) }
 
     fun mb(b: Long) = Formatter.formatShortFileSize(context, b)
-    val teksten = AiModelViewModel.Teksten(
-        gelukt = stringResource(R.string.model_import_gelukt),
-        geenModel = stringResource(R.string.model_geen_model),
-        teWeinigRuimte = { nodig, vrij -> resources.getString(R.string.model_te_weinig_ruimte, mb(nodig), mb(vrij)) },
-        fout = { resources.getString(R.string.model_fout, it) },
-    )
+    val teksten = importTeksten()
     val kiezer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.importeer(uri, teksten)
     }
@@ -153,9 +151,8 @@ fun ZoekModelBlok(viewModel: ZoekModelViewModel = viewModel(factory = ZoekModelV
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (import == null) {
-                val tekst = stringResource(if (grootte > 0) R.string.model_vervangen else R.string.zoekmodel_importeren)
-                if (grootte > 0) OutlinedButton(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(tekst) }
-                else Button(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(tekst) }
+                if (grootte > 0) OutlinedButton(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.model_vervangen)) }
+                else Button(onClick = onToevoegen) { Text(stringResource(R.string.zoekmodel_toevoegen)) }
                 if (grootte > 0) TextButton(onClick = { verwijderVragen = true }) { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) }
             }
         }

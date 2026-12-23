@@ -66,6 +66,7 @@ fun InstellingenScherm(
     onHandleiding: () -> Unit,
     onOnderdelen: () -> Unit,
     onUitspraak: () -> Unit,
+    onAiToevoegen: () -> Unit,
     viewModel: InstellingenViewModel = viewModel(factory = InstellingenViewModel.Factory),
 ) {
     val instellingen by viewModel.huidig.collectAsStateWithLifecycle()
@@ -86,10 +87,10 @@ fun InstellingenScherm(
         ) {
             // ---------- AI-model ----------
             Sectie(stringResource(R.string.ai_model)) {
-                AiModelBlok()
+                AiModelBlok(onAiToevoegen)
             }
             Sectie(stringResource(R.string.zoekmodel)) {
-                ZoekModelBlok()
+                ZoekModelBlok(onAiToevoegen)
             }
 
             // ---------- Weergave ----------

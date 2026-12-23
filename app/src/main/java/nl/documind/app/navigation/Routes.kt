@@ -51,3 +51,7 @@ import nl.documind.app.work.Studiesoort
  * [documentId] ≠ 0: nieuw gesprek over dat ene document (vanuit de viewer); [pagina] ≥ 0: alleen over die pagina.
  */
 @Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0, val pagina: Int = -1, val vraag: String = "")
+
+/** De AI-bestanden downloaden en in de app zetten. */
+@Serializable
+data object AiToevoegen

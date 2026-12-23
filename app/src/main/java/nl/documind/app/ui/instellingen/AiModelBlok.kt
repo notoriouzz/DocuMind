@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -51,8 +52,7 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
     val toestand: StateFlow<ModelToestand> = llm.toestand
 
     /** Grootte van het geïmporteerde model in bytes (0 = geen). */
-    private val _grootte = MutableStateFlow(opslag.bestand?.length() ?: 0L)
-    val grootte: StateFlow<Long> = _grootte.asStateFlow()
+    val grootte: StateFlow<Long> = opslag.grootte
 
     /** Importeren: voortgang 0..1, of null als er niet geïmporteerd wordt. */
     private val _import = MutableStateFlow<Float?>(null)
@@ -60,6 +60,10 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
 
     private val _melding = MutableStateFlow<String?>(null)
     val melding: StateFlow<String?> = _melding.asStateFlow()
+
+    /** Het bestand waaruit het model net is toegevoegd; dat mag nu weg uit Downloads. */
+    private val _download = MutableStateFlow<Uri?>(null)
+    val download: StateFlow<Uri?> = _download.asStateFlow()
 
     private val _test = MutableStateFlow<Testuitslag?>(null)
     val test: StateFlow<Testuitslag?> = _test.asStateFlow()
@@ -82,13 +86,17 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
                 is ModelOpslag.Resultaat.TeWeinigRuimte -> teksten.teWeinigRuimte(r.nodig, r.vrij)
                 is ModelOpslag.Resultaat.Fout -> teksten.fout(r.melding)
             }
-            _grootte.value = opslag.bestand?.length() ?: 0L
+            if (r == ModelOpslag.Resultaat.Gelukt) _download.value = uri
             _test.value = null
             llm.modelGewijzigd()
         }
     }
 
+    fun vrijeRuimte(): Long = opslag.vrijeRuimte()
+
     fun annuleerImport() { importTaak?.cancel(); _import.value = null }
+
+    fun downloadOpgeruimd() { _download.value = null }
 
     /** Laadt het model en laat het een korte vraag beantwoorden; meet de snelheid. */
     fun test() {
@@ -125,7 +133,6 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
         viewModelScope.launch {
             llm.ontlaad()
             opslag.verwijder()
-            _grootte.value = 0L
             _test.value = null
             llm.modelGewijzigd()
         }
@@ -152,12 +159,25 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
     }
 }
 
+/** Meldingen bij het toevoegen van een model. */
+@Composable
+internal fun importTeksten(): AiModelViewModel.Teksten {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    fun mb(b: Long) = Formatter.formatShortFileSize(context, b)
+    return AiModelViewModel.Teksten(
+        gelukt = stringResource(R.string.model_import_gelukt),
+        geenModel = stringResource(R.string.model_geen_model),
+        teWeinigRuimte = { nodig, vrij -> resources.getString(R.string.model_te_weinig_ruimte, mb(nodig), mb(vrij)) },
+        fout = { resources.getString(R.string.model_fout, it) },
+    )
+}
+
 /** Inhoud van het blok "AI-model" in Instellingen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AiModelBlok(viewModel: AiModelViewModel = viewModel(factory = AiModelViewModel.Factory)) {
+fun AiModelBlok(onToevoegen: () -> Unit, viewModel: AiModelViewModel = viewModel(factory = AiModelViewModel.Factory)) {
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalResources.current
     val toestand by viewModel.toestand.collectAsStateWithLifecycle()
     val grootte by viewModel.grootte.collectAsStateWithLifecycle()
     val import by viewModel.import.collectAsStateWithLifecycle()
@@ -167,12 +187,7 @@ fun AiModelBlok(viewModel: AiModelViewModel = viewModel(factory = AiModelViewMod
     var verwijderVragen by rememberSaveable { mutableStateOf(false) }
 
     fun mb(b: Long) = Formatter.formatShortFileSize(context, b)
-    val teksten = AiModelViewModel.Teksten(
-        gelukt = stringResource(R.string.model_import_gelukt),
-        geenModel = stringResource(R.string.model_geen_model),
-        teWeinigRuimte = { nodig, vrij -> resources.getString(R.string.model_te_weinig_ruimte, mb(nodig), mb(vrij)) },
-        fout = { resources.getString(R.string.model_fout, it) },
-    )
+    val teksten = importTeksten()
     val kiezer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.importeer(uri, teksten)
     }
@@ -206,10 +221,8 @@ fun AiModelBlok(viewModel: AiModelViewModel = viewModel(factory = AiModelViewMod
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (import == null) {
-                // Zonder model is importeren de hoofdactie (gevulde knop); met model een gewone knop
-                val tekst = stringResource(if (grootte > 0) R.string.model_vervangen else R.string.model_importeren)
-                if (grootte > 0) OutlinedButton(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(tekst) }
-                else Button(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(tekst) }
+                if (grootte > 0) OutlinedButton(onClick = { kiezer.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.model_vervangen)) }
+                else Button(onClick = onToevoegen) { Text(stringResource(R.string.ai_toevoegen)) }
             }
             if (grootte > 0 && import == null) {
                 OutlinedButton(onClick = viewModel::test, enabled = !testBezig && toestand.stand != ModelStand.LADEN) { Text(stringResource(R.string.model_testen)) }

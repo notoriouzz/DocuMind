@@ -40,6 +40,7 @@ import androidx.navigation.toRoute
 import nl.documind.app.R
 import nl.documind.app.ui.chat.ChatScherm
 import nl.documind.app.ui.documenten.DocumentenScherm
+import nl.documind.app.ui.instellingen.AiToevoegenScherm
 import nl.documind.app.ui.instellingen.HandleidingScherm
 import nl.documind.app.ui.instellingen.InstellingenScherm
 import nl.documind.app.ui.instellingen.OnderdelenScherm
@@ -104,7 +105,7 @@ fun DocuMindNavHost(
         launchSingleTop = true
         restoreState = true
     }
-    val naarInstellingen: () -> Unit = { navController.navigate(Instellingen) { launchSingleTop = true } }
+    val naarAiToevoegen: () -> Unit = { navController.navigate(AiToevoegen) { launchSingleTop = true } }
     // Plus: het Documentenscherm vraagt wat je wilt toevoegen en zet dit terug op false
     var importVraag by rememberSaveable { mutableStateOf(false) }
 
@@ -130,7 +131,7 @@ fun DocuMindNavHost(
                 ZoekScherm(
                     onOpen = { id, pagina, term -> navController.navigate(Viewer(id, pagina, term)) },
                     onVraag = { vraag -> navController.navigate(Chat(vraag = vraag)) }, onGesprek = { id -> navController.navigate(Chat(id)) },
-                    onInstellingen = naarInstellingen,
+                    onAiToevoegen = naarAiToevoegen,
                 )
             }
             composable<Studeren> { 
@@ -149,7 +150,7 @@ fun DocuMindNavHost(
             composable<NieuweStudie> { plek ->
                 val soort = plek.toRoute<NieuweStudie>().soort
                 NieuweStudieScherm(
-                    onTerug = terug, onInstellingen = naarInstellingen, onEerdere = { id -> navController.navigate(Samenvattingen(id)) { launchSingleTop = true } },
+                    onTerug = terug, onAiToevoegen = naarAiToevoegen, onEerdere = { id -> navController.navigate(Samenvattingen(id)) { launchSingleTop = true } },
                     // Terug vanaf het resultaat gaat naar de lijst of het document, niet naar het keuzescherm
                     onGemaakt = { id -> navController.navigate(if (soort == Studiesoort.FLASHCARDS) Stapel(id) else Samenvatting(id)) { popUpTo<NieuweStudie> { inclusive = true } } },
                 )
@@ -187,13 +188,15 @@ fun DocuMindNavHost(
                     onHandleiding = { navController.navigate(Handleiding) { launchSingleTop = true } },
                     onOnderdelen = { navController.navigate(Onderdelen) { launchSingleTop = true } },
                     onUitspraak = { navController.navigate(Uitspraaklijst) { launchSingleTop = true } },
+                    onAiToevoegen = naarAiToevoegen,
                 )
             }
+            composable<AiToevoegen> { AiToevoegenScherm(onTerug = terug) }
             composable<Handleiding> { HandleidingScherm(onTerug = terug) }
             composable<Uitspraaklijst> { UitspraakScherm(onTerug = terug) }
             composable<Onderdelen> { OnderdelenScherm(onTerug = terug) }
             composable<Chat> {
-                ChatScherm(onTerug = terug, onInstellingen = naarInstellingen, onBron = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
+                ChatScherm(onTerug = terug, onAiToevoegen = naarAiToevoegen, onBron = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
             }
         }
 

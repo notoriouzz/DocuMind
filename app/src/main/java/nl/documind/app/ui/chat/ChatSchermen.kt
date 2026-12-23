@@ -90,7 +90,7 @@ import java.util.Date
 
 /** Alle gesprekken als regels, met hernoemen en verwijderen. Onderdeel van het scherm Zoeken. */
 @Composable
-fun Gesprekken(onOpen: (Long) -> Unit, onInstellingen: () -> Unit, viewModel: ChatLijstViewModel = viewModel(factory = ChatLijstViewModel.Factory)) {
+fun Gesprekken(onOpen: (Long) -> Unit, onAiToevoegen: () -> Unit, viewModel: ChatLijstViewModel = viewModel(factory = ChatLijstViewModel.Factory)) {
     val gesprekken by viewModel.gesprekken.collectAsStateWithLifecycle()
     val model by viewModel.model.collectAsStateWithLifecycle()
     var verwijderen by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -98,7 +98,7 @@ fun Gesprekken(onOpen: (Long) -> Unit, onInstellingen: () -> Unit, viewModel: Ch
     val geenModel = model.stand == ModelStand.GEEN_MODEL
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = RuimteVoorPil + 8.dp)) {
-        if (geenModel) item { Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { GeenModelKaart(onInstellingen) } }
+        if (geenModel) item { Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { GeenModelKaart(onAiToevoegen) } }
         else item { Regel(R.drawable.ic_onderdeel_chat, stringResource(R.string.nieuw_gesprek), uitleg = stringResource(R.string.nieuw_gesprek_uitleg)) { onOpen(0) } }
         if (!gesprekken.isNullOrEmpty()) item { Kopje(stringResource(R.string.gesprekken)) }
         items(gesprekken.orEmpty(), key = { it.id }) { g ->
@@ -157,12 +157,12 @@ fun Gesprekken(onOpen: (Long) -> Unit, onInstellingen: () -> Unit, viewModel: Ch
 }
 
 @Composable
-internal fun GeenModelKaart(onInstellingen: () -> Unit) {
+internal fun GeenModelKaart(onAiToevoegen: () -> Unit) {
     Kaart {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.chat_geen_model_titel), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.chat_geen_model_uitleg), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onInstellingen) { Text(stringResource(R.string.naar_instellingen)) }
+            Button(onClick = onAiToevoegen) { Text(stringResource(R.string.ai_toevoegen)) }
         }
     }
 }
@@ -173,7 +173,7 @@ internal fun GeenModelKaart(onInstellingen: () -> Unit) {
 @Composable
 fun ChatScherm(
     onTerug: () -> Unit,
-    onInstellingen: () -> Unit,
+    onAiToevoegen: () -> Unit,
     onBron: (documentId: Long, pagina: Int) -> Unit,
     viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
 ) {
@@ -223,7 +223,7 @@ fun ChatScherm(
                 contentPadding = PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (model.stand == ModelStand.GEEN_MODEL) item { GeenModelKaart(onInstellingen) }
+                if (model.stand == ModelStand.GEEN_MODEL) item { GeenModelKaart(onAiToevoegen) }
                 if (nieuw && model.stand != ModelStand.GEEN_MODEL) item {
                     Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.chat_waarover), style = MaterialTheme.typography.titleSmall)

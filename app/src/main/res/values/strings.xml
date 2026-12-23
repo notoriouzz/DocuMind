@@ -153,9 +153,9 @@
     <string name="hulp_voorlezen">Voorlezen</string>
     <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. Nog sneller: tik op Documenten op de ronde knop bij Verder lezen. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.\n\nEen samenvatting of een antwoord van de AI laat je voorlezen met de luidsprekerknop.\n\nSpreekt de stem een naam of afkorting verkeerd uit? Ga naar Instellingen → Uitspraak van woorden. Schrijf daar hoe het woord klinkt en luister of het klopt.</string>
     <string name="hulp_zoeken">Zoeken en vragen</string>
-    <string name="hulp_zoeken_tekst">Tik onderin op het vergrootglas en typ een woord, een paar woorden of een vraag. De app zoekt in al je documenten.\n\nBovenaan staan de stukken die het best bij je zoekopdracht passen, ook als er andere woorden staan dan jij typte. Daarvoor is het zoekmodel nodig, zie AI-model toevoegen. Daaronder staan de pagina\'s waar al je woorden letterlijk op staan; het begin van een woord is genoeg. Zoek je één woord dat letterlijk voorkomt, dan zie je alleen die pagina\'s.\n\nTik op een resultaat om de pagina te openen. Letterlijke treffers zijn geel; met de pijltjes ga je naar de vorige of volgende.\n\nWil je een antwoord in plaats van een lijst? Tik op Vraag het de AI.</string>
-    <string name="hulp_model">AI-model toevoegen</string>
-    <string name="hulp_model_tekst">De AI werkt pas als je een model toevoegt. Dat hoeft maar één keer.\n\n1. Download gemma-4-E2B-it.litertlm (2,6 GB) van huggingface.co/litert-community.\n2. Ga naar Instellingen → AI-model en tik op Model importeren.\n3. Kies het bestand. Daarna mag je het uit Downloads verwijderen.\n\nWil je dat de AI ook tekst vindt met andere woorden dan jij gebruikt? Voeg dan op dezelfde manier embeddinggemma-2-text-270m.litertlm (165 MB) toe bij Zoeken op betekenis.</string>
+    <string name="hulp_zoeken_tekst">Tik onderin op het vergrootglas en typ een woord, een paar woorden of een vraag. De app zoekt in al je documenten.\n\nBovenaan staan de stukken die het best bij je zoekopdracht passen, ook als er andere woorden staan dan jij typte. Daarvoor is het zoekmodel nodig, zie AI toevoegen. Daaronder staan de pagina\'s waar al je woorden letterlijk op staan; het begin van een woord is genoeg. Zoek je één woord dat letterlijk voorkomt, dan zie je alleen die pagina\'s.\n\nTik op een resultaat om de pagina te openen. Letterlijke treffers zijn geel; met de pijltjes ga je naar de vorige of volgende.\n\nWil je een antwoord in plaats van een lijst? Tik op Vraag het de AI.</string>
+    <string name="hulp_model">AI toevoegen</string>
+    <string name="hulp_model_tekst">De AI werkt pas als je hem toevoegt. Dat is gratis, zonder account, en hoeft maar één keer.\n\n1. Ga naar Instellingen en tik op AI toevoegen.\n2. Tik op Downloaden. Je browser haalt het bestand op (2,6 GB, gebruik wifi).\n3. Is het downloaden klaar? Ga terug naar DocuMind, tik op Bestand kiezen en kies in je downloads het bestand van 2,6 GB. De naam kan uit losse letters en cijfers bestaan.\n4. Tik op Download verwijderen; de app heeft nu zelf een kopie.\n\nMet Slimmer zoeken (165 MB) vindt de app ook tekst met andere woorden dan jij gebruikt. Je voegt het op dezelfde manier toe.</string>
     <string name="hulp_vragen">Vragen stellen aan de AI</string>
     <string name="hulp_vragen_tekst">Tik onderin op het vergrootglas, typ je vraag en tik op Vraag het de AI. Of kies Nieuw gesprek; daar staan ook je eerdere gesprekken. Kies in het gesprek of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”. Met “Vraag over deze pagina” bekijkt de AI de pagina zelf, ook de tabellen, figuren en foto\'s.\n\nLiever praten? Laat het veld leeg en tik op de microfoon. Je kunt hoogstens 29 seconden praten. De app schrijft je vraag uit; kijk hem na en verbeter hem als dat nodig is, en verstuur hem dan.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
     <string name="hulp_samenvatten">Samenvatten</string>
@@ -294,13 +294,34 @@
     <string name="woorden_markeren_uitleg">Deze woorden krijgen overal in dit document een kleur. Hoofdletters maken niet uit.</string>
     <string name="nieuw_woord">Nieuw woord</string>
     <string name="toevoegen">Toevoegen</string>
+    <!-- AI toevoegen: downloaden via de browser en in de app zetten -->
+    <string name="ai_toevoegen">AI toevoegen</string>
+    <string name="ai_toevoegen_uitleg">Gratis en zonder account. Eén keer doen; daarna werkt de AI op je telefoon, zonder internet.</string>
+    <string name="ai_stap_downloaden">1. Downloaden</string>
+    <string name="ai_stap_downloaden_uitleg">Je browser gaat open en haalt het bestand op. Vraagt hij of je wilt downloaden, zeg dan ja. Gebruik wifi en houd ongeveer 6 GB vrij; nu is er %1$s vrij.</string>
+    <string name="ai_bestand_ai">De AI</string>
+    <string name="ai_bestand_ai_uitleg">Vragen en samenvatten · 2,6 GB</string>
+    <string name="ai_bestand_zoek">Slimmer zoeken</string>
+    <string name="ai_bestand_zoek_uitleg">Mag ook later · 165 MB</string>
+    <string name="ai_downloaden">Downloaden</string>
+    <string name="ai_downloaden_van">%1$s downloaden</string>
+    <string name="ai_toegevoegd">Toegevoegd</string>
+    <string name="ai_stap_kiezen">2. In de app zetten</string>
+    <string name="ai_stap_kiezen_uitleg">Is het downloaden klaar? Kom hier terug, tik op Bestand kiezen en kies in je downloads het bestand van 2,6 GB. Doe daarna hetzelfde met dat van 165 MB. De naam maakt niet uit: die kan uit losse letters en cijfers bestaan.</string>
+    <string name="ai_bestand_kiezen">Bestand kiezen</string>
+    <string name="ai_onbekend_bestand">Dit is niet het goede bestand, of het downloaden is nog niet klaar.</string>
+    <string name="ai_klaar">Klaar! Ga terug en stel je eerste vraag.</string>
+    <string name="ai_opruimen">Download verwijderen</string>
+    <string name="ai_opruimen_uitleg">Toegevoegd. De app heeft nu zelf een kopie; wat je hebt gedownload mag weg.</string>
+    <string name="ai_opgeruimd">Download verwijderd.</string>
+    <string name="ai_opruimen_mislukt">Verwijderen lukt hier niet. Doe het in de app Bestanden, in de map Downloads.</string>
+
     <!-- AI-model (fase 5) -->
-    <string name="model_status_geen">Nog geen model geïmporteerd. Alles behalve de AI-functies werkt zonder model.</string>
+    <string name="model_status_geen">Nog geen AI toegevoegd. Lezen, zoeken en voorlezen werken ook zonder.</string>
     <string name="model_status_niet_geladen">Model aanwezig (%1$s). Het wordt geladen zodra je de AI gebruikt.</string>
     <string name="model_status_laden">Model laden… (kan een halve minuut duren)</string>
     <string name="model_status_klaar">Model geladen op de %1$s (%2$.1f s).</string>
     <string name="model_status_fout">Laden mislukt: %1$s</string>
-    <string name="model_importeren">Model importeren</string>
     <string name="model_vervangen">Ander model importeren</string>
     <string name="model_importeren_bezig">Model kopiëren… %1$d%%</string>
     <string name="model_import_gelukt">Model geïmporteerd.</string>
@@ -311,20 +332,20 @@
     <string name="model_uit_geheugen">Uit geheugen halen</string>
     <string name="model_test_vraag">Testvraag: %1$s</string>
     <string name="model_test_snelheid">Eerste woord na %1$.1f s · %2$.1f woorden per seconde</string>
-    <string name="model_uitleg">Aanbevolen: Gemma 4 E2B (gemma-4-E2B-it.litertlm, 2,6 GB, gratis via Hugging Face). Het model draait helemaal op deze telefoon; er gaat niets naar internet.</string>
+    <string name="model_uitleg">Geschikt is Gemma 4 E2B. Het model draait helemaal op deze telefoon; er gaat niets naar internet.</string>
     <string name="zoekmodel">Zoeken op betekenis</string>
     <string name="zoekmodel_status_geen">Nog geen zoekmodel. De AI zoekt nu op woorden.</string>
     <string name="zoekmodel_status">Zoekmodel aanwezig (%1$s). Betekenis berekend voor %2$d van %3$d tekststukken.</string>
-    <string name="zoekmodel_importeren">Zoekmodel importeren</string>
-    <string name="zoekmodel_uitleg">Aanbevolen: EmbeddingGemma 2 Text 270M (embeddinggemma-2-text-270m.litertlm, 165 MB, gratis via Hugging Face). Hiermee vindt de AI ook tekst die met andere woorden hetzelfde zegt. Het rekenen gebeurt op de achtergrond, op deze telefoon.</string>
+    <string name="zoekmodel_toevoegen">Zoekmodel toevoegen</string>
+    <string name="zoekmodel_uitleg">Hiermee vindt de AI ook tekst die met andere woorden hetzelfde zegt. Het rekenen gebeurt op de achtergrond, op deze telefoon.</string>
     <string name="model_verwijderen_titel">Model verwijderen?</string>
     <string name="model_verwijderen_uitleg">Het model (%1$s) wordt van de telefoon verwijderd. Je kunt het later opnieuw importeren.</string>
     <!-- AI-chat (fase 5.2) -->
     <string name="nieuw_gesprek">Nieuw gesprek</string>
     <string name="gesprek_verwijderen">Gesprek verwijderen?</string>
     <string name="gesprek_verwijderen_uitleg">„%1$s” en alle berichten worden verwijderd. Dit kan niet ongedaan worden.</string>
-    <string name="chat_geen_model_titel">Nog geen AI-model</string>
-    <string name="chat_geen_model_uitleg">Importeer eerst een model (bijvoorbeeld Gemma 4 E2B) via Instellingen → AI-model. Daarna werkt de AI-chat helemaal op je telefoon.</string>
+    <string name="chat_geen_model_titel">Nog geen AI</string>
+    <string name="chat_geen_model_uitleg">Voeg één keer de gratis AI toe. Daarna werkt hij helemaal op je telefoon, zonder internet.</string>
     <string name="naar_instellingen">Naar Instellingen</string>
     <string name="chat_uitleg">Stel een vraag. De AI draait op je telefoon; er gaat niets naar internet. Antwoorden kunnen fouten bevatten: controleer belangrijke dingen.</string>
     <string name="chat_denkt_na">Denkt na…</string>

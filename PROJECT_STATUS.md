@@ -29,7 +29,7 @@ Laatst bijgewerkt: 23-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 7 Optimalisatie (`v0.8.0`, 12-12-2026)
 - [x] 8 Eindproduct (`v1.0.0`, 13-12-2026); repo openbaar sinds 13-12-2026
 - [x] 9 Na versie 1: minder functies, voorlezen echt goed (`v1.1.0`, 23-12-2026)
-- [x] 10 Aanbevelingen na versie 1.1.0 (23-12-2026, nog niet uitgebracht)
+- [x] 10 Aanbevelingen na versie 1.1.0 (`v1.2.0`, 23-12-2026)
 
 ## Fase 1 – stappen
 - [x] 1.1 Inventarisatie (`01-check-omgeving.ps1`)
@@ -228,13 +228,16 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - [x] 10.7 PDF met wachtwoord (de app bewaart een kopie zonder wachtwoord). Voorleesbalk toont bij extra grote letters alleen het paginanummer.
 - [x] 10.8 Foto bijknippen na het maken (`Bijknippen.kt`, `Uitsnede` in `Papierfoto.kt`; wens Tartaruzz): hoeken en randen verslepen, Opnieuw, Nog een pagina, Klaar. Alleen het gekozen deel komt in het document. Geldt niet voor foto's die je deelt of als bestand kiest.
 - [x] 10.9 Document → ⋮ → **Samenvatten** (was "Samenvattingen"; wens Tartaruzz) begint meteen met het hele document als dat hoogstens 12 stappen is (± 3 minuten). Bestaat die samenvatting al, dan gaat die open. Langer: eerst kiezen, met een regel "Eerdere samenvattingen". Geen leesbare tekst: duidelijke melding.
+- [x] 10.10 **AI toevoegen** in een paar tikken (`AiToevoegenScherm.kt`; wens Tartaruzz): Downloaden opent de browser met de vaste link, daarna Bestand kiezen (begint in Downloads) en Download verwijderen. Bereikbaar vanaf Instellingen, Zoeken en vragen, een gesprek en Samenvatten. De app houdt geen internetrecht.
+  - Getest op de telefoon met de twee echte bestanden (kopie in Downloads): verkeerd bestand geweigerd, AI toegevoegd in 6 s, download verwijderd. De browser vraagt of je wilt downloaden; de 2,6 GB zelf is niet via de browser opgehaald.
+- [x] 10.11 **Versie 1.2.0** (versionCode 11), tag `v1.2.0`, GitHub-release met `DocuMind.apk` (23-12-2026, akkoord Tartaruzz). Nieuwe schermafbeeldingen, alleen openbare documenten.
 - Door Tartaruzz getest (23-12-2026): echte brief fotograferen en er vragen over stellen, afbeelding delen met DocuMind, antwoord laten voorlezen.
 - Niet getest: uitspraak op gehoor, echte koptelefoon.
 
 ## Volgende taak
 *Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** versie 1.1.0 is uitgebracht (23-12-2026); fase 10 is klaar maar zit nog niet in een uitgebrachte versie. De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
+**Waar we zijn:** versie 1.2.0 is uitgebracht (23-12-2026), met heel fase 10. De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -247,7 +250,8 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 3. [x] Studeren vereenvoudigen (9.3).
    - [x] Nieuwe vormgeving Papier (9.4).
 4. [x] Fase 10: alle aanbevelingen uit "Doorlichting na versie 1.1.0" (zie hierboven).
-5. [ ] Versie 1.2 uitbrengen met nieuwe schermafbeeldingen (de balk onderin is veranderd). **Wacht op akkoord van Tartaruzz.**
+5. [x] Versie 1.2.0 uitgebracht (10.11).
+   - [ ] Voorstel: de nieuwere Gemma 4 E2B (14-12-2026) proberen; volgens de makers beter op de grafische chip. Vraagt een download van 2,5 GB en een kwaliteitstest. **Wacht op akkoord van Tartaruzz.**
 6. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**

@@ -53,7 +53,7 @@ fun ZoekScherm(
     onVraag: (String) -> Unit,
     /** 0 = nieuw gesprek. */
     onGesprek: (Long) -> Unit,
-    onInstellingen: () -> Unit,
+    onAiToevoegen: () -> Unit,
     viewModel: ZoekViewModel = viewModel(factory = ZoekViewModel.Factory),
 ) {
     val term by viewModel.term.collectAsStateWithLifecycle()
@@ -83,7 +83,7 @@ fun ZoekScherm(
             )
             val u = uitkomst
             when {
-                term.isBlank() -> Gesprekken(onGesprek, onInstellingen)
+                term.isBlank() -> Gesprekken(onGesprek, onAiToevoegen)
                 u == null -> Unit // één letter, of nog aan het typen
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = RuimteVoorPil + 8.dp)) {
                     item { Regel(R.drawable.ic_onderdeel_chat, stringResource(R.string.vraag_de_ai), uitleg = "“${term.trim()}”") { onVraag(term.trim()) } }

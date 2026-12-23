@@ -134,7 +134,7 @@ fun SamenvattingenScherm(
 @Composable
 fun NieuweStudieScherm(
     onTerug: () -> Unit,
-    onInstellingen: () -> Unit,
+    onAiToevoegen: () -> Unit,
     onEerdere: (documentId: Long) -> Unit,
     onGemaakt: (id: Long) -> Unit,
     viewModel: NieuweStudieViewModel = viewModel(factory = NieuweStudieViewModel.Factory),
@@ -161,7 +161,7 @@ fun NieuweStudieScherm(
             return@Scaffold
         }
         LazyColumn(Modifier.padding(binnen).fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp)) {
-            if (geenModel) { item { Column(Modifier.padding(16.dp)) { GeenModelKaart(onInstellingen) } }; return@LazyColumn }
+            if (geenModel) { item { Column(Modifier.padding(16.dp)) { GeenModelKaart(onAiToevoegen) } }; return@LazyColumn }
             val alle = documenten ?: return@LazyColumn
             if (alle.isEmpty()) { item { Grijs(stringResource(R.string.samenvattingen_geen_documenten), Modifier.padding(16.dp)) }; return@LazyColumn }
             item {

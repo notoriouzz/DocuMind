@@ -4,6 +4,9 @@ import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.coroutineContext
@@ -18,6 +21,10 @@ class ModelOpslag(private val context: Context, private val naam: String = NAAM)
 
     /** Het geïmporteerde model, of null. */
     val bestand: File? get() = File(map, naam).takeIf { it.isFile && it.length() > 0 }
+
+    /** Grootte van het model in bytes (0 = geen); elk scherm volgt deze ene waarde. */
+    private val _grootte = MutableStateFlow(bestand?.length() ?: 0L)
+    val grootte: StateFlow<Long> = _grootte.asStateFlow()
 
     /** Vrije ruimte op de telefoon (bytes). */
     fun vrijeRuimte(): Long = nl.documind.app.data.DocumentOpslag.androidRuimteMeter(context, map)()
@@ -61,6 +68,7 @@ class ModelOpslag(private val context: Context, private val naam: String = NAAM)
             } ?: return@withContext Resultaat.Fout("Bestand kan niet geopend worden")
             File(map, naam).delete()
             if (!tijdelijk.renameTo(File(map, naam))) return@withContext Resultaat.Fout("Opslaan mislukt")
+            _grootte.value = bestand?.length() ?: 0L
             Resultaat.Gelukt
         } catch (e: Exception) {
             tijdelijk.delete()
@@ -72,6 +80,7 @@ class ModelOpslag(private val context: Context, private val naam: String = NAAM)
     fun verwijder() {
         File(map, naam).delete()
         File(map, "$naam.deel").delete()
+        _grootte.value = 0L
     }
 
     companion object {
