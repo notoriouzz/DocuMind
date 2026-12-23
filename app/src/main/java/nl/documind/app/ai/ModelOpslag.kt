@@ -12,7 +12,7 @@ import java.io.File
 import kotlin.coroutines.coroutineContext
 
 /**
- * Het modelbestand (.litertlm) in de app-privé map `no_backup/model/` (niet in back-ups: 2,6 GB).
+ * Het modelbestand (.litertlm) in de app-privé map `no_backup/model/` (niet in back-ups: 2,5 GB).
  * Het model zit nooit in de APK of in Git; de gebruiker importeert het zelf.
  */
 class ModelOpslag(private val context: Context, private val naam: String = NAAM) {

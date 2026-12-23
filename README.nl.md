@@ -84,7 +84,7 @@ Het eerste script haalt de Nederlandse stem op (21 MB). Een zelfgebouwde app hee
 Lezen, zoeken en voorlezen werken meteen. De gratis AI voeg je één keer toe, zonder account:
 
 1. Ga in DocuMind naar **Instellingen** en tik op **AI toevoegen**.
-2. Tik op **Downloaden**. Je browser haalt het goede bestand op (2,6 GB, gebruik dus wifi).
+2. Tik op **Downloaden**. Je browser haalt het goede bestand op (2,5 GB, gebruik dus wifi).
 3. Ga terug naar DocuMind, tik op **Bestand kiezen** en kies de download. De naam kan uit losse letters en cijfers bestaan.
 4. Tik op **Download verwijderen** om de ruimte weer vrij te maken.
 

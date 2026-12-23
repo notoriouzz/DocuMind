@@ -54,7 +54,7 @@ import nl.documind.app.ui.Kaart
 
 // Vaste versies: precies de bestanden waarmee de app getest is. Een nieuwere versie eerst zelf testen, dan pas hier wijzigen.
 internal const val AI_DOWNLOAD =
-    "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/0cf3bf1bda4b23e529296ca85ea8ba97807e027c/gemma-4-E2B-it.litertlm?download=true"
+    "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm?download=true"
 internal const val ZOEK_DOWNLOAD =
     "https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm/resolve/9be6e8b90982095dc05c2bd162e4b954ee4dbac7/embeddinggemma-2-text-270m.litertlm?download=true"
 internal const val ZOEK_BYTES = 164_626_432L

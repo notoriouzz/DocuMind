@@ -231,13 +231,14 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - [x] 10.10 **AI toevoegen** in een paar tikken (`AiToevoegenScherm.kt`; wens Tartaruzz): Downloaden opent de browser met de vaste link, daarna Bestand kiezen (begint in Downloads) en Download verwijderen. Bereikbaar vanaf Instellingen, Zoeken en vragen, een gesprek en Samenvatten. De app houdt geen internetrecht.
   - Getest op de telefoon met de twee echte bestanden (kopie in Downloads): verkeerd bestand geweigerd, AI toegevoegd in 6 s, download verwijderd. De browser vraagt of je wilt downloaden; de 2,6 GB zelf is niet via de browser opgehaald.
 - [x] 10.11 **Versie 1.2.0** (versionCode 11), tag `v1.2.0`, GitHub-release met `DocuMind.apk` (23-12-2026, akkoord Tartaruzz). Nieuwe schermafbeeldingen, alleen openbare documenten.
+- [x] 10.12 **Versie 1.2.1** (versionCode 12), tag `v1.2.1` (23-12-2026, akkoord Tartaruzz): AI toevoegen linkt naar de Gemma 4 E2B van 14-12-2026 (commit `c6a1202a`, 2,5 GB). Metingen: zie taak 5 hieronder. Wie de oude AI heeft, kan die houden. Op de S22+ vervangen via "Ander model importeren"; de oude staat nog op de pc in `Desktop\app\modellen`.
 - Door Tartaruzz getest (23-12-2026): echte brief fotograferen en er vragen over stellen, afbeelding delen met DocuMind, antwoord laten voorlezen.
 - Niet getest: uitspraak op gehoor, echte koptelefoon.
 
 ## Volgende taak
 *Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** versie 1.2.0 is uitgebracht (23-12-2026), met heel fase 10. De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
+**Waar we zijn:** versie 1.2.1 is uitgebracht (23-12-2026), met heel fase 10 en de nieuwere AI. De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -255,7 +256,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
      - Vragen: allebei 6/9 goed, dezelfde drie fout; 15,0 s (oud) en 14,7 s (nieuw) per vraag. Beeld 3/3 en vaste vorm goed bij allebei. Spraak ongeveer gelijk: bij allebei 1 van de 4 zinnen foutloos.
      - Taal: oud schreef kapotte woorden ("afvalwaterwater", "samenvatische") en een zin zonder onderwerp; nieuw in deze proef niet. Eén vraag: oud gaf een antwoord dat er niet bij hoorde, nieuw zei eerlijk dat het er niet staat.
      - Samenvatting lange invoer: 22–24 s (oud), 18 s (nieuw). Geheugen: 2,7–2,8 GB (oud), 2,9 GB (nieuw).
-   - [ ] Overstappen op die versie: link in `AiToevoegenScherm.kt`, het model op de telefoon, versie 1.2.1. **Wacht op akkoord van Tartaruzz.**
+   - [x] Overgestapt op die versie in 1.2.1 (10.12).
 6. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**

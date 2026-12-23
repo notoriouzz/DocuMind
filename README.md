@@ -84,7 +84,7 @@ The first script downloads the Dutch voice (21 MB). An app you build yourself ha
 Reading, searching and read aloud work right away. You add the free AI once, without an account:
 
 1. In DocuMind, open **Instellingen** (Settings) and tap **AI toevoegen** (Add AI).
-2. Tap **Downloaden**. Your browser downloads the right file (2.6 GB, so use Wi-Fi).
+2. Tap **Downloaden**. Your browser downloads the right file (2.5 GB, so use Wi-Fi).
 3. Go back to DocuMind, tap **Bestand kiezen** (Choose file) and pick the download. The name may be a string of letters and numbers.
 4. Tap **Download verwijderen** (Delete download) to free up the space again.
 
