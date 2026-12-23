@@ -24,6 +24,10 @@
     </plurals>
     <string name="papier_uitleg">Heeft de brief nog een bladzijde? Leg het papier plat, in goed licht en recht in beeld.</string>
     <string name="papier_nog_een">Nog een pagina</string>
+    <string name="bijknippen">Bijknippen</string>
+    <string name="bijknippen_uitleg">Versleep de hoeken of de randen. Alleen wat in het kader staat, komt in het document.</string>
+    <string name="bijknippen_foto">Gemaakte foto</string>
+    <string name="foto_opnieuw">Opnieuw</string>
     <string name="foto_titel">Foto %1$s</string>
     <string name="geen_camera">Er staat geen camera-app op deze telefoon.</string>
     <string name="alleen_link">DocuMind heeft geen internet en kan een link niet openen. Deel de tekst zelf, of bewaar de pagina als PDF.</string>
@@ -141,7 +145,7 @@
     <string name="hulp_delen">Openen vanuit mail of browser</string>
     <string name="hulp_delen_tekst">Tik in je mail, browser of bestanden op Openen met of op Delen en kies DocuMind. Het document komt in je lijst en gaat meteen open.\n\nJe kunt ook geselecteerde tekst delen; daar maakt de app een document van. Deel je alleen een link, dan kan DocuMind de pagina niet ophalen, want de app heeft geen internetrecht. Bewaar of print de pagina dan eerst als PDF.</string>
     <string name="hulp_papier">Papier fotograferen</string>
-    <string name="hulp_papier_tekst">Tik onderin op + en kies Papier fotograferen. Maak een foto van de brief of bladzijde. Kies daarna Nog een pagina of Klaar. Alle foto\'s samen worden één document, dat je kunt laten voorlezen en doorzoeken.\n\nLeg het papier vlak neer bij goed licht, houd je telefoon er recht boven en vul het beeld met de bladzijde. Is de foto te donker of onscherp, dan vindt de app geen leesbare tekst. Handschrift herkent de app niet.</string>
+    <string name="hulp_papier_tekst">Tik onderin op + en kies Papier fotograferen. Maak een foto van de brief of bladzijde. Versleep daarna de hoeken of randen, zodat alleen het deel overblijft dat je wilt houden. Kies dan Nog een pagina of Klaar. Alle foto\'s samen worden één document, dat je kunt laten voorlezen en doorzoeken.\n\nLeg het papier vlak neer bij goed licht, houd je telefoon er recht boven en vul het beeld met de bladzijde. Is de foto te donker of onscherp, dan vindt de app geen leesbare tekst. Handschrift herkent de app niet.</string>
     <string name="hulp_lezen">Lezen</string>
     <string name="hulp_lezen_tekst">Tik op een document om het te openen. Je komt terug op de pagina waar je gebleven was.\n\nKnijp met twee vingers om in te zoomen, of tik twee keer. Tik op de paginateller om naar een andere pagina te gaan. Via Inhoud spring je naar een hoofdstuk of artikel.\n\nIn het menu ⋮ kies je een paginakleur (wit, beige of nacht) of “Alleen tekst” met je eigen lettergrootte. In “Alleen tekst” kun je ook tekst kopiëren: houd een woord lang ingedrukt en versleep de bolletjes.</string>
     <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
@@ -155,7 +159,7 @@
     <string name="hulp_vragen">Vragen stellen aan de AI</string>
     <string name="hulp_vragen_tekst">Tik onderin op het vergrootglas, typ je vraag en tik op Vraag het de AI. Of kies Nieuw gesprek; daar staan ook je eerdere gesprekken. Kies in het gesprek of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”. Met “Vraag over deze pagina” bekijkt de AI de pagina zelf, ook de tabellen, figuren en foto\'s.\n\nLiever praten? Laat het veld leeg en tik op de microfoon. Je kunt hoogstens 29 seconden praten. De app schrijft je vraag uit; kijk hem na en verbeter hem als dat nodig is, en verstuur hem dan.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
     <string name="hulp_samenvatten">Samenvatten</string>
-    <string name="hulp_samenvatten_tekst">Ga naar Studeren → Samenvattingen en tik op +. In een geopend document kan het ook via ⋮ → Samenvattingen.\n\nVink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
+    <string name="hulp_samenvatten_tekst">Het snelst: open een document en kies ⋮ → Samenvatten. Is het document kort (tot ongeveer 3 minuten werk), dan begint de AI meteen met het hele document. Is er al een samenvatting van, dan gaat die open. Bij een langer document kies je eerst een deel.\n\nWil je altijd zelf kiezen? Ga naar Studeren → Samenvattingen en tik op +. Vink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
     <string name="hulp_flashcards">Oefenen met kaartjes</string>
     <string name="hulp_flashcards_tekst">Ga naar Studeren → Oefenen en tik op +. In een geopend document kan het ook via ⋮ → Oefenen. Je hebt drie keuzes:\n\n• Uit een document: de app maakt kaartjes van genummerde vragen met \"Antwoord:\" eronder die al in je document staan. Vraag en antwoord worden letterlijk overgenomen; er komt geen AI aan te pas.\n• Zelf schrijven: geef de stapel een naam en tik daarna op + om kaartjes te maken. Dat kan ook in een stapel die je al hebt.\n• Uit Quizlet: zie het onderwerp Quizlet.\n\nKies een stapel en daarna Kaartjes of Quiz.\n\nKomt een kaartje uit een document? Tik onder het antwoord op het paginanummer om het na te lezen in het document. Klopt een kaartje niet? Tik erop in de stapel om het te verbeteren of te verwijderen.\n\nBij Kaartjes bedenk je eerst zelf het antwoord. Daarna kies je hoe goed je het wist: Opnieuw (niet geweten), Moeilijk, Goed of Makkelijk. Onder elke knop staat wanneer het kaartje terugkomt. Hoe beter je het weet, hoe langer dat duurt. Zo herhaal je vooral wat je nog niet kent.</string>
     <string name="hulp_quiz">Quiz</string>
@@ -384,6 +388,7 @@
     <string name="studeren_uitleg">Oefenmateriaal van je eigen documenten, gemaakt op deze telefoon.</string>
 
     <!-- Samenvatten (6.1) -->
+    <string name="samenvattingen_eerder">Eerdere samenvattingen</string>
     <string name="samenvattingen_leeg">Nog geen samenvattingen. Tik op + en kies zelf welke hoofdstukken of pagina\'s je wilt samenvatten.</string>
     <string name="samenvattingen_geen_documenten">Nog geen documenten. Importeer eerst een document.</string>
     <string name="samenvatting_nieuw">Nieuwe samenvatting</string>
@@ -396,6 +401,8 @@
     <string name="samenvatting_tot">Tot en met</string>
     <string name="samenvatting_bereik">Het document heeft pagina 1 tot en met %1$d.</string>
     <string name="samenvatting_wacht_op_tekst">De tekst van dit document wordt nog gelezen. Daarna kun je het samenvatten.</string>
+    <string name="samenvatting_zonder_tekst">De app vindt geen leesbare tekst in dit document. Heb je het gefotografeerd? Maak dan een nieuwe foto met meer licht, recht van boven.</string>
+    <string name="samenvatting_begint">Zodra de tekst gelezen is, begint het samenvatten.</string>
     <string name="samenvatting_maken">Samenvatten</string>
     <string name="samenvatting_verder">Verdergaan</string>
     <string name="samenvatting_lang">Duurt lang: je telefoon wordt warm. Kies liever minder, of leg hem aan de oplader.</string>

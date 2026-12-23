@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nl.documind.app.DocuMindApp
 import nl.documind.app.ai.LlmEngine
+import nl.documind.app.ai.ModelStand
 import nl.documind.app.ai.ModelToestand
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.db.DocumentEntity
@@ -90,6 +91,9 @@ class NieuweStudieViewModel(
     /** null = nog aan het laden; leeg = geen hoofdstukken herkend. */
     var hoofdstukken by mutableStateOf<List<Hoofdstuk>?>(null)
         private set
+    /** Nergens leesbare tekst, bijvoorbeeld bij een te donkere foto. */
+    var zonderTekst by mutableStateOf(false)
+        private set
     var gekozen by mutableStateOf(emptySet<Int>())
         private set
     var opPaginas by mutableStateOf(false)
@@ -110,11 +114,37 @@ class NieuweStudieViewModel(
     private var bezig = false
     private var schatting: Job? = null
 
+    /** Er wordt zonder te kiezen begonnen: wachten tot de tekst gelezen is, en kijken of het document kort genoeg is. */
+    var meteen by mutableStateOf(route.meteen && llm.toestand.value.stand != ModelStand.GEEN_MODEL)
+        private set
+    /** De samenvatting die zonder te kiezen is begonnen, of er al was. */
+    var gemaakt by mutableStateOf<Long?>(null)
+        private set
+    /** Hoeveel samenvattingen er al zijn van het document waar je vandaan komt. */
+    val eerdere: StateFlow<Int> = inScherm(samenvatter.volgAlle().map { alle -> if (route.meteen) alle.count { it.samenvatting.documentId == route.documentId } else 0 }, 0)
+
     init {
         viewModelScope.launch {
+            if (meteen) {
+                val d = documentRepository.volgDocument(route.documentId).first { it == null || it.verwerkStatus == VerwerkStatus.KLAAR.name || it.verwerkStatus == VerwerkStatus.FOUT.name }
+                if (d?.verwerkStatus == VerwerkStatus.KLAAR.name) gemaakt = vatKortSamen(d)
+                if (gemaakt != null) return@launch
+                meteen = false
+            }
             val alle = documentRepository.volgDocumenten().first()
             (alle.firstOrNull { it.id == route.documentId } ?: alle.singleOrNull())?.let { kies(it) }
         }
+    }
+
+    /** @return de samenvatting van het hele document, of null als het daar te lang voor is of geen tekst heeft: dan kies je zelf. */
+    private suspend fun vatKortSamen(d: DocumentEntity): Long? {
+        val alles = samenvatter.heleDocument(d.id, d.aantalPaginas)
+        val plan = samenvatter.plan(d.id, alles)
+        if (plan.isEmpty() || Samenvatplan.stappen(plan) > MAX_METEEN) return null
+        val al = samenvatter.volgAlle().first().firstOrNull { it.samenvatting.documentId == d.id && it.samenvatting.keuze == alles.alsTekst() }?.samenvatting
+        val id = al?.id ?: samenvatter.maakAan(d.id, alles, d.titel)
+        if (al?.klaar != true) StudieWorker.start(app, id)
+        return id
     }
 
     /** De keuze als die klopt, anders null. */
@@ -140,6 +170,7 @@ class NieuweStudieViewModel(
     fun kies(d: DocumentEntity) {
         document = d
         hoofdstukken = null
+        zonderTekst = false
         gekozen = emptySet()
         van = "1"
         tot = minOf(d.aantalPaginas, 10).toString()
@@ -147,6 +178,7 @@ class NieuweStudieViewModel(
         viewModelScope.launch {
             val h = samenvatter.hoofdstukken(d.id)
             if (document?.id != d.id) return@launch
+            zonderTekst = d.verwerkStatus == VerwerkStatus.KLAAR.name && h.isEmpty() && samenvatter.plan(d.id, Keuze.Paginas(0, d.aantalPaginas - 1)).isEmpty()
             hoofdstukken = h
             opPaginas = h.isEmpty()
             schat()
@@ -198,6 +230,8 @@ class NieuweStudieViewModel(
     companion object {
         /** Gemeten op de S22+ (zie PROJECT_STATUS.md, 6.1). */
         private const val SECONDEN_PER_STAP = 15
+        /** Tot zoveel stappen (± 3 minuten) begint Samenvatten in een document meteen. */
+        private const val MAX_METEEN = 12
 
         val Factory = viewModelFactory {
             initializer {

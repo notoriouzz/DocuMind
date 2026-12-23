@@ -3,7 +3,8 @@ package nl.documind.app.invoer
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
-import android.net.Uri
+import android.graphics.Rect
+import androidx.core.net.toUri
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
@@ -19,13 +20,18 @@ object FotoPdf {
     private const val A4_LANG = 842
 
     /** @throws java.io.IOException als een foto niet te lezen is */
-    fun maak(resolver: ContentResolver, fotos: List<Uri>, uit: File) = uit.outputStream().buffered().use { stroom ->
+    fun maak(resolver: ContentResolver, fotos: List<Papierfoto>, uit: File) = uit.outputStream().buffered().use { stroom ->
         schrijf(stroom, fotos.size) { i ->
-            // ImageDecoder zet de foto meteen rechtop
-            val beeld = ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, fotos[i])) { decoder, info, _ ->
+            val s = fotos[i].snede
+            // ImageDecoder zet de foto meteen rechtop; de uitsnede geldt voor de foto zoals je hem ziet
+            val beeld = ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, fotos[i].uri.toUri())) { decoder, info, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                val schaal = MAX_KANT.toFloat() / maxOf(info.size.width, info.size.height)
-                if (schaal < 1) decoder.setTargetSize((info.size.width * schaal).toInt().coerceAtLeast(1), (info.size.height * schaal).toInt().coerceAtLeast(1))
+                // Verkleinen naar wat er overblijft: een klein stuk houdt zo al zijn scherpte
+                val schaal = (MAX_KANT / maxOf(info.size.width * (s.rechts - s.links), info.size.height * (s.onder - s.boven))).coerceAtMost(1f)
+                val breed = (info.size.width * schaal).toInt().coerceAtLeast(1)
+                val hoog = (info.size.height * schaal).toInt().coerceAtLeast(1)
+                if (schaal < 1) decoder.setTargetSize(breed, hoog)
+                if (s != Uitsnede()) decoder.crop = Rect((breed * s.links).toInt(), (hoog * s.boven).toInt(), (breed * s.rechts).toInt().coerceIn(1, breed), (hoog * s.onder).toInt().coerceIn(1, hoog))
             }
             val jpeg = ByteArrayOutputStream().also { beeld.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
             Foto(jpeg, beeld.width, beeld.height).also { beeld.recycle() }

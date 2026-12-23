@@ -39,8 +39,8 @@ import nl.documind.app.work.Studiesoort
 @Serializable data class Quiz(val stapelId: Long)
 
 
-/** Hoofdstukken of pagina's kiezen voor een nieuwe samenvatting of stapel flashcards. */
-@Serializable data class NieuweStudie(val soort: Studiesoort, val documentId: Long = 0)
+/** Hoofdstukken of pagina's kiezen voor een nieuwe samenvatting of stapel flashcards. [meteen] = een kort document zonder te kiezen helemaal samenvatten. */
+@Serializable data class NieuweStudie(val soort: Studiesoort, val documentId: Long = 0, val meteen: Boolean = false)
 
 /** Zoeken in alle documenten, vragen aan de AI, en de lijst met gesprekken. */
 @Serializable object Zoeken

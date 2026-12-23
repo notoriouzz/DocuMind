@@ -85,7 +85,7 @@ fun LeesMenu(
             onClick = onVraagPagina
         )
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.samenvattingen)) },
+            text = { Text(stringResource(R.string.samenvatting_maken)) },
             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_samenvatting), null) },
             onClick = onSamenvatting
         )

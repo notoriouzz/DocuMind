@@ -182,6 +182,10 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
             .let { if (it.isEmpty()) emptyList() else listOf(Hoofdstuk("", Samenvatplan.delen(it))) }
     }
 
+    /** Alles, op hoofdstukken als die herkend zijn. */
+    suspend fun heleDocument(documentId: Long, aantalPaginas: Int): Keuze =
+        hoofdstukken(documentId).let { if (it.isEmpty()) Keuze.Paginas(0, aantalPaginas - 1) else Keuze.Hoofdstukken(it.indices.toList()) }
+
     suspend fun maakAan(documentId: Long, keuze: Keuze, naam: String): Long {
         val plan = plan(documentId, keuze)
         check(plan.isNotEmpty()) { "Er staat geen tekst op deze pagina's." }

@@ -149,8 +149,8 @@ fun DocuMindNavHost(
             composable<NieuweStudie> { plek ->
                 val soort = plek.toRoute<NieuweStudie>().soort
                 NieuweStudieScherm(
-                    onTerug = terug, onInstellingen = naarInstellingen,
-                    // Terug vanaf het resultaat gaat naar de lijst, niet naar het keuzescherm
+                    onTerug = terug, onInstellingen = naarInstellingen, onEerdere = { id -> navController.navigate(Samenvattingen(id)) { launchSingleTop = true } },
+                    // Terug vanaf het resultaat gaat naar de lijst of het document, niet naar het keuzescherm
                     onGemaakt = { id -> navController.navigate(if (soort == Studiesoort.FLASHCARDS) Stapel(id) else Samenvatting(id)) { popUpTo<NieuweStudie> { inclusive = true } } },
                 )
             }
@@ -179,7 +179,7 @@ fun DocuMindNavHost(
                 ViewerScherm(
                     onTerug = terug, onVraagAi = { id -> navController.navigate(Chat(documentId = id)) },
                     onVraagPagina = { id, pagina -> navController.navigate(Chat(documentId = id, pagina = pagina)) },
-                    onSamenvatting = { id -> navController.navigate(Samenvattingen(id)) }, onFlashcards = { id -> navController.navigate(Flashcards(id)) },
+                    onSamenvatting = { id -> navController.navigate(NieuweStudie(Studiesoort.SAMENVATTING, id, meteen = true)) { launchSingleTop = true } }, onFlashcards = { id -> navController.navigate(Flashcards(id)) },
                 )
             }
             composable<Instellingen> {

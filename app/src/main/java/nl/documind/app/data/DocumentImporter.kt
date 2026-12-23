@@ -12,6 +12,7 @@ import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.invoer.BeveiligdException
 import nl.documind.app.invoer.Bestandslezer
 import nl.documind.app.invoer.FotoPdf
+import nl.documind.app.invoer.Papierfoto
 import nl.documind.app.invoer.PdfMaker
 import nl.documind.app.pdf.PdfInfo
 import nl.documind.app.rag.Kop
@@ -49,7 +50,7 @@ class DocumentImporter(
     suspend fun importeer(uri: Uri, wachtwoord: String? = null): ImportResultaat = withContext(Dispatchers.IO) { doeImport(uri, wachtwoord) }
 
     /** Foto's van papier: samen één document met [titel], één foto per pagina. */
-    suspend fun importeerFotos(fotos: List<Uri>, titel: String): ImportResultaat = viaBestand(titel, ".pdf") { FotoPdf.maak(context.contentResolver, fotos, it) }
+    suspend fun importeerFotos(fotos: List<Papierfoto>, titel: String): ImportResultaat = viaBestand(titel, ".pdf") { FotoPdf.maak(context.contentResolver, fotos, it) }
 
     /** Losse tekst, bijvoorbeeld geselecteerd in een andere app. */
     suspend fun importeerTekst(titel: String, tekst: String): ImportResultaat = viaBestand(titel, ".txt") { it.writeText(tekst) }

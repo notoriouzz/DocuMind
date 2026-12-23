@@ -21,7 +21,7 @@
 
 **Lezen**
 - **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Open of deel ze naar DocuMind vanuit je mail of browser. PDF's met een wachtwoord werken ook.
-- **Papier en scans.** Fotografeer een brief en laat hem voorlezen. De app herkent ook de tekst op gescande pagina's (OCR).
+- **Papier en scans.** Fotografeer een brief, knip hem bij en laat hem voorlezen. De app herkent ook de tekst op gescande pagina's (OCR).
 - **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan, of ga met één tik verder vanaf het beginscherm. Ook samenvattingen en antwoorden van de AI worden voorgelezen, en je kunt de uitspraak van een woord verbeteren.
 - **Zoeken.** Zoek in al je documenten tegelijk, op woord en op betekenis. Letterlijke treffers zijn geel op de pagina.
 - **Inhoudsopgave.** Spring direct naar een hoofdstuk, paragraaf of artikel.
@@ -34,7 +34,7 @@
 - **Met je stem.** Spreek je vraag in en kijk hem na voordat je hem verstuurt.
 
 **Studeren**
-- **Samenvattingen** van de hoofdstukken of pagina's die je kiest, kort en uitgebreid.
+- **Samenvattingen** van een kort document met één tik, of van de hoofdstukken of pagina's die je kiest.
 - **Flashcards** die je zelf schrijft, of uit vragen en antwoorden die al in je document staan. De app bepaalt wanneer je een kaartje weer ziet.
 - **Quiz** met meerkeuzevragen over je flashcards.
 - **Quizlet.** Neem flashcards als tekst over van en naar Quizlet.

@@ -46,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.Regel
 import nl.documind.app.ui.Kaart
 import nl.documind.app.ui.metAfbreken
 import androidx.compose.material3.LocalTextStyle
@@ -133,12 +135,15 @@ fun SamenvattingenScherm(
 fun NieuweStudieScherm(
     onTerug: () -> Unit,
     onInstellingen: () -> Unit,
+    onEerdere: (documentId: Long) -> Unit,
     onGemaakt: (id: Long) -> Unit,
     viewModel: NieuweStudieViewModel = viewModel(factory = NieuweStudieViewModel.Factory),
 ) {
     val model by viewModel.model.collectAsStateWithLifecycle()
     val documenten by viewModel.documenten.collectAsStateWithLifecycle()
+    val eerdere by viewModel.eerdere.collectAsStateWithLifecycle()
     val document = viewModel.document
+    LaunchedEffect(viewModel.gemaakt) { viewModel.gemaakt?.let(onGemaakt) }
     val hoofdstukken = viewModel.hoofdstukken
     val flashcards = viewModel.soort == Studiesoort.FLASHCARDS
     val geenModel = !flashcards && model.stand == ModelStand.GEEN_MODEL
@@ -146,8 +151,15 @@ fun NieuweStudieScherm(
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(titel)) }, navigationIcon = { Terugknop(onTerug) }) },
         // Bij pagina's blijft de balk staan, anders springt hij weg terwijl je een getal wijzigt
-        bottomBar = { if (!geenModel && (viewModel.keuze != null || viewModel.opPaginas && document?.verwerkStatus == VerwerkStatus.KLAAR.name)) Maakbalk(viewModel) { viewModel.maak(onGemaakt) } },
+        bottomBar = { if (!geenModel && !viewModel.zonderTekst && (viewModel.keuze != null || viewModel.opPaginas && document?.verwerkStatus == VerwerkStatus.KLAAR.name)) Maakbalk(viewModel) { viewModel.maak(onGemaakt) } },
     ) { binnen ->
+        if (viewModel.meteen) {
+            Column(Modifier.padding(binnen).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Grijs(stringResource(R.string.samenvatting_begint))
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+            return@Scaffold
+        }
         LazyColumn(Modifier.padding(binnen).fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp)) {
             if (geenModel) { item { Column(Modifier.padding(16.dp)) { GeenModelKaart(onInstellingen) } }; return@LazyColumn }
             val alle = documenten ?: return@LazyColumn
@@ -167,8 +179,10 @@ fun NieuweStudieScherm(
                 }
             }
             if (document == null) return@LazyColumn
+            if (eerdere > 0) item { Regel(R.drawable.ic_onderdeel_samenvatting, stringResource(R.string.samenvattingen_eerder), eerdere) { onEerdere(document.id) } }
             if (document.verwerkStatus != VerwerkStatus.KLAAR.name) { item { Grijs(stringResource(R.string.samenvatting_wacht_op_tekst), Modifier.padding(16.dp)) }; return@LazyColumn }
             if (hoofdstukken == null) return@LazyColumn
+            if (viewModel.zonderTekst) { item { Text(stringResource(R.string.samenvatting_zonder_tekst), Modifier.padding(16.dp)) }; return@LazyColumn }
             if (hoofdstukken.isEmpty()) item { Grijs(stringResource(R.string.samenvatting_geen_hoofdstukken), Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)) }
             else item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)) {

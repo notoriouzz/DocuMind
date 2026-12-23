@@ -226,7 +226,10 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - [x] 10.5 Zoeken en AI in één scherm **Zoeken en vragen**, met zoeken op betekenis. "toestemming bouwen" vindt nu het stuk over vergunningvrij bouwen in het Omgevingsbesluit (± 1,5 s, daarvan 1 s zoekmodel laden). Balk onderin: Documenten · Zoeken · **+** · Studeren · Instellingen; + is overal document toevoegen.
 - [x] 10.6 Tekst selecteren en kopiëren in "Alleen tekst". Tijdens het voorlezen is tikken nog steeds "hier verder lezen".
 - [x] 10.7 PDF met wachtwoord (de app bewaart een kopie zonder wachtwoord). Voorleesbalk toont bij extra grote letters alleen het paginanummer.
-- Niet getest: foto delen vanuit een echte galerij-app, uitspraak op gehoor, echte koptelefoon, echte papieren brief (wel een zelfgemaakte scheve foto met schaduw).
+- [x] 10.8 Foto bijknippen na het maken (`Bijknippen.kt`, `Uitsnede` in `Papierfoto.kt`; wens Tartaruzz): hoeken en randen verslepen, Opnieuw, Nog een pagina, Klaar. Alleen het gekozen deel komt in het document. Geldt niet voor foto's die je deelt of als bestand kiest.
+- [x] 10.9 Document → ⋮ → **Samenvatten** (was "Samenvattingen"; wens Tartaruzz) begint meteen met het hele document als dat hoogstens 12 stappen is (± 3 minuten). Bestaat die samenvatting al, dan gaat die open. Langer: eerst kiezen, met een regel "Eerdere samenvattingen". Geen leesbare tekst: duidelijke melding.
+- Door Tartaruzz getest (23-12-2026): echte brief fotograferen en er vragen over stellen, afbeelding delen met DocuMind, antwoord laten voorlezen.
+- Niet getest: uitspraak op gehoor, echte koptelefoon.
 
 ## Volgende taak
 *Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*

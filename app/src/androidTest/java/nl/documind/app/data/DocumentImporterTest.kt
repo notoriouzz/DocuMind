@@ -9,6 +9,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import nl.documind.app.invoer.Papierfoto
+import nl.documind.app.invoer.Uitsnede
 import nl.documind.app.data.db.DocuMindDatabase
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -110,7 +112,7 @@ class DocumentImporterTest {
             android.graphics.Canvas(beeld).drawText("Beste bewoner nummer ${i + 1}", 100f, 400f, Paint().apply { textSize = 70f })
             File(context.cacheDir, "foto$i.jpg").also { f -> f.outputStream().use { beeld.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) } }
         }
-        val r = importer.importeerFotos(fotos.map(Uri::fromFile), "Brief: 23/12") as ImportResultaat.Gelukt
+        val r = importer.importeerFotos(fotos.map { Papierfoto(Uri.fromFile(it).toString()) }, "Brief: 23/12") as ImportResultaat.Gelukt
         assertEquals("Brief 23 12", r.titel)
         assertEquals(2, r.aantalPaginas)
         val verwerker = DocumentVerwerker(db, DocumentOpslag(opslagMap))
@@ -118,6 +120,28 @@ class DocumentImporterTest {
         nl.documind.app.ocr.TesseractOcr(context).use { ocr -> verwerker.herkenLegePaginas(r.documentId, ocr::herken) }
         assertTrue(repo.paginaTekst(r.documentId, 1)!!.contains("Beste bewoner nummer 2"))
         fotos.forEach { it.delete() }
+    }
+
+    /** Vier gekleurde vakken, opgeslagen als gedraaide foto (zoals camera's doen): alleen het gekozen vak komt in het document. */
+    @Test
+    fun alleenDeUitsnedeKomtInHetDocument() = runBlocking<Unit> {
+        // Op de kant liggend opgeslagen; "90 graden draaien" maakt linksonder in het bestand linksboven voor de kijker
+        val beeld = android.graphics.Bitmap.createBitmap(1600, 1200, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }
+        android.graphics.Canvas(beeld).drawRect(0f, 600f, 800f, 1200f, Paint().apply { color = android.graphics.Color.RED })
+        val bestand = File(context.cacheDir, "gedraaid.jpg")
+        bestand.outputStream().use { beeld.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it) }
+        android.media.ExifInterface(bestand).apply { setAttribute(android.media.ExifInterface.TAG_ORIENTATION, "6"); saveAttributes() }
+        val r = importer.importeerFotos(listOf(Papierfoto(Uri.fromFile(bestand).toString(), Uitsnede(0f, 0f, 0.5f, 0.5f))), "Vak") as ImportResultaat.Gelukt
+        val pdf = DocumentOpslag(opslagMap).bestand(repo.haalDocument(r.documentId)!!.bestandspad)
+        android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(pdf, android.os.ParcelFileDescriptor.MODE_READ_ONLY)).use { lezer ->
+            lezer.openPage(0).use { p ->
+                assertEquals(595 * 800 / 600, p.height)
+                val uit = android.graphics.Bitmap.createBitmap(60, 80, android.graphics.Bitmap.Config.ARGB_8888)
+                p.render(uit, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                for ((x, y) in listOf(3 to 3, 56 to 3, 3 to 76, 56 to 76)) assertTrue("($x,$y)", android.graphics.Color.red(uit.getPixel(x, y)) > 200 && android.graphics.Color.green(uit.getPixel(x, y)) < 60)
+            }
+        }
+        bestand.delete()
     }
 
     @Test
@@ -146,7 +170,7 @@ class DocumentImporterTest {
     fun scheveFotoMetSchaduwIsLeesbaar() = runBlocking<Unit> {
         val bestand = File(context.cacheDir, "brief.jpg")
         InstrumentationRegistry.getInstrumentation().context.assets.open("invoer/brief.jpg").use { i -> bestand.outputStream().use { i.copyTo(it) } }
-        val r = importer.importeerFotos(listOf(Uri.fromFile(bestand)), "Brief") as ImportResultaat.Gelukt
+        val r = importer.importeerFotos(listOf(Papierfoto(Uri.fromFile(bestand).toString())), "Brief") as ImportResultaat.Gelukt
         val verwerker = DocumentVerwerker(db, DocumentOpslag(opslagMap))
         verwerker.leesTekst(r.documentId)
         nl.documind.app.ocr.TesseractOcr(context).use { ocr -> verwerker.herkenLegePaginas(r.documentId, ocr::herken) }

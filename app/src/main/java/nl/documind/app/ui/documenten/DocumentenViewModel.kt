@@ -27,6 +27,7 @@ import nl.documind.app.data.Lijstvorm
 import nl.documind.app.data.Sortering
 import nl.documind.app.data.Zoeken
 import nl.documind.app.data.db.DocumentEntity
+import nl.documind.app.invoer.Papierfoto
 import nl.documind.app.ui.viewer.VoorleesService
 import nl.documind.app.ui.viewer.Voorlezer
 import java.text.Collator
@@ -140,11 +141,11 @@ class DocumentenViewModel(
     fun importeer(uris: List<Uri>, openen: Boolean = false) {
         val (fotos, bestanden) = uris.partition { it.scheme != "file" && app.contentResolver.getType(it)?.startsWith("image/") == true }
         val werk = bestanden.map<Uri, suspend () -> ImportResultaat> { uri -> { importer.importeer(uri) } }
-        voerUit(if (fotos.isEmpty()) werk else werk + { importer.importeerFotos(fotos, fotoTitel()) }, openen || fotos.isNotEmpty())
+        voerUit(if (fotos.isEmpty()) werk else werk + { importer.importeerFotos(fotos.map { Papierfoto(it.toString()) }, fotoTitel()) }, openen || fotos.isNotEmpty())
     }
 
     /** Zelf gemaakte foto's van papier; de foto's zelf zijn daarna niet meer nodig. */
-    fun importeerPapier(fotos: List<Uri>) = voerUit(listOf {
+    fun importeerPapier(fotos: List<Papierfoto>) = voerUit(listOf {
         importer.importeerFotos(fotos, fotoTitel()).also { Papier.ruimOp(app) }
     }, openen = true)
 
