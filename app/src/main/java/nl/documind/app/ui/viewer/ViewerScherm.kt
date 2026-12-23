@@ -102,7 +102,6 @@ fun ViewerScherm(
     onVraagPagina: (documentId: Long, pagina: Int) -> Unit,
     onSamenvatting: (documentId: Long) -> Unit,
     onFlashcards: (documentId: Long) -> Unit,
-    onMindmap: (documentId: Long) -> Unit,
     viewModel: ViewerViewModel = viewModel(factory = ViewerViewModel.Factory),
 ) {
     val status by viewModel.status.collectAsStateWithLifecycle()
@@ -237,7 +236,6 @@ fun ViewerScherm(
                                 onVraagPagina = { menuOpen = false; viewModel.pauzeerVoorlezen(); onVraagPagina(viewModel.documentId, huidigePagina) },
                                 onSamenvatting = { menuOpen = false; onSamenvatting(viewModel.documentId) },
                                 onFlashcards = { menuOpen = false; onFlashcards(viewModel.documentId) },
-                                onMindmap = if (koppen.isEmpty()) null else ({ menuOpen = false; onMindmap(viewModel.documentId) }),
                             )
                         }
                     }

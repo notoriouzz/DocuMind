@@ -38,9 +38,6 @@ import nl.documind.app.work.Studiesoort
 /** Meerkeuzequiz over één stapel (6.3). */
 @Serializable data class Quiz(val stapelId: Long)
 
-/** Studeren → Mindmaps: een document kiezen, en de mindmap van zijn koppen (6.4). */
-@Serializable object Mindmaps
-@Serializable data class Mindmap(val documentId: Long)
 
 /** Hoofdstukken of pagina's kiezen voor een nieuwe samenvatting of stapel flashcards. */
 @Serializable data class NieuweStudie(val soort: Studiesoort, val documentId: Long = 0)

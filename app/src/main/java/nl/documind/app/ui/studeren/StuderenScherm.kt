@@ -42,14 +42,13 @@ private val hulpen = listOf(
     Studiehulp(R.string.samenvattingen, R.string.studeren_samenvatten_uitleg, R.drawable.ic_onderdeel_samenvatting),
     Studiehulp(R.string.flashcards, R.string.studeren_flashcards_uitleg, R.drawable.ic_onderdeel_flashcards),
     Studiehulp(R.string.quiz, R.string.studeren_quiz_uitleg, R.drawable.ic_onderdeel_quiz),
-    Studiehulp(R.string.mindmaps, R.string.studeren_mindmap_uitleg, R.drawable.ic_onderdeel_mindmap),
 )
 
 /** Eén plek voor de studiehulpen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onQuiz: () -> Unit, onMindmaps: () -> Unit, onInstellingen: () -> Unit) {
-    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.flashcards to onFlashcards, R.string.quiz to onQuiz, R.string.mindmaps to onMindmaps)
+fun StuderenScherm(onSamenvattingen: () -> Unit, onFlashcards: () -> Unit, onQuiz: () -> Unit, onInstellingen: () -> Unit) {
+    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.flashcards to onFlashcards, R.string.quiz to onQuiz)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {

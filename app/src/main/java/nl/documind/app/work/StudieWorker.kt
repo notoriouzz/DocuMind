@@ -17,37 +17,31 @@ import kotlinx.coroutines.flow.map
 import nl.documind.app.DocuMindApp
 import nl.documind.app.R
 
-/** Wat de app van een document kan maken. Staat in een route, dus de naam moet bij verkleinen (R8) blijven bestaan. */
+/** Wat je van een document kunt maken. Staat in een route, dus de naam moet bij verkleinen (R8) blijven bestaan. */
 @Keep
 enum class Studiesoort { SAMENVATTING, FLASHCARDS }
 
-/** Maakt op de achtergrond één samenvatting (6.1) of stapel flashcards (6.2), met een melding. Afgebroken? Dan later verder waar het was. */
+/** Maakt op de achtergrond één samenvatting (6.1), met een melding. Afgebroken? Dan later verder waar het was. */
 class StudieWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     private val id = inputData.getLong(ID, 0)
-    private val soort = Studiesoort.entries[inputData.getInt(SOORT, 0)]
 
     override suspend fun doWork(): Result {
         val container = (applicationContext as DocuMindApp).container
-        val titel = when (soort) {
-            Studiesoort.SAMENVATTING -> container.samenvatter.naam(id)
-            Studiesoort.FLASHCARDS -> container.kaartjes.naam(id)
-        } ?: return Result.success() // intussen verwijderd
+        // Oude taak uit versie 1.0: de app maakt geen kaartjes meer met AI
+        if (inputData.getInt(SOORT, 0) != Studiesoort.SAMENVATTING.ordinal) return Result.success()
+        val titel = container.samenvatter.naam(id) ?: return Result.success() // intussen verwijderd
         setForeground(melding(titel, 0, 0))
         return try {
-            val voortgang: suspend (Int, Int) -> Unit = { klaar, totaal ->
+            container.samenvatter.maak(id) { klaar, totaal ->
                 setProgress(workDataOf(KLAAR to klaar, TOTAAL to totaal))
                 setForeground(melding(titel, klaar, totaal))
-            }
-            when (soort) {
-                Studiesoort.SAMENVATTING -> container.samenvatter.maak(id, voortgang)
-                Studiesoort.FLASHCARDS -> container.kaartjes.maak(id, voortgang)
             }
             Result.success()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w("DocuMindStudie", "$soort gestopt", e)
+            Log.w("DocuMindStudie", "Samenvatten gestopt", e)
             Result.failure(workDataOf(FOUT to (e.message ?: e.javaClass.simpleName)))
         }
     }
@@ -57,12 +51,7 @@ class StudieWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     private fun melding(titel: String, klaar: Int, totaal: Int): ForegroundInfo {
         val ctx = applicationContext
         val tekst = if (totaal > 0) ctx.getString(R.string.melding_studie_stap, titel, klaar, totaal) else titel
-        val (icoon, kop) = when (soort) {
-            Studiesoort.SAMENVATTING -> R.drawable.ic_onderdeel_samenvatting to R.string.melding_samenvatten
-            Studiesoort.FLASHCARDS -> R.drawable.ic_onderdeel_flashcards to R.string.melding_flashcards
-        }
-        // Even en oneven nummers, zodat een samenvatting en een stapel elkaars melding niet overschrijven
-        return werkMelding(ctx, MELDING_ID + id.toInt() * 2 + soort.ordinal, icoon, ctx.getString(kop), tekst, klaar, totaal)
+        return werkMelding(ctx, MELDING_ID + id.toInt(), R.drawable.ic_onderdeel_samenvatting, ctx.getString(R.string.melding_samenvatten), tekst, klaar, totaal)
     }
 
     companion object {
@@ -73,20 +62,20 @@ class StudieWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         const val FOUT = "fout"
         private const val MELDING_ID = 2000
 
-        private fun naam(soort: Studiesoort, id: Long) = "$soort-$id"
+        private fun naam(id: Long) = "${Studiesoort.SAMENVATTING}-$id"
 
-        fun start(context: Context, soort: Studiesoort, id: Long) {
+        fun start(context: Context, id: Long) {
             WorkManager.getInstance(context).enqueueUniqueWork(
-                naam(soort, id), ExistingWorkPolicy.KEEP,
-                OneTimeWorkRequestBuilder<StudieWorker>().setInputData(workDataOf(ID to id, SOORT to soort.ordinal)).build(),
+                naam(id), ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<StudieWorker>().setInputData(workDataOf(ID to id)).build(),
             )
         }
 
-        fun stop(context: Context, soort: Studiesoort, id: Long) {
-            WorkManager.getInstance(context).cancelUniqueWork(naam(soort, id))
+        fun stop(context: Context, id: Long) {
+            WorkManager.getInstance(context).cancelUniqueWork(naam(id))
         }
 
-        fun volg(context: Context, soort: Studiesoort, id: Long): Flow<WorkInfo?> =
-            WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(naam(soort, id)).map { it.lastOrNull() }
+        fun volg(context: Context, id: Long): Flow<WorkInfo?> =
+            WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(naam(id)).map { it.lastOrNull() }
     }
 }

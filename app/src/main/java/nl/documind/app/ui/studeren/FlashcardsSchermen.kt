@@ -95,7 +95,6 @@ fun FlashcardsScherm(
                     }
                     val label = when {
                         viewModel.quiz -> s.stapel.score?.let { stringResource(R.string.quiz_laatst, it) }
-                        !s.stapel.klaar -> stringResource(R.string.samenvatting_niet_af)
                         s.aanDeBeurt > 0 -> stringResource(R.string.kaartjes_te_doen, s.aanDeBeurt)
                         else -> null
                     }
@@ -119,7 +118,6 @@ fun StapelScherm(
 ) {
     val regel by viewModel.regel.collectAsStateWithLifecycle()
     val kaartjes by viewModel.lijst.collectAsStateWithLifecycle()
-    val werk by viewModel.werk.collectAsStateWithLifecycle()
     var menu by rememberSaveable { mutableStateOf(false) }
     var hernoemen by rememberSaveable { mutableStateOf(false) }
     var wissen by rememberSaveable { mutableStateOf(false) }
@@ -146,9 +144,8 @@ fun StapelScherm(
             item {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Grijs(pluralStringResource(R.plurals.kaartjes, r.totaal, r.totaal) + " · " + r.document, Modifier.padding(vertical = 4.dp))
-                    if (!r.stapel.klaar) Voortgang(werk, viewModel::stop, viewModel::verder)
                     if (r.aanDeBeurt > 0) Button(onClick = { onOefenen(viewModel.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.oefenen_aantal, r.aanDeBeurt)) }
-                    else if (r.stapel.klaar) Grijs(volgendeKeer(kaartjes))
+                    else Grijs(volgendeKeer(kaartjes))
                     if (r.totaal >= Quizronde.MIN_KAARTJES) OutlinedButton(onClick = { onQuiz(viewModel.id) }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.quiz) + r.stapel.score?.let { " · " + stringResource(R.string.quiz_laatst, it) }.orEmpty())
                     }
@@ -184,7 +181,7 @@ fun StapelScherm(
 
 @Composable
 private fun volgendeKeer(kaartjes: List<KaartjeEntity>): String {
-    val eerste = kaartjes.minOfOrNull { it.geheugen.volgende } ?: return stringResource(R.string.flashcards_geen)
+    val eerste = kaartjes.minOfOrNull { it.geheugen.volgende } ?: return ""
     return stringResource(R.string.oefenen_volgende_keer, wachttijd(eerste - System.currentTimeMillis()))
 }
 

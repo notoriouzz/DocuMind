@@ -136,8 +136,9 @@ fun NieuweStudieScherm(
     val documenten by viewModel.documenten.collectAsStateWithLifecycle()
     val document = viewModel.document
     val hoofdstukken = viewModel.hoofdstukken
-    val geenModel = model.stand == ModelStand.GEEN_MODEL
-    val titel = if (viewModel.soort == Studiesoort.FLASHCARDS) R.string.flashcards_nieuw else R.string.samenvatting_nieuw
+    val flashcards = viewModel.soort == Studiesoort.FLASHCARDS
+    val geenModel = !flashcards && model.stand == ModelStand.GEEN_MODEL
+    val titel = if (flashcards) R.string.flashcards_nieuw else R.string.samenvatting_nieuw
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(titel)) }, navigationIcon = { Terugknop(onTerug) }) },
         // Bij pagina's blijft de balk staan, anders springt hij weg terwijl je een getal wijzigt
@@ -238,20 +239,18 @@ private fun Maakbalk(viewModel: NieuweStudieViewModel, onMaak: () -> Unit) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(viewModel.naam, viewModel::zetNaam, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.naam)) }, singleLine = true)
             viewModel.fout?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-            val eigen = viewModel.eigenVragen.size
-            if (eigen > 0) Row(
-                Modifier.fillMaxWidth().toggleable(viewModel.neemEigen, role = Role.Checkbox) { viewModel.neemEigen = it }.heightIn(min = 48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(viewModel.neemEigen, onCheckedChange = null)
-                Text(pluralStringResource(R.plurals.flashcards_eigen, eigen, eigen), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp))
-            }
-            val minuten = if (eigen > 0 && viewModel.neemEigen) null else viewModel.minuten
+            val flashcards = viewModel.soort == Studiesoort.FLASHCARDS
+            val eigen = viewModel.eigenVragen?.size
+            if (flashcards && eigen != null) Text(
+                if (eigen == 0) stringResource(R.string.flashcards_geen) else pluralStringResource(R.plurals.flashcards_eigen, eigen, eigen),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            val minuten = viewModel.minuten
             if (minuten != null && minuten >= LANG) Grijs(stringResource(R.string.samenvatting_lang))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val paginas = pluralStringResource(R.plurals.samenvatting_paginas, viewModel.paginas, viewModel.paginas)
                 Grijs(if (viewModel.keuze == null) "" else if (minuten == null) paginas else paginas + " · " + pluralStringResource(R.plurals.samenvatting_minuten, minuten, minuten), Modifier.weight(1f))
-                Button(onClick = onMaak, enabled = viewModel.keuze != null) { Text(stringResource(if (viewModel.soort == Studiesoort.FLASHCARDS) R.string.flashcards_maken else R.string.samenvatting_maken)) }
+                Button(onClick = onMaak, enabled = viewModel.keuze != null && (!flashcards || (eigen ?: 0) > 0)) { Text(stringResource(if (flashcards) R.string.flashcards_maken else R.string.samenvatting_maken)) }
             }
         }
     }

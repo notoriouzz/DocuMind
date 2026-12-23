@@ -208,7 +208,7 @@ data class StapelEntity(
     val documentId: Long,
     val naam: String,
     val keuze: String,
-    /** Hoeveel delen van de tekst al kaartjes hebben (om te hervatten). */
+    /** Beide niet meer in gebruik sinds de AI geen kaartjes meer maakt (12-2026). */
     val delenKlaar: Int = 0,
     val klaar: Boolean = false,
     val aangemaaktOp: Long,

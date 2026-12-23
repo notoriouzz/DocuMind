@@ -64,8 +64,6 @@ fun LeesMenu(
     onVraagPagina: () -> Unit,
     onSamenvatting: () -> Unit,
     onFlashcards: () -> Unit,
-    /** null = geen koppen herkend, dus geen mindmap. */
-    onMindmap: (() -> Unit)?,
 ) {
     DropdownMenu(expanded = open, onDismissRequest = onSluit) {
         DropdownMenuItem(
@@ -87,11 +85,6 @@ fun LeesMenu(
             text = { Text(stringResource(R.string.flashcards)) },
             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_flashcards), null) },
             onClick = onFlashcards
-        )
-        if (onMindmap != null) DropdownMenuItem(
-            text = { Text(stringResource(R.string.mindmap)) },
-            leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_mindmap), null) },
-            onClick = onMindmap
         )
         HorizontalDivider()
         DropdownMenuItem(

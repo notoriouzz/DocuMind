@@ -1,6 +1,5 @@
 package nl.documind.app.ui.studeren
 
-import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,8 +26,6 @@ import nl.documind.app.study.Beoordeling
 import nl.documind.app.study.Fsrs
 import nl.documind.app.study.Kaartjes
 import nl.documind.app.study.Leerfase
-import nl.documind.app.work.StudieWorker
-import nl.documind.app.work.Studiesoort
 
 /** De lijst met stapels. */
 class FlashcardsViewModel(savedStateHandle: SavedStateHandle, kaartjes: Kaartjes) : ViewModel() {
@@ -48,28 +45,23 @@ class FlashcardsViewModel(savedStateHandle: SavedStateHandle, kaartjes: Kaartjes
 }
 
 /** Eén stapel: de kaartjes bekijken, verbeteren en verwijderen. */
-class StapelViewModel(savedStateHandle: SavedStateHandle, private val app: Application, private val kaartjes: Kaartjes) : ViewModel() {
+class StapelViewModel(savedStateHandle: SavedStateHandle, private val kaartjes: Kaartjes) : ViewModel() {
     val id = savedStateHandle.toRoute<Stapel>().id
 
     val regel: StateFlow<StapelRegel?> = inScherm(kaartjes.volgStapel(id), null)
     val lijst: StateFlow<List<KaartjeEntity>> = inScherm(kaartjes.volgKaartjes(id), emptyList())
-    val werk: StateFlow<StudieWerk> = inScherm(volgWerk(app, Studiesoort.FLASHCARDS, id), StudieWerk(bezig = true))
 
-    fun verder() = StudieWorker.start(app, Studiesoort.FLASHCARDS, id)
-    fun stop() = StudieWorker.stop(app, Studiesoort.FLASHCARDS, id)
     fun hernoem(naam: String) { viewModelScope.launch { kaartjes.hernoem(id, naam) } }
     fun wijzig(kaartje: KaartjeEntity, vraag: String, antwoord: String) { viewModelScope.launch { kaartjes.wijzigKaartje(kaartje.id, vraag, antwoord) } }
     fun verwijder(kaartje: KaartjeEntity) { viewModelScope.launch { kaartjes.verwijderKaartje(kaartje.id) } }
     fun verwijderStapel(naDien: () -> Unit) {
-        stop()
         viewModelScope.launch { kaartjes.verwijder(id); naDien() }
     }
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val app = this[APPLICATION_KEY] as DocuMindApp
-                StapelViewModel(createSavedStateHandle(), app, app.container.kaartjes)
+                StapelViewModel(createSavedStateHandle(), (this[APPLICATION_KEY] as DocuMindApp).container.kaartjes)
             }
         }
     }

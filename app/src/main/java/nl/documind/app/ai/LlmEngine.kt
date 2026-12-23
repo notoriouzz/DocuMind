@@ -54,7 +54,7 @@ interface LlmEngine {
      * [temperatuur] = hoe vrij het model formuleert (0 = zo letterlijk/voorspelbaar mogelijk, 1 = creatief).
      * Antwoorden gaan om de beurt: is het model nog bezig (bijv. met een samenvatting), dan wacht de vraag.
      * [patroon] = reguliere expressie waar het antwoord altijd aan voldoet (behalve als het te lang wordt: dan is het afgekapt).
-     * Geen JSON: gemeten 12-12-2026 schrijft het model daar soms honderden lege regels in (KaartjesKwaliteitTest).
+     * Geen JSON: gemeten 12-12-2026 schrijft het model daar soms honderden lege regels in.
      * [beeld] = afbeelding (JPEG) en [geluid] = opname (WAV) die bij de vraag horen; het model laadt daarvoor een extra deel
      * (± 5 s en ± 700 MB, gemeten 12-12-2026), dus alleen meegeven als het nodig is.
      * Stoppen = het verzamelen van de Flow annuleren.

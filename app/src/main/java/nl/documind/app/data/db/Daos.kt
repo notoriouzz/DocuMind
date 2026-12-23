@@ -16,10 +16,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DocumentDao {
-    /** Documenten met minstens één herkende kop, voor de mindmap. */
-    @Query("SELECT * FROM documenten WHERE id IN (SELECT documentId FROM koppen) ORDER BY titel COLLATE NOCASE")
-    fun volgMetKoppen(): Flow<List<DocumentEntity>>
-
     @Query("SELECT * FROM documenten ORDER BY toegevoegdOp DESC")
     fun volgAlle(): Flow<List<DocumentEntity>>
 
@@ -358,20 +354,11 @@ interface KaartjeDao {
     @Query(STAPELS + "WHERE s.id = :id GROUP BY s.id")
     fun volgStapel(id: Long, nu: Long): Flow<StapelRegel?>
 
-    @Query("SELECT * FROM stapels WHERE id = :id")
-    suspend fun haal(id: Long): StapelEntity?
-
     @Insert
     suspend fun voegStapelToe(stapel: StapelEntity): Long
 
     @Query("UPDATE stapels SET naam = :naam WHERE id = :id")
     suspend fun hernoem(id: Long, naam: String)
-
-    @Query("UPDATE stapels SET delenKlaar = :delen WHERE id = :id")
-    suspend fun zetDelenKlaar(id: Long, delen: Int)
-
-    @Query("UPDATE stapels SET klaar = 1 WHERE id = :id")
-    suspend fun isKlaar(id: Long)
 
     @Query("UPDATE stapels SET score = :score WHERE id = :id")
     suspend fun zetScore(id: Long, score: Int)
@@ -382,22 +369,12 @@ interface KaartjeDao {
     @Query("SELECT * FROM kaartjes WHERE stapelId = :stapelId ORDER BY id")
     fun volgKaartjes(stapelId: Long): Flow<List<KaartjeEntity>>
 
-    @Query("SELECT vraag FROM kaartjes WHERE stapelId = :stapelId")
-    suspend fun vragen(stapelId: Long): List<String>
-
     /** Aan de beurt, eerst wat je al kent en dan nieuwe; [stapelId] 0 = alle stapels. */
     @Query("SELECT k.*, s.documentId FROM kaartjes k JOIN stapels s ON s.id = k.stapelId WHERE k.volgende <= :nu AND (:stapelId = 0 OR k.stapelId = :stapelId) ORDER BY k.laatst = 0, k.volgende, k.id LIMIT :max")
     suspend fun aanDeBeurt(stapelId: Long, nu: Long, max: Int): List<KaartjeRegel>
 
     @Insert
     suspend fun voegToe(kaartjes: List<KaartjeEntity>)
-
-    /** Kaartjes en voortgang samen, anders komen er na een onderbreking dubbele. */
-    @Transaction
-    suspend fun bewaarDeel(id: Long, delen: Int, kaartjes: List<KaartjeEntity>) {
-        voegToe(kaartjes)
-        zetDelenKlaar(id, delen)
-    }
 
     @Update
     suspend fun werkBij(kaartje: KaartjeEntity)
