@@ -251,7 +251,11 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
    - [x] Nieuwe vormgeving Papier (9.4).
 4. [x] Fase 10: alle aanbevelingen uit "Doorlichting na versie 1.1.0" (zie hierboven).
 5. [x] Versie 1.2.0 uitgebracht (10.11).
-   - [ ] Voorstel: de nieuwere Gemma 4 E2B (14-12-2026) proberen; volgens de makers beter op de grafische chip. Vraagt een download van 2,5 GB en een kwaliteitstest. **Wacht op akkoord van Tartaruzz.**
+   - [x] Nieuwere Gemma 4 E2B (14-12-2026, 2 481 831 936 bytes, sha256 3bbd6af6…7415) vergeleken op de S22+ (23-12-2026, akkoord Tartaruzz; ± 11 min AI-werk). Tests: `AiKwaliteitTest` variant H, `SamenvatKwaliteitTest`, `ZintuigenKwaliteitTest` (nieuw: beeld, spraak, vaste vorm).
+     - Vragen: allebei 6/9 goed, dezelfde drie fout; 15,0 s (oud) en 14,7 s (nieuw) per vraag. Beeld 3/3 en vaste vorm goed bij allebei. Spraak ongeveer gelijk: bij allebei 1 van de 4 zinnen foutloos.
+     - Taal: oud schreef kapotte woorden ("afvalwaterwater", "samenvatische") en een zin zonder onderwerp; nieuw in deze proef niet. Eén vraag: oud gaf een antwoord dat er niet bij hoorde, nieuw zei eerlijk dat het er niet staat.
+     - Samenvatting lange invoer: 22–24 s (oud), 18 s (nieuw). Geheugen: 2,7–2,8 GB (oud), 2,9 GB (nieuw).
+   - [ ] Overstappen op die versie: link in `AiToevoegenScherm.kt`, het model op de telefoon, versie 1.2.1. **Wacht op akkoord van Tartaruzz.**
 6. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
