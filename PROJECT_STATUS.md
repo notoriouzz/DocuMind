@@ -231,6 +231,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 2. [x] Voorlezen afmaken (9.2).
 3. [x] Studeren vereenvoudigen (9.3).
    - [x] Nieuwe vormgeving Papier (9.4).
+   - Voorstel 23-12-2026 (wacht op akkoord Tartaruzz): eerst afkortingen goed voorlezen, daarna punt 4. Volledige lijst: "Doorlichting na versie 1.1.0" in `docs/AANBEVELINGEN.md`.
 4. [ ] Documenten makkelijker erin: "Openen met"/"Delen" vanuit mail en browser, en een papieren brief fotograferen.
 5. [ ] Tekst selecteren: kopiëren, markeren, "leg uit in gewone taal".
 6. [ ] Zoeken en AI samenvoegen tot één scherm.

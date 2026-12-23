@@ -140,6 +140,25 @@ De Jetpack-bibliotheek `androidx.pdf` (1.0.0-beta01) heeft tekstselectie en aant
 
 ---
 
+## Doorlichting na versie 1.1.0 (23-12-2026), voorstel
+
+Gekeken naar: import, verwerking, voorlezen, zoeken/ophalen, achtergrondtaken, alle hoofdschermen met lettergrootte 200%, en wat er buiten de app verandert. Geen fout gevonden waardoor gegevens verloren gaan.
+
+| # | Wat | Waarom (gezien of gemeten) | Omvang |
+|---|---|---|---|
+| 1 | **Afkortingen goed voorlezen** ("art.", "nr.", "Stb.", "m2", "lid") | `Voorleestekst.zinnen` knipt een zin na zo'n punt, dus midden in "nr. IenM/…". De Nederlandse woordenlijst van espeak-ng kent "art.", "Stb." en "m2" niet. Daarna: eigen uitspraaklijst. | Klein |
+| 2 | **Openen met / Delen naar DocuMind** | De telefoon biedt DocuMind nu niet aan bij een PDF (gecontroleerd). | Klein |
+| 3 | **Papier fotograferen en voorlezen** | Camera-app van de telefoon + de OCR die er al is; geen nieuwe bibliotheek. | Middel |
+| 4 | **Samenvatting en antwoord laten voorlezen** | De stem leest nu alleen documentpagina's. | Middel |
+| 5 | **Zoeken + AI in één scherm, met zoeken op betekenis** | "toestemming bouwen" vindt in Zoeken niets in het Omgevingsbesluit; de AI gebruikt het zoekmodel al wel. | Middel |
+| 6 | **Tekst selecteren in de leesmodus** | Kan nu al met `SelectionContainer` (zoals in de chat). Op de PDF-pagina zelf wachten op `androidx.pdf` 1.0 (nu 1.0.0-beta01). | Klein |
+| 7 | **PDF met wachtwoord openen** | Wordt nu geweigerd. Eerst uitzoeken of `PdfRenderer` het wachtwoord aanneemt. | Klein |
+| 8 | **Kleinigheden** | Voorleesbalk breekt "Pagina 40" af bij 200% letters. | Klein |
+
+**Van buiten:** Google wil in 2027 wereldwijd dat makers van apps zich laten controleren, ook buiten de Play Store. Zonder controle moeten gebruikers een omweg volgen met een dag wachttijd. Een gratis hobby-account geldt voor hoogstens 20 toestellen. Keuze van Tartaruzz (kost mogelijk een identiteitsbewijs en geld); nog niets doen. Bronnen: [Android Developers Blog](https://android-developers.googleblog.com/2026/03/android-developer-verification.html), [Google-hulp](https://support.google.com/android-developer-console/answer/16561738).
+
+**Niet doen:** meer AI-functies, een nieuwe stem (geen betere Nederlandse, vrije stem gevonden in één zoekronde), sherpa-onnx 2.x.
+
 ## Projecten om van te leren
 
 | Project | Licentie | ★ | Laatst actief | Wat we eraan hebben |
