@@ -30,6 +30,7 @@ import nl.documind.app.DocuMindApp
 import nl.documind.app.ai.ChatBericht
 import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.LlmEngine
+import nl.documind.app.ai.ModelStand
 import nl.documind.app.ai.ModelToestand
 import nl.documind.app.ai.Spraak
 import nl.documind.app.data.ChatRepository
@@ -64,7 +65,7 @@ data class Inspreken(val seconden: Int = 0, val schrijft: Boolean = false)
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val chat: ChatRepository,
     private val llm: LlmEngine,
     private val ophaler: Ophaler,
@@ -135,6 +136,13 @@ class ChatViewModel(
                 }
             }
         }
+    }
+
+    /** De vraag uit het zoekveld; één keer, ook als Android het scherm later opnieuw opbouwt. */
+    fun stuurMeegegevenVraag() {
+        if (route.vraag.isBlank() || savedStateHandle.get<Boolean>(GESTELD) == true || llm.toestand.value.stand == ModelStand.GEEN_MODEL) return
+        savedStateHandle[GESTELD] = true
+        stuur(route.vraag)
     }
 
     fun stuur(vraag: String) {
@@ -270,6 +278,7 @@ class ChatViewModel(
         /** Breder heeft geen zin: het model verkleint elke afbeelding zelf (896 en 1600 pixels maakten geen verschil). */
         private const val BEELD_BREEDTE = 1024
         const val NIETS_GEHOORD = "ik hoorde niets. Praat wat dichter bij de microfoon."
+        private const val GESTELD = "gesteld"
         const val GESTOPT = " …(gestopt)"
         const val NIETS_GEVONDEN = "Ik heb hierover niets gevonden in je documenten. Probeer andere woorden, " +
             "of begin een algemeen gesprek (zonder documenten)."

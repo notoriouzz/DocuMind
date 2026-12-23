@@ -28,7 +28,8 @@ Laatst bijgewerkt: 23-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 6 Studiefuncties (`v0.7.0`, 12-12-2026)
 - [x] 7 Optimalisatie (`v0.8.0`, 12-12-2026)
 - [x] 8 Eindproduct (`v1.0.0`, 13-12-2026); repo openbaar sinds 13-12-2026
-- [ ] 9 Na versie 1: minder functies, voorlezen echt goed
+- [x] 9 Na versie 1: minder functies, voorlezen echt goed (`v1.1.0`, 23-12-2026)
+- [x] 10 Aanbevelingen na versie 1.1.0 (23-12-2026, nog niet uitgebracht)
 
 ## Fase 1 – stappen
 - [x] 1.1 Inventarisatie (`01-check-omgeving.ps1`)
@@ -216,10 +217,21 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
   - 99 unit + 50 telefoontests, lint 0 fouten.
 - [x] 9.5 **Versie 1.1.0** (versionCode 10), tag `v1.1.0`, GitHub-release met `DocuMind.apk` (23-12-2026, akkoord Tartaruzz). Vier nieuwe schermafbeeldingen in beide README's, alleen openbare documenten.
 
+## Fase 10 – aanbevelingen na versie 1.1.0
+*Akkoord Tartaruzz 23-12-2026: alle zeven punten.*
+- [x] 10.1 Afkortingen en artikelnummers goed voorlezen, zinnen blijven heel (`Uitspraak.kt`). Eigen uitspraaklijst: Instellingen → Uitspraak van woorden (woord, klinkt als, luisteren).
+- [x] 10.2 Openen met / Delen naar DocuMind (`VanBuiten.kt`): alle bestandssoorten, foto's en geselecteerde tekst. Alleen een link: uitleg dat de app geen internet heeft.
+- [x] 10.3 Papier fotograferen (`Papier.kt`, `FotoPdf.kt`): camera-app van de telefoon, meer pagina's per document. Tekstherkenning kan nu tegen schaduw (Sauvola). Onder 45 zekerheid gooit de app de tekst weg (gemeten: goede brief 93, te donkere foto 17).
+- [x] 10.4 Samenvatting en AI-antwoord laten voorlezen (`LosVoorlezen.kt`), ook met scherm uit en in de meldingen.
+- [x] 10.5 Zoeken en AI in één scherm **Zoeken en vragen**, met zoeken op betekenis. "toestemming bouwen" vindt nu het stuk over vergunningvrij bouwen in het Omgevingsbesluit (± 1,5 s, daarvan 1 s zoekmodel laden). Balk onderin: Documenten · Zoeken · **+** · Studeren · Instellingen; + is overal document toevoegen.
+- [x] 10.6 Tekst selecteren en kopiëren in "Alleen tekst". Tijdens het voorlezen is tikken nog steeds "hier verder lezen".
+- [x] 10.7 PDF met wachtwoord (de app bewaart een kopie zonder wachtwoord). Voorleesbalk toont bij extra grote letters alleen het paginanummer.
+- Niet getest: foto delen vanuit een echte galerij-app, uitspraak op gehoor, echte koptelefoon, echte papieren brief (wel een zelfgemaakte scheve foto met schaduw).
+
 ## Volgende taak
 *Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** versie 1.1.0 is uitgebracht (23-12-2026). De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
+**Waar we zijn:** versie 1.1.0 is uitgebracht (23-12-2026); fase 10 is klaar maar zit nog niet in een uitgebrachte versie. De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -231,12 +243,9 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 2. [x] Voorlezen afmaken (9.2).
 3. [x] Studeren vereenvoudigen (9.3).
    - [x] Nieuwe vormgeving Papier (9.4).
-   - Voorstel 23-12-2026 (wacht op akkoord Tartaruzz): eerst afkortingen goed voorlezen, daarna punt 4. Volledige lijst: "Doorlichting na versie 1.1.0" in `docs/AANBEVELINGEN.md`.
-4. [ ] Documenten makkelijker erin: "Openen met"/"Delen" vanuit mail en browser, en een papieren brief fotograferen.
-5. [ ] Tekst selecteren: kopiëren, markeren, "leg uit in gewone taal".
-6. [ ] Zoeken en AI samenvoegen tot één scherm.
-7. [ ] Samenvattingen en antwoorden laten voorlezen.
-   - Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
+4. [x] Fase 10: alle aanbevelingen uit "Doorlichting na versie 1.1.0" (zie hierboven).
+5. [ ] Versie 1.2 uitbrengen met nieuwe schermafbeeldingen (de balk onderin is veranderd). **Wacht op akkoord van Tartaruzz.**
+6. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.

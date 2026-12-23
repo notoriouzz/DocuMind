@@ -10,6 +10,8 @@ import nl.documind.app.R
 /** Titel en uitleg per onderdeel. Nieuwe functie in de app? Dan hier een regel erbij. */
 private val HANDLEIDING = listOf(
     R.string.hulp_documenten to R.string.hulp_documenten_tekst,
+    R.string.hulp_delen to R.string.hulp_delen_tekst,
+    R.string.hulp_papier to R.string.hulp_papier_tekst,
     R.string.hulp_lezen to R.string.hulp_lezen_tekst,
     R.string.hulp_aantekeningen to R.string.hulp_aantekeningen_tekst,
     R.string.hulp_voorlezen to R.string.hulp_voorlezen_tekst,

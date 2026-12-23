@@ -140,7 +140,9 @@ De Jetpack-bibliotheek `androidx.pdf` (1.0.0-beta01) heeft tekstselectie en aant
 
 ---
 
-## Doorlichting na versie 1.1.0 (23-12-2026), voorstel
+## Doorlichting na versie 1.1.0 (23-12-2026)
+
+**Alle acht punten zijn gebouwd (23-12-2026), zie fase 10 in `PROJECT_STATUS.md`.** Alleen selecteren op de PDF-pagina zelf wacht nog op `androidx.pdf` 1.0.
 
 Gekeken naar: import, verwerking, voorlezen, zoeken/ophalen, achtergrondtaken, alle hoofdschermen met lettergrootte 200%, en wat er buiten de app verandert. Geen fout gevonden waardoor gegevens verloren gaan.
 

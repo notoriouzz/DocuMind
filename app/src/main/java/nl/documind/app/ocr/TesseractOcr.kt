@@ -2,6 +2,7 @@ package nl.documind.app.ocr
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.util.Log
 import com.googlecode.tesseract.android.TessBaseAPI
 import java.io.Closeable
 import java.io.File
@@ -21,7 +22,11 @@ class TesseractOcr(private val context: Context) : Closeable {
         val tess = api ?: start().also { api = it }
         tess.setImage(afbeelding)
         val tekst = tess.utF8Text.orEmpty()
+        val zeker = tess.meanConfidence()
+        Log.d("DocuMindOcr", "Zekerheid $zeker, ${tekst.length} tekens")
         tess.clear()
+        // Een donkere of lege foto geeft losse letters: liever niets dan onzin voorlezen
+        if (zeker < MIN_ZEKER) return ""
         return tekst.trim()
     }
 
@@ -29,6 +34,8 @@ class TesseractOcr(private val context: Context) : Closeable {
         val basis = zorgVoorTaalbestand()
         val tess = TessBaseAPI()
         check(tess.init(basis.absolutePath, TAAL)) { "Tesseract kon niet starten" }
+        // Sauvola: licht en donker per stukje van de pagina bepalen, anders verdwijnt tekst in de schaduw van een foto
+        tess.setVariable("thresholding_method", "2")
         return tess
     }
 
@@ -53,6 +60,8 @@ class TesseractOcr(private val context: Context) : Closeable {
     }
 
     private companion object {
+        /** 0–100. Gemeten: een foto van een brief 93, een donkere foto zonder tekst 17. */
+        const val MIN_ZEKER = 45
         const val TAAL = "nld"
     }
 }

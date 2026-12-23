@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Keuze voor licht/donker. */
@@ -51,6 +52,7 @@ class InstellingenRepository(private val context: Context) {
         val LEES_KLEUR = stringPreferencesKey("lees_kleur")
         val TEKST_WEERGAVE = booleanPreferencesKey("tekst_weergave")
         val TEKST_GROOTTE = intPreferencesKey("tekst_grootte")
+        val UITSPRAAK = stringPreferencesKey("uitspraak")
     }
 
     suspend fun zetLeesKleur(kleur: LeesKleur) {
@@ -64,6 +66,24 @@ class InstellingenRepository(private val context: Context) {
     suspend fun zetTekstGrootte(sp: Int) {
         context.instellingenStore.edit { it[Sleutels.TEKST_GROOTTE] = sp.coerceIn(MIN_TEKST, MAX_TEKST) }
     }
+
+    /** Eigen uitspraak voor het voorlezen: woord (kleine letters) → wat de stem moet zeggen. */
+    val uitspraak: Flow<Map<String, String>> = context.instellingenStore.data.map { lees(it[Sleutels.UITSPRAAK]) }
+
+    suspend fun eigenUitspraak(): Map<String, String> = uitspraak.first()
+
+    /** [gezegd] null = het woord uit de lijst halen. */
+    suspend fun zetUitspraak(woord: String, gezegd: String?) {
+        context.instellingenStore.edit { p ->
+            val sleutel = woord.trim().lowercase()
+            val lijst = lees(p[Sleutels.UITSPRAAK]) - sleutel + if (gezegd == null) emptyMap() else mapOf(sleutel to gezegd.replace(Regex("\\s+"), " ").trim())
+            p[Sleutels.UITSPRAAK] = lijst.entries.joinToString("\n") { "${it.key}\t${it.value}" }
+        }
+    }
+
+    /** Eén woord per regel, met een tab ertussen. */
+    private fun lees(opgeslagen: String?): Map<String, String> =
+        opgeslagen.orEmpty().lines().filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
 
     companion object {
         const val MIN_TEKST = 14

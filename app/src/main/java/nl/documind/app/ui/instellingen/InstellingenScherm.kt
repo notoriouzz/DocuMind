@@ -58,13 +58,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
 import nl.documind.app.ui.Kaart
 import nl.documind.app.data.ThemaKeuze
+import nl.documind.app.ui.RuimteVoorPil
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstellingenScherm(
-    onTerug: () -> Unit,
     onHandleiding: () -> Unit,
     onOnderdelen: () -> Unit,
+    onUitspraak: () -> Unit,
     viewModel: InstellingenViewModel = viewModel(factory = InstellingenViewModel.Factory),
 ) {
     val instellingen by viewModel.huidig.collectAsStateWithLifecycle()
@@ -75,17 +76,12 @@ fun InstellingenScherm(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.instellingen)) },
-                navigationIcon = {
-                    IconButton(onClick = onTerug) {
-                        Icon(painterResource(R.drawable.ic_terug), contentDescription = stringResource(R.string.terug))
-                    }
-                }
+                title = { Text(stringResource(R.string.instellingen)) }
             )
         }
     ) { innerPadding ->
         Column(
-            Modifier.padding(innerPadding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.padding(innerPadding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).padding(bottom = RuimteVoorPil),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // ---------- AI-model ----------
@@ -118,6 +114,10 @@ fun InstellingenScherm(
                         }
                     }
                 }
+            }
+
+            Sectie(stringResource(R.string.voorlezen), rijen = true) {
+                TikRij(stringResource(R.string.uitspraak), stringResource(R.string.uitspraak_rij_uitleg), R.drawable.ic_luisteren, onUitspraak)
             }
 
             // ---------- Opslag ----------

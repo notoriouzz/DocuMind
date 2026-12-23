@@ -80,7 +80,11 @@ import nl.documind.app.study.Samenvatter
 import nl.documind.app.ui.Delen
 import nl.documind.app.ui.chat.GeenModelKaart
 import nl.documind.app.ui.documenten.BevestigDialoog
+import nl.documind.app.navigation.Samenvatting
 import nl.documind.app.ui.documenten.NaamDialoog
+import nl.documind.app.ui.viewer.LosVoorlezenBalk
+import nl.documind.app.ui.viewer.LosVoorlezenKnop
+import nl.documind.app.ui.viewer.LosseTekst
 import nl.documind.app.ui.instellingen.Uitklapkaart
 import nl.documind.app.work.Studiesoort
 
@@ -287,6 +291,10 @@ fun SamenvattingScherm(
                 title = { Text(r?.samenvatting?.naam.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { Terugknop(onTerug) },
                 actions = {
+                    if (r != null && hoofdstukken.isNotEmpty()) LosVoorlezenKnop(LosseTekst(Samenvatting(r.samenvatting.id), R.string.samenvatting), r.samenvatting.naam) {
+                        val los = if (kort != null && hoofdstukken.size == 1) emptyList() else hoofdstukken
+                        Gesprekregels.voorTeLezen((listOfNotNull(kort?.tekst) + los.map { Samenvatplan.omgekeerd(it.titel) + "\n" + it.tekst }).joinToString("\n"))
+                    }
                     IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_meer), stringResource(R.string.meer_opties, r?.samenvatting?.naam.orEmpty())) }
                     DropdownMenu(menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.samenvatting_naam_wijzigen)) }, leadingIcon = { Icon(painterResource(R.drawable.ic_bewerken), null) }, onClick = { menu = false; hernoemen = true })
@@ -299,6 +307,7 @@ fun SamenvattingScherm(
                 },
             )
         },
+        bottomBar = { LosVoorlezenBalk(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) },
     ) { binnen ->
         if (r == null) return@Scaffold
         LazyColumn(Modifier.padding(binnen).fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

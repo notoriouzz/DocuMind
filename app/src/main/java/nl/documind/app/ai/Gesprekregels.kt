@@ -52,6 +52,14 @@ object Gesprekregels {
         }
     }
 
+    private val VERWIJZING = Regex("\\s*\\[\\d+(?:\\s*[,;]\\s*\\d+)*]")
+
+    /** De tekst om voor te lezen: zonder opmaaktekens en bronnummers, en elke regel een eigen zin. */
+    fun voorTeLezen(tekst: String): String = tekst.lines()
+        .map { opmaak(it.replace(VERWIJZING, "")).text.trim().removePrefix("• ") }
+        .filter { it.isNotEmpty() }
+        .joinToString("\n") { if (it.last() in ".!?:;") it else "$it." }
+
     /** **vet** en *schuin* binnen een regel. */
     private fun AnnotatedString.Builder.inline(regel: String) {
         var rest = regel

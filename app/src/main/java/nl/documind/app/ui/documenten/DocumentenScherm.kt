@@ -58,7 +58,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.foundation.text.TextAutoSize
+import nl.documind.app.VanBuiten
 import nl.documind.app.ui.metAfbreken
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import nl.documind.app.data.ImportResultaat
 import nl.documind.app.invoer.Bestandslezer
 import nl.documind.app.data.Lijstvorm
@@ -82,10 +91,12 @@ import androidx.compose.ui.text.style.TextOverflow
 @Composable
 fun DocumentenScherm(
     onOpen: (documentId: Long) -> Unit,
-    onInstellingen: () -> Unit,
-    /** true = de plus in de pil is ingedrukt: bestandskiezer openen en [onImportGestart] melden. */
+    /** true = de plus in de pil is ingedrukt: vragen wat je wilt toevoegen en [onImportGestart] melden. */
     importVraag: Boolean = false,
     onImportGestart: () -> Unit = {},
+    /** Uit een andere app ("Delen" of "Openen met"): importeren en [onOntvangen] melden. */
+    vanBuiten: VanBuiten? = null,
+    onOntvangen: () -> Unit = {},
     viewModel: DocumentenViewModel = viewModel(factory = DocumentenViewModel.Factory),
 ) {
     val documenten by viewModel.documenten.collectAsStateWithLifecycle()
@@ -128,19 +139,34 @@ fun DocumentenScherm(
     val kiezer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.importeer(uris)
     }
-    // Toestemming voor de voortgangsmelding; daarna (ja of nee) gewoon de bestandskiezer openen
-    val meldingToestemming = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        kiezer.launch(Bestandslezer.SOORTEN)
-    }
-    fun importeren() {
+    val fotografeer = rememberPapier(onKlaar = viewModel::importeerPapier) { scope.launch { snackbar.showSnackbar(resources.getString(R.string.geen_camera)) } }
+    var toevoegen by rememberSaveable { mutableStateOf(false) }
+    var metCamera by rememberSaveable { mutableStateOf(false) }
+    fun verder() = if (metCamera) fotografeer() else kiezer.launch(Bestandslezer.SOORTEN)
+    // Toestemming voor de voortgangsmelding; daarna (ja of nee) gewoon verder
+    val meldingToestemming = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { verder() }
+    fun voegToe(camera: Boolean) {
+        toevoegen = false
+        metCamera = camera
         val heeftToestemming = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (heeftToestemming) kiezer.launch(Bestandslezer.SOORTEN)
-        else meldingToestemming.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (heeftToestemming) verder() else meldingToestemming.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     LaunchedEffect(importVraag) {
-        if (importVraag) { onImportGestart(); importeren() }
+        if (importVraag) { onImportGestart(); toevoegen = true }
     }
+    LaunchedEffect(vanBuiten) {
+        val v = vanBuiten ?: return@LaunchedEffect
+        when {
+            v.bestanden.isNotEmpty() -> viewModel.importeer(v.bestanden, openen = true)
+            v.alleenLink -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.alleen_link), withDismissAction = true, duration = SnackbarDuration.Long) }
+            v.tekst != null -> viewModel.importeerTekst(v.titel, v.tekst)
+        }
+        onOntvangen()
+    }
+    /** Een PDF met een wachtwoord erop; de gebruiker mag het wachtwoord typen. */
+    var beveiligd by remember { mutableStateOf<ImportResultaat.Mislukt?>(null) }
+    var wachtwoordFout by remember { mutableStateOf(false) }
 
     // Naar het nieuwe document scrollen zodra het in de lijst staat; anders blijft het boven de rand verstopt
     // Een map openen begint bovenaan
@@ -154,8 +180,11 @@ fun DocumentenScherm(
     // Uitkomst van een import één keer tonen, en de nieuwe documenten laten lezen
     LaunchedEffect(import.resultaten) {
         val resultaten = import.resultaten ?: return@LaunchedEffect
-        resultaten.filterIsInstance<ImportResultaat.Gelukt>().lastOrNull()?.let { scrollNaar = it.documentId; TekstLeesWorker.start(context) }
-        snackbar.showSnackbar(importMelding(resources, resultaten), withDismissAction = true, duration = SnackbarDuration.Long)
+        resultaten.filterIsInstance<ImportResultaat.Gelukt>().lastOrNull()?.let { scrollNaar = it.documentId; wachtwoordFout = false; TekstLeesWorker.start(context) }
+        import.openen?.let { viewModel.resultatenGetoond(); viewModel.geopend(); onOpen(it); return@LaunchedEffect }
+        beveiligd = resultaten.filterIsInstance<ImportResultaat.Mislukt>().firstOrNull { it.metWachtwoord != null }
+        val melding = importMelding(resources, resultaten.filter { it != beveiligd })
+        if (melding.isNotEmpty()) snackbar.showSnackbar(melding, withDismissAction = true, duration = SnackbarDuration.Long)
         viewModel.resultatenGetoond()
     }
     // Melding onderaan; maar als het beheervenster open is, toont dat venster de melding zelf
@@ -221,7 +250,6 @@ fun DocumentenScherm(
                             onKies = { viewModel.zetSortering(it); menu = false },
                             onLijstvorm = { viewModel.zetLijstvorm(it); menu = false },
                             onBeheren = { menu = false; beheren = true },
-                            onInstellingen = { menu = false; onInstellingen() },
                             onSluit = { menu = false },
                         )
                     }
@@ -298,6 +326,20 @@ fun DocumentenScherm(
         }
     }
 
+    if (toevoegen) ModalBottomSheet(onDismissRequest = { toevoegen = false }) {
+        Regel(R.drawable.ic_onderdeel_documenten, stringResource(R.string.bestand_kiezen), uitleg = stringResource(R.string.bestand_kiezen_uitleg)) { voegToe(camera = false) }
+        Regel(R.drawable.ic_camera, stringResource(R.string.papier_fotograferen), uitleg = stringResource(R.string.papier_fotograferen_uitleg)) { voegToe(camera = true) }
+        Spacer(Modifier.height(24.dp))
+    }
+
+    beveiligd?.let { b ->
+        WachtwoordDialoog(
+            b.naam, wachtwoordFout,
+            onOpen = { beveiligd = null; wachtwoordFout = true; viewModel.importeerMetWachtwoord(b.metWachtwoord!!, it) },
+            onAnnuleer = { beveiligd = null; wachtwoordFout = false },
+        )
+    }
+
     if (nieuweMap) NaamDialoog(
         stringResource(R.string.nieuwe_map), stringResource(R.string.naam), "",
         onBevestig = { viewModel.maakMap(it); nieuweMap = false }, onAnnuleer = { nieuweMap = false }
@@ -329,6 +371,28 @@ fun DocumentenScherm(
             onAnnuleer = { selectieVerwijderen = false }
         )
     }
+}
+
+@Composable
+private fun WachtwoordDialoog(naam: String, fout: Boolean, onOpen: (String) -> Unit, onAnnuleer: () -> Unit) {
+    var wachtwoord by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onAnnuleer,
+        title = { Text(stringResource(R.string.wachtwoord_titel)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.wachtwoord_uitleg, naam))
+                OutlinedTextField(
+                    value = wachtwoord, onValueChange = { wachtwoord = it }, singleLine = true, isError = fout,
+                    label = { Text(stringResource(R.string.wachtwoord)) },
+                    supportingText = if (fout) { { Text(stringResource(R.string.wachtwoord_fout)) } } else null,
+                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onOpen(wachtwoord) }, enabled = wachtwoord.isNotEmpty()) { Text(stringResource(R.string.openen)) } },
+        dismissButton = { TextButton(onClick = onAnnuleer) { Text(stringResource(R.string.annuleren)) } },
+    )
 }
 
 @Composable
@@ -380,11 +444,11 @@ private fun VerderLezen(document: DocumentEntity, speelt: Boolean, onOpen: () ->
     }
 }
 
-/** Het menu ⋮ bovenaan: volgorde, weergave, mappen en tags beheren, instellingen. */
+/** Het menu ⋮ bovenaan: volgorde, weergave, mappen en tags beheren. */
 @Composable
 private fun Schermmenu(
     open: Boolean, huidig: Sortering, lijstvorm: Lijstvorm,
-    onKies: (Sortering) -> Unit, onLijstvorm: (Lijstvorm) -> Unit, onBeheren: () -> Unit, onInstellingen: () -> Unit, onSluit: () -> Unit,
+    onKies: (Sortering) -> Unit, onLijstvorm: (Lijstvorm) -> Unit, onBeheren: () -> Unit, onSluit: () -> Unit,
 ) {
     @Composable
     fun Keuze(tekst: Int, gekozen: Boolean, onClick: () -> Unit) = DropdownMenuItem(
@@ -404,7 +468,6 @@ private fun Schermmenu(
         Keuze(R.string.weergave_kolommen, lijstvorm == Lijstvorm.LIJST) { onLijstvorm(Lijstvorm.LIJST) }
         HorizontalDivider()
         Actie(R.string.mappen_en_tags_beheren, R.drawable.ic_map, onBeheren)
-        Actie(R.string.instellingen, R.drawable.ic_instellingen, onInstellingen)
     }
 }
 

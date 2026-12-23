@@ -27,7 +27,6 @@ import nl.documind.app.DocuMindApp
 import nl.documind.app.R
 import nl.documind.app.study.Kaartjes
 import nl.documind.app.study.Samenvatter
-import nl.documind.app.ui.InstellingenKnop
 import nl.documind.app.ui.Kopje
 import nl.documind.app.ui.Regel
 import nl.documind.app.ui.RuimteVoorPil
@@ -53,14 +52,14 @@ class StuderenViewModel(samenvatter: Samenvatter, kaartjes: Kaartjes) : ViewMode
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StuderenScherm(
-    onSamenvattingen: () -> Unit, onStapels: () -> Unit, onOefenen: () -> Unit, onInstellingen: () -> Unit,
+    onSamenvattingen: () -> Unit, onStapels: () -> Unit, onOefenen: () -> Unit,
     viewModel: StuderenViewModel = viewModel(factory = StuderenViewModel.Factory),
 ) {
     val geladen by viewModel.stand.collectAsStateWithLifecycle()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.studeren)) }, actions = { InstellingenKnop(onInstellingen) })
+            TopAppBar(title = { Text(stringResource(R.string.studeren)) })
         }
     ) { binnen ->
         val stand = geladen ?: return@Scaffold

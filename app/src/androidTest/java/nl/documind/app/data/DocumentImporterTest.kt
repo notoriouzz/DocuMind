@@ -101,4 +101,57 @@ class DocumentImporterTest {
         assertFalse(bestand.exists())
         assertTrue(repo.volgDocumenten().first().isEmpty())
     }
+
+    /** Een foto van papier wordt een PDF met één pagina per foto, en de OCR leest de tekst. */
+    @Test
+    fun fotosWordenEenDocumentMetTekst() = runBlocking<Unit> {
+        val fotos = List(2) { i ->
+            val beeld = android.graphics.Bitmap.createBitmap(1200, 1600, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }
+            android.graphics.Canvas(beeld).drawText("Beste bewoner nummer ${i + 1}", 100f, 400f, Paint().apply { textSize = 70f })
+            File(context.cacheDir, "foto$i.jpg").also { f -> f.outputStream().use { beeld.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) } }
+        }
+        val r = importer.importeerFotos(fotos.map(Uri::fromFile), "Brief: 23/12") as ImportResultaat.Gelukt
+        assertEquals("Brief 23 12", r.titel)
+        assertEquals(2, r.aantalPaginas)
+        val verwerker = DocumentVerwerker(db, DocumentOpslag(opslagMap))
+        verwerker.leesTekst(r.documentId)
+        nl.documind.app.ocr.TesseractOcr(context).use { ocr -> verwerker.herkenLegePaginas(r.documentId, ocr::herken) }
+        assertTrue(repo.paginaTekst(r.documentId, 1)!!.contains("Beste bewoner nummer 2"))
+        fotos.forEach { it.delete() }
+    }
+
+    @Test
+    fun gedeeldeTekstWordtEenDocument() = runBlocking {
+        val r = importer.importeerTekst("Stukje", "Dit komt uit een andere app.") as ImportResultaat.Gelukt
+        assertEquals("Stukje", r.titel)
+        assertEquals(1, r.aantalPaginas)
+    }
+
+    /** beveiligd.pdf: één pagina, wachtwoord "test1234" (zelfgemaakt voor deze test). */
+    @Test
+    fun beveiligdePdfGaatOpenMetHetGoedeWachtwoord() = runBlocking<Unit> {
+        val bestand = File(context.cacheDir, "beveiligd.pdf")
+        InstrumentationRegistry.getInstrumentation().context.assets.open("invoer/beveiligd.pdf").use { i -> bestand.outputStream().use { i.copyTo(it) } }
+        val uri = Uri.fromFile(bestand)
+        assertEquals(uri, (importer.importeer(uri) as ImportResultaat.Mislukt).metWachtwoord)
+        assertEquals(ImportResultaat.Reden.BEVEILIGD, (importer.importeer(uri, "fout") as ImportResultaat.Mislukt).reden)
+        val r = importer.importeer(uri, "test1234") as ImportResultaat.Gelukt
+        assertTrue(DocumentVerwerker(db, DocumentOpslag(opslagMap)).leesTekst(r.documentId))
+        assertTrue(repo.paginaTekst(r.documentId, 0)!!.contains("geheim"))
+        bestand.delete()
+    }
+
+    /** brief.jpg: verzonnen brief, scheef gefotografeerd met een donkere schaduw links. */
+    @Test
+    fun scheveFotoMetSchaduwIsLeesbaar() = runBlocking<Unit> {
+        val bestand = File(context.cacheDir, "brief.jpg")
+        InstrumentationRegistry.getInstrumentation().context.assets.open("invoer/brief.jpg").use { i -> bestand.outputStream().use { i.copyTo(it) } }
+        val r = importer.importeerFotos(listOf(Uri.fromFile(bestand)), "Brief") as ImportResultaat.Gelukt
+        val verwerker = DocumentVerwerker(db, DocumentOpslag(opslagMap))
+        verwerker.leesTekst(r.documentId)
+        nl.documind.app.ocr.TesseractOcr(context).use { ocr -> verwerker.herkenLegePaginas(r.documentId, ocr::herken) }
+        val tekst = repo.paginaTekst(r.documentId, 0)!!.replace(Regex("\\s+"), " ")
+        for (stuk in listOf("uw aanvraag voor een dakkapel", "artikel 2.29", "1,75 meter", "0,5 meter", "klantcontactcentrum", "Met vriendelijke groet")) assertTrue("$stuk niet in: $tekst", stuk in tekst)
+        bestand.delete()
+    }
 }

@@ -22,12 +22,12 @@
 ## Features
 
 **Reading**
-- **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub).
-- **Scanned pages.** The app recognises the text on a scan or photo inside a PDF (OCR, Dutch).
-- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear. It keeps going with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there, or carry on with one tap from the start screen.
-- **Search.** Search all your documents at once. Matches are highlighted in yellow on the page.
+- **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub). Open or share them to DocuMind from your mail or browser. PDFs with a password work too.
+- **Paper and scans.** Photograph a letter and have it read to you. The app also recognises the text on scanned pages (OCR, Dutch).
+- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear. It keeps going with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there, or carry on with one tap from the start screen. It also reads summaries and AI answers, and you can correct how a word is pronounced.
+- **Search.** Search all your documents at once, by word and by meaning. Exact matches are highlighted in yellow on the page.
 - **Table of contents.** Jump straight to a chapter, section or article.
-- **Comfortable reading.** White, beige or night pages, or just the text in your own font size. The app has a light and a dark theme.
+- **Comfortable reading.** White, beige or night pages, or just the text in your own font size, which you can also select and copy. The app has a light and a dark theme.
 - **Notes and organising.** Bookmarks, notes, coloured words, folders, tags and favourites.
 
 **Asking the AI**

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -179,7 +180,7 @@ fun TekstWeergave(
     ) {
         items(aantal, key = { it }) { nr ->
             val tekst by produceState<String?>(null, nr) { value = laad(nr) }
-            Column(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SelectionContainer { Column(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     stringResource(R.string.pagina_nummer, nr + 1),
                     style = MaterialTheme.typography.labelMedium,
@@ -200,12 +201,13 @@ fun TekstWeergave(
                         if (bereik != null) LaunchedEffect(voorleesZin) { inBeeld.bringIntoView() }
                         var opmaak by remember { mutableStateOf<TextLayoutResult?>(null) }
                         Text(
-                            modifier = Modifier.bringIntoViewRequester(inBeeld).pointerInput(alineas) {
+                            // Tijdens het voorlezen is tikken "lees hier verder"; anders kun je tekst selecteren
+                            modifier = Modifier.bringIntoViewRequester(inBeeld).then(if (onTik == null) Modifier else Modifier.pointerInput(alineas) {
                                 detectTapGestures { plek ->
                                     val teken = opmaak?.getOffsetForPosition(plek) ?: return@detectTapGestures
                                     tik?.invoke(nr, alineas.take(i).sumOf { it.woorden().size } + (alinea.take(teken + 1).woorden().size - 1).coerceAtLeast(0))
                                 }
-                            },
+                            }),
                             onTextLayout = { opmaak = it },
                             text = buildAnnotatedString {
                                 append(zichtbaar)
@@ -224,7 +226,7 @@ fun TekstWeergave(
                     }
                 }
                 HorizontalDivider(color = inkt.copy(alpha = 0.12f))
-            }
+            } }
         }
     }
 }

@@ -38,7 +38,7 @@ object Bestandslezer {
         "application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.template", "application/vnd.ms-word.document.macroEnabled.12",
         "application/vnd.oasis.opendocument.text", "application/rtf", "application/epub+zip", "application/xhtml+xml",
-        "text/plain", "text/markdown", "text/x-markdown", "text/html", "text/rtf",
+        "text/plain", "text/markdown", "text/x-markdown", "text/html", "text/rtf", "image/*",
     )
 
     /** Deze achtervoegsels horen niet in de titel. */

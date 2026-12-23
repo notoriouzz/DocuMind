@@ -20,12 +20,12 @@
 ## Functies
 
 **Lezen**
-- **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub).
-- **Gescande pagina's.** De app herkent de tekst op een scan of foto in een PDF (OCR).
-- **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan, of ga met één tik verder vanaf het beginscherm.
-- **Zoeken.** Zoek in al je documenten tegelijk. De treffers zijn geel op de pagina.
+- **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Open of deel ze naar DocuMind vanuit je mail of browser. PDF's met een wachtwoord werken ook.
+- **Papier en scans.** Fotografeer een brief en laat hem voorlezen. De app herkent ook de tekst op gescande pagina's (OCR).
+- **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan, of ga met één tik verder vanaf het beginscherm. Ook samenvattingen en antwoorden van de AI worden voorgelezen, en je kunt de uitspraak van een woord verbeteren.
+- **Zoeken.** Zoek in al je documenten tegelijk, op woord en op betekenis. Letterlijke treffers zijn geel op de pagina.
 - **Inhoudsopgave.** Spring direct naar een hoofdstuk, paragraaf of artikel.
-- **Prettig lezen.** Wit, beige of nacht als paginakleur, of alleen de tekst in je eigen lettergrootte. De app heeft een licht en een donker thema.
+- **Prettig lezen.** Wit, beige of nacht als paginakleur, of alleen de tekst in je eigen lettergrootte, die je ook kunt selecteren en kopiëren. De app heeft een licht en een donker thema.
 - **Aantekeningen en ordenen.** Bladwijzers, notities, gekleurde woorden, mappen, tags en favorieten.
 
 **Vragen aan de AI**

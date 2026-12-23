@@ -85,6 +85,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -643,6 +645,7 @@ private fun VoorleesBalk(
     onTimer: (Int) -> Unit,
     onStop: () -> Unit,
 ) {
+    val paginaNaam = stringResource(R.string.pagina_nummer, status.pagina + 1)
     androidx.compose.material3.BottomAppBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         IconButton(onClick = { onSpring(-1) }, enabled = status.bezig) {
             Icon(painterResource(R.drawable.ic_vorige_zin), contentDescription = stringResource(R.string.vorige_zin))
@@ -655,10 +658,11 @@ private fun VoorleesBalk(
             when (status.stand) {
                 VoorleesStatus.Stand.STARTEN -> stringResource(R.string.voorlezen_starten)
                 VoorleesStatus.Stand.KLAAR -> stringResource(R.string.voorlezen_klaar)
-                else -> stringResource(R.string.pagina_nummer, status.pagina + 1)
+                // Bij extra grote letters is er naast de knoppen geen plaats voor het hele woord
+                else -> if (LocalDensity.current.fontScale > 1.3f) "${status.pagina + 1}" else paginaNaam
             },
             style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp).then(if (status.bezig) Modifier.semantics { contentDescription = paginaNaam } else Modifier)
         )
         // Snelheid: elke tik de volgende stap (0,75× → 1× → … → 2× → 0,75×)
         TextButton(onClick = {
@@ -707,13 +711,14 @@ private fun AfspeelKnop(status: VoorleesStatus, onAfspelen: () -> Unit, onPauze:
 
 /** Op de hoofdschermen, boven de pil: wat er voorgelezen wordt. Tik = naar het document. */
 @Composable
-fun VoorleesMini(status: VoorleesStatus, onOpen: () -> Unit, onAfspelen: () -> Unit, onPauze: () -> Unit, onStop: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(onClick = onOpen, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer, shadowElevation = 6.dp, modifier = modifier.fillMaxWidth().height(VoorleesMiniHoogte)) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+fun VoorleesMini(status: VoorleesStatus, onOpen: (() -> Unit)?, onAfspelen: () -> Unit, onPauze: () -> Unit, onStop: () -> Unit, modifier: Modifier = Modifier) {
+    val tikbaar = if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer, shadowElevation = 6.dp, modifier = modifier.fillMaxWidth().height(VoorleesMiniHoogte)) {
+        Row(tikbaar.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(status.titel, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    if (status.pagina >= 0) stringResource(R.string.voorlezen_pagina, status.pagina + 1) else stringResource(R.string.voorlezen_starten),
+                    if (status.los != null) stringResource(status.los.soort) else if (status.pagina >= 0) stringResource(R.string.voorlezen_pagina, status.pagina + 1) else stringResource(R.string.voorlezen_starten),
                     style = MaterialTheme.typography.bodySmall, maxLines = 1,
                 )
             }

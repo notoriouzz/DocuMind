@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import nl.documind.app.DocuMindApp
+import nl.documind.app.VanBuiten
 import nl.documind.app.ui.LocalBovenPil
 import nl.documind.app.ui.PilBalk
 import nl.documind.app.ui.PilItem
@@ -37,7 +38,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import nl.documind.app.R
-import nl.documind.app.ui.chat.ChatLijstScherm
 import nl.documind.app.ui.chat.ChatScherm
 import nl.documind.app.ui.documenten.DocumentenScherm
 import nl.documind.app.ui.instellingen.HandleidingScherm
@@ -52,6 +52,7 @@ import nl.documind.app.ui.studeren.QuizScherm
 import nl.documind.app.ui.studeren.StapelScherm
 import nl.documind.app.ui.studeren.StuderenScherm
 import nl.documind.app.ui.viewer.ViewerScherm
+import nl.documind.app.ui.instellingen.UitspraakScherm
 import nl.documind.app.ui.viewer.VoorleesMini
 import nl.documind.app.ui.viewer.VoorleesMiniHoogte
 import nl.documind.app.ui.viewer.VoorleesService
@@ -64,22 +65,24 @@ private data class Tab(val route: Any, @param:StringRes val titel: Int, @param:D
 
 private val tabs = listOf(
     Tab(Documenten, R.string.documenten, R.drawable.ic_pil_documenten),
-    Tab(Zoeken, R.string.zoeken, R.drawable.ic_pil_zoeken),
-    Tab(AiChat, R.string.ai, R.drawable.ic_pil_chat),
+    Tab(Zoeken, R.string.zoeken_en_vragen, R.drawable.ic_pil_zoeken),
     Tab(Studeren, R.string.studeren, R.drawable.ic_pil_studeren),
+    Tab(Instellingen, R.string.instellingen, R.drawable.ic_pil_instellingen),
 )
 
 /**
  * De "kaart" van de app: welke route bij welk scherm hoort.
  * De vier hoofdschermen staan in een zwevende pil onderin, met in het midden een plusknop
- * (Documenten/Zoeken/Studeren: PDF importeren, AI: nieuw gesprek). Andere schermen (viewer, gesprek,
- * instellingen) openen daaroverheen, zonder pil, met een terugpijl.
+ * (document toevoegen). Andere schermen (viewer, gesprek) openen daaroverheen, zonder pil, met een terugpijl.
  */
 @Composable
 fun DocuMindNavHost(
     /** Document om te openen (getikt op de voorleesmelding); 0 = geen. */
     openDocument: Long = 0,
     onGeopend: () -> Unit = {},
+    /** Uit een andere app gekregen: het Documentenscherm importeert het. */
+    vanBuiten: VanBuiten? = null,
+    onOntvangen: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
     val context = LocalContext.current
@@ -102,11 +105,12 @@ fun DocuMindNavHost(
         restoreState = true
     }
     val naarInstellingen: () -> Unit = { navController.navigate(Instellingen) { launchSingleTop = true } }
-    // Plus op Documenten/Zoeken/Studeren: het Documentenscherm opent de bestandskiezer en zet dit terug op false
+    // Plus: het Documentenscherm vraagt wat je wilt toevoegen en zet dit terug op false
     var importVraag by rememberSaveable { mutableStateOf(false) }
-    val opAi = bestemming?.hierarchy?.any { it.hasRoute(AiChat::class) } == true
 
     LaunchedEffect(openDocument) { if (openDocument != 0L) { naarDocument(openDocument); onGeopend() } }
+    // Niet via naarTab: dat zet een open document weer terug, en dan ziet het Documentenscherm de import niet
+    LaunchedEffect(vanBuiten) { if (vanBuiten != null) navController.popBackStack<Documenten>(inclusive = false) }
     val metMini = opTab && voorlezen.bezig
 
     CompositionLocalProvider(LocalBovenPil provides if (metMini) VoorleesMiniHoogte + 8.dp else 0.dp) { Box(Modifier.fillMaxSize()) {
@@ -117,22 +121,23 @@ fun DocuMindNavHost(
         ) {
             composable<Documenten> {
                 DocumentenScherm(
-                    onOpen = { id -> navController.navigate(Viewer(id)) }, onInstellingen = naarInstellingen,
+                    onOpen = { id -> navController.navigate(Viewer(id)) },
                     importVraag = importVraag, onImportGestart = { importVraag = false },
+                    vanBuiten = vanBuiten, onOntvangen = onOntvangen,
                 )
             }
             composable<Zoeken> {
-                ZoekScherm(onOpen = { id, pagina, term -> navController.navigate(Viewer(id, pagina, term)) }, onInstellingen = naarInstellingen)
-            }
-            composable<AiChat> {
-                ChatLijstScherm(onOpen = { id -> navController.navigate(Chat(id)) }, onInstellingen = naarInstellingen)
+                ZoekScherm(
+                    onOpen = { id, pagina, term -> navController.navigate(Viewer(id, pagina, term)) },
+                    onVraag = { vraag -> navController.navigate(Chat(vraag = vraag)) }, onGesprek = { id -> navController.navigate(Chat(id)) },
+                    onInstellingen = naarInstellingen,
+                )
             }
             composable<Studeren> { 
                 StuderenScherm(
                     onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } },
                     onStapels = { navController.navigate(Flashcards()) { launchSingleTop = true } },
                     onOefenen = { navController.navigate(Oefenen()) { launchSingleTop = true } },
-                    onInstellingen = naarInstellingen,
                 )
             }
             composable<Samenvattingen> {
@@ -179,12 +184,13 @@ fun DocuMindNavHost(
             }
             composable<Instellingen> {
                 InstellingenScherm(
-                    onTerug = terug,
                     onHandleiding = { navController.navigate(Handleiding) { launchSingleTop = true } },
                     onOnderdelen = { navController.navigate(Onderdelen) { launchSingleTop = true } },
+                    onUitspraak = { navController.navigate(Uitspraaklijst) { launchSingleTop = true } },
                 )
             }
             composable<Handleiding> { HandleidingScherm(onTerug = terug) }
+            composable<Uitspraaklijst> { UitspraakScherm(onTerug = terug) }
             composable<Onderdelen> { OnderdelenScherm(onTerug = terug) }
             composable<Chat> {
                 ChatScherm(onTerug = terug, onInstellingen = naarInstellingen, onBron = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
@@ -192,7 +198,8 @@ fun DocuMindNavHost(
         }
 
         if (metMini) VoorleesMini(
-            voorlezen, onOpen = { naarDocument(voorlezen.documentId) },
+            voorlezen,
+            onOpen = { voorlezen.los?.let { navController.navigate(it.route) { launchSingleTop = true } } ?: naarDocument(voorlezen.documentId) },
             onAfspelen = { voorlezer.hervat(); VoorleesService.start(context) }, onPauze = voorlezer::pauzeer, onStop = voorlezer::stop,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 98.dp),
         )
@@ -200,10 +207,10 @@ fun DocuMindNavHost(
             items = tabs.map { t ->
                 PilItem(t.icoon, stringResource(t.titel), bestemming?.hierarchy?.any { it.hasRoute(t.route::class) } == true) { naarTab(t.route) }
             },
-            plusNaam = stringResource(if (opAi) R.string.nieuw_gesprek else R.string.pdf_importeren),
+            plusNaam = stringResource(R.string.pdf_importeren),
             onPlus = {
-                if (opAi) navController.navigate(Chat())
-                else { naarTab(Documenten); importVraag = true }
+                navController.popBackStack<Documenten>(inclusive = false)
+                importVraag = true
             },
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
         )

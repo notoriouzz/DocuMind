@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mappen die via de FileProvider gedeeld mogen worden: alleen de tijdelijke deelkopieën -->
+<!-- Mappen die via de FileProvider gedeeld mogen worden: alleen tijdelijke bestanden -->
 <paths>
     <cache-path name="delen" path="delen/" />
+    <!-- Hier zet de camera-app de foto's van papier neer -->
+    <cache-path name="papier" path="papier/" />
 </paths>

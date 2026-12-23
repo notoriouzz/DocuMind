@@ -10,14 +10,14 @@ import nl.documind.app.work.Studiesoort
 
 // Hoofdschermen (tabbladen in de balk onderin)
 @Serializable object Documenten
-@Serializable object AiChat
 @Serializable object Studeren
 
 @Serializable object Instellingen
 
-/** Vanuit Instellingen: uitleg per onderdeel, en de gebruikte bibliotheken met hun licentie. */
+/** Vanuit Instellingen: uitleg per onderdeel, de gebruikte bibliotheken met hun licentie, en eigen uitspraak voor het voorlezen. */
 @Serializable object Handleiding
 @Serializable object Onderdelen
+@Serializable data object Uitspraaklijst
 
 /**
  * PDF-viewer voor één document.
@@ -42,11 +42,12 @@ import nl.documind.app.work.Studiesoort
 /** Hoofdstukken of pagina's kiezen voor een nieuwe samenvatting of stapel flashcards. */
 @Serializable data class NieuweStudie(val soort: Studiesoort, val documentId: Long = 0)
 
-/** Zoeken in de tekst van alle documenten. */
+/** Zoeken in alle documenten, vragen aan de AI, en de lijst met gesprekken. */
 @Serializable object Zoeken
 
 /**
  * Eén AI-gesprek; [gesprekId] 0 = nieuw gesprek (wordt gemaakt bij de eerste vraag).
+ * [vraag] = meteen stellen (vanuit het zoekveld).
  * [documentId] ≠ 0: nieuw gesprek over dat ene document (vanuit de viewer); [pagina] ≥ 0: alleen over die pagina.
  */
-@Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0, val pagina: Int = -1)
+@Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0, val pagina: Int = -1, val vraag: String = "")

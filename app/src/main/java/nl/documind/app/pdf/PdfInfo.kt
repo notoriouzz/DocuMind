@@ -1,5 +1,6 @@
 package nl.documind.app.pdf
 
+import android.graphics.pdf.LoadParams
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import java.io.File
@@ -25,5 +26,18 @@ object PdfInfo {
         Resultaat.Beveiligd
     } catch (_: Exception) {
         Resultaat.Onleesbaar
+    }
+
+    /** Bewaart [bestand] zonder wachtwoord in [uit]; false = [wachtwoord] klopt niet, of het bestand is beschadigd. */
+    fun zonderWachtwoord(bestand: File, wachtwoord: String, uit: File): Boolean = try {
+        ParcelFileDescriptor.open(bestand, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+            PdfRenderer(pfd, LoadParams.Builder().setPassword(wachtwoord).build()).use { renderer ->
+                ParcelFileDescriptor.open(uit, ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE)
+                    .use { renderer.write(it, true) }
+            }
+        }
+        true
+    } catch (_: Exception) {
+        false
     }
 }

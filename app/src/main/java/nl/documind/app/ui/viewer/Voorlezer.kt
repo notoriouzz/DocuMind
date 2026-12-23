@@ -2,6 +2,7 @@ package nl.documind.app.ui.viewer
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.StringRes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,10 +24,15 @@ import kotlinx.coroutines.withContext
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.pdf.woorden
 
+/** Tekst die geen document is: [route] = het scherm waar hij staat, [nr] = welke tekst op dat scherm, [soort] = de naam ervan. */
+data class LosseTekst(val route: Any, @StringRes val soort: Int, val nr: Long = 0)
+
 /** Wat de voorleesbalk en de melding moeten tonen. */
 data class VoorleesStatus(
     val stand: Stand = Stand.UIT,
     val documentId: Long = 0,
+    /** Er wordt geen document voorgelezen, maar deze tekst ([documentId] is dan 0). */
+    val los: LosseTekst? = null,
     val titel: String = "",
     /** Pagina die nu voorgelezen wordt (0-based); -1 = geen. */
     val pagina: Int = -1,
@@ -76,7 +82,11 @@ interface Stem {
  * Eerst met de ingebouwde stem ([IngebouwdeStem], 5.8); zit die niet in de app of geeft hij geen geluid,
  * dan met de voorleesfunctie van Android ([SysteemStem]).
  */
-class Voorlezer(context: Context, private val repository: DocumentRepository) {
+class Voorlezer(
+    context: Context, private val repository: DocumentRepository,
+    /** Woorden die de gebruiker zelf een uitspraak gaf (zie [Uitspraak.van]). */
+    private val eigenUitspraak: suspend () -> Map<String, String> = { emptyMap() },
+) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _status = MutableStateFlow(VoorleesStatus())
@@ -99,8 +109,17 @@ class Voorlezer(context: Context, private val repository: DocumentRepository) {
             ?: Voorleestekst(aantalPaginas) { repository.paginaTekst(documentId, it) }.also { tekst = it }
         plek = null
         sprong = 0
-        _status.update { it.copy(documentId = documentId, titel = titel, pagina = pagina, zin = "", zinNr = -1, woord = -1) }
+        _status.update { it.copy(documentId = documentId, los = null, titel = titel, pagina = pagina, zin = "", zinNr = -1, woord = -1) }
         speel { if (woord < 0) t.start(pagina) else t.bij(pagina, woord) }
+    }
+
+    /** Leest [inhoud] voor; dat is geen document, dus er wordt geen leespositie bewaard. */
+    fun startTekst(titel: String, inhoud: String, los: LosseTekst) {
+        val t = Voorleestekst(1) { inhoud }.also { tekst = it }
+        plek = null
+        sprong = 0
+        _status.update { it.copy(documentId = 0, los = los, titel = titel, pagina = 0, zin = "", zinNr = -1, woord = -1) }
+        speel { t.start(0) }
     }
 
     /** Verder bij de zin waar je was. */
@@ -186,7 +205,14 @@ class Voorlezer(context: Context, private val repository: DocumentRepository) {
                 ensureActive()
                 plek?.let { meld(it, -1) }
                 _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN) }
-                val zinnen = flow { var z = plek; while (z != null) { emit(z); z = t.volgende(z) } }
+                val eigen = eigenUitspraak()
+                val zinnen = flow {
+                    var z = plek
+                    while (z != null) {
+                        emit(if (eigen.isEmpty()) z else z.copy(gesproken = Uitspraak.van(z.tekst.woorden(), eigen)))
+                        z = t.volgende(z)
+                    }
+                }
                 if (s.spreek(zinnen, _status.value.snelheid, ::meld) || s !is IngebouwdeStem) break
                 Log.w("DocuMindStem", "Geen geluid: verder met de Android-voorleesfunctie")
                 ingebouwdWerkt = false
@@ -224,7 +250,7 @@ class Voorlezer(context: Context, private val repository: DocumentRepository) {
             it.copy(pagina = pagina, zin = deel.joinToString(" "), zinNr = if (verder) -1 else z.nr, woord = if (verder && woord >= 0) woord - z.vervolg else woord)
         }
         // Leespositie loopt mee, ook als het document niet open staat
-        if (pagina != vorige) _status.value.documentId.let { id -> scope.launch { repository.bewaarLeespositie(id, pagina) } }
+        if (pagina != vorige) _status.value.documentId.takeIf { it != 0L }?.let { id -> scope.launch { repository.bewaarLeespositie(id, pagina) } }
     }
 
     companion object {

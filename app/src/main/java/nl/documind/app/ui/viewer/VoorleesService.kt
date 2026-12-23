@@ -115,7 +115,7 @@ class VoorleesService : Service() {
     private fun klaar() { stopSelf(laatsteStart) }
 
     private fun toon(s: VoorleesStatus) {
-        val tekst = if (s.pagina >= 0) getString(R.string.voorlezen_pagina, s.pagina + 1) else getString(R.string.voorlezen_starten)
+        val tekst = if (s.los != null) getString(s.los.soort) else if (s.pagina >= 0) getString(R.string.voorlezen_pagina, s.pagina + 1) else getString(R.string.voorlezen_starten)
         sessie.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, s.titel).putString(MediaMetadata.METADATA_KEY_ARTIST, tekst).build())
         sessie.setPlaybackState(
             PlaybackState.Builder()

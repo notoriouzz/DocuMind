@@ -34,4 +34,12 @@ class GesprekregelsTest {
         assertTrue(lang.length <= 51)
         assertEquals("Gesprek", ChatRepository.titelVan("   "))
     }
+
+    @Test
+    fun voorlezenZonderOpmaakEnBronnummers() {
+        assertEquals(
+            "Antwoord.\nDe termijn is acht weken.\nBinnen een jaar:\n\"Het college beslist\".",
+            Gesprekregels.voorTeLezen("## Antwoord\n\n* De termijn is **acht weken** [1].\n- Binnen een jaar:\n\"Het college beslist\" [2, 3]"),
+        )
+    }
 }

@@ -33,9 +33,9 @@ import nl.documind.app.R
 
 // Bouwstenen van de stijl Papier: regels met een dunne lijn eronder, en vlakke kaarten met een rand.
 
-/** Tikbare regel: pictogram, titel, eventueel uitleg, een [aantal] en een pijltje. [aantalNaam] is wat een schermlezer zegt. */
+/** Tikbare regel: pictogram, titel, eventueel uitleg en een [aantal], en een pijltje. [aantalNaam] is wat een schermlezer zegt. */
 @Composable
-fun Regel(@DrawableRes icoon: Int, titel: String, aantal: Int, aantalNaam: String, uitleg: String? = null, onClick: () -> Unit) {
+fun Regel(@DrawableRes icoon: Int, titel: String, aantal: Int? = null, aantalNaam: String = "", uitleg: String? = null, onClick: () -> Unit) {
     val grijs = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -46,7 +46,7 @@ fun Regel(@DrawableRes icoon: Int, titel: String, aantal: Int, aantalNaam: Strin
             Text(titel, style = MaterialTheme.typography.titleMedium.metAfbreken(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (uitleg != null) Text(uitleg, style = MaterialTheme.typography.bodyMedium, color = grijs)
         }
-        Text("$aantal", style = MaterialTheme.typography.bodyMedium, color = grijs, modifier = Modifier.semantics { contentDescription = aantalNaam })
+        if (aantal != null) Text("$aantal", style = MaterialTheme.typography.bodyMedium, color = grijs, modifier = Modifier.semantics { contentDescription = aantalNaam })
         Icon(painterResource(R.drawable.ic_verder), contentDescription = null, tint = grijs, modifier = Modifier.size(20.dp))
     }
     Lijn()

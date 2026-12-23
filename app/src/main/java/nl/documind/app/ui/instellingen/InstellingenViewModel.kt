@@ -34,6 +34,13 @@ class InstellingenViewModel(
         viewModelScope.launch { instellingen.zetThema(keuze) }
     }
 
+    val uitspraak: StateFlow<Map<String, String>> = instellingen.uitspraak.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** [gezegd] null = het woord uit de lijst halen. */
+    fun zetUitspraak(woord: String, gezegd: String?) {
+        viewModelScope.launch { instellingen.zetUitspraak(woord, gezegd) }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {

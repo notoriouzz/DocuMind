@@ -11,9 +11,11 @@ import nl.documind.app.data.db.DocumentDao
 import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.invoer.BeveiligdException
 import nl.documind.app.invoer.Bestandslezer
+import nl.documind.app.invoer.FotoPdf
 import nl.documind.app.invoer.PdfMaker
 import nl.documind.app.pdf.PdfInfo
 import nl.documind.app.rag.Kop
+import nl.documind.app.ui.Delen
 import java.io.File
 import java.io.IOException
 import java.security.DigestInputStream
@@ -24,8 +26,9 @@ import kotlin.coroutines.cancellation.CancellationException
 sealed interface ImportResultaat {
     data class Gelukt(val documentId: Long, val titel: String, val aantalPaginas: Int) : ImportResultaat
     /** Precies hetzelfde bestand staat er al (zelfde inhoud, ook als de naam anders is). */
-    data class AlAanwezig(val bestaandeTitel: String) : ImportResultaat
-    data class Mislukt(val naam: String, val reden: Reden) : ImportResultaat
+    data class AlAanwezig(val documentId: Long, val bestaandeTitel: String) : ImportResultaat
+    /** @param metWachtwoord een PDF die met het goede wachtwoord wel te openen is; null = niet van toepassing. */
+    data class Mislukt(val naam: String, val reden: Reden, val metWachtwoord: Uri? = null) : ImportResultaat
 
     enum class Reden { BEVEILIGD, ONLEESBAAR, GEEN_RUIMTE, NIET_TE_OPENEN }
 }
@@ -42,9 +45,32 @@ class DocumentImporter(
     private val opslag: DocumentOpslag,
 ) {
 
-    suspend fun importeer(uri: Uri): ImportResultaat = withContext(Dispatchers.IO) { doeImport(uri) }
+    /** @param wachtwoord voor een beveiligde PDF; de app bewaart dan een kopie zonder wachtwoord. */
+    suspend fun importeer(uri: Uri, wachtwoord: String? = null): ImportResultaat = withContext(Dispatchers.IO) { doeImport(uri, wachtwoord) }
 
-    private suspend fun doeImport(uri: Uri): ImportResultaat {
+    /** Foto's van papier: samen één document met [titel], één foto per pagina. */
+    suspend fun importeerFotos(fotos: List<Uri>, titel: String): ImportResultaat = viaBestand(titel, ".pdf") { FotoPdf.maak(context.contentResolver, fotos, it) }
+
+    /** Losse tekst, bijvoorbeeld geselecteerd in een andere app. */
+    suspend fun importeerTekst(titel: String, tekst: String): ImportResultaat = viaBestand(titel, ".txt") { it.writeText(tekst) }
+
+    private suspend fun viaBestand(titel: String, soort: String, vul: (File) -> Unit): ImportResultaat = withContext(Dispatchers.IO) {
+        val map = File(context.cacheDir, "import/${System.nanoTime()}").apply { mkdirs() }
+        try {
+            val bestand = File(map, Delen.bestandsnaam(titel).removeSuffix(".pdf") + soort)
+            vul(bestand)
+            doeImport(Uri.fromFile(bestand), null)
+        } catch (e: IOException) {
+            Log.w(TAG, "Niet te lezen", e)
+            ImportResultaat.Mislukt(titel, ImportResultaat.Reden.ONLEESBAAR)
+        } catch (_: SecurityException) {
+            ImportResultaat.Mislukt(titel, ImportResultaat.Reden.NIET_TE_OPENEN)
+        } finally {
+            map.deleteRecursively()
+        }
+    }
+
+    private suspend fun doeImport(uri: Uri, wachtwoord: String?): ImportResultaat {
         val (naam, opgegevenGrootte) = leesNaamEnGrootte(uri)
         if (opgegevenGrootte != null && opslag.vrijeRuimte() < opgegevenGrootte + DocumentOpslag.RESERVE_BYTES) {
             return ImportResultaat.Mislukt(naam, ImportResultaat.Reden.GEEN_RUIMTE)
@@ -61,7 +87,7 @@ class DocumentImporter(
             val hash = digest.digest().joinToString("") { "%02x".format(it) }
 
             // 2. Staat dit bestand er al?
-            dao.zoekOpHash(hash)?.let { return ImportResultaat.AlAanwezig(it.titel) }
+            dao.zoekOpHash(hash)?.let { return ImportResultaat.AlAanwezig(it.id, it.titel) }
 
             // 3. Geen PDF? Dan maken we er een van
             var tijdelijk = gekozen
@@ -81,13 +107,16 @@ class DocumentImporter(
                     Log.w(TAG, "Te groot om om te zetten", e)
                     return ImportResultaat.Mislukt(naam, ImportResultaat.Reden.ONLEESBAAR)
                 }
+            } else if (wachtwoord != null) {
+                tijdelijk = opslag.nieuwTijdelijkBestand().also { omgezet = it }
+                if (!PdfInfo.zonderWachtwoord(gekozen, wachtwoord, tijdelijk)) return ImportResultaat.Mislukt(naam, ImportResultaat.Reden.BEVEILIGD, metWachtwoord = uri)
             }
             val grootte = tijdelijk.length()
 
             // 4. Is het een bruikbare PDF?
             val paginas = when (val info = PdfInfo.lees(tijdelijk)) {
                 is PdfInfo.Resultaat.Ok -> info.aantalPaginas
-                PdfInfo.Resultaat.Beveiligd -> return ImportResultaat.Mislukt(naam, ImportResultaat.Reden.BEVEILIGD)
+                PdfInfo.Resultaat.Beveiligd -> return ImportResultaat.Mislukt(naam, ImportResultaat.Reden.BEVEILIGD, metWachtwoord = uri)
                 PdfInfo.Resultaat.Onleesbaar -> return ImportResultaat.Mislukt(naam, ImportResultaat.Reden.ONLEESBAAR)
             }
 
@@ -112,7 +141,7 @@ class DocumentImporter(
                 )
             } catch (_: SQLiteConstraintException) {
                 // Tegelijk al door een andere import toegevoegd
-                return ImportResultaat.AlAanwezig(titel)
+                return ImportResultaat.AlAanwezig(dao.zoekOpHash(hash)?.id ?: 0, titel)
             }
             return ImportResultaat.Gelukt(id, titel, paginas)
         } catch (_: IOException) {

@@ -74,79 +74,66 @@ import nl.documind.app.ui.Lijn
 import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.ModelStand
 import nl.documind.app.ai.Spraak
-import nl.documind.app.ui.InstellingenKnop
+import nl.documind.app.ui.Kopje
+import nl.documind.app.ui.Regel
 import nl.documind.app.ui.RuimteVoorPil
 import nl.documind.app.ui.documenten.BevestigDialoog
+import nl.documind.app.navigation.Chat
 import nl.documind.app.ui.documenten.NaamDialoog
+import nl.documind.app.ui.viewer.LosVoorlezenBalk
+import nl.documind.app.ui.viewer.LosVoorlezenKnop
+import nl.documind.app.ui.viewer.LosseTekst
 import java.text.DateFormat
 import java.util.Date
 
 // ---------- Lijst met gesprekken ----------
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Alle gesprekken als regels, met hernoemen en verwijderen. Onderdeel van het scherm Zoeken. */
 @Composable
-fun ChatLijstScherm(
-    onOpen: (Long) -> Unit, // nieuw gesprek: via de plus in de pil
-    onInstellingen: () -> Unit,
-    viewModel: ChatLijstViewModel = viewModel(factory = ChatLijstViewModel.Factory),
-) {
+fun Gesprekken(onOpen: (Long) -> Unit, onInstellingen: () -> Unit, viewModel: ChatLijstViewModel = viewModel(factory = ChatLijstViewModel.Factory)) {
     val gesprekken by viewModel.gesprekken.collectAsStateWithLifecycle()
     val model by viewModel.model.collectAsStateWithLifecycle()
     var verwijderen by rememberSaveable { mutableStateOf<Long?>(null) }
     var hernoemen by rememberSaveable { mutableStateOf<Long?>(null) }
     val geenModel = model.stand == ModelStand.GEEN_MODEL
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.ai_chat)) },
-                actions = { InstellingenKnop(onInstellingen) },
-            )
-        },
-    ) { binnen ->
-        LazyColumn(
-            Modifier.padding(binnen).fillMaxSize(),
-            contentPadding = PaddingValues(top = 8.dp, bottom = RuimteVoorPil + 8.dp),
-        ) {
-            if (geenModel) item { Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) { GeenModelKaart(onInstellingen) } }
-            val lijst = gesprekken
-            if (lijst != null && lijst.isEmpty() && !geenModel) item {
-                Text(stringResource(R.string.nog_geen_gesprekken), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
-            }
-            items(lijst.orEmpty(), key = { it.id }) { g ->
-                var menu by remember { mutableStateOf(false) }
-                Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(g.id) }.padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(g.titel, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        g.laatste?.let {
-                            Text(it.replace('\n', ' '), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                        Text(
-                            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(g.gewijzigdOp)),
-                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = RuimteVoorPil + 8.dp)) {
+        if (geenModel) item { Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { GeenModelKaart(onInstellingen) } }
+        else item { Regel(R.drawable.ic_onderdeel_chat, stringResource(R.string.nieuw_gesprek), uitleg = stringResource(R.string.nieuw_gesprek_uitleg)) { onOpen(0) } }
+        if (!gesprekken.isNullOrEmpty()) item { Kopje(stringResource(R.string.gesprekken)) }
+        items(gesprekken.orEmpty(), key = { it.id }) { g ->
+            var menu by remember { mutableStateOf(false) }
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(g.id) }.padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(g.titel, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    g.laatste?.let {
+                        Text(it.replace('\n', ' '), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    Text(
+                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(g.gewijzigdOp)),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_meer), stringResource(R.string.meer_opties, g.titel)) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.hernoemen)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_bewerken), null) },
+                            onClick = { menu = false; hernoemen = g.id }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_prullenbak), null, tint = MaterialTheme.colorScheme.error) },
+                            onClick = { menu = false; verwijderen = g.id }
                         )
                     }
-                    Box {
-                        IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_meer), stringResource(R.string.meer_opties, g.titel)) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.hernoemen)) },
-                                leadingIcon = { Icon(painterResource(R.drawable.ic_bewerken), null) },
-                                onClick = { menu = false; hernoemen = g.id }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) },
-                                leadingIcon = { Icon(painterResource(R.drawable.ic_prullenbak), null, tint = MaterialTheme.colorScheme.error) },
-                                onClick = { menu = false; verwijderen = g.id }
-                            )
-                        }
-                    }
                 }
-                Lijn()
             }
+            Lijn()
         }
     }
 
@@ -205,6 +192,7 @@ fun ChatScherm(
     val model by viewModel.model.collectAsStateWithLifecycle()
     var invoer by rememberSaveable { mutableStateOf("") }
     // Ingesproken vraag: komt in het invoerveld, zodat je hem kunt nakijken voor je verstuurt
+    LaunchedEffect(Unit) { viewModel.stuurMeegegevenVraag() }
     LaunchedEffect(ingesproken) { ingesproken?.let { invoer = it; viewModel.vraagOvergenomen() } }
     val context = LocalContext.current
     var microfoonUit by rememberSaveable { mutableStateOf(false) }
@@ -288,6 +276,7 @@ fun ChatScherm(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Bel(ChatViewModel.zichtbaar(b), b.vanGebruiker)
                         if (bronnen.isNotEmpty()) Bronknoppen(b.tekst, bronnen, titels, onBron)
+                        if (!b.vanGebruiker) LosVoorlezenKnop(LosseTekst(Chat(b.gesprekId), R.string.ai_antwoord, b.id), gesprek?.titel.orEmpty()) { Gesprekregels.voorTeLezen(b.tekst) }
                     }
                 }
                 lopend?.let { l ->
@@ -315,6 +304,7 @@ fun ChatScherm(
                 fout?.let { item { Text(stringResource(R.string.chat_fout, it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) } }
             }
 
+            LosVoorlezenBalk(Modifier.padding(horizontal = 12.dp))
             // Invoer onderaan
             val praat = inspreken
             if (praat != null) InspreekBalk(praat, onKlaar = viewModel::klaarMetInspreken, onAnnuleer = viewModel::annuleerInspreken)

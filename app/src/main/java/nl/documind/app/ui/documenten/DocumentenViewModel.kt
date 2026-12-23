@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,8 @@ import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.ui.viewer.VoorleesService
 import nl.documind.app.ui.viewer.Voorlezer
 import java.text.Collator
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 /** Wat het importgedeelte van het scherm moet tonen. */
@@ -39,6 +42,8 @@ data class ImportStatus(
     val totaal: Int = 0,
     /** Uitkomst van de laatste import; het scherm toont hem één keer en meldt dat met [DocumentenViewModel.resultatenGetoond]. */
     val resultaten: List<ImportResultaat>? = null,
+    /** Eén nieuw document van buiten of van papier: meteen openen. */
+    val openen: Long? = null,
 )
 
 /** Welke documenten de lijst toont. */
@@ -129,24 +134,49 @@ class DocumentenViewModel(
     private val _import = MutableStateFlow(ImportStatus())
     val import: StateFlow<ImportStatus> = _import.asStateFlow()
 
-    fun importeer(uris: List<Uri>) {
-        if (uris.isEmpty() || _import.value.bezig) return
+    private var bezigMet: Job? = null
+
+    /** Foto's in [uris] worden samen één document. [openen] = daarna meteen naar het document. */
+    fun importeer(uris: List<Uri>, openen: Boolean = false) {
+        val (fotos, bestanden) = uris.partition { it.scheme != "file" && app.contentResolver.getType(it)?.startsWith("image/") == true }
+        val werk = bestanden.map<Uri, suspend () -> ImportResultaat> { uri -> { importer.importeer(uri) } }
+        voerUit(if (fotos.isEmpty()) werk else werk + { importer.importeerFotos(fotos, fotoTitel()) }, openen || fotos.isNotEmpty())
+    }
+
+    /** Zelf gemaakte foto's van papier; de foto's zelf zijn daarna niet meer nodig. */
+    fun importeerPapier(fotos: List<Uri>) = voerUit(listOf {
+        importer.importeerFotos(fotos, fotoTitel()).also { Papier.ruimOp(app) }
+    }, openen = true)
+
+    fun importeerTekst(titel: String?, tekst: String) =
+        voerUit(listOf { importer.importeerTekst(titel?.takeIf { it.isNotBlank() } ?: tekst.trim().lineSequence().first().take(60), tekst) }, openen = true)
+
+    fun importeerMetWachtwoord(uri: Uri, wachtwoord: String) = voerUit(listOf { importer.importeer(uri, wachtwoord) }, openen = true)
+
+    private fun fotoTitel() = app.getString(R.string.foto_titel, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.forLanguageTag("nl-NL")).format(Date()))
+
+    private fun voerUit(werk: List<suspend () -> ImportResultaat>, openen: Boolean) {
+        if (werk.isEmpty()) return
         // In een geopende map: het nieuwe document komt daar meteen in. Anders de hele lijst tonen, zodat je het ziet.
         val map = (_filter.value as? Filter.InMap)?.mapId
         if (map == null) _filter.value = Filter.Alles
-        viewModelScope.launch {
-            _import.value = ImportStatus(bezig = true, klaar = 0, totaal = uris.size)
-            val resultaten = uris.mapIndexed { i, uri ->
-                importer.importeer(uri).also {
+        val vorige = bezigMet
+        bezigMet = viewModelScope.launch {
+            vorige?.join()
+            _import.value = ImportStatus(bezig = true, klaar = 0, totaal = werk.size)
+            val resultaten = werk.mapIndexed { i, importeer ->
+                importeer().also {
                     if (map != null && it is ImportResultaat.Gelukt) repository.verplaatsNaarMap(it.documentId, map)
                     _import.update { s -> s.copy(klaar = i + 1) }
                 }
             }
-            _import.value = ImportStatus(resultaten = resultaten)
+            val nieuw = (resultaten.singleOrNull() as? ImportResultaat.Gelukt)?.documentId ?: (resultaten.singleOrNull() as? ImportResultaat.AlAanwezig)?.documentId
+            _import.value = ImportStatus(resultaten = resultaten, openen = nieuw.takeIf { openen && it != 0L })
         }
     }
 
     fun resultatenGetoond() = _import.update { it.copy(resultaten = null) }
+    fun geopend() = _import.update { it.copy(openen = null) }
 
     fun zetSortering(nieuw: Sortering) {
         viewModelScope.launch { instellingen.zetSortering(nieuw) }
