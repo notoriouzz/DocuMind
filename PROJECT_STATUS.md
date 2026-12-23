@@ -209,6 +209,12 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
   - **Woorden kleuren door de AI verwijderd** (besluit Tartaruzz): zelf een woord een kleur geven blijft.
   - 99 unit + 50 telefoontests, lint 0 fouten.
 
+- [x] 9.4 Vormgeving **Papier** (23-12-2026, keuze Tartaruzz): warm papier met inktblauw, licht en donker, titels in Noto Serif (zit in Android). Regels met dunne lijnen in plaats van kaarten met schaduw; bouwstenen in `ui/Regel.kt`.
+  - **Documenten:** Verder lezen met een ronde voorleesknop (één tik), mappen als lijst met aantallen, documenten als regels zonder voorbeeldpagina. Een map opent als eigen scherm; een document dat je daar importeert, komt meteen in die map. Volgorde, weergave (regels of kolommen), mappen beheren en Instellingen staan onder ⋮.
+  - **Studeren:** bovenaan hoeveel kaartjes er te doen zijn, één tik om te beginnen.
+  - **Weg:** miniaturen (en hun opslag) en "Dynamische kleuren" (past niet bij Papier). De witte rand om de + ook.
+  - 99 unit + 50 telefoontests, lint 0 fouten. **Nog doen bij versie 1.1:** nieuwe schermafbeeldingen in de README (nu nog de oude vormgeving, net als de download 1.0.0).
+
 ## Volgende taak
 *Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
@@ -223,7 +229,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 1. [x] **Repo openbaar gezet** (13-12-2026).
 2. [x] Voorlezen afmaken (9.2).
 3. [x] Studeren vereenvoudigen (9.3).
-   - [ ] **Nieuwe vormgeving voor de hele app** (wens Tartaruzz 23-12-2026: strak, netjes, professioneel). Gekozen richting: **Papier** (warm, klassieke letters in de titels), in licht én donker, met mappen als strakke lijst op Documenten (uit Contrast). De schets ligt ter goedkeuring; nog niet bouwen. Verder: mappen zichtbaar op Documenten, en voorlezen starten vanaf "Verder lezen". De zwevende pil blijft.
+   - [x] Nieuwe vormgeving Papier (9.4).
 4. [ ] Documenten makkelijker erin: "Openen met"/"Delen" vanuit mail en browser, en een papieren brief fotograferen.
 5. [ ] Tekst selecteren: kopiëren, markeren, "leg uit in gewone taal".
 6. [ ] Zoeken en AI samenvoegen tot één scherm.

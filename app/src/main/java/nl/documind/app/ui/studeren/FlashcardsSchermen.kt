@@ -19,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
@@ -59,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.Kaart
 import nl.documind.app.ui.groteLetters
 import nl.documind.app.data.db.KaartjeEntity
 import nl.documind.app.data.db.StapelRegel
@@ -341,7 +341,7 @@ fun OefenScherm(
                 return@Column
             }
             Grijs(pluralStringResource(R.plurals.kaartjes_nog, rij.size, rij.size))
-            ElevatedCard(Modifier.fillMaxWidth().weight(1f)) {
+            Kaart(Modifier.weight(1f)) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(huidig.kaartje.vraag, style = MaterialTheme.typography.titleLarge)
                     if (viewModel.omgedraaid) {

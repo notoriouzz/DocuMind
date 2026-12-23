@@ -130,7 +130,8 @@ fun DocuMindNavHost(
             composable<Studeren> { 
                 StuderenScherm(
                     onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } },
-                    onOefenen = { navController.navigate(Flashcards()) { launchSingleTop = true } },
+                    onStapels = { navController.navigate(Flashcards()) { launchSingleTop = true } },
+                    onOefenen = { navController.navigate(Oefenen()) { launchSingleTop = true } },
                     onInstellingen = naarInstellingen,
                 )
             }

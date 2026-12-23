@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,13 +33,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import nl.documind.app.R
+import nl.documind.app.ui.Kaart
 
 /** Kaart met een titel; tik = de inhoud klapt open of dicht. De inhoud wordt pas gemaakt als de kaart open is. */
 @Composable
 fun Uitklapkaart(titel: String, modifier: Modifier = Modifier, inhoud: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val stand = stringResource(if (open) R.string.uitgeklapt else R.string.ingeklapt)
-    ElevatedCard(modifier.fillMaxWidth()) {
+    Kaart(modifier) {
         Row(
             Modifier.fillMaxWidth()
                 .clickable(role = Role.Button) { open = !open }

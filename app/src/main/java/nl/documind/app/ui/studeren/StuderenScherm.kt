@@ -1,90 +1,85 @@
 package nl.documind.app.ui.studeren
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.flow.combine
+import nl.documind.app.DocuMindApp
 import nl.documind.app.R
+import nl.documind.app.study.Kaartjes
+import nl.documind.app.study.Samenvatter
 import nl.documind.app.ui.InstellingenKnop
+import nl.documind.app.ui.Kopje
+import nl.documind.app.ui.Regel
 import nl.documind.app.ui.RuimteVoorPil
+import nl.documind.app.ui.Uitgelicht
 
-private data class Studiehulp(@param:StringRes val titel: Int, @param:StringRes val uitleg: Int, @param:DrawableRes val icoon: Int)
+/** Aantallen op het tabblad Studeren. [teDoen] kaartjes zijn nu aan de beurt, uit [uitStapels] stapels. */
+data class Studiestand(val samenvattingen: Int, val stapels: Int, val teDoen: Int, val uitStapels: Int)
 
-private val hulpen = listOf(
-    Studiehulp(R.string.samenvattingen, R.string.studeren_samenvatten_uitleg, R.drawable.ic_onderdeel_samenvatting),
-    Studiehulp(R.string.oefenen, R.string.studeren_oefenen_uitleg, R.drawable.ic_onderdeel_flashcards),
-)
+class StuderenViewModel(samenvatter: Samenvatter, kaartjes: Kaartjes) : ViewModel() {
+    /** null = nog niet geladen. */
+    val stand = inScherm(combine(samenvatter.volgAlle(), kaartjes.volgStapels()) { s, k ->
+        Studiestand(s.size, k.size, k.sumOf { it.aanDeBeurt }, k.count { it.aanDeBeurt > 0 })
+    }, null)
 
-/** Eén plek voor de studiehulpen. */
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { (this[APPLICATION_KEY] as DocuMindApp).container.let { StuderenViewModel(it.samenvatter, it.kaartjes) } }
+        }
+    }
+}
+
+/** Eén plek voor de studiehulpen; bovenaan wat er vandaag te oefenen is. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StuderenScherm(onSamenvattingen: () -> Unit, onOefenen: () -> Unit, onInstellingen: () -> Unit) {
-    val klaar = mapOf(R.string.samenvattingen to onSamenvattingen, R.string.oefenen to onOefenen)
+fun StuderenScherm(
+    onSamenvattingen: () -> Unit, onStapels: () -> Unit, onOefenen: () -> Unit, onInstellingen: () -> Unit,
+    viewModel: StuderenViewModel = viewModel(factory = StuderenViewModel.Factory),
+) {
+    val geladen by viewModel.stand.collectAsStateWithLifecycle()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.studeren)) }, actions = { InstellingenKnop(onInstellingen) })
         }
     ) { binnen ->
-        LazyColumn(
-            Modifier.padding(binnen).fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = RuimteVoorPil + 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            item {
-                Text(
-                    stringResource(R.string.studeren_uitleg),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 6.dp)
-                )
-            }
-            items(hulpen) { h ->
-                val onOpen = klaar.getValue(h.titel)
-                ElevatedCard(Modifier.fillMaxWidth().clip(CardDefaults.elevatedShape).clickable(role = Role.Button, onClick = onOpen)) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(painterResource(h.icoon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                            Text(stringResource(h.titel), style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(h.uitleg), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Icon(painterResource(R.drawable.ic_verder), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
+        val stand = geladen ?: return@Scaffold
+        Column(Modifier.padding(binnen).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = RuimteVoorPil + 8.dp)) {
+            if (stand.teDoen > 0) Uitgelicht(onClick = onOefenen, knopIcoon = R.drawable.ic_afspelen, knopNaam = stringResource(R.string.oefenen_beginnen), onKnop = onOefenen) {
+                Text(pluralStringResource(R.plurals.studeren_te_doen, stand.teDoen, stand.teDoen), style = MaterialTheme.typography.titleLarge)
+                Grijs(pluralStringResource(R.plurals.studeren_uit_stapels, stand.uitStapels, stand.uitStapels))
+            } else Grijs(stringResource(R.string.studeren_uitleg), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Kopje(stringResource(R.string.studeren_onderdelen))
+            Regel(
+                R.drawable.ic_onderdeel_samenvatting, stringResource(R.string.samenvattingen), stand.samenvattingen,
+                pluralStringResource(R.plurals.aantal_samenvattingen, stand.samenvattingen, stand.samenvattingen),
+                stringResource(R.string.studeren_samenvatten_uitleg), onSamenvattingen,
+            )
+            Regel(
+                R.drawable.ic_onderdeel_flashcards, stringResource(R.string.oefenen), stand.stapels,
+                pluralStringResource(R.plurals.aantal_stapels, stand.stapels, stand.stapels),
+                stringResource(R.string.studeren_oefenen_uitleg), onStapels,
+            )
         }
     }
 }

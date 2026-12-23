@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Achtergrond van het venster vóór Compose tekent (zelfde als LightBackground/DarkBackground) -->
-    <color name="window_background_light">#FFF7F9FC</color>
-    <color name="window_background_dark">#FF111417</color>
+    <color name="window_background_light">#FFFAF8F4</color>
+    <color name="window_background_dark">#FF1A1815</color>
 </resources>

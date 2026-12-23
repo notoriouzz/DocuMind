@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -34,7 +36,6 @@ import nl.documind.app.rag.Bronvraag
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
@@ -68,6 +69,8 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.Kaart
+import nl.documind.app.ui.Lijn
 import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.ModelStand
 import nl.documind.app.ai.Spraak
@@ -103,45 +106,46 @@ fun ChatLijstScherm(
     ) { binnen ->
         LazyColumn(
             Modifier.padding(binnen).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, RuimteVoorPil + 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = RuimteVoorPil + 8.dp),
         ) {
-            if (geenModel) item { GeenModelKaart(onInstellingen) }
+            if (geenModel) item { Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) { GeenModelKaart(onInstellingen) } }
             val lijst = gesprekken
             if (lijst != null && lijst.isEmpty() && !geenModel) item {
-                Text(stringResource(R.string.nog_geen_gesprekken), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
+                Text(stringResource(R.string.nog_geen_gesprekken), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
             }
             items(lijst.orEmpty(), key = { it.id }) { g ->
                 var menu by remember { mutableStateOf(false) }
-                ElevatedCard(onClick = { onOpen(g.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(g.titel, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            g.laatste?.let {
-                                Text(it.replace('\n', ' '), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            }
-                            Text(
-                                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(g.gewijzigdOp)),
-                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(g.id) }.padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(g.titel, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        g.laatste?.let {
+                            Text(it.replace('\n', ' '), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        Box {
-                            IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_meer), stringResource(R.string.meer_opties, g.titel)) }
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.hernoemen)) },
-                                    leadingIcon = { Icon(painterResource(R.drawable.ic_bewerken), null) },
-                                    onClick = { menu = false; hernoemen = g.id }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) },
-                                    leadingIcon = { Icon(painterResource(R.drawable.ic_prullenbak), null, tint = MaterialTheme.colorScheme.error) },
-                                    onClick = { menu = false; verwijderen = g.id }
-                                )
-                            }
+                        Text(
+                            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(g.gewijzigdOp)),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Box {
+                        IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_meer), stringResource(R.string.meer_opties, g.titel)) }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.hernoemen)) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_bewerken), null) },
+                                onClick = { menu = false; hernoemen = g.id }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_prullenbak), null, tint = MaterialTheme.colorScheme.error) },
+                                onClick = { menu = false; verwijderen = g.id }
+                            )
                         }
                     }
                 }
+                Lijn()
             }
         }
     }
@@ -167,7 +171,7 @@ fun ChatLijstScherm(
 
 @Composable
 internal fun GeenModelKaart(onInstellingen: () -> Unit) {
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    Kaart {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.chat_geen_model_titel), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.chat_geen_model_uitleg), style = MaterialTheme.typography.bodyMedium)

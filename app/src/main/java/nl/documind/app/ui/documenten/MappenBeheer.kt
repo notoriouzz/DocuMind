@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,16 +29,6 @@ import androidx.compose.ui.unit.dp
 import nl.documind.app.R
 import nl.documind.app.data.db.MapEntity
 import nl.documind.app.data.db.TagEntity
-
-@Composable
-internal fun FilterKnop(tekst: String, gekozen: Boolean, icoon: Int? = null, onClick: () -> Unit) {
-    FilterChip(
-        selected = gekozen,
-        onClick = onClick,
-        label = { Text(tekst) },
-        leadingIcon = icoon?.let { { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(18.dp)) } }
-    )
-}
 
 private sealed interface BeheerActie {
     data object NieuweMap : BeheerActie

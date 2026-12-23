@@ -24,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -65,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.Kaart
 import nl.documind.app.ui.metAfbreken
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.foundation.text.TextAutoSize
@@ -307,7 +307,7 @@ fun SamenvattingScherm(
             }
             if (!r.samenvatting.klaar) item { Voortgang(werk, viewModel::stop, viewModel::verder) }
             if (kort != null) item {
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                Kaart {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.samenvatting_kort), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                         Punten(kort.tekst)

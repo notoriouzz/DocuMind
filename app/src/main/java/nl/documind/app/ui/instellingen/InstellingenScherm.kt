@@ -25,7 +25,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,6 +56,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
+import nl.documind.app.ui.Kaart
 import nl.documind.app.data.ThemaKeuze
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,14 +69,7 @@ fun InstellingenScherm(
 ) {
     val instellingen by viewModel.huidig.collectAsStateWithLifecycle()
     val opslag by viewModel.opslag.collectAsStateWithLifecycle()
-    val bezigMetWissen by viewModel.bezigMetWissen.collectAsStateWithLifecycle()
     val context = LocalContext.current
-
-    // Opslag opnieuw meten als het scherm weer zichtbaar wordt
-    LifecycleResumeEffect(Unit) {
-        viewModel.ververs()
-        onPauseOrDispose { }
-    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -125,22 +118,6 @@ fun InstellingenScherm(
                         }
                     }
                 }
-                val dynamisch = instellingen?.dynamischeKleuren == true
-                Row(
-                    Modifier.fillMaxWidth()
-                        .toggleable(value = dynamisch, onValueChange = viewModel::zetDynamischeKleuren, role = Role.Switch)
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.dynamische_kleuren), style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(R.string.dynamische_kleuren_uitleg),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(checked = dynamisch, onCheckedChange = null)
-                }
             }
 
             // ---------- Opslag ----------
@@ -151,18 +128,6 @@ fun InstellingenScherm(
                         stringResource(R.string.documenten),
                         pluralStringResource(R.plurals.aantal_documenten, o.aantalDocumenten, o.aantalDocumenten) +
                             " · " + Formatter.formatShortFileSize(context, o.documentenBytes)
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Waarde(stringResource(R.string.miniaturen), Formatter.formatShortFileSize(context, o.miniaturenBytes))
-                        }
-                        TextButton(onClick = viewModel::wisMiniaturen, enabled = !bezigMetWissen && o.miniaturenBytes > 0) {
-                            Text(stringResource(R.string.wissen))
-                        }
-                    }
-                    Text(
-                        stringResource(R.string.miniaturen_uitleg),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -217,7 +182,7 @@ private fun Sectie(titel: String, rijen: Boolean = false, inhoud: @Composable ()
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp).semantics { heading() }
         )
-        ElevatedCard(Modifier.fillMaxWidth()) {
+        Kaart {
             if (rijen) inhoud()
             else Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { inhoud() }
         }

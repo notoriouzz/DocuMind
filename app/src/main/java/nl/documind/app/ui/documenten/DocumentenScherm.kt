@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,13 +64,14 @@ import nl.documind.app.invoer.Bestandslezer
 import nl.documind.app.data.Lijstvorm
 import nl.documind.app.data.Sortering
 import nl.documind.app.data.db.DocumentEntity
-import nl.documind.app.data.db.MapEntity
-import nl.documind.app.data.db.TagEntity
-import nl.documind.app.ui.InstellingenKnop
+import androidx.compose.material3.FilterChip
+import nl.documind.app.data.db.VerwerkStatus
+import nl.documind.app.ui.Kopje
+import nl.documind.app.ui.Regel
+import nl.documind.app.ui.Uitgelicht
+import nl.documind.app.ui.groteLetters
 import nl.documind.app.ui.RuimteVoorPil
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.focus.FocusRequester
@@ -97,11 +98,13 @@ fun DocumentenScherm(
     val zoekterm by viewModel.zoekterm.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val verderLezen by viewModel.verderLezen.collectAsStateWithLifecycle()
+    val leestVoor by viewModel.leestVoor.collectAsStateWithLifecycle()
     var zoekOpen by rememberSaveable { mutableStateOf(false) }
     var beheren by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
-    var sorteerMenu by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var nieuweMap by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     // Selecteren: lang drukken op een document start het; leeg = niet aan het selecteren
@@ -117,6 +120,7 @@ fun DocumentenScherm(
     }
     // Terug-gebaar stopt eerst het selecteren
     BackHandler(enabled = selecteerModus) { selectie = emptyList() }
+    BackHandler(enabled = filter != Filter.Alles && !selecteerModus) { viewModel.kiesFilter(Filter.Alles) }
 
     val context = LocalContext.current
 
@@ -139,11 +143,12 @@ fun DocumentenScherm(
     }
 
     // Naar het nieuwe document scrollen zodra het in de lijst staat; anders blijft het boven de rand verstopt
-    val lijstStand = rememberLazyListState()
+    // Een map openen begint bovenaan
+    val lijstStand = rememberSaveable(filter, saver = LazyListState.Saver) { LazyListState() }
     var scrollNaar by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(scrollNaar, documenten) {
         val plek = documenten?.indexOfFirst { it.document.id == scrollNaar } ?: -1
-        if (plek >= 0) { lijstStand.scrollToItem(plek); scrollNaar = null }
+        if (plek >= 0) { lijstStand.scrollToItem(plek + 1); scrollNaar = null }
     }
 
     // Uitkomst van een import één keer tonen, en de nieuwe documenten laten lezen
@@ -189,26 +194,37 @@ fun DocumentenScherm(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                 )
             } else TopAppBar(
-                title = { Text(stringResource(R.string.documenten), maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = LocalTextStyle.current.fontSize)) },
+                title = {
+                    val titel = when (val f = filter) {
+                        Filter.Alles -> stringResource(R.string.documenten)
+                        Filter.Favorieten -> stringResource(R.string.favorieten)
+                        is Filter.InMap -> mappen.find { it.id == f.mapId }?.naam.orEmpty()
+                        is Filter.MetTag -> "#" + tags.find { it.id == f.tagId }?.naam.orEmpty()
+                    }
+                    Text(titel, maxLines = 1, autoSize = TextAutoSize.StepBased(maxFontSize = LocalTextStyle.current.fontSize), overflow = TextOverflow.Ellipsis)
+                },
+                navigationIcon = {
+                    if (filter != Filter.Alles) IconButton(onClick = { viewModel.kiesFilter(Filter.Alles) }) {
+                        Icon(painterResource(R.drawable.ic_terug), contentDescription = stringResource(R.string.terug))
+                    }
+                },
                 actions = {
                     IconButton(onClick = { if (zoekOpen) viewModel.zoek(""); zoekOpen = !zoekOpen }) {
                         Icon(painterResource(R.drawable.ic_zoeken), contentDescription = stringResource(R.string.zoeken_op_titel))
                     }
                     Box {
-                        IconButton(onClick = { sorteerMenu = true }) {
-                            Icon(painterResource(R.drawable.ic_sorteren), contentDescription = stringResource(R.string.sorteren_en_weergave))
+                        IconButton(onClick = { menu = true }) {
+                            Icon(painterResource(R.drawable.ic_meer), contentDescription = stringResource(R.string.menu))
                         }
-                        SorteerMenu(
-                            sorteerMenu, sortering, lijstvorm,
-                            onKies = { viewModel.zetSortering(it); sorteerMenu = false },
-                            onLijstvorm = { viewModel.zetLijstvorm(it); sorteerMenu = false },
-                            onSluit = { sorteerMenu = false },
+                        Schermmenu(
+                            menu, sortering, lijstvorm,
+                            onKies = { viewModel.zetSortering(it); menu = false },
+                            onLijstvorm = { viewModel.zetLijstvorm(it); menu = false },
+                            onBeheren = { menu = false; beheren = true },
+                            onInstellingen = { menu = false; onInstellingen() },
+                            onSluit = { menu = false },
                         )
                     }
-                    IconButton(onClick = { beheren = true }) {
-                        Icon(painterResource(R.drawable.ic_map), contentDescription = stringResource(R.string.mappen_en_tags_beheren))
-                    }
-                    InstellingenKnop(onInstellingen)
                 }
             )
         },
@@ -225,33 +241,51 @@ fun DocumentenScherm(
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
             if (zoekOpen) TitelZoekveld(zoekterm, viewModel::zoek)
-            FilterRij(filter, mappen, tags, viewModel::kiesFilter)
             val zoektOfFiltert = zoekterm.isNotEmpty() || filter != Filter.Alles
-            if (!zoektOfFiltert && !selecteerModus) verderLezen?.let { VerderLezenKaart(it.document) { onOpen(it.document.id) } }
             val lijst = documenten
+            val groot = groteLetters()
             when {
                 lijst == null -> Unit // nog aan het laden
+                lijst.isEmpty() && zoekterm.isEmpty() && filter is Filter.InMap -> LegeTekst(stringResource(R.string.map_leeg))
                 lijst.isEmpty() && zoektOfFiltert -> LegeTekst(stringResource(R.string.niets_gevonden))
-                lijst.isEmpty() && !import.bezig -> LegeTekst(stringResource(R.string.documenten_leeg))
-                lijstvorm == Lijstvorm.LIJST -> DocumentTabel(
-                    lijst = lijst,
-                    stand = lijstStand,
-                    selecteerModus = selecteerModus,
-                    geselecteerd = selectie.toSet(),
-                    onOpen = onOpen,
-                    onLangDrukken = ::startSelectie,
-                    onWisselSelectie = ::wissel,
-                    onOpnieuwLezen = { id -> viewModel.opnieuwLezen(id); TekstLeesWorker.start(context) },
-                )
-                else -> LazyColumn(
-                    state = lijstStand,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = RuimteVoorPil + 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(lijst, key = { it.document.id }) { w ->
+                lijst.isEmpty() -> if (!import.bezig) LegeTekst(stringResource(R.string.documenten_leeg))
+                else -> LazyColumn(state = lijstStand, contentPadding = PaddingValues(bottom = RuimteVoorPil + 8.dp)) {
+                    // Altijd één item, zodat het eerste document steeds op plek 1 staat
+                    item(key = "boven") {
+                        Column {
+                            if (!zoektOfFiltert && !selecteerModus) {
+                                verderLezen?.document?.let { d ->
+                                    VerderLezen(d, speelt = leestVoor == d.id, onOpen = { onOpen(d.id) }, onVoorlezen = { viewModel.wisselVoorlezen(d) })
+                                }
+                                Kopje(stringResource(R.string.mappen), knop = stringResource(R.string.nieuwe_map)) { nieuweMap = true }
+                                val favorieten = lijst.count { it.document.favoriet }
+                                if (favorieten > 0) MapRegel(R.drawable.ic_ster, stringResource(R.string.favorieten), favorieten) { viewModel.kiesFilter(Filter.Favorieten) }
+                                mappen.forEach { m ->
+                                    MapRegel(R.drawable.ic_map, m.naam, lijst.count { it.document.mapId == m.id }) { viewModel.kiesFilter(Filter.InMap(m.id)) }
+                                }
+                                if (tags.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(tags, key = { it.id }) { t ->
+                                        FilterChip(selected = false, onClick = { viewModel.kiesFilter(Filter.MetTag(t.id)) }, label = { Text("#${t.naam}") })
+                                    }
+                                }
+                                Kopje(stringResource(R.string.alle_documenten))
+                            } else Kopje(pluralStringResource(R.plurals.aantal_documenten, lijst.size, lijst.size))
+                        }
+                    }
+                    if (lijstvorm == Lijstvorm.LIJST) documentTabel(
+                        lijst = lijst,
+                        groot = groot,
+                        selecteerModus = selecteerModus,
+                        geselecteerd = selectie.toSet(),
+                        onOpen = onOpen,
+                        onLangDrukken = ::startSelectie,
+                        onWisselSelectie = ::wissel,
+                        onOpnieuwLezen = { id -> viewModel.opnieuwLezen(id); TekstLeesWorker.start(context) },
+                    ) else items(lijst, key = { it.document.id }) { w ->
                         val id = w.document.id
-                        DocumentKaart(
-                            w, mappen, tags, viewModel,
+                        DocumentRegel(
+                            if (filter is Filter.InMap) w.copy(mapNaam = null) else w, // staat al bovenaan
+                            mappen, tags, viewModel,
                             onOpen = { onOpen(id) },
                             selecteerModus = selecteerModus,
                             geselecteerd = id in selectie,
@@ -263,6 +297,11 @@ fun DocumentenScherm(
             }
         }
     }
+
+    if (nieuweMap) NaamDialoog(
+        stringResource(R.string.nieuwe_map), stringResource(R.string.naam), "",
+        onBevestig = { viewModel.maakMap(it); nieuweMap = false }, onAnnuleer = { nieuweMap = false }
+    )
 
     if (beheren) {
         BeheerDialoog(
@@ -311,70 +350,61 @@ private fun TitelZoekveld(term: String, onZoek: (String) -> Unit) {
     )
 }
 
-/** Filters: Alles, Favorieten, mappen, tags (vroeger op het scherm Bibliotheek). */
 @Composable
-private fun FilterRij(filter: Filter, mappen: List<MapEntity>, tags: List<TagEntity>, onKies: (Filter) -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        item { FilterKnop(stringResource(R.string.alles), filter == Filter.Alles) { onKies(Filter.Alles) } }
-        item { FilterKnop(stringResource(R.string.favorieten), filter == Filter.Favorieten, icoon = R.drawable.ic_ster) { onKies(Filter.Favorieten) } }
-        items(mappen, key = { "m${it.id}" }) { m -> FilterKnop(m.naam, filter == Filter.InMap(m.id), icoon = R.drawable.ic_map) { onKies(Filter.InMap(m.id)) } }
-        items(tags, key = { "t${it.id}" }) { t -> FilterKnop("#${t.naam}", filter == Filter.MetTag(t.id)) { onKies(Filter.MetTag(t.id)) } }
-    }
-}
+private fun MapRegel(icoon: Int, naam: String, aantal: Int, onOpen: () -> Unit) =
+    Regel(icoon, naam, aantal, pluralStringResource(R.plurals.aantal_documenten, aantal, aantal), onClick = onOpen)
 
-/** Kaart bovenaan: verder lezen in het laatst geopende document, op de laatst gelezen pagina. */
+/** Bovenaan: het laatst geopende document, op de laatst gelezen pagina; met de ronde knop leest de stem daar verder. */
 @Composable
-private fun VerderLezenKaart(document: DocumentEntity, onOpen: () -> Unit) {
+private fun VerderLezen(document: DocumentEntity, speelt: Boolean, onOpen: () -> Unit, onVoorlezen: () -> Unit) {
     val pagina = (document.laatstePagina + 1).coerceIn(1, document.aantalPaginas.coerceAtLeast(1))
-    ElevatedCard(
+    Uitgelicht(
         onClick = onOpen,
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)
+        knopIcoon = if (speelt) R.drawable.ic_pauze else R.drawable.ic_luisteren,
+        knopNaam = stringResource(if (speelt) R.string.pauzeren else R.string.voorlezen),
+        onKnop = onVoorlezen,
+        metKnop = document.verwerkStatus == VerwerkStatus.KLAAR.name, // eerst moet de tekst gelezen zijn
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.verder_lezen), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            Text(document.titel, style = MaterialTheme.typography.titleMedium.metAfbreken(), maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            Text(
-                stringResource(R.string.pagina_van, pagina, document.aantalPaginas),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            LinearProgressIndicator(
-                progress = { pagina.toFloat() / document.aantalPaginas.coerceAtLeast(1) },
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-            )
-        }
+        Text(stringResource(R.string.verder_lezen), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(document.titel, style = MaterialTheme.typography.titleMedium.metAfbreken(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            stringResource(R.string.pagina_van, pagina, document.aantalPaginas),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        LinearProgressIndicator(
+            progress = { pagina.toFloat() / document.aantalPaginas.coerceAtLeast(1) },
+            trackColor = MaterialTheme.colorScheme.outlineVariant,
+            gapSize = 0.dp, drawStopIndicator = {},
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+        )
     }
 }
 
+/** Het menu ⋮ bovenaan: volgorde, weergave, mappen en tags beheren, instellingen. */
 @Composable
-private fun SorteerMenu(
+private fun Schermmenu(
     open: Boolean, huidig: Sortering, lijstvorm: Lijstvorm,
-    onKies: (Sortering) -> Unit, onLijstvorm: (Lijstvorm) -> Unit, onSluit: () -> Unit,
+    onKies: (Sortering) -> Unit, onLijstvorm: (Lijstvorm) -> Unit, onBeheren: () -> Unit, onInstellingen: () -> Unit, onSluit: () -> Unit,
 ) {
+    @Composable
+    fun Keuze(tekst: Int, gekozen: Boolean, onClick: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(tekst)) }, leadingIcon = { RadioButton(selected = gekozen, onClick = null) }, onClick = onClick
+    )
+
+    @Composable
+    fun Actie(tekst: Int, icoon: Int, onClick: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(tekst)) }, leadingIcon = { Icon(painterResource(icoon), contentDescription = null) }, onClick = onClick
+    )
     DropdownMenu(expanded = open, onDismissRequest = onSluit) {
-        listOf(
-            Sortering.NIEUWSTE to R.string.sorteren_nieuwste,
-            Sortering.TITEL to R.string.sorteren_titel,
-            Sortering.LAATST_GEOPEND to R.string.sorteren_laatst_geopend,
-        ).forEach { (keuze, tekst) ->
-            DropdownMenuItem(
-                text = { Text(stringResource(tekst)) },
-                leadingIcon = { RadioButton(selected = keuze == huidig, onClick = null) },
-                onClick = { onKies(keuze) }
-            )
-        }
+        Keuze(R.string.sorteren_nieuwste, huidig == Sortering.NIEUWSTE) { onKies(Sortering.NIEUWSTE) }
+        Keuze(R.string.sorteren_titel, huidig == Sortering.TITEL) { onKies(Sortering.TITEL) }
+        Keuze(R.string.sorteren_laatst_geopend, huidig == Sortering.LAATST_GEOPEND) { onKies(Sortering.LAATST_GEOPEND) }
         HorizontalDivider()
-        // Weergave: kaarten of lijst
-        listOf(Lijstvorm.KAARTEN to R.string.weergave_kaarten, Lijstvorm.LIJST to R.string.weergave_lijst).forEach { (vorm, tekst) ->
-            DropdownMenuItem(
-                text = { Text(stringResource(tekst)) },
-                leadingIcon = { RadioButton(selected = vorm == lijstvorm, onClick = null) },
-                onClick = { onLijstvorm(vorm) }
-            )
-        }
+        Keuze(R.string.weergave_regels, lijstvorm == Lijstvorm.REGELS) { onLijstvorm(Lijstvorm.REGELS) }
+        Keuze(R.string.weergave_kolommen, lijstvorm == Lijstvorm.LIJST) { onLijstvorm(Lijstvorm.LIJST) }
+        HorizontalDivider()
+        Actie(R.string.mappen_en_tags_beheren, R.drawable.ic_map, onBeheren)
+        Actie(R.string.instellingen, R.drawable.ic_instellingen, onInstellingen)
     }
 }
 

@@ -1,7 +1,6 @@
 package nl.documind.app.ui.documenten
 
 import android.database.sqlite.SQLiteConstraintException
-import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,15 +16,13 @@ import nl.documind.app.data.NaamBestaatAlException
 import nl.documind.app.data.db.DocumentEntity
 import nl.documind.app.data.db.MapEntity
 import nl.documind.app.data.db.TagEntity
-import nl.documind.app.pdf.Miniaturen
 
 /**
  * Gedeelde acties voor het documentenscherm:
- * hernoemen, verwijderen, favoriet, map, tags en miniaturen.
+ * hernoemen, verwijderen, favoriet, map en tags.
  */
 abstract class DocumentLijstViewModel(
     protected val repository: DocumentRepository,
-    private val miniaturen: Miniaturen,
 ) : ViewModel() {
 
     val mappen: StateFlow<List<MapEntity>> = repository.volgMappen()
@@ -44,20 +41,12 @@ abstract class DocumentLijstViewModel(
     }
 
     fun verwijder(document: DocumentEntity) {
-        viewModelScope.launch {
-            repository.verwijderDocument(document.id)
-            miniaturen.verwijder(document.hash)
-        }
+        viewModelScope.launch { repository.verwijderDocument(document.id) }
     }
 
-    /** Meerdere documenten tegelijk verwijderen (database + PDF + miniatuur). */
+    /** Meerdere documenten tegelijk verwijderen (database + PDF). */
     fun verwijderAlle(documenten: List<DocumentEntity>) {
-        viewModelScope.launch {
-            documenten.forEach {
-                repository.verwijderDocument(it.id)
-                miniaturen.verwijder(it.hash)
-            }
-        }
+        viewModelScope.launch { documenten.forEach { repository.verwijderDocument(it.id) } }
     }
 
     /** Mislukt document opnieuw laten lezen (de achtergrondtaak start het scherm zelf). */
@@ -94,9 +83,6 @@ abstract class DocumentLijstViewModel(
 
     /** Het PDF-bestand van een document (om te delen). */
     fun bestandVan(document: DocumentEntity): java.io.File = repository.bestandVan(document)
-
-    suspend fun miniatuur(document: DocumentEntity): Bitmap? =
-        miniaturen.haal(document.hash, repository.bestandVan(document))
 
     /** Voert [blok] uit; bij een dubbele naam (database-regel) een melding in plaats van een crash. */
     protected suspend fun <T> veilig(@StringRes foutmelding: Int, blok: suspend () -> T): T? = try {

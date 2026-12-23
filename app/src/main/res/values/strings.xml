@@ -64,7 +64,6 @@
     <!-- Bibliotheek -->
     <string name="zoeken_op_titel">Zoeken op titel</string>
     <string name="zoekterm_wissen">Zoekterm wissen</string>
-    <string name="alles">Alles</string>
     <string name="favorieten">Favorieten</string>
     <string name="niets_gevonden">Geen documenten gevonden.</string>
     <string name="mappen_en_tags_beheren">Mappen en tags beheren</string>
@@ -83,12 +82,7 @@
     <string name="thema_systeem">Zoals het systeem</string>
     <string name="thema_licht">Licht</string>
     <string name="thema_donker">Donker</string>
-    <string name="dynamische_kleuren">Dynamische kleuren</string>
-    <string name="dynamische_kleuren_uitleg">Kleuren van je achtergrond gebruiken (Material You) in plaats van het DocuMind-palet.</string>
     <string name="opslag">Opslag</string>
-    <string name="miniaturen">Miniaturen (tijdelijk)</string>
-    <string name="miniaturen_uitleg">Kleine voorbeeldplaatjes in de lijst. Wissen is veilig: ze worden opnieuw gemaakt als ze nodig zijn.</string>
-    <string name="wissen">Wissen</string>
     <plurals name="aantal_documenten">
         <item quantity="one">%d document</item>
         <item quantity="other">%d documenten</item>
@@ -118,13 +112,13 @@
     <string name="handleiding_uitleg">Korte uitleg per onderdeel</string>
     <string name="handleiding_intro">Tik op een onderwerp om de uitleg te lezen.</string>
     <string name="hulp_documenten">Documenten toevoegen en ordenen</string>
-    <string name="hulp_documenten_tekst">Tik onderin op + en kies één of meer bestanden: PDF, Word (docx en doc), OpenDocument (odt), RTF, tekst (txt), Markdown, HTML of een e-boek (epub). DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nVan alles wat geen PDF is, maakt de app zelf een PDF, op je telefoon. Zo werken ook daar de paginanummers, zoeken, voorlezen en studeren. De opmaak is eenvoudiger dan in Word en de paginanummers kunnen anders zijn. Bij het oude doc-formaat gaan afbeeldingen, voetnoten en automatische nummers niet mee.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMet ⋮ bij een document kun je het hernoemen, in een map zetten, tags geven, delen of verwijderen. Houd een document lang ingedrukt om er meerdere te kiezen.</string>
+    <string name="hulp_documenten_tekst">Tik onderin op + en kies één of meer bestanden: PDF, Word (docx en doc), OpenDocument (odt), RTF, tekst (txt), Markdown, HTML of een e-boek (epub). DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nVan alles wat geen PDF is, maakt de app zelf een PDF, op je telefoon. Zo werken ook daar de paginanummers, zoeken, voorlezen en studeren. De opmaak is eenvoudiger dan in Word en de paginanummers kunnen anders zijn. Bij het oude doc-formaat gaan afbeeldingen, voetnoten en automatische nummers niet mee.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMappen staan boven je documenten. Met Nieuwe map maak je er een; tik op een map om hem te openen. Met ⋮ bij een document zet je het in een map, of kun je het hernoemen, tags geven, delen of verwijderen. Met ⋮ bovenaan kies je de volgorde en beheer je je mappen en tags. Houd een document lang ingedrukt om er meerdere te kiezen.</string>
     <string name="hulp_lezen">Lezen</string>
     <string name="hulp_lezen_tekst">Tik op een document om het te openen. Je komt terug op de pagina waar je gebleven was.\n\nKnijp met twee vingers om in te zoomen, of tik twee keer. Tik op de paginateller om naar een andere pagina te gaan. Via Inhoud spring je naar een hoofdstuk of artikel.\n\nIn het menu ⋮ kies je een paginakleur (wit, beige of nacht) of “Alleen tekst” met je eigen lettergrootte.</string>
     <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
     <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\nBij Woorden markeren typ je een woord, kies je een kleur en tik je op Toevoegen. Zo geef je bijvoorbeeld begrippen geel en namen blauw.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
     <string name="hulp_voorlezen">Voorlezen</string>
-    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.</string>
+    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. Nog sneller: tik op Documenten op de ronde knop bij Verder lezen. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.</string>
     <string name="hulp_zoeken">Zoeken</string>
     <string name="hulp_zoeken_tekst">Het tabblad Zoeken zoekt in de tekst van al je documenten. Alle woorden die je typt moeten op de pagina staan; het begin van een woord is genoeg.\n\nTik op een resultaat om de pagina te openen. De treffers zijn geel. Met de pijltjes ga je naar de vorige of volgende pagina met een treffer.</string>
     <string name="hulp_model">AI-model toevoegen</string>
@@ -333,9 +327,29 @@
     <string name="studeren">Studeren</string>
     <string name="verder_lezen">Verder lezen</string>
     <string name="pagina_van">Pagina %1$d van %2$d</string>
-    <string name="sorteren_en_weergave">Sorteren en weergave</string>
-    <string name="weergave_kaarten">Als kaarten</string>
-    <string name="weergave_lijst">Als lijst</string>
+    <string name="weergave_regels">Regels</string>
+    <string name="weergave_kolommen">Kolommen</string>
+    <string name="alle_documenten">Alle documenten</string>
+    <string name="menu">Menu</string>
+    <string name="map_leeg">Deze map is nog leeg.\nTik bij een document op ⋮ en kies “Naar map”.</string>
+    <plurals name="studeren_te_doen">
+        <item quantity="one">%d kaartje te doen</item>
+        <item quantity="other">%d kaartjes te doen</item>
+    </plurals>
+    <plurals name="studeren_uit_stapels">
+        <item quantity="one">Uit %d stapel</item>
+        <item quantity="other">Uit %d stapels</item>
+    </plurals>
+    <plurals name="aantal_samenvattingen">
+        <item quantity="one">%d samenvatting</item>
+        <item quantity="other">%d samenvattingen</item>
+    </plurals>
+    <plurals name="aantal_stapels">
+        <item quantity="one">%d stapel</item>
+        <item quantity="other">%d stapels</item>
+    </plurals>
+    <string name="studeren_onderdelen">Onderdelen</string>
+    <string name="oefenen_beginnen">Oefenen beginnen</string>
     <string name="studeren_uitleg">Oefenmateriaal van je eigen documenten, gemaakt op deze telefoon.</string>
 
     <!-- Samenvatten (6.1) -->

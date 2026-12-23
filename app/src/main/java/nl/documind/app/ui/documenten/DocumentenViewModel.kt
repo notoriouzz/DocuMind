@@ -1,5 +1,6 @@
 package nl.documind.app.ui.documenten
 
+import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -25,7 +26,8 @@ import nl.documind.app.data.Lijstvorm
 import nl.documind.app.data.Sortering
 import nl.documind.app.data.Zoeken
 import nl.documind.app.data.db.DocumentEntity
-import nl.documind.app.pdf.Miniaturen
+import nl.documind.app.ui.viewer.VoorleesService
+import nl.documind.app.ui.viewer.Voorlezer
 import java.text.Collator
 import java.util.Locale
 
@@ -55,8 +57,9 @@ class DocumentenViewModel(
     repository: DocumentRepository,
     private val importer: DocumentImporter,
     private val instellingen: InstellingenRepository,
-    miniaturen: Miniaturen,
-) : DocumentLijstViewModel(repository, miniaturen) {
+    private val voorlezer: Voorlezer,
+    private val app: Application,
+) : DocumentLijstViewModel(repository) {
 
     val sortering: StateFlow<Sortering> = instellingen.instellingen.map { it.sortering }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Sortering.NIEUWSTE)
@@ -79,6 +82,21 @@ class DocumentenViewModel(
     val verderLezen: StateFlow<DocumentWeergave?> = repository.volgWeergaven()
         .map { lijst -> lijst.filter { it.document.laatstGeopendOp != null }.maxByOrNull { it.document.laatstGeopendOp!! } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Document dat nu voorgelezen wordt; null = stil. */
+    val leestVoor: StateFlow<Long?> = voorlezer.status.map { s -> s.documentId.takeIf { s.speelt } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** De stem gaat verder waar je was, of pauzeert als hij dit document al voorleest. */
+    fun wisselVoorlezen(d: DocumentEntity) {
+        val s = voorlezer.status.value
+        when {
+            s.documentId == d.id && s.speelt -> return voorlezer.pauzeer()
+            s.documentId == d.id && s.bezig -> voorlezer.hervat()
+            else -> voorlezer.start(d.id, d.titel, d.aantalPaginas, d.laatstePagina)
+        }
+        VoorleesService.start(app)
+    }
 
     fun zoek(term: String) { _zoekterm.value = term }
     fun kiesFilter(f: Filter) { _filter.value = f }
@@ -113,10 +131,16 @@ class DocumentenViewModel(
 
     fun importeer(uris: List<Uri>) {
         if (uris.isEmpty() || _import.value.bezig) return
+        // In een geopende map: het nieuwe document komt daar meteen in. Anders de hele lijst tonen, zodat je het ziet.
+        val map = (_filter.value as? Filter.InMap)?.mapId
+        if (map == null) _filter.value = Filter.Alles
         viewModelScope.launch {
             _import.value = ImportStatus(bezig = true, klaar = 0, totaal = uris.size)
             val resultaten = uris.mapIndexed { i, uri ->
-                importer.importeer(uri).also { _import.update { s -> s.copy(klaar = i + 1) } }
+                importer.importeer(uri).also {
+                    if (map != null && it is ImportResultaat.Gelukt) repository.verplaatsNaarMap(it.documentId, map)
+                    _import.update { s -> s.copy(klaar = i + 1) }
+                }
             }
             _import.value = ImportStatus(resultaten = resultaten)
         }
@@ -129,7 +153,7 @@ class DocumentenViewModel(
     }
 
     val lijstvorm: StateFlow<Lijstvorm> = instellingen.instellingen.map { it.lijstvorm }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Lijstvorm.KAARTEN)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Lijstvorm.REGELS)
 
     fun zetLijstvorm(vorm: Lijstvorm) {
         viewModelScope.launch { instellingen.zetLijstvorm(vorm) }
@@ -160,8 +184,9 @@ class DocumentenViewModel(
 
         val Factory = viewModelFactory {
             initializer {
-                val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                DocumentenViewModel(c.documentRepository, c.documentImporter, c.instellingenRepository, c.miniaturen)
+                val app = this[APPLICATION_KEY] as DocuMindApp
+                val c = app.container
+                DocumentenViewModel(c.documentRepository, c.documentImporter, c.instellingenRepository, c.voorlezer, app)
             }
         }
     }

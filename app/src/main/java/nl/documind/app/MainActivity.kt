@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 val stijl = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { donker }
                 enableEdgeToEdge(statusBarStyle = stijl, navigationBarStyle = stijl)
             }
-            DocuMindTheme(darkTheme = donker, dynamicColor = instellingen.dynamischeKleuren) {
+            DocuMindTheme(darkTheme = donker) {
                 DocuMindNavHost(openDocument, onGeopend = { openDocument = 0 })
             }
         }

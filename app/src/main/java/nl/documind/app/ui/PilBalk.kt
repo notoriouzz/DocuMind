@@ -1,14 +1,15 @@
 package nl.documind.app.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -52,7 +53,8 @@ fun PilBalk(items: List<PilItem>, plusNaam: String, onPlus: () -> Unit, modifier
         Surface(
             shape = RoundedCornerShape(PilHoogte / 2),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 8.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 4.dp,
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(PilHoogte),
         ) {
             Row(horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -61,13 +63,12 @@ fun PilBalk(items: List<PilItem>, plusNaam: String, onPlus: () -> Unit, modifier
                 items.drop(helft).forEach { PilKnop(it) }
             }
         }
-        // Plus: steekt boven de pil uit, met een rand in de achtergrondkleur (lijkt "uitgesneden")
-        val vorm = RoundedCornerShape(20.dp)
+        // Plus: steekt iets boven de pil uit
         Box(
             Modifier.align(Alignment.TopCenter)
-                .size(64.dp)
-                .border(5.dp, MaterialTheme.colorScheme.background, vorm)
-                .clip(vorm)
+                .padding(top = 4.dp)
+                .size(56.dp)
+                .clip(RoundedCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.primary)
                 .selectable(selected = false, role = Role.Button, onClick = onPlus)
                 .semantics { contentDescription = plusNaam },

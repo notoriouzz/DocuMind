@@ -4,15 +4,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import nl.documind.app.ui.Delen
 
-import android.graphics.Bitmap
 import android.text.format.Formatter
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
@@ -30,13 +27,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,8 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -69,6 +61,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import nl.documind.app.R
+import nl.documind.app.ui.Lijn
 import nl.documind.app.ui.metAfbreken
 import nl.documind.app.data.DocumentWeergave
 import nl.documind.app.data.db.DocumentEntity
@@ -87,7 +80,7 @@ private enum class Dialoog { HERNOEMEN, VERWIJDEREN, MAP, TAGS }
  * Gebruikt door het Documentenscherm.
  */
 @Composable
-fun DocumentKaart(
+fun DocumentRegel(
     weergave: DocumentWeergave,
     mappen: List<MapEntity>,
     alleTags: List<TagEntity>,
@@ -105,22 +98,20 @@ fun DocumentKaart(
     var dialoog by rememberSaveable { mutableStateOf<Dialoog?>(null) }
     val scope = rememberCoroutineScope()
 
-    ElevatedCard(
-        modifier = Modifier
+    Column(
+        Modifier
             .fillMaxWidth()
-            .clip(CardDefaults.elevatedShape)
+            .then(if (geselecteerd) Modifier.background(selectieGroen().copy(alpha = 0.12f)) else Modifier)
             .combinedClickable(
                 onClick = { if (selecteerModus) onWisselSelectie() else onOpen() },
                 onLongClick = onLangDrukken,
             )
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 16.dp, end = if (selecteerModus) 16.dp else 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             if (selecteerModus) {
                 SelectieBolletje(geselecteerd)
                 Spacer(Modifier.width(12.dp))
             }
-            Miniatuur(document.hash) { acties.miniatuur(document) }
-            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Top) {
                     if (document.favoriet) {
@@ -138,10 +129,10 @@ fun DocumentKaart(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                val extra = listOfNotNull(weergave.mapNaam?.let { "▸ $it" }) + weergave.tags.map { "#${it.naam}" }
+                val extra = listOfNotNull(weergave.mapNaam) + weergave.tags.map { "#${it.naam}" }
                 if (extra.isNotEmpty()) {
                     Text(
-                        extra.joinToString("  "),
+                        extra.joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -187,6 +178,7 @@ fun DocumentKaart(
                 }
             }
         }
+        Lijn()
     }
 
     val sluit = { dialoog = null }
@@ -272,28 +264,10 @@ fun SelectieBolletje(geselecteerd: Boolean) {
     }
 }
 
-/** Vast groen (licht/donker), onafhankelijk van dynamische kleuren. */
+/** Vast groen (licht/donker). */
 @Composable
 fun selectieGroen(): Color =
     if (MaterialTheme.colorScheme.background.luminance() < 0.5f) SelectieGroenDonker else SelectieGroenLicht
-
-/** Miniatuur van pagina 1; grijs vlak zolang hij nog getekend wordt. */
-@Composable
-fun Miniatuur(sleutel: String, laad: suspend () -> Bitmap?) {
-    val bitmap by produceState<Bitmap?>(initialValue = null, sleutel) { value = laad() }
-    val vorm = RoundedCornerShape(4.dp)
-    val modifier = Modifier
-        .size(width = 48.dp, height = 68.dp)
-        .clip(vorm)
-        .background(MaterialTheme.colorScheme.surfaceVariant)
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, vorm)
-    val b = bitmap
-    if (b != null) {
-        Image(b.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = modifier)
-    } else {
-        Box(modifier)
-    }
-}
 
 /** Dialoog om een naam in te vullen; de huidige tekst staat geselecteerd en het toetsenbord gaat direct open. */
 @Composable

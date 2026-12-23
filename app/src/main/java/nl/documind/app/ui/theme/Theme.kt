@@ -3,11 +3,8 @@ package nl.documind.app.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
 private val LightColorScheme = lightColorScheme(
     primary = LightPrimary,
@@ -83,31 +80,11 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerHighest = DarkSurfaceContainerHighest,
 )
 
-/**
- * Thema van DocuMind.
- *
- * - [darkTheme]: volgt standaard de systeeminstelling (licht/donker).
- * - [dynamicColor]: kleuren van de achtergrond overnemen (Material You).
- *   Staat standaard uit, zodat het eigen rustige palet zichtbaar is.
- *   Kan later een keuze in Instellingen worden.
- */
+/** Thema van DocuMind: Papier, licht of donker. [darkTheme] volgt standaard de telefoon. */
 @Composable
-fun DocuMindTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun DocuMindTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
         content = content
     )
