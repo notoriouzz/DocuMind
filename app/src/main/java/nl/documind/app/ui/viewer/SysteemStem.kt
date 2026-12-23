@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeoutOrNull
-import nl.documind.app.pdf.woorden
 import java.util.Locale
 
 /** De voorleesfunctie van Android, met elk geïnstalleerd voorleesprogramma. Reserve voor de [IngebouwdeStem]. */
@@ -44,7 +43,7 @@ class SysteemStem private constructor(private val tts: TextToSpeech) : Stem {
                 vrij.acquire()
                 val nr = aantal++
                 onderweg[nr] = z
-                if (tts.speak(z.tekst, TextToSpeech.QUEUE_ADD, null, "$nr") != TextToSpeech.SUCCESS) berichten.trySend(Bericht(nr, null, false))
+                if (tts.speak(z.gesproken.joinToString(" "), TextToSpeech.QUEUE_ADD, null, "$nr") != TextToSpeech.SUCCESS) berichten.trySend(Bericht(nr, null, false))
             }
             alles = true
             berichten.trySend(Bericht(-1, null, false))
@@ -56,7 +55,7 @@ class SysteemStem private constructor(private val tts: TextToSpeech) : Stem {
                 when {
                     z == null -> Unit
                     b.woord == null -> { onderweg.remove(b.nr); vrij.release(); if (b.gelukt) gesproken = true }
-                    else -> onWoord(z, if (b.woord < 0) -1 else z.tekst.take(b.woord + 1).woorden().size - 1)
+                    else -> onWoord(z, if (b.woord < 0) -1 else z.woordBij(b.woord))
                 }
                 if (alles && onderweg.isEmpty()) break
             }
@@ -66,6 +65,9 @@ class SysteemStem private constructor(private val tts: TextToSpeech) : Stem {
             tts.stop()
         }
     }
+
+    /** Welk woord er klinkt bij teken [plek] van de uitgesproken tekst. */
+    private fun Voorleeszin.woordBij(plek: Int): Int = gesproken.runningFold(0) { som, w -> som + w.length + 1 }.drop(1).count { it <= plek }
 
     override fun sluit() { tts.shutdown() }
 

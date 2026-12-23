@@ -17,7 +17,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import nl.documind.app.pdf.woorden
 import java.io.File
 import kotlin.math.abs
 
@@ -34,8 +33,8 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) : Stem {
             zinnen.collect { zin ->
                 ensureActive()
                 // generate() is niet tegelijk aan te roepen (nieuwe pagina terwijl de oude nog rekent): één tegelijk
-                val samples = synchronized(tts) { tts.generate(zin.tekst, 0, snelheid).samples }
-                klaar.send(Triple(zin, samples, woordBegin(zin.tekst, samples, rate)))
+                val samples = synchronized(tts) { tts.generate(zin.gesproken.joinToString(" "), 0, snelheid).samples }
+                klaar.send(Triple(zin, samples, woordBegin(zin.gesproken, samples, rate)))
             }
             klaar.close()
         }
@@ -99,13 +98,12 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) : Stem {
         private const val VERSIE = "alex-medium-int8-2"
 
         /**
-         * Bij welk sample elk woord van [zin] ongeveer begint. De stem geeft geen tijden per woord, dus dit is een
+         * Bij welk sample elk van de [woorden] ongeveer begint. De stem geeft geen tijden per woord, dus dit is een
          * schatting: de tijd verdeeld naar de lengte van de woorden, met de hoorbare pauzes na een leesteken als houvast.
          * Gemeten op de telefoon (12-2026): gemiddeld ± 0,1 s ernaast.
          */
-        fun woordBegin(zin: String, samples: FloatArray, rate: Int): List<Int> {
+        fun woordBegin(woorden: List<String>, samples: FloatArray, rate: Int): List<Int> {
             if (samples.isEmpty()) return emptyList()
-            val woorden = zin.woorden()
             val geluid = samples.indices.filter { abs(samples[it]) > STIL }.ifEmpty { listOf(0, samples.size) }
             val leestekens = woorden.dropLast(1).indices.filter { woorden[it].last() in ",;:.!?" }
             // De langste stiltes horen bij de leestekens; zijn er minder pauzes dan leestekens, dan geen houvast

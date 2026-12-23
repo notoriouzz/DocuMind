@@ -10,8 +10,12 @@ import nl.documind.app.rag.KopHerkenner
  * @param nr hoeveelste zin van [pagina] (0-based).
  * @param begin hoeveel woorden er op de pagina vóór deze zin staan.
  * @param vervolg vanaf dit woord staat de zin op de volgende pagina; -1 = hij staat helemaal op [pagina].
+ * @param gesproken wat de stem zegt, één stuk per woord van [tekst] (zie [Uitspraak]).
  */
-data class Voorleeszin(val tekst: String, val pagina: Int = 0, val nr: Int = 0, val begin: Int = 0, val vervolg: Int = -1)
+data class Voorleeszin(
+    val tekst: String, val pagina: Int = 0, val nr: Int = 0, val begin: Int = 0, val vervolg: Int = -1,
+    val gesproken: List<String> = Uitspraak.van(tekst.woorden()),
+)
 
 /**
  * De tekst van een document zoals je hem wilt horen: zonder kop- en voetregels die op elke pagina terugkomen,
@@ -100,6 +104,11 @@ class Voorleestekst(private val aantalPaginas: Int, private val paginaTekst: sus
         /** "a.", "1°.", "–": begin van een onderdeel, dus geen vervolg van de vorige regel. */
         private val OPSOMMING = Regex("^(?:(?:\\p{L}|\\d{1,2})[.)°]|[-–—•]\\s).*")
 
+        /** Plekken (de spaties) waar een zin eindigt; niet na "art." of "nr.". */
+        private fun eindes(tekst: String): Sequence<IntRange> = EINDE.findAll(tekst).map { it.range }.filterNot { r ->
+            Uitspraak.gaatVerder(tekst.take(r.first).takeLastWhile { !it.isWhitespace() }, tekst.substring(r.last + 1))
+        }
+
         /** Zelfde regel met een paginanummer dat meetelt: "Staatsblad 2018 290 38" en, [verschil] pagina's verder, "… 39". */
         private fun telt(regel: String, ander: String, verschil: Int): Boolean {
             if (regel.replace(GETAL, "#") != ander.replace(GETAL, "#") || KopHerkenner.herken(regel) != null) return false
@@ -111,11 +120,11 @@ class Voorleestekst(private val aantalPaginas: Int, private val paginaTekst: sus
         internal fun vervolg(vorige: String, volgende: String): Int {
             val laatste = vorige.trimEnd().lines().last()
             val eerste = volgende.lines().first()
-            if (laatste.isEmpty() || eerste.isEmpty() || laatste.last() in ".!?;:" || KopHerkenner.herken(laatste) != null) return 0
+            if (laatste.isEmpty() || eerste.isEmpty() || laatste.last() in ".!?;:" && !Uitspraak.gaatVerder(laatste.woorden().last(), eerste) || KopHerkenner.herken(laatste) != null) return 0
             if (KopHerkenner.herken(eerste) != null || OPSOMMING.matches(eerste)) return 0
             // Een korte regel zonder punt is eerder een titel, tenzij het duidelijk verdergaat met een kleine letter
             if (!eerste.first().isLowerCase() && laatste.length < KORTSTE_ZIN) return 0
-            val einde = EINDE.find("$volgende ")?.range?.first ?: return 0
+            val einde = eindes("$volgende ").firstOrNull()?.first ?: return 0
             return if (einde <= MAX_VERVOLG) einde else 0
         }
 
@@ -128,7 +137,10 @@ class Voorleestekst(private val aantalPaginas: Int, private val paginaTekst: sus
             if (schoon.isEmpty()) return emptyList()
             val uit = mutableListOf<String>()
             val buffer = StringBuilder()
-            for (deel in schoon.split(EINDE)) {
+            var vanaf = 0
+            for (einde in eindes(schoon).plusElement(schoon.length..schoon.length)) {
+                val deel = schoon.substring(vanaf, einde.first)
+                vanaf = einde.last + 1
                 if (buffer.isNotEmpty()) buffer.append(' ')
                 buffer.append(deel)
                 if (buffer.length >= KORTSTE_ZIN) { uit += knip(buffer.toString(), max); buffer.clear() }
@@ -152,8 +164,7 @@ class Voorleestekst(private val aantalPaginas: Int, private val paginaTekst: sus
             var rest = schoon
             while (rest.length > max) {
                 val stuk = rest.take(max)
-                val knip = maxOf(stuk.lastIndexOf(". "), stuk.lastIndexOf("? "), stuk.lastIndexOf("! "))
-                    .takeIf { it > max / 3 }?.plus(1)
+                val knip = eindes(stuk).lastOrNull()?.first?.takeIf { it > max / 3 }
                     ?: stuk.lastIndexOf(' ').takeIf { it > 0 }
                     ?: max
                 uit += rest.take(knip).trim()
