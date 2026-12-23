@@ -223,7 +223,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 1. [x] **Repo openbaar gezet** (13-12-2026).
 2. [x] Voorlezen afmaken (9.2).
 3. [x] Studeren vereenvoudigen (9.3).
-   - [ ] **Mappen mooier maken** (wens Tartaruzz 23-12-2026): ontwerpen liggen ter keuze bij Tartaruzz.
+   - [ ] **Nieuwe vormgeving voor de hele app** (wens Tartaruzz 23-12-2026: strak, netjes, professioneel). Drie stijlen liggen ter keuze: 1 Rustig, 2 Papier, 3 Contrast. In alle drie: mappen zichtbaar op Documenten, en voorlezen starten vanaf "Verder lezen". De zwevende pil blijft.
 4. [ ] Documenten makkelijker erin: "Openen met"/"Delen" vanuit mail en browser, en een papieren brief fotograferen.
 5. [ ] Tekst selecteren: kopiëren, markeren, "leg uit in gewone taal".
 6. [ ] Zoeken en AI samenvoegen tot één scherm.
