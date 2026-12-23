@@ -24,10 +24,10 @@
 **Reading**
 - **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub).
 - **Scanned pages.** The app recognises the text on a scan or photo inside a PDF (OCR, Dutch).
-- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear. It keeps going with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there.
+- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear. It keeps going with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there, or carry on with one tap from the start screen.
 - **Search.** Search all your documents at once. Matches are highlighted in yellow on the page.
 - **Table of contents.** Jump straight to a chapter, section or article.
-- **Comfortable reading.** White, beige or night pages, or just the text in your own font size.
+- **Comfortable reading.** White, beige or night pages, or just the text in your own font size. The app has a light and a dark theme.
 - **Notes and organising.** Bookmarks, notes, coloured words, folders, tags and favourites.
 
 **Asking the AI**
@@ -45,9 +45,9 @@ An AI can make mistakes. Check important answers in the document itself.
 
 ## Screenshots
 
-| Ask | Read aloud | Summary |
-|---|---|---|
-| <img src="screenshots/vraag.png" width="200" alt="Ask"> | <img src="screenshots/lezen.png" width="200" alt="Read aloud"> | <img src="screenshots/samenvatting.png" width="200" alt="Summary"> |
+| Documents | Read aloud | Ask | Summary |
+|---|---|---|---|
+| <img src="screenshots/documenten.png" width="200" alt="Documents"> | <img src="screenshots/lezen.png" width="200" alt="Read aloud"> | <img src="screenshots/vraag.png" width="200" alt="Ask"> | <img src="screenshots/samenvatting.png" width="200" alt="Summary"> |
 
 ## Install
 

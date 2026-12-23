@@ -22,10 +22,10 @@
 **Lezen**
 - **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub).
 - **Gescande pagina's.** De app herkent de tekst op een scan of foto in een PDF (OCR).
-- **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan.
+- **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan, of ga met één tik verder vanaf het beginscherm.
 - **Zoeken.** Zoek in al je documenten tegelijk. De treffers zijn geel op de pagina.
 - **Inhoudsopgave.** Spring direct naar een hoofdstuk, paragraaf of artikel.
-- **Prettig lezen.** Wit, beige of nacht als paginakleur, of alleen de tekst in je eigen lettergrootte.
+- **Prettig lezen.** Wit, beige of nacht als paginakleur, of alleen de tekst in je eigen lettergrootte. De app heeft een licht en een donker thema.
 - **Aantekeningen en ordenen.** Bladwijzers, notities, gekleurde woorden, mappen, tags en favorieten.
 
 **Vragen aan de AI**
@@ -45,9 +45,9 @@ De app is in het Nederlands en werkt het best met Nederlandse documenten.
 
 ## Schermafbeeldingen
 
-| Vragen | Voorlezen | Samenvatting |
-|---|---|---|
-| <img src="screenshots/vraag.png" width="200" alt="Vragen"> | <img src="screenshots/lezen.png" width="200" alt="Voorlezen"> | <img src="screenshots/samenvatting.png" width="200" alt="Samenvatting"> |
+| Documenten | Voorlezen | Vragen | Samenvatting |
+|---|---|---|---|
+| <img src="screenshots/documenten.png" width="200" alt="Documenten"> | <img src="screenshots/lezen.png" width="200" alt="Voorlezen"> | <img src="screenshots/vraag.png" width="200" alt="Vragen"> | <img src="screenshots/samenvatting.png" width="200" alt="Samenvatting"> |
 
 ## Installeren
 

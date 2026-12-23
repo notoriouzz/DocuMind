@@ -213,12 +213,13 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
   - **Documenten:** Verder lezen met een ronde voorleesknop (één tik), mappen als lijst met aantallen, documenten als regels zonder voorbeeldpagina. Een map opent als eigen scherm; een document dat je daar importeert, komt meteen in die map. Volgorde, weergave (regels of kolommen), mappen beheren en Instellingen staan onder ⋮.
   - **Studeren:** bovenaan hoeveel kaartjes er te doen zijn, één tik om te beginnen.
   - **Weg:** miniaturen (en hun opslag) en "Dynamische kleuren" (past niet bij Papier). De witte rand om de + ook.
-  - 99 unit + 50 telefoontests, lint 0 fouten. **Nog doen bij versie 1.1:** nieuwe schermafbeeldingen in de README (nu nog de oude vormgeving, net als de download 1.0.0).
+  - 99 unit + 50 telefoontests, lint 0 fouten.
+- [x] 9.5 **Versie 1.1.0** (versionCode 10), tag `v1.1.0`, GitHub-release met `DocuMind.apk` (23-12-2026, akkoord Tartaruzz). Vier nieuwe schermafbeeldingen in beide README's, alleen openbare documenten.
 
 ## Volgende taak
 *Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** versie 1.0.0 is uitgebracht en de repo is openbaar (13-12-2026, akkoord Tartaruzz). Download-knop en links getest zonder in te loggen.
+**Waar we zijn:** versie 1.1.0 is uitgebracht (23-12-2026). De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
