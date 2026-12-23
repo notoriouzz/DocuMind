@@ -203,6 +203,11 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
   - **Tekst** (`Voorleestekst`): terugkerende kop- en voetregels en paginanummers worden overgeslagen, zinnen lopen door over de paginagrens. Omgevingsbesluit (417 pagina's): de voetregel stond op alle pagina's en wordt nu nog op 1 pagina gelezen; 146 zinnen lopen nu heel over de grens.
   - Geen nieuwe bibliotheek. Nieuwe toestemmingen in het manifest: `FOREGROUND_SERVICE_MEDIA_PLAYBACK` en `WAKE_LOCK` (Android vraagt de gebruiker niets).
   - Getest op de S22+ met het geluid op 0: 98 unit + 48 telefoontests, lint 0 fouten. **Niet getest:** met een echte koptelefoon, een echt telefoongesprek en urenlang luisteren.
+- [x] 9.3 Oefenen (23-12-2026, akkoord Tartaruzz): Flashcards en Quiz zijn samen één onderdeel **Oefenen** in Studeren. Kies een stapel, daarna Kaartjes of Quiz.
+  - **Zelf kaartjes schrijven:** + → Zelf schrijven, of + in een bestaande stapel. Een stapel hoeft niet meer bij een document te horen (database v17, migratie met test; 84 echte kaartjes ongewijzigd).
+  - **Quizlet:** rechtstreeks koppelen kan niet (Quizlet heeft geen openbare API meer, en DocuMind heeft geen internetrecht). Wel overnemen met kopiëren en plakken, in de vorm van Quizlets eigen Import en Export (`study/Quizlet.kt`). Heen en terug op de telefoon: 84 van 84 kaartjes. **Niet getest:** op quizlet.com zelf (account nodig).
+  - **Woorden kleuren door de AI verwijderd** (besluit Tartaruzz): zelf een woord een kleur geven blijft.
+  - 99 unit + 50 telefoontests, lint 0 fouten.
 
 ## Volgende taak
 *Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
@@ -217,12 +222,12 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 
 1. [x] **Repo openbaar gezet** (13-12-2026).
 2. [x] Voorlezen afmaken (9.2).
-3. [ ] **Studeren vereenvoudigen:** voorstel ligt bij Tartaruzz: Flashcards en Quiz samen onder één knop "Oefenen", plus zelf kaartjes schrijven. Wacht op antwoord.
+3. [x] Studeren vereenvoudigen (9.3).
+   - [ ] **Mappen mooier maken** (wens Tartaruzz 23-12-2026): ontwerpen liggen ter keuze bij Tartaruzz.
 4. [ ] Documenten makkelijker erin: "Openen met"/"Delen" vanuit mail en browser, en een papieren brief fotograferen.
 5. [ ] Tekst selecteren: kopiëren, markeren, "leg uit in gewone taal".
 6. [ ] Zoeken en AI samenvoegen tot één scherm.
 7. [ ] Samenvattingen en antwoorden laten voorlezen.
-8. [ ] AI-woordkleuring: vanzelf per pagina tijdens het lezen, met een uitleg van de kleuren (voorstel).
    - Tekst selecteren pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**

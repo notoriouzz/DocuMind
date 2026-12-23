@@ -37,8 +37,9 @@
 
 **Studying**
 - **Summaries** of the chapters or pages you choose, short and detailed.
-- **Flashcards** from questions and answers that are already in your document. The app decides when you see a card again.
+- **Flashcards** you write yourself, or taken from questions and answers already in your document. The app decides when you see a card again.
 - **Quiz** with multiple-choice questions about your flashcards.
+- **Quizlet.** Copy flashcards to and from Quizlet as text.
 
 An AI can make mistakes. Check important answers in the document itself.
 

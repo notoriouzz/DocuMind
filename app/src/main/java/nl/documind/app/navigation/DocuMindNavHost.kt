@@ -130,8 +130,7 @@ fun DocuMindNavHost(
             composable<Studeren> { 
                 StuderenScherm(
                     onSamenvattingen = { navController.navigate(Samenvattingen()) { launchSingleTop = true } },
-                    onFlashcards = { navController.navigate(Flashcards()) { launchSingleTop = true } },
-                    onQuiz = { navController.navigate(Flashcards(quiz = true)) { launchSingleTop = true } },
+                    onOefenen = { navController.navigate(Flashcards()) { launchSingleTop = true } },
                     onInstellingen = naarInstellingen,
                 )
             }
@@ -153,10 +152,9 @@ fun DocuMindNavHost(
                 SamenvattingScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
             }
 
-            composable<Flashcards> { plek ->
-                val quiz = plek.toRoute<Flashcards>().quiz
+            composable<Flashcards> {
                 FlashcardsScherm(
-                    onTerug = terug, onOpen = { id -> navController.navigate(if (quiz) Quiz(id) else Stapel(id)) { launchSingleTop = true } },
+                    onTerug = terug, onOpen = { id -> navController.navigate(Stapel(id)) { launchSingleTop = true } },
                     onOefenen = { navController.navigate(Oefenen()) { launchSingleTop = true } },
                     onNieuw = { documentId -> navController.navigate(NieuweStudie(Studiesoort.FLASHCARDS, documentId)) { launchSingleTop = true } },
                 )

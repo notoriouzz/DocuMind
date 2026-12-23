@@ -67,4 +67,16 @@ class KaartjesTest {
         kaartjes.verwijder(id)
         assertTrue(kaartjes.volgKaartjes(id).first().isEmpty())
     }
+
+    @Test
+    fun eigenStapelStaatLosVanEenDocument() = runBlocking {
+        val id = kaartjes.maakAan(null, null, " Zelf ", emptyList())
+        kaartjes.voegToe(id, " Vraag? ", "Antwoord")
+        val regel = kaartjes.volgStapels().first().single()
+        assertEquals(listOf("Zelf", null, 1, 1), listOf(regel.stapel.naam, regel.document, regel.totaal, regel.aanDeBeurt))
+        val k = kaartjes.aanDeBeurt(id).single()
+        assertEquals(listOf("Vraag?", KaartjeEntity.GEEN_PAGINA, null), listOf(k.kaartje.vraag, k.kaartje.paginaNr, k.documentId))
+        db.documentDao().verwijder(db.documentDao().volgAlle().first().single())
+        assertEquals(1, kaartjes.volgKaartjes(id).first().size)
+    }
 }

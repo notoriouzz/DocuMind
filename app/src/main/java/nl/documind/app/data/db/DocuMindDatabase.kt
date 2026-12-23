@@ -22,7 +22,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         GesprekEntity::class, BerichtEntity::class, StukFts::class, StukVectorEntity::class, SamenvattingEntity::class, SamenvattingDeel::class,
         StapelEntity::class, KaartjeEntity::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = true,
     // Versie 2: tabel "paginas" + verwerkingsstatus per document. Room maakt deze omzetting zelf.
     // Versie 3: zoekindex "paginas_fts" (handmatige migratie [MIGRATIE_2_3]).
@@ -37,6 +37,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     // Versie 14: laatste quizscore per stapel (alleen een nieuwe kolom).
     // Versie 15: markeerwoorden die de AI koos (alleen een nieuwe kolom).
     // Versie 16: gesprek over één pagina (alleen een nieuwe kolom).
+    // Versie 17: stapels zonder document, AI-kleuren weg (migratie [MIGRATIE_16_17]).
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 9, to = 10), AutoMigration(from = 10, to = 11), AutoMigration(from = 12, to = 13), AutoMigration(from = 13, to = 14), AutoMigration(from = 14, to = 15), AutoMigration(from = 15, to = 16)],
 )
 abstract class DocuMindDatabase : RoomDatabase() {
@@ -58,7 +59,7 @@ abstract class DocuMindDatabase : RoomDatabase() {
 
         fun maak(context: Context): DocuMindDatabase =
             Room.databaseBuilder(context, DocuMindDatabase::class.java, BESTANDSNAAM)
-                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5, MIGRATIE_7_8, MIGRATIE_8_9, MIGRATIE_11_12)
+                .addMigrations(MIGRATIE_2_3, MIGRATIE_3_4, MIGRATIE_4_5, MIGRATIE_7_8, MIGRATIE_8_9, MIGRATIE_11_12, MIGRATIE_16_17)
                 .build()
 
         /**
@@ -119,6 +120,18 @@ abstract class DocuMindDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `samenvattingen` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER NOT NULL, `naam` TEXT NOT NULL, `keuze` TEXT NOT NULL, `paginaVan` INTEGER NOT NULL, `paginaTot` INTEGER NOT NULL, `klaar` INTEGER NOT NULL, `aangemaaktOp` INTEGER NOT NULL, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_samenvattingen_documentId` ON `samenvattingen` (`documentId`)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS `samenvatting_delen` (`samenvattingId` INTEGER NOT NULL, `laag` INTEGER NOT NULL, `volgorde` INTEGER NOT NULL, `hoofdstuk` INTEGER NOT NULL, `titel` TEXT NOT NULL, `paginaVan` INTEGER NOT NULL, `paginaTot` INTEGER NOT NULL, `tekst` TEXT NOT NULL, PRIMARY KEY(`samenvattingId`, `laag`, `volgorde`), FOREIGN KEY(`samenvattingId`) REFERENCES `samenvattingen`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            }
+        }
+
+        /** Versie 16 → 17: een stapel hoeft niet bij een document te horen; woorden die de AI kleurde worden gewone markeerwoorden. */
+        val MIGRATIE_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE `stapels_nieuw` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `documentId` INTEGER, `naam` TEXT NOT NULL, `keuze` TEXT NOT NULL, `aangemaaktOp` INTEGER NOT NULL, `score` INTEGER, FOREIGN KEY(`documentId`) REFERENCES `documenten`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+                db.execSQL("INSERT INTO `stapels_nieuw` (`id`, `documentId`, `naam`, `keuze`, `aangemaaktOp`, `score`) SELECT `id`, `documentId`, `naam`, `keuze`, `aangemaaktOp`, `score` FROM `stapels`")
+                db.execSQL("DROP TABLE `stapels`") // de kaartjes blijven staan: Room zet verwijzingen pas na de migratie aan
+                db.execSQL("ALTER TABLE `stapels_nieuw` RENAME TO `stapels`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_stapels_documentId` ON `stapels` (`documentId`)")
+                db.execSQL("ALTER TABLE `markeerwoorden` DROP COLUMN `doorAi`")
             }
         }
 

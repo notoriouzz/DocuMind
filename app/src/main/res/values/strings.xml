@@ -8,7 +8,6 @@
     <!-- Onderdelen -->
     <string name="documenten">Documenten</string>
     <string name="ai_chat">AI-chat</string>
-    <string name="flashcards">Flashcards</string>
     <string name="quiz">Quiz</string>
     <string name="samenvattingen">Samenvattingen</string>
 
@@ -123,7 +122,7 @@
     <string name="hulp_lezen">Lezen</string>
     <string name="hulp_lezen_tekst">Tik op een document om het te openen. Je komt terug op de pagina waar je gebleven was.\n\nKnijp met twee vingers om in te zoomen, of tik twee keer. Tik op de paginateller om naar een andere pagina te gaan. Via Inhoud spring je naar een hoofdstuk of artikel.\n\nIn het menu ⋮ kies je een paginakleur (wit, beige of nacht) of “Alleen tekst” met je eigen lettergrootte.</string>
     <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
-    <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\nBij Woorden markeren kan ook de AI woorden kiezen, uit de pagina’s die je leest. Begrippen worden geel, namen blauw, getallen en termijnen groen. Met AI-woorden wissen haal je die weer weg; je eigen woorden blijven staan.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
+    <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\nBij Woorden markeren typ je een woord, kies je een kleur en tik je op Toevoegen. Zo geef je bijvoorbeeld begrippen geel en namen blauw.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
     <string name="hulp_voorlezen">Voorlezen</string>
     <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. Een Nederlandse stem begint bij de pagina die je ziet. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.</string>
     <string name="hulp_zoeken">Zoeken</string>
@@ -134,10 +133,12 @@
     <string name="hulp_vragen_tekst">Ga naar het tabblad AI en tik op +. Kies of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”. Met “Vraag over deze pagina” bekijkt de AI de pagina zelf, ook de tabellen, figuren en foto\'s.\n\nLiever praten? Laat het veld leeg en tik op de microfoon. Je kunt hoogstens 29 seconden praten. De app schrijft je vraag uit; kijk hem na en verbeter hem als dat nodig is, en verstuur hem dan.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
     <string name="hulp_samenvatten">Samenvatten</string>
     <string name="hulp_samenvatten_tekst">Ga naar Studeren → Samenvattingen en tik op +. In een geopend document kan het ook via ⋮ → Samenvattingen.\n\nVink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
-    <string name="hulp_flashcards">Flashcards</string>
-    <string name="hulp_flashcards_tekst">Ga naar Studeren → Flashcards en tik op +. In een geopend document kan het ook via ⋮ → Flashcards. Je kiest hoofdstukken of pagina\'s, net als bij samenvatten.\n\nDe app maakt kaartjes van genummerde vragen met \"Antwoord:\" eronder die al in je document staan, bijvoorbeeld in een samenvatting van een cursus. Vraag en antwoord worden letterlijk overgenomen; er komt geen AI aan te pas. Staan zulke vragen er niet in, dan kan de app er geen kaartjes van maken.\n\nTik onder een antwoord op het paginanummer om het na te lezen in het document. Klopt een kaartje niet? Tik erop in de stapel om het te verbeteren of te verwijderen.\n\nBij Oefenen bedenk je eerst zelf het antwoord. Daarna kies je hoe goed je het wist: Opnieuw (niet geweten), Moeilijk, Goed of Makkelijk. Onder elke knop staat wanneer het kaartje terugkomt. Hoe beter je het weet, hoe langer dat duurt. Zo herhaal je vooral wat je nog niet kent.</string>
+    <string name="hulp_flashcards">Oefenen met kaartjes</string>
+    <string name="hulp_flashcards_tekst">Ga naar Studeren → Oefenen en tik op +. In een geopend document kan het ook via ⋮ → Oefenen. Je hebt drie keuzes:\n\n• Uit een document: de app maakt kaartjes van genummerde vragen met \"Antwoord:\" eronder die al in je document staan. Vraag en antwoord worden letterlijk overgenomen; er komt geen AI aan te pas.\n• Zelf schrijven: geef de stapel een naam en tik daarna op + om kaartjes te maken. Dat kan ook in een stapel die je al hebt.\n• Uit Quizlet: zie het onderwerp Quizlet.\n\nKies een stapel en daarna Kaartjes of Quiz.\n\nKomt een kaartje uit een document? Tik onder het antwoord op het paginanummer om het na te lezen in het document. Klopt een kaartje niet? Tik erop in de stapel om het te verbeteren of te verwijderen.\n\nBij Kaartjes bedenk je eerst zelf het antwoord. Daarna kies je hoe goed je het wist: Opnieuw (niet geweten), Moeilijk, Goed of Makkelijk. Onder elke knop staat wanneer het kaartje terugkomt. Hoe beter je het weet, hoe langer dat duurt. Zo herhaal je vooral wat je nog niet kent.</string>
     <string name="hulp_quiz">Quiz</string>
-    <string name="hulp_quiz_tekst">Ga naar Studeren → Quiz en kies een stapel flashcards, of tik op Quiz in een stapel. Je krijgt hoogstens tien meerkeuzevragen per ronde. Na elk antwoord zie je meteen of het goed is, met de zin uit het document erbij.\n\nDe foute keuzes zijn antwoorden van andere kaartjes uit dezelfde stapel. Een grotere stapel geeft daarom een betere quiz. Klopt een vraag niet, verbeter dan het kaartje in de stapel.\n\nAan het eind zie je de score en kun je de foute vragen opnieuw doen. De quiz verandert niets aan het schema van Oefenen.</string>
+    <string name="hulp_quiz_tekst">Ga naar Studeren → Oefenen, kies een stapel en tik op Quiz. Daarvoor zijn minstens drie kaartjes nodig. Je krijgt hoogstens tien meerkeuzevragen per ronde. Na elk antwoord zie je meteen of het goed is, met de pagina erbij als het kaartje uit een document komt.\n\nDe foute keuzes zijn antwoorden van andere kaartjes uit dezelfde stapel. Een grotere stapel geeft daarom een betere quiz. Klopt een vraag niet, verbeter dan het kaartje in de stapel.\n\nAan het eind zie je de score en kun je de foute vragen opnieuw doen. De quiz verandert niets aan wanneer je kaartjes terugkomen.</string>
+    <string name="hulp_quizlet">Quizlet</string>
+    <string name="hulp_quizlet_tekst">Quizlet laat andere apps niet rechtstreeks verbinden. Overnemen gaat daarom met kopiëren en plakken, op de website quizlet.com.\n\nVan Quizlet naar DocuMind: open op quizlet.com een set die je zelf hebt gemaakt, kies Export in het menu en tik op Copy text. Ga in DocuMind naar Studeren → Oefenen → + → Uit Quizlet en tik op Plakken.\n\nVan DocuMind naar Quizlet: open een stapel, kies ⋮ → Naar Quizlet en tik op Kopiëren. Maak op quizlet.com een nieuwe set, kies Import en plak de tekst.\n\nAfbeeldingen en je voortgang gaan niet mee. Wat je in Quizlet plakt, staat op internet bij Quizlet.</string>
     <string name="hulp_privacy">Privacy</string>
     <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nDe microfoon gaat alleen aan als jij op de microfoonknop tikt. De opname wordt niet bewaard.\n\nDocuMind doet niet mee met de back-up van Android. Op een nieuwe telefoon begin je dus leeg.</string>
 
@@ -259,15 +260,6 @@
     <string name="nog_geen_notities">Nog geen bladwijzers of notities in dit document.</string>
     <string name="woorden_markeren">Woorden markeren</string>
     <string name="woorden_markeren_uitleg">Deze woorden krijgen overal in dit document een kleur. Hoofdletters maken niet uit.</string>
-    <string name="ai_woorden_kiezen">Laat de AI woorden kiezen</string>
-    <string name="ai_woorden_wissen">AI-woorden wissen</string>
-    <string name="ai_woorden_uitleg">De AI kiest belangrijke woorden vanaf de pagina die je leest: begrippen geel, namen blauw, getallen en termijnen groen.</string>
-    <string name="ai_woorden_bezig">De AI leest de tekst. Dit duurt ongeveer een kwart minuut.</string>
-    <plurals name="ai_woorden_klaar">
-        <item quantity="one">%1$d nieuw woord gekozen uit pagina %2$d–%3$d.</item>
-        <item quantity="other">%1$d nieuwe woorden gekozen uit pagina %2$d–%3$d.</item>
-    </plurals>
-    <string name="ai_woorden_fout">De AI kon geen woorden kiezen. %1$s</string>
     <string name="nieuw_woord">Nieuw woord</string>
     <string name="toevoegen">Toevoegen</string>
     <!-- AI-model (fase 5) -->
@@ -380,8 +372,23 @@
     <string name="samenvatting_naam_wijzigen">Naam wijzigen</string>
     <string name="samenvatting_wissen_titel">Samenvatting verwijderen?</string>
     <string name="samenvatting_wissen_uitleg">Het document zelf blijft staan.</string>
-    <string name="flashcards_leeg">Nog geen flashcards. Staan er in een document genummerde vragen met \"Antwoord:\" eronder? Tik op + en de app maakt er kaartjes van.</string>
-    <string name="flashcards_nieuw">Nieuwe flashcards</string>
+    <string name="flashcards_leeg">Nog geen kaartjes. Tik op + om ze uit een document te halen, zelf te schrijven of over te nemen uit Quizlet.</string>
+    <string name="flashcards_nieuw">Nieuwe kaartjes</string>
+    <string name="stapel_uit_document">Uit een document</string>
+    <string name="stapel_zelf">Zelf schrijven</string>
+    <string name="stapel_quizlet">Uit Quizlet</string>
+    <string name="stapel_leeg">Deze stapel is nog leeg. Tik op + om een kaartje te schrijven.</string>
+    <string name="kaartje_toevoegen">Nieuw kaartje</string>
+    <string name="plakken">Plakken</string>
+    <string name="kopieren">Kopiëren</string>
+    <string name="uit_quizlet_uitleg">1. Open quizlet.com in je browser en open een set die je zelf hebt gemaakt.\n2. Kies Export in het menu van de set. Laat Tab en New line staan.\n3. Tik op Copy text.\n4. Kom hier terug en tik op Plakken.</string>
+    <string name="uit_quizlet_niets">Geen kaartjes gevonden. Kopieer eerst de tekst uit Export van Quizlet, met een tab tussen vraag en antwoord.</string>
+    <plurals name="uit_quizlet_gevonden">
+        <item quantity="one">%d kaartje gevonden. Geef de stapel een naam.</item>
+        <item quantity="other">%d kaartjes gevonden. Geef de stapel een naam.</item>
+    </plurals>
+    <string name="naar_quizlet">Naar Quizlet</string>
+    <string name="naar_quizlet_uitleg">1. Tik op Kopiëren.\n2. Open quizlet.com in je browser en maak een nieuwe set.\n3. Kies Import en plak de tekst.\n\nDoe je het op een computer? Stuur de tekst dan met Delen naar jezelf.\n\nWat je in Quizlet plakt, staat op internet bij Quizlet.</string>
     <plurals name="flashcards_eigen">
         <item quantity="one">%d vraag met antwoord gevonden</item>
         <item quantity="other">%d vragen met antwoord gevonden</item>
@@ -389,7 +396,7 @@
     <string name="flashcards_maken">Kaartjes maken</string>
     <string name="flashcards_geen">Hier staan geen genummerde vragen met \"Antwoord:\" eronder.</string>
     <string name="flashcards_wissen_titel">Stapel verwijderen?</string>
-    <string name="flashcards_wissen_uitleg">Alle kaartjes in deze stapel gaan weg, met je voortgang. Het document blijft staan.</string>
+    <string name="flashcards_wissen_uitleg">Alle kaartjes in deze stapel gaan weg, met je voortgang.</string>
     <plurals name="kaartjes">
         <item quantity="one">%d kaartje</item>
         <item quantity="other">%d kaartjes</item>
@@ -403,7 +410,7 @@
     <string name="kaartje_vraag">Vraag</string>
     <string name="kaartje_antwoord">Antwoord</string>
     <string name="oefenen">Oefenen</string>
-    <string name="oefenen_aantal">Oefenen (%1$d)</string>
+    <string name="oefenen_aantal">Kaartjes (%1$d)</string>
     <string name="oefenen_alles">Alles oefenen (%1$d)</string>
     <string name="oefenen_volgende_keer">Alles gedaan. Het volgende kaartje komt over %1$s.</string>
     <string name="oefenen_toon">Toon antwoord</string>
@@ -422,8 +429,7 @@
     </plurals>
     <string name="tijd_mnd">%1$d mnd</string>
     <string name="tijd_jaar">%1$d jaar</string>
-    <string name="quiz_leeg">De quiz gebruikt je flashcards, en die zijn er nog niet. Staan er in een document genummerde vragen met \"Antwoord:\" eronder? Tik op + en de app maakt er kaartjes van.</string>
-    <string name="quiz_te_klein">Deze stapel heeft te weinig verschillende antwoorden voor een quiz. Maak een stapel van meer pagina\'s.</string>
+    <string name="quiz_te_klein">Deze stapel heeft te weinig verschillende antwoorden voor een quiz. Voeg meer kaartjes toe.</string>
     <string name="quiz_laatst">laatst %1$d%% goed</string>
     <string name="quiz_vraag">Vraag %1$d van %2$d</string>
     <string name="quiz_goed">Goed</string>
@@ -438,8 +444,7 @@
     <string name="melding_samenvatten">DocuMind vat samen</string>
     <string name="melding_studie_stap">%1$s: stap %2$d van %3$d</string>
     <string name="studeren_samenvatten_uitleg">Hoofdstukken of pagina\'s naar keuze samenvatten.</string>
-    <string name="studeren_flashcards_uitleg">Kaartjes met vraag en antwoord, herhaald op het juiste moment.</string>
-    <string name="studeren_quiz_uitleg">Meerkeuzevragen over je flashcards, met een score.</string>
+    <string name="studeren_oefenen_uitleg">Kaartjes en een quiz: uit je documenten, zelf geschreven of uit Quizlet.</string>
     <string name="chat_voorbeelden">Voorbeeldvragen</string>
     <string-array name="chat_voorbeelden_documenten">
         <item>Wat zijn de belangrijkste punten?</item>

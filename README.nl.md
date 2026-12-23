@@ -35,8 +35,9 @@
 
 **Studeren**
 - **Samenvattingen** van de hoofdstukken of pagina's die je kiest, kort en uitgebreid.
-- **Flashcards** uit vragen en antwoorden die al in je document staan. De app bepaalt wanneer je een kaartje weer ziet.
+- **Flashcards** die je zelf schrijft, of uit vragen en antwoorden die al in je document staan. De app bepaalt wanneer je een kaartje weer ziet.
 - **Quiz** met meerkeuzevragen over je flashcards.
+- **Quizlet.** Neem flashcards als tekst over van en naar Quizlet.
 
 Een AI kan zich vergissen. Controleer belangrijke antwoorden in het document zelf.
 

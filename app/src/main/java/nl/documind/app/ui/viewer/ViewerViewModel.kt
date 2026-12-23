@@ -43,10 +43,6 @@ import nl.documind.app.data.DocumentRepository
 import nl.documind.app.navigation.Viewer
 import nl.documind.app.pdf.PdfLezer
 import nl.documind.app.pdf.woorden
-import nl.documind.app.ai.LlmEngine
-import nl.documind.app.ai.ModelStand
-import nl.documind.app.study.Kleurtags
-import kotlinx.coroutines.CancellationException
 import java.util.TreeMap
 
 sealed interface ViewerStatus {
@@ -57,15 +53,6 @@ sealed interface ViewerStatus {
     enum class Reden { NIET_GEVONDEN, BESTAND_WEG, ONLEESBAAR }
 }
 
-/** Hoe het staat met het kiezen van woorden door de AI. */
-sealed interface AiKleuren {
-    data object Rust : AiKleuren
-    data object Bezig : AiKleuren
-    data object GeenTekst : AiKleuren
-    data class Klaar(val uitslag: Kleurtags.Uitslag) : AiKleuren
-    data class Fout(val reden: String) : AiKleuren
-}
-
 class ViewerViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: DocumentRepository,
@@ -73,8 +60,6 @@ class ViewerViewModel(
     private val app: Application,
     private val instellingen: InstellingenRepository,
     private val notities: NotitieRepository,
-    private val kleurtags: Kleurtags,
-    llm: LlmEngine,
     private val voorlezer: Voorlezer,
 ) : ViewModel() {
 
@@ -203,29 +188,6 @@ class ViewerViewModel(
     fun voegMarkeerwoordToe(woord: String, kleur: Markeerkleur) { viewModelScope.launch { notities.voegMarkeerwoordToe(documentId, woord, kleur) } }
     fun verwijderMarkeerwoord(id: Long) { viewModelScope.launch { notities.verwijderMarkeerwoord(id) } }
 
-    // ---------- AI-kleurtags ----------
-    val aiBeschikbaar: StateFlow<Boolean> = llm.toestand.map { it.stand != ModelStand.GEEN_MODEL }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), llm.isBeschikbaar)
-    private val _aiKleuren = MutableStateFlow<AiKleuren>(AiKleuren.Rust)
-    val aiKleuren: StateFlow<AiKleuren> = _aiKleuren.asStateFlow()
-
-    /** De AI kiest belangrijke woorden uit de tekst vanaf [pagina] en geeft ze een kleur. */
-    fun kiesAiWoorden(pagina: Int) {
-        if (_aiKleuren.value == AiKleuren.Bezig) return
-        _aiKleuren.value = AiKleuren.Bezig
-        viewModelScope.launch {
-            _aiKleuren.value = try {
-                kleurtags.kies(documentId, pagina)?.let(AiKleuren::Klaar) ?: AiKleuren.GeenTekst
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                AiKleuren.Fout(e.message.orEmpty())
-            }
-        }
-    }
-
-    fun wisAiWoorden() { viewModelScope.launch { notities.wisAiMarkeerwoorden(documentId); _aiKleuren.value = AiKleuren.Rust } }
-
     private val _status = MutableStateFlow<ViewerStatus>(ViewerStatus.Laden)
     val status: StateFlow<ViewerStatus> = _status.asStateFlow()
 
@@ -296,7 +258,7 @@ class ViewerViewModel(
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
                 val app = this[APPLICATION_KEY] as DocuMindApp
-                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository, c.kleurtags, c.llmEngine, c.voorlezer)
+                ViewerViewModel(createSavedStateHandle(), c.documentRepository, c.zoekRepository, app, c.instellingenRepository, c.notitieRepository, c.voorlezer)
             }
         }
     }

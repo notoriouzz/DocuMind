@@ -8,7 +8,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Lees bij de start van elke sessie `PROJECT_STATUS.md`. Werk het bij na elke afgeronde stap en geef na elke fase een korte status.
 
 - **De Android-app gaat voor (besluit Tartaruzz 12-12-2026).** De Windows-versie staat op pauze: alleen als 68 pagina's samenvatten ± 5 minuten duurt, en dat haalt deze laptop niet. Onderzoek: `docs/WINDOWS.md`.
-- **Geen kruiswoordpuzzel, mindmap, Anki-koppeling of flashcards door de AI** (besluiten Tartaruzz 12-12 en 23-12-2026). Niet opnieuw voorstellen. Kaartjes komen alleen uit vragen met "Antwoord:" die al in het document staan. De AI-woordkleuring blijft.
+- **Geen kruiswoordpuzzel, mindmap, Anki-koppeling, flashcards door de AI of woorden kleuren door de AI** (besluiten Tartaruzz 12-12 en 23-12-2026). Niet opnieuw voorstellen. Kaartjes schrijf je zelf, komen uit Quizlet (kopiëren/plakken: Quizlet heeft geen API) of uit vragen met "Antwoord:" in het document. Zelf woorden een kleur geven blijft.
 - **Voorlezen is de belangrijkste functie** (Tartaruzz 23-12-2026); het plan staat onder "Volgende taak" in `PROJECT_STATUS.md`.
 
 ## Omgeving
@@ -71,6 +71,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - **Sleutel van de app** staat in `$env:USERPROFILE\appkeys\documind\` (buiten Git, door Tartaruzz daarheen verplaatst). Nooit verwijderen, vervangen, tonen of committen. App-gegevens van de telefoon kopiëren: debug-versie installeren, dan `adb exec-out "run-as nl.documind.app tar -cf - databases files no_backup"` in Git Bash (PowerShell maakt het bestand stuk); 2,7 GB, ± 5 min.
 - **Snelheid van de AI is uitgezocht (12-12-2026):** speculative decoding (MTP) en een kleiner contextvenster leveren op deze telefoon niets bruikbaars op. Pas opnieuw meten bij een nieuwe LiteRT-LM of een ander model.
 - **Voorlezen loopt via de hele app** (`Voorlezer` in `AppContainer`), niet via het leesscherm. Geluid op de achtergrond kan op Android 17 alleen met `VoorleesService`; die starten terwijl de app in beeld is. Controle zonder geluid: `adb shell "dumpsys audio | grep 'playback muted for nl.documind'"` geeft geen nieuwe regel. `uiautomator dump` werkt niet terwijl er voorgelezen wordt: eerst pauzeren of een foto maken.
+- **Nieuwe databaseversie?** Bouw `assembleDebugAndroidTest` daarna nog een keer: het nieuwe schema (`app/schemas/…/N.json`) zit pas bij de tweede bouw in het testpakket. Een stapel kan zonder document bestaan (`documentId` null, `paginaNr` = `GEEN_PAGINA`).
 - **Stembestanden gewijzigd** (ook de lijst in `build.gradle.kts`)? Dan `IngebouwdeStem.VERSIE` ophogen.
 - **AI-modellen testen op de laptop (16 GB):** eerst het vrije geheugen controleren en nooit twee modellen tegelijk. Via LM Studio zakte het tot 0,5 GB vrij. `llama-server` rechtstreeks starten, met bewaking, en daarna afsluiten.
 - **sherpa-onnx 2.x niet gebruiken:** daar is espeak-ng uit, Piper-stemmen geven dan stil "Failed to convert … to token IDs". Blijf op 1.13.x (AAR in `app/libs`, alleen arm64).

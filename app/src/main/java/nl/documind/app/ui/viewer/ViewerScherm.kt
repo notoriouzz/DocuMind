@@ -124,8 +124,6 @@ fun ViewerScherm(
     val bladwijzers by viewModel.bladwijzers.collectAsStateWithLifecycle()
     val notitieLijst by viewModel.notitieLijst.collectAsStateWithLifecycle()
     val markeerwoorden by viewModel.markeerwoorden.collectAsStateWithLifecycle()
-    val aiBeschikbaar by viewModel.aiBeschikbaar.collectAsStateWithLifecycle()
-    val aiKleuren by viewModel.aiKleuren.collectAsStateWithLifecycle()
     var notitieBewerken by remember { mutableStateOf<NotitieBewerking?>(null) }
     var overzichtOpen by rememberSaveable { mutableStateOf(false) }
     var markerenOpen by rememberSaveable { mutableStateOf(false) }
@@ -365,9 +363,6 @@ fun ViewerScherm(
             woorden = markeerwoorden,
             onVoegToe = viewModel::voegMarkeerwoordToe,
             onVerwijder = viewModel::verwijderMarkeerwoord,
-            ai = if (aiBeschikbaar) aiKleuren else null,
-            onAi = { viewModel.kiesAiWoorden(huidigePagina) },
-            onAiWissen = viewModel::wisAiWoorden,
             onSluit = { markerenOpen = false },
         )
     }

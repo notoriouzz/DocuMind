@@ -228,8 +228,6 @@ interface NotitieDao {
     @Query("DELETE FROM markeerwoorden WHERE id = :id")
     suspend fun verwijderMarkeerwoord(id: Long)
 
-    @Query("DELETE FROM markeerwoorden WHERE documentId = :documentId AND doorAi = 1")
-    suspend fun wisAiMarkeerwoorden(documentId: Long)
 }
 
 /** Gesprek met het laatste bericht, voor de lijst. */
@@ -387,14 +385,14 @@ interface KaartjeDao {
 
     private companion object {
         const val STAPELS = "SELECT s.*, d.titel AS document, COUNT(k.id) AS totaal, COALESCE(SUM(k.volgende <= :nu), 0) AS aanDeBeurt " +
-            "FROM stapels s JOIN documenten d ON d.id = s.documentId LEFT JOIN kaartjes k ON k.stapelId = s.id "
+            "FROM stapels s LEFT JOIN documenten d ON d.id = s.documentId LEFT JOIN kaartjes k ON k.stapelId = s.id "
     }
 }
 
-/** Stapel met de titel van het document en hoeveel kaartjes er zijn en nu aan de beurt zijn. */
-data class StapelRegel(@Embedded val stapel: StapelEntity, val document: String, val totaal: Int, val aanDeBeurt: Int)
+/** Stapel met de titel van het document (null = hoort niet bij een document) en hoeveel kaartjes er zijn en nu aan de beurt zijn. */
+data class StapelRegel(@Embedded val stapel: StapelEntity, val document: String?, val totaal: Int, val aanDeBeurt: Int)
 
-data class KaartjeRegel(@Embedded val kaartje: KaartjeEntity, val documentId: Long)
+data class KaartjeRegel(@Embedded val kaartje: KaartjeEntity, val documentId: Long?)
 
 /** Samenvatting met de titel van het document erbij. */
 data class SamenvattingRegel(@Embedded val samenvatting: SamenvattingEntity, val document: String)

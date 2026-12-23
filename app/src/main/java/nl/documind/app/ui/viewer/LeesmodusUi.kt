@@ -89,7 +89,7 @@ fun LeesMenu(
             onClick = onSamenvatting
         )
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.flashcards)) },
+            text = { Text(stringResource(R.string.oefenen)) },
             leadingIcon = { androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_onderdeel_flashcards), null) },
             onClick = onFlashcards
         )

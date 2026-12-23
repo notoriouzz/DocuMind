@@ -198,7 +198,26 @@ class MigratieTest {
         db.close()
     }
 
+    @Test
+    fun versie16Naar17HoudtStapelsEnKaartjes() {
+        helper.createDatabase(DB17, 16).apply {
+            execSQL("INSERT INTO documenten (id, titel, oorspronkelijkeNaam, bestandspad, hash, grootteBytes, aantalPaginas, toegevoegdOp, laatstePagina, favoriet, verwerkStatus, verwerktePaginas) VALUES (1, 'Wet', 'w.pdf', 'x', 'h', 1, 1, 1, 0, 0, 'KLAAR', 1)")
+            execSQL("INSERT INTO stapels (id, documentId, naam, keuze, delenKlaar, klaar, aangemaaktOp, score) VALUES (5, 1, 'Alles', 'p0-1', 0, 1, 7, 80)")
+            execSQL("INSERT INTO kaartjes (stapelId, vraag, antwoord, bronzin, paginaNr, stabiliteit, moeilijkheid, fase, stap, laatst, volgende) VALUES (5, 'V', 'A', '', 3, 1, 1, 'HERHALEN', 0, 1, 2)")
+            execSQL("INSERT INTO markeerwoorden (documentId, woord, kleur, doorAi) VALUES (1, 'water', 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB17, 17, true, DocuMindDatabase.MIGRATIE_16_17)
+        db.query("SELECT s.naam, s.score, s.documentId, k.vraag, k.volgende FROM stapels s JOIN kaartjes k ON k.stapelId = s.id").use { c ->
+            c.moveToFirst(); assertEquals(1, c.count); assertEquals("Alles", c.getString(0)); assertEquals(80, c.getInt(1)); assertEquals(1, c.getInt(2)); assertEquals("V", c.getString(3)); assertEquals(2, c.getInt(4))
+        }
+        db.query("SELECT woord FROM markeerwoorden").use { c -> c.moveToFirst(); assertEquals("water", c.getString(0)) }
+        db.query("PRAGMA foreign_key_check").use { c -> assertEquals(0, c.count) }
+        db.close()
+    }
+
     private companion object {
+        const val DB17 = "migratie-test-17.db"
         const val DB16 = "migratie-test-16.db"
         const val DB15 = "migratie-test-15.db"
         const val DB14 = "migratie-test-14.db"

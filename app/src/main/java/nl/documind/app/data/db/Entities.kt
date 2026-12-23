@@ -116,8 +116,6 @@ data class MarkeerwoordEntity(
     val woord: String,
     /** Kleur als ARGB-getal (zie Markeerkleur). */
     val kleur: Long,
-    /** Gekozen door de AI (zo kun je die in één keer wissen, zonder je eigen woorden). */
-    @ColumnInfo(defaultValue = "0") val doorAi: Boolean = false,
 )
 
 /** Een stuk tekst van ± 400 woorden, voor de AI (fase 5), met de pagina's waar het staat. */
@@ -197,7 +195,7 @@ data class SamenvattingDeel(
     val tekst: String,
 )
 
-/** Een stapel flashcards met een eigen naam (6.2). [keuze] = waarvan hij gemaakt is, zie [nl.documind.app.study.Keuze]. */
+/** Een stapel flashcards met een eigen naam (6.2). [keuze] = waarvan hij gemaakt is (leeg = niet uit een document), zie [nl.documind.app.study.Keuze]. */
 @Entity(
     tableName = "stapels",
     foreignKeys = [ForeignKey(entity = DocumentEntity::class, parentColumns = ["id"], childColumns = ["documentId"], onDelete = ForeignKey.CASCADE)],
@@ -205,18 +203,16 @@ data class SamenvattingDeel(
 )
 data class StapelEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val documentId: Long,
+    /** null = zelf geschreven of uit Quizlet, zonder document. */
+    val documentId: Long?,
     val naam: String,
     val keuze: String,
-    /** Beide niet meer in gebruik sinds de AI geen kaartjes meer maakt (12-2026). */
-    val delenKlaar: Int = 0,
-    val klaar: Boolean = false,
     val aangemaaktOp: Long,
     /** Percentage goed in de laatste quiz over deze stapel; null = nog niet gedaan. */
     val score: Int? = null,
 )
 
-/** Eén flashcard. [bronzin] staat letterlijk in het document, op pagina [paginaNr] (0-based); leeg als het antwoord zelf uit het document komt. */
+/** Eén flashcard. [bronzin] staat letterlijk in het document, op pagina [paginaNr] (0-based, [GEEN_PAGINA] bij een eigen kaartje); leeg als het antwoord zelf uit het document komt. */
 @Entity(
     tableName = "kaartjes",
     foreignKeys = [ForeignKey(entity = StapelEntity::class, parentColumns = ["id"], childColumns = ["stapelId"], onDelete = ForeignKey.CASCADE)],
@@ -230,7 +226,9 @@ data class KaartjeEntity(
     val bronzin: String,
     val paginaNr: Int,
     @Embedded val geheugen: Geheugen = Geheugen(),
-)
+) {
+    companion object { const val GEEN_PAGINA = -1 }
+}
 
 /** Waar de tekst van een pagina vandaan komt. */
 enum class TekstBron {

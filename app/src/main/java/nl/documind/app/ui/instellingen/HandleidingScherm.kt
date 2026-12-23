@@ -19,6 +19,7 @@ private val HANDLEIDING = listOf(
     R.string.hulp_samenvatten to R.string.hulp_samenvatten_tekst,
     R.string.hulp_flashcards to R.string.hulp_flashcards_tekst,
     R.string.hulp_quiz to R.string.hulp_quiz_tekst,
+    R.string.hulp_quizlet to R.string.hulp_quizlet_tekst,
     R.string.hulp_privacy to R.string.hulp_privacy_tekst,
 )
 

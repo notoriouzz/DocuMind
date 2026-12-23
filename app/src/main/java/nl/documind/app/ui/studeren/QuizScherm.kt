@@ -69,7 +69,7 @@ class QuizViewModel(savedStateHandle: SavedStateHandle, private val kaartjes: Ka
         private set
     var naam by mutableStateOf("")
         private set
-    var documentId = 0L
+    var documentId: Long? = null
         private set
 
     val klaar: Boolean get() = vragen?.let { it.isNotEmpty() && nummer == it.size } == true
@@ -140,7 +140,7 @@ fun QuizScherm(
                         Column(Modifier.weight(1f).verticalScroll(plek), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(vraag.kaartje.vraag, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
                             vraag.opties.forEach { Optie(it, vraag.kaartje.antwoord, viewModel.gekozen) { viewModel.kies(it) } }
-                            if (viewModel.gekozen != null) Bron(vraag.kaartje) { onPagina(viewModel.documentId, vraag.kaartje.paginaNr) }
+                            if (viewModel.gekozen != null) Bron(vraag.kaartje) { viewModel.documentId?.let { onPagina(it, vraag.kaartje.paginaNr) } }
                         }
                     }
                     if (viewModel.gekozen != null) Button(onClick = viewModel::volgende, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
@@ -186,7 +186,7 @@ private fun Uitslag(viewModel: QuizViewModel, totaal: Int, onPagina: (Long, Int)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(k.vraag, style = MaterialTheme.typography.titleSmall)
                 Text(k.antwoord, style = MaterialTheme.typography.bodyMedium)
-                Bron(k) { onPagina(viewModel.documentId, k.paginaNr) }
+                Bron(k) { viewModel.documentId?.let { onPagina(it, k.paginaNr) } }
                 HorizontalDivider()
             }
         }

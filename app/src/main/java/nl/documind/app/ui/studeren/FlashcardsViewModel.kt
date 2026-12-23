@@ -28,14 +28,17 @@ import nl.documind.app.study.Kaartjes
 import nl.documind.app.study.Leerfase
 
 /** De lijst met stapels. */
-class FlashcardsViewModel(savedStateHandle: SavedStateHandle, kaartjes: Kaartjes) : ViewModel() {
+class FlashcardsViewModel(savedStateHandle: SavedStateHandle, private val kaartjes: Kaartjes) : ViewModel() {
     /** 0 = van alle documenten. */
     val documentId = savedStateHandle.toRoute<Flashcards>().documentId
-    /** Dezelfde lijst, maar dan om een stapel voor een quiz te kiezen. */
-    val quiz = savedStateHandle.toRoute<Flashcards>().quiz
     /** null = nog niet geladen. */
     val stapels: StateFlow<List<StapelRegel>?> =
         inScherm(kaartjes.volgStapels().map { alle -> alle.filter { documentId == 0L || it.stapel.documentId == documentId } }, null)
+
+    /** Een stapel die niet uit de tekst van een document komt; leeg om zelf te vullen, of met kaartjes uit Quizlet. */
+    fun maak(naam: String, inhoud: List<KaartjeEntity>, naDien: (Long) -> Unit) {
+        viewModelScope.launch { naDien(kaartjes.maakAan(documentId.takeIf { it != 0L }, null, naam, inhoud)) }
+    }
 
     companion object {
         val Factory = viewModelFactory {
@@ -52,6 +55,7 @@ class StapelViewModel(savedStateHandle: SavedStateHandle, private val kaartjes: 
     val lijst: StateFlow<List<KaartjeEntity>> = inScherm(kaartjes.volgKaartjes(id), emptyList())
 
     fun hernoem(naam: String) { viewModelScope.launch { kaartjes.hernoem(id, naam) } }
+    fun voegToe(vraag: String, antwoord: String) { viewModelScope.launch { kaartjes.voegToe(id, vraag, antwoord) } }
     fun wijzig(kaartje: KaartjeEntity, vraag: String, antwoord: String) { viewModelScope.launch { kaartjes.wijzigKaartje(kaartje.id, vraag, antwoord) } }
     fun verwijder(kaartje: KaartjeEntity) { viewModelScope.launch { kaartjes.verwijderKaartje(kaartje.id) } }
     fun verwijderStapel(naDien: () -> Unit) {
