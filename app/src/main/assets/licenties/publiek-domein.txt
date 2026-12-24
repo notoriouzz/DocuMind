@@ -1,0 +1,7 @@
+Voice / stem: en_US-kristin-medium (Piper)
+
+License: public domain
+
+The recordings come from LibriVox.org, where volunteers read books aloud and give their recordings to the public domain. Everyone may use, copy, change and share them, for any purpose, without asking permission.
+
+The dataset and the voice were made by Bryce Beattie (https://brycebeattie.com/files/tts/). The model card of the voice states: "URL: https://librivox.org, License: public domain".

@@ -2,6 +2,7 @@ package nl.documind.app.ui.viewer
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import nl.documind.app.ai.Taal
 import nl.documind.app.pdf.woorden
 import nl.documind.app.rag.KopHerkenner
 
@@ -45,6 +46,9 @@ class Voorleestekst(private val aantalPaginas: Int, private val paginaTekst: sus
     /** De zin op [pagina] waar het woord met nummer [woord] (0-based, geteld vanaf de bovenkant van de pagina) in staat. */
     suspend fun bij(pagina: Int, woord: Int): Voorleeszin? =
         zinnen(pagina).lastOrNull { it.begin <= woord } ?: start(pagina)
+
+    /** De taal van de tekst vanaf [pagina], om de goede stem te kiezen; null = niet te zeggen. */
+    suspend fun taal(pagina: Int): String? = Taal.herken((pagina until minOf(pagina + 3, aantalPaginas)).map { paginaTekst(it).orEmpty() }.joinToString("\n"))
 
     private suspend fun eersteNa(pagina: Int) = (pagina + 1 until aantalPaginas).firstNotNullOfOrNull { p ->
         // Van de vorige pagina af gekomen: het einde van die zin is al gelezen

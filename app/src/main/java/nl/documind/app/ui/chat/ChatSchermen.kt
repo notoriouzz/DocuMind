@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
+import androidx.annotation.ArrayRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -187,6 +188,7 @@ fun ChatScherm(
     val ingesproken by viewModel.ingesproken.collectAsStateWithLifecycle()
     val metDocumenten = bereik != Bereik.ALGEMEEN
     val documentTitel = titels[documentId]
+    val samenvatting by viewModel.samenvatting.collectAsStateWithLifecycle()
     val lopend by viewModel.lopend.collectAsStateWithLifecycle()
     val fout by viewModel.fout.collectAsStateWithLifecycle()
     val model by viewModel.model.collectAsStateWithLifecycle()
@@ -224,7 +226,12 @@ fun ChatScherm(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (model.stand == ModelStand.GEEN_MODEL) item { GeenModelKaart(onAiToevoegen) }
-                if (nieuw && model.stand != ModelStand.GEEN_MODEL) item {
+                samenvatting?.let { tekst ->
+                    item { Text(stringResource(R.string.chat_label_document, documentTitel.orEmpty()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
+                    item { Bel(tekst, vanGebruiker = false) }
+                    if (model.stand != ModelStand.GEEN_MODEL) item { Voorbeeldvragen(R.array.chat_voorbeelden_samenvatting) { invoer = it } }
+                }
+                if (nieuw && samenvatting == null && model.stand != ModelStand.GEEN_MODEL) item {
                     Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.chat_waarover), style = MaterialTheme.typography.titleSmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -251,18 +258,13 @@ fun ChatScherm(
                             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium
                         )
                         // Voorbeeldvragen: tik = de vraag staat in het invoerveld (je kunt hem nog aanpassen)
-                        Text(stringResource(R.string.chat_voorbeelden), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            stringArrayResource(
-                                when (bereik) {
-                                    Bereik.PAGINA -> R.array.chat_voorbeelden_pagina
-                                    Bereik.ALGEMEEN -> R.array.chat_voorbeelden_algemeen
-                                    else -> R.array.chat_voorbeelden_documenten
-                                }
-                            ).forEach { vraag ->
-                                SuggestionChip(onClick = { invoer = vraag }, label = { Text(vraag) })
+                        Voorbeeldvragen(
+                            when (bereik) {
+                                Bereik.PAGINA -> R.array.chat_voorbeelden_pagina
+                                Bereik.ALGEMEEN -> R.array.chat_voorbeelden_algemeen
+                                else -> R.array.chat_voorbeelden_documenten
                             }
-                        }
+                        ) { invoer = it }
                     }
                 }
                 if (!nieuw && metDocumenten) item {
@@ -316,6 +318,7 @@ fun ChatScherm(
                     value = invoer, onValueChange = { invoer = it },
                     placeholder = { Text(stringResource(when (bereik) {
                         Bereik.PAGINA -> R.string.chat_vraag_pagina
+                        Bereik.DOCUMENT -> R.string.samenvatting_vraag
                         Bereik.ALGEMEEN -> R.string.chat_typ_vraag
                         else -> R.string.chat_vraag_documenten
                     })) },
@@ -358,6 +361,15 @@ fun ChatScherm(
         },
         dismissButton = { TextButton(onClick = { microfoonUit = false }) { Text(stringResource(R.string.annuleren)) } },
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Voorbeeldvragen(@ArrayRes vragen: Int, onKies: (String) -> Unit) {
+    Text(stringResource(R.string.chat_voorbeelden), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        stringArrayResource(vragen).forEach { vraag -> SuggestionChip(onClick = { onKies(vraag) }, label = { Text(vraag) }) }
+    }
 }
 
 /** In plaats van het invoerveld zolang je praat, en daarna terwijl het model de vraag uitschrijft. */

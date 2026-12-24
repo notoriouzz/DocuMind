@@ -2,14 +2,14 @@
 
 [English](CONTRIBUTING.md) · **Nederlands**
 
-Leuk dat je wilt helpen! DocuMind is een offline Android-app met een Nederlandse interface.
+Leuk dat je wilt helpen! DocuMind is een offline Android-app in het Nederlands en Engels.
 
 ## Spelregels
 - **Offline en privé:** geen Google Play-services, Firebase, cloud-API's, advertenties, trackers of verplichte accounts. Documenten verlaten de telefoon nooit.
 - **Licentie:** bijdragen vallen onder de GPL-3.0 (zie `LICENSE`). Neem alleen code of bestanden over met een licentie die daarbij past (GPL-3.0, Apache-2.0, MIT, BSD, CC0) en vermeld de bron in `docs/LICENTIES.md`.
 - **Nieuwe bibliotheek?** Open eerst een issue: welke licentie, wordt hij onderhouden, werkt hij op Android 16+.
 - **Geen grote bestanden of persoonsgegevens:** geen modellen (`*.litertlm`, `*.tflite`, `*.gguf`), APK's, sleutels, eigen PDF's, namen, paden of serienummers. Testdata alleen openbaar (zie `testdata/BRONNEN.md`).
-- **Taal:** de interface, de code en de documentatie in `docs/` zijn Nederlands, zoals de bestaande code. De README en deze pagina bestaan in het Engels en het Nederlands; pas ze allebei aan. Issues en pull requests mogen in het Engels of Nederlands.
+- **Taal:** de teksten op het scherm staan in het Engels (`res/values`) en het Nederlands (`res/values-nl`); zet elke nieuwe tekst in allebei. De code en de documentatie in `docs/` zijn Nederlands, zoals de bestaande code. De README en deze pagina bestaan in het Engels en het Nederlands; pas ze allebei aan. Issues en pull requests mogen in het Engels of Nederlands.
 
 ## Bouwen
 Android Studio (met JDK uit Studio) en de Android SDK (API 37.1). Haal eerst de voorleesstem op, dan bouwen en testen:

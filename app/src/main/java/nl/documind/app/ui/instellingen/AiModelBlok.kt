@@ -41,7 +41,9 @@ import kotlinx.coroutines.launch
 import nl.documind.app.DocuMindApp
 import nl.documind.app.R
 import nl.documind.app.ai.LlmEngine
+import nl.documind.app.ai.Gesprekregels
 import nl.documind.app.ai.ModelOpslag
+import nl.documind.app.ai.Taal
 import nl.documind.app.ai.ModelStand
 import nl.documind.app.ai.ModelToestand
 
@@ -99,7 +101,7 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
     fun downloadOpgeruimd() { _download.value = null }
 
     /** Laadt het model en laat het een korte vraag beantwoorden; meet de snelheid. */
-    fun test() {
+    fun test(vraag: String) {
         if (_testBezig.value) return
         viewModelScope.launch {
             _testBezig.value = true
@@ -110,7 +112,7 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
                 val start = System.currentTimeMillis()
                 var eerste = 0L
                 val tekst = StringBuilder()
-                llm.antwoord(TESTVRAAG, systeem = SYSTEEM).collect { stukje ->
+                llm.antwoord(vraag, systeem = Gesprekregels.systeem(Taal.vanAntwoord(vraag))).collect { stukje ->
                     if (eerste == 0L) eerste = System.currentTimeMillis()
                     tekst.append(stukje)
                     _test.value = Testuitslag(tekst.toString(), eerste - start, 0.0)
@@ -147,9 +149,6 @@ class AiModelViewModel(private val llm: LlmEngine, private val opslag: ModelOpsl
     )
 
     companion object {
-        const val SYSTEEM = "Je bent DocuMind, een behulpzame assistent. Antwoord altijd in het Nederlands, kort en duidelijk."
-        const val TESTVRAAG = "Leg in twee zinnen uit wat een omgevingsvergunning is."
-
         val Factory = viewModelFactory {
             initializer {
                 val c = (this[APPLICATION_KEY] as DocuMindApp).container
@@ -188,6 +187,7 @@ fun AiModelBlok(onToevoegen: () -> Unit, viewModel: AiModelViewModel = viewModel
 
     fun mb(b: Long) = Formatter.formatShortFileSize(context, b)
     val teksten = importTeksten()
+    val testvraag = stringResource(R.string.model_testvraag)
     val kiezer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.importeer(uri, teksten)
     }
@@ -212,7 +212,7 @@ fun AiModelBlok(onToevoegen: () -> Unit, viewModel: AiModelViewModel = viewModel
         melding?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
 
         test?.let { t ->
-            Text(stringResource(R.string.model_test_vraag, AiModelViewModel.TESTVRAAG), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.model_test_vraag, testvraag), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(t.antwoord, style = MaterialTheme.typography.bodyMedium)
             if (t.woordenPerSec > 0) {
                 Text(stringResource(R.string.model_test_snelheid, t.eersteMs / 1000.0, t.woordenPerSec), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -225,7 +225,7 @@ fun AiModelBlok(onToevoegen: () -> Unit, viewModel: AiModelViewModel = viewModel
                 else Button(onClick = onToevoegen) { Text(stringResource(R.string.ai_toevoegen)) }
             }
             if (grootte > 0 && import == null) {
-                OutlinedButton(onClick = viewModel::test, enabled = !testBezig && toestand.stand != ModelStand.LADEN) { Text(stringResource(R.string.model_testen)) }
+                OutlinedButton(onClick = { viewModel.test(testvraag) }, enabled = !testBezig && toestand.stand != ModelStand.LADEN) { Text(stringResource(R.string.model_testen)) }
                 if (toestand.stand == ModelStand.KLAAR) OutlinedButton(onClick = viewModel::ontlaad, enabled = !testBezig) { Text(stringResource(R.string.model_uit_geheugen)) }
                 TextButton(onClick = { verwijderVragen = true }) { Text(stringResource(R.string.verwijderen), color = MaterialTheme.colorScheme.error) }
             }

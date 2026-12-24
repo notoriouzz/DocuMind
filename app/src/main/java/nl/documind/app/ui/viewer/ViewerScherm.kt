@@ -320,9 +320,9 @@ fun ViewerScherm(
         } }
     }
 
-    if (voorlezen.stand == VoorleesStatus.Stand.GEEN_PROGRAMMA || voorlezen.stand == VoorleesStatus.Stand.GEEN_NEDERLANDS) {
+    if (voorlezen.stand == VoorleesStatus.Stand.GEEN_PROGRAMMA || voorlezen.stand == VoorleesStatus.Stand.GEEN_STEM) {
         GeenVoorleesprogrammaDialoog(
-            geenNederlands = voorlezen.stand == VoorleesStatus.Stand.GEEN_NEDERLANDS,
+            geenStem = voorlezen.stand == VoorleesStatus.Stand.GEEN_STEM,
             onSluit = viewModel::stopVoorlezen,
         )
     }
@@ -732,19 +732,19 @@ val VoorleesMiniHoogte = 56.dp
 
 /** Uitleg als er geen (Nederlands) voorleesprogramma op de telefoon staat, met knoppen naar Android. */
 @Composable
-private fun GeenVoorleesprogrammaDialoog(geenNederlands: Boolean, onSluit: () -> Unit) {
+internal fun GeenVoorleesprogrammaDialoog(geenStem: Boolean, onSluit: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     AlertDialog(
         onDismissRequest = onSluit,
-        title = { Text(stringResource(if (geenNederlands) R.string.tts_geen_nl_titel else R.string.tts_geen_titel)) },
-        text = { Text(stringResource(if (geenNederlands) R.string.tts_geen_nl_uitleg else R.string.tts_geen_uitleg)) },
+        title = { Text(stringResource(if (geenStem) R.string.tts_geen_nl_titel else R.string.tts_geen_titel)) },
+        text = { Text(stringResource(if (geenStem) R.string.tts_geen_nl_uitleg else R.string.tts_geen_uitleg)) },
         confirmButton = {
             TextButton(onClick = {
-                val intent = if (geenNederlands) android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+                val intent = if (geenStem) android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
                 else android.content.Intent("com.android.settings.TTS_SETTINGS")
                 runCatching { context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 onSluit()
-            }) { Text(stringResource(if (geenNederlands) R.string.tts_stem_installeren else R.string.tts_naar_instellingen)) }
+            }) { Text(stringResource(if (geenStem) R.string.tts_stem_installeren else R.string.tts_naar_instellingen)) }
         },
         dismissButton = { TextButton(onClick = onSluit) { Text(stringResource(R.string.sluiten)) } }
     )

@@ -58,17 +58,17 @@ class Kaartjes(private val db: DocuMindDatabase, private val samenvatter: Samenv
         /** Hoogstens zoveel kaartjes per oefenronde. */
         const val PER_KEER = 20
         /** "beslis- termijn" → "beslistermijn", maar "in- en uitvoer" blijft. */
-        private val AFBREEKSTREEPJE = Regex("""(\p{L})-\s+(?!(?:en|of)\b)(\p{Ll})""")
+        private val AFBREEKSTREEPJE = Regex("""(\p{L})-\s+(?!(?:en|of|and|or)\b)(\p{Ll})""")
 
-        private val VRAAGNUMMER = Regex("""^(?:\d{1,2}[.)]|Vraag(?:\s+\d{1,2})?\s*[.:)])\s+(?=\S)""")
-        private val ANTWOORD = Regex("""^Antwoord(?:\s+\d{1,2})?\s*:\s*(?=\S)""")
-        private val PAGINAREGEL = Regex("""^(?:Pagina\s+)?\d+(?:\s+van\s+\d+)?$""")
+        private val VRAAGNUMMER = Regex("""^(?:\d{1,2}[.)]|(?:Vraag|Question)(?:\s+\d{1,2})?\s*[.:)])\s+(?=\S)""")
+        private val ANTWOORD = Regex("""^(?:Antwoord|Answer)(?:\s+\d{1,2})?\s*:\s*(?=\S)""")
+        private val PAGINAREGEL = Regex("""^(?:(?:Pagina|Page)\s+)?\d+(?:\s+(?:van|of)\s+\d+)?$""")
         private const val MAX_REGELS = 8
         /** Een regel die korter is en niet op een punt eindigt, is na een zinseinde een nieuw kopje. */
         private const val KORTE_REGEL = 45
 
         /**
-         * Controlevragen die de schrijver zelf in het document zette: een genummerde vraag met daaronder "Antwoord: …".
+         * Controlevragen die de schrijver zelf in het document zette: een genummerde vraag met daaronder "Antwoord: …" of "Answer: …".
          * Die worden letterlijk overgenomen.
          */
         fun uitDocument(paginas: List<Pair<Int, String>>): List<KaartjeEntity> {

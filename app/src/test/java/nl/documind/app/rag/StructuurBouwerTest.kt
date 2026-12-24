@@ -160,4 +160,14 @@ class StructuurBouwerTest {
         b.voegPaginaToe(0, "Hoofdstuk 3 – Les 3: Onroerende zaken en\noverdrachtsbelasting\nDit is tekst.")
         assertEquals("Hoofdstuk 3 – Les 3: Onroerende zaken en overdrachtsbelasting", b.resultaat().first.single().titel)
     }
+
+    @Test
+    fun herkentEngelseKoppen() {
+        assertEquals(3 to "Chapter 2 Rights of tenants", KopHerkenner.herken("Chapter 2 Rights of tenants"))
+        assertEquals(3 to "Chapter 2 Rights of tenants", KopHerkenner.herken("CHAPTER 2 RIGHTS OF TENANTS"))
+        assertEquals(2 to "Appendix B: Forms", KopHerkenner.herken("Appendix B: Forms"))
+        assertEquals(6 to "Section 4.1", KopHerkenner.herken("Section 4.1"))
+        assertNull(KopHerkenner.herken("Section 4 The council shall decide within eight weeks."))
+        assertNull(KopHerkenner.herken("Part of the agreement"))
+    }
 }

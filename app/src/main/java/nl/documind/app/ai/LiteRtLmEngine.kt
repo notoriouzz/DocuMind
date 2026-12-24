@@ -19,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
+import nl.documind.app.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,8 +38,7 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
     private val _toestand = MutableStateFlow(beginToestand())
     override val toestand: StateFlow<ModelToestand> = _toestand.asStateFlow()
 
-    override val redenNietBeschikbaar: String =
-        "Er is nog geen AI-model geïmporteerd. Importeer een model via Instellingen."
+    override val redenNietBeschikbaar: String get() = context.getString(R.string.model_reden_geen)
 
     private val slot = Mutex()
     /** Het model geeft één antwoord tegelijk; een volgende vraag wacht hier op zijn beurt. */
@@ -148,7 +148,7 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
             // Volgorde zoals in de voorbeelden van Google: de afbeelding vóór de vraag, het geluid na de opdracht
             val inhoud = listOfNotNull(beeld?.let { Content.ImageBytes(it) }, Content.Text(vraag), geluid?.let { Content.AudioBytes(it) })
             gesprek.sendMessageAsync(Contents.of(inhoud), responseFormat = patroon?.let { ResponseFormat.regex(it) }).collect { emit(it.toString()) }
-            if (afgebroken) throw IllegalStateException("Het model is tussendoor uit het geheugen gehaald.")
+            if (afgebroken) throw IllegalStateException(context.getString(R.string.model_reden_uitgeladen))
         } finally {
             // Afgebroken (stopknop, scherm dicht)? Dan eerst het rekenen stoppen, daarna opruimen
             runCatching { gesprek.cancelProcess() }
@@ -164,13 +164,12 @@ class LiteRtLmEngine(private val context: Context, private val opslag: ModelOpsl
 
     /** Begrijpelijke uitleg bij een laadfout, met de technische melding erachter. */
     private fun foutmelding(t: Throwable?): String {
-        val technisch = t?.message?.take(120) ?: t?.javaClass?.simpleName ?: "onbekend"
+        val technisch = t?.message?.take(120) ?: t?.javaClass?.simpleName ?: "?"
         val info = android.app.ActivityManager.MemoryInfo()
         context.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(info)
         val vrijMb = info.availMem / (1024 * 1024)
-        return if (t is OutOfMemoryError || vrijMb < 1500)
-            "Te weinig werkgeheugen vrij ($vrijMb MB). Sluit andere apps en probeer het opnieuw. ($technisch)"
-        else "Het model kon niet geladen worden. Probeer het opnieuw of importeer het model opnieuw. ($technisch)"
+        return if (t is OutOfMemoryError || vrijMb < 1500) context.getString(R.string.model_reden_geheugen, vrijMb, technisch)
+        else context.getString(R.string.model_reden_laden, technisch)
     }
 
     companion object {

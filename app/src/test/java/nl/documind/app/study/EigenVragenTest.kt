@@ -38,4 +38,10 @@ class EigenVragenTest {
 
     @Test
     fun zonderVraagGeenKaartje() = assertTrue(lees("Gewone tekst.\nAntwoord: op een brief van gisteren.").isEmpty())
+
+    @Test
+    fun engelseVragen() {
+        val k = Kaartjes.uitDocument(listOf(0 to "Page 1 of 9\n1. What is a tenant?\nAnswer: A person who rents a home.\n2. Who owns it?\nAnswer: The landlord."))
+        assertEquals(listOf("What is a tenant?" to "A person who rents a home.", "Who owns it?" to "The landlord."), k.map { it.vraag to it.antwoord })
+    }
 }

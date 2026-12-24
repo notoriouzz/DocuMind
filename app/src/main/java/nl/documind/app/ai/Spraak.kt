@@ -18,7 +18,7 @@ import kotlin.math.sqrt
  */
 object Spraak {
     /** Opdracht uit de Gemma-documentatie van Google; met een eigen opdracht in het Nederlands verstond het model de zinnen slechter. */
-    const val OPDRACHT = "Transcribe the following speech segment in Dutch into Dutch text. " +
+    const val OPDRACHT = "Transcribe the following speech segment in its original language. " +
         "Follow these specific instructions for formatting the answer:\n" +
         "* Only output the transcription, with no newlines.\n" +
         "* When transcribing numbers, write the digits, i.e. write 1.7 and not one point seven, and write 3 instead of three."
@@ -30,20 +30,20 @@ object Spraak {
     /** Gemiddelde luidheid (RMS) per 0,1 s; gemeten met stemmen op de achtergrond: 300 tot 800. */
     private const val STIL = 300
 
-    /** Neemt op tot [stop] `true` geeft of de tijd om is. Annuleren gooit de opname weg. */
+    /** Neemt op tot [stop] `true` geeft of de tijd om is. Annuleren gooit de opname weg. [geenMicrofoon] = melding als het niet lukt. */
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    suspend fun neemOp(stop: () -> Boolean, onSeconde: (Int) -> Unit): ShortArray = withContext(Dispatchers.IO) {
+    suspend fun neemOp(geenMicrofoon: String, stop: () -> Boolean, onSeconde: (Int) -> Unit): ShortArray = withContext(Dispatchers.IO) {
         val buffer = maxOf(AudioRecord.getMinBufferSize(PER_SECONDE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), PER_SECONDE)
         val recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, PER_SECONDE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, buffer)
         try {
-            check(recorder.state == AudioRecord.STATE_INITIALIZED) { "de microfoon is niet beschikbaar." }
+            check(recorder.state == AudioRecord.STATE_INITIALIZED) { geenMicrofoon }
             recorder.startRecording()
             val alles = ShortArray(MAX_SECONDEN * PER_SECONDE)
             var n = 0
             while (n < alles.size && !stop()) {
                 ensureActive()
                 val gelezen = recorder.read(alles, n, minOf(PER_SECONDE / 10, alles.size - n))
-                check(gelezen > 0) { "de microfoon gaf geen geluid door." }
+                check(gelezen > 0) { geenMicrofoon }
                 n += gelezen
                 onSeconde(n / PER_SECONDE)
             }

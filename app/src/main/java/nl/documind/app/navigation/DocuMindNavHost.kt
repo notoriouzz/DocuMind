@@ -156,7 +156,10 @@ fun DocuMindNavHost(
                 )
             }
             composable<Samenvatting> {
-                SamenvattingScherm(onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) })
+                SamenvattingScherm(
+                    onTerug = terug, onPagina = { id, pagina -> navController.navigate(Viewer(id, pagina)) },
+                    onVraag = { id -> navController.navigate(Chat(samenvattingId = id)) { launchSingleTop = true } },
+                )
             }
 
             composable<Flashcards> {

@@ -33,6 +33,9 @@ import nl.documind.app.ai.LlmEngine
 import nl.documind.app.ai.ModelStand
 import nl.documind.app.ai.ModelToestand
 import nl.documind.app.ai.Spraak
+import nl.documind.app.ai.Taal
+import nl.documind.app.R
+import nl.documind.app.study.Samenvatter
 import nl.documind.app.data.ChatRepository
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.db.BerichtEntity
@@ -71,6 +74,9 @@ class ChatViewModel(
     private val ophaler: Ophaler,
     private val documenten: DocumentRepository,
     private val voorlezer: Voorlezer,
+    private val samenvatter: Samenvatter,
+    /** Een melding in de taal van de app. */
+    private val melding: (Int) -> String,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Chat>()
@@ -122,7 +128,21 @@ class ChatViewModel(
     private var taak: Job? = null
     @Volatile private var gestopt = false
 
+    /** Vanuit een samenvatting: die staat boven aan het gesprek. Na de eerste vraag is hij het eerste bericht en is dit null. */
+    private val _samenvatting = MutableStateFlow<String?>(null)
+    val samenvatting: StateFlow<String?> = _samenvatting.asStateFlow()
+    private var samenvattingNaam = ""
+
     init {
+        if (route.samenvattingId != 0L) viewModelScope.launch {
+            val s = samenvatter.haal(route.samenvattingId) ?: return@launch
+            val tekst = samenvatter.kort(s.id) ?: return@launch
+            _documentId.value = s.documentId
+            _bereik.value = Bereik.DOCUMENT
+            // Al eerder over doorgepraat? Dan verder in dat gesprek
+            val eerder = chat.gesprekOver(s.documentId, tekst)
+            if (eerder != null) gesprekId.value = eerder else { samenvattingNaam = s.naam; _samenvatting.value = tekst }
+        }
         // Bestaand gesprek: de keuze komt uit het gesprek zelf
         if (route.gesprekId != 0L) viewModelScope.launch {
             chat.gesprek(route.gesprekId)?.let { g ->
@@ -154,24 +174,29 @@ class ChatViewModel(
             val opDocumenten = b != Bereik.ALGEMEEN
             val doc = _documentId.value.takeIf { (b == Bereik.DOCUMENT || b == Bereik.PAGINA) && it != 0L }
             val id = gesprekId.value.takeIf { it != 0L }
-                ?: chat.nieuwGesprek(tekst, metDocumenten = opDocumenten, documentId = doc, pagina = _pagina.value.takeIf { b == Bereik.PAGINA }).also { gesprekId.value = it }
+                ?: chat.nieuwGesprek(samenvattingNaam.ifBlank { tekst }, metDocumenten = opDocumenten, documentId = doc, pagina = _pagina.value.takeIf { b == Bereik.PAGINA }).also { nieuw ->
+                    _samenvatting.value?.let { chat.voegToe(nieuw, vanGebruiker = false, tekst = it) }
+                    gesprekId.value = nieuw
+                    _samenvatting.value = null
+                }
             val vorige = chat.berichten(id)
             chat.voegToe(id, vanGebruiker = true, tekst = tekst)
+            val taal = Taal.vanAntwoord(tekst, vorige.filter { it.vanGebruiker }.map { it.tekst })
             when (b) {
-                Bereik.PAGINA -> beantwoordUitPagina(id, tekst, vorige)
-                Bereik.ALGEMEEN -> beantwoordAlgemeen(id, tekst, vorige)
-                else -> beantwoordUitDocumenten(id, tekst, vorige)
+                Bereik.PAGINA -> beantwoordUitPagina(id, tekst, vorige, taal)
+                Bereik.ALGEMEEN -> beantwoordAlgemeen(id, tekst, vorige, taal)
+                else -> beantwoordUitDocumenten(id, tekst, vorige, taal)
             }
         }
     }
 
-    private suspend fun beantwoordAlgemeen(id: Long, tekst: String, vorige: List<BerichtEntity>) {
+    private suspend fun beantwoordAlgemeen(id: Long, tekst: String, vorige: List<BerichtEntity>, taal: String?) {
         val eerder = Gesprekregels.inkorten(vorige.map { ChatBericht(it.vanGebruiker, zichtbaar(it)) })
-        schrijf(id, tekst, Gesprekregels.SYSTEEM, eerder, emptyList())
+        schrijf(id, tekst, Gesprekregels.systeem(taal), eerder, emptyList())
     }
 
     /** De pagina gaat als afbeelding én als tekst mee, bij elke vraag opnieuw (het model onthoudt niets). */
-    private suspend fun beantwoordUitPagina(id: Long, tekst: String, vorige: List<BerichtEntity>) {
+    private suspend fun beantwoordUitPagina(id: Long, tekst: String, vorige: List<BerichtEntity>, taal: String?) {
         _lopend.value = LopendAntwoord("", emptyList())
         val documentId = _documentId.value
         val pagina = _pagina.value
@@ -179,11 +204,11 @@ class ChatViewModel(
         val beeld = documenten.haalDocument(documentId)?.let { paginaBeeld(documenten.bestandVan(it), pagina) }
         if (beeld == null && paginaTekst.isBlank()) {
             _lopend.value = null
-            _fout.value = "deze pagina kan niet geopend worden."
+            _fout.value = melding(R.string.chat_pagina_dicht)
             return
         }
         val eerder = Gesprekregels.inkorten(vorige.map { ChatBericht(it.vanGebruiker, zichtbaar(it)) }, maxTekens = 1500)
-        schrijf(id, Bronvraag.paginaBericht(tekst, paginaTekst), Bronvraag.SYSTEEM_PAGINA, eerder, listOf(Bron(documentId, pagina, pagina)), Bronvraag.TEMPERATUUR, beeld)
+        schrijf(id, Bronvraag.paginaBericht(tekst, paginaTekst, taal), Bronvraag.systeemPagina(taal), eerder, listOf(Bron(documentId, pagina, pagina)), Bronvraag.TEMPERATUUR, beeld)
     }
 
     private suspend fun paginaBeeld(bestand: File, pagina: Int): ByteArray? = withContext(Dispatchers.IO) {
@@ -192,20 +217,37 @@ class ChatViewModel(
         bitmap?.let { b -> ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray() }
     }
 
-    private suspend fun beantwoordUitDocumenten(id: Long, tekst: String, vorige: List<BerichtEntity>) {
+    private suspend fun beantwoordUitDocumenten(id: Long, tekst: String, vorige: List<BerichtEntity>, taal: String?) {
         _lopend.value = LopendAntwoord("", emptyList(), zoekt = true)
         // Korte vervolgvraag ("en artikel 5?")? Dan ook met de vorige vraag zoeken
         val vorigeVraag = vorige.lastOrNull { it.vanGebruiker }?.tekst
         val zoekvraag = if (Ophalen.termen(tekst).size < 3 && vorigeVraag != null) "$vorigeVraag $tekst" else tekst
-        val fragmenten: List<Fragment> = ophaler.fragmenten(zoekvraag, _documentId.value.takeIf { _bereik.value == Bereik.DOCUMENT && it != 0L })
-        if (fragmenten.isEmpty()) {
-            chat.voegToe(id, vanGebruiker = false, tekst = NIETS_GEVONDEN)
+        val doc = _documentId.value.takeIf { _bereik.value == Bereik.DOCUMENT && it != 0L }
+        // Het gesprek begon met een samenvatting: die blijft bij elke vraag bekend, hoe lang het gesprek ook duurt
+        val samenvatting = vorige.firstOrNull()?.takeIf { !it.vanGebruiker }
+        val fragmenten: List<Fragment> = ophaler.fragmenten(inTaalVan(doc, zoekvraag), doc)
+        if (fragmenten.isEmpty() && samenvatting == null) {
+            chat.voegToe(id, vanGebruiker = false, tekst = melding(R.string.chat_niets_gevonden))
             _lopend.value = null
             return
         }
         // Alleen het laatste stukje van het gesprek gaat mee: de fragmenten nemen de meeste ruimte in
-        val eerder = Gesprekregels.inkorten(vorige.map { ChatBericht(it.vanGebruiker, zichtbaar(it)) }, maxTekens = 1500)
-        schrijf(id, Bronvraag.bericht(tekst, fragmenten), Bronvraag.SYSTEEM, eerder, fragmenten.map { Bron(it.documentId, it.paginaVan, it.paginaTot) }, Bronvraag.TEMPERATUUR)
+        val eerder = Gesprekregels.inkorten((vorige - setOfNotNull(samenvatting)).map { ChatBericht(it.vanGebruiker, zichtbaar(it)) }, maxTekens = 1500)
+        val systeem = if (samenvatting == null) Bronvraag.systeem(taal) else Bronvraag.systeemSamenvatting(taal)
+        schrijf(id, Bronvraag.bericht(tekst, fragmenten, taal, samenvatting?.tekst), systeem, eerder, fragmenten.map { Bron(it.documentId, it.paginaVan, it.paginaTot) }, Bronvraag.TEMPERATUUR)
+    }
+
+    /**
+     * Zonder zoekmodel zoekt de app op woorden, en dan vindt een Engelse vraag niets in een Nederlands document: eerst laten vertalen.
+     * shortcut: alleen bij één document; bij "alle documenten" kunnen er meer talen zijn, dat lost het zoekmodel op.
+     */
+    private suspend fun inTaalVan(documentId: Long?, vraag: String): String {
+        if (documentId == null || ophaler.zoektOpBetekenis) return vraag
+        val van = Taal.herken(vraag) ?: return vraag
+        val naar = ophaler.taal(documentId)?.takeIf { it != van } ?: return vraag
+        val opdracht = "Translate this question into ${Taal.naam(naar)}. Output only the translation.\n\n$vraag"
+        return runCatching { llm.antwoord(opdracht, temperatuur = 0.0).toList().joinToString("").trim() }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.ifEmpty { null } ?: vraag
     }
 
     /** Laat het model schrijven en bewaart het antwoord (ook als het gestopt wordt). */
@@ -222,7 +264,7 @@ class ChatViewModel(
         } finally {
             withContext(NonCancellable) {
                 val klaar = antwoord.toString().trim()
-                if (klaar.isNotEmpty()) chat.voegToe(id, vanGebruiker = false, tekst = klaar + if (gestopt) GESTOPT else "", bronnen = Bronvraag.bewaar(bronnen))
+                if (klaar.isNotEmpty()) chat.voegToe(id, vanGebruiker = false, tekst = klaar + if (gestopt) melding(R.string.chat_gestopt) else "", bronnen = Bronvraag.bewaar(bronnen))
                 _lopend.value = null
                 gestopt = false
             }
@@ -258,11 +300,11 @@ class ChatViewModel(
         _inspreken.value = Inspreken()
         opname = viewModelScope.launch {
             try {
-                val pcm = Spraak.neemOp({ klaarMetPraten }) { _inspreken.value = Inspreken(it) }
-                if (Spraak.isStil(pcm)) { _fout.value = NIETS_GEHOORD; return@launch }
+                val pcm = Spraak.neemOp(melding(R.string.chat_microfoon), { klaarMetPraten }) { _inspreken.value = Inspreken(it) }
+                if (Spraak.isStil(pcm)) { _fout.value = melding(R.string.chat_niets_gehoord); return@launch }
                 _inspreken.value = Inspreken(schrijft = true)
                 val tekst = llm.antwoord(Spraak.OPDRACHT, temperatuur = 0.0, geluid = Spraak.wav(pcm)).toList().joinToString("").trim()
-                if (tekst.isEmpty()) _fout.value = NIETS_GEHOORD else _ingesproken.value = tekst
+                if (tekst.isEmpty()) _fout.value = melding(R.string.chat_niets_gehoord) else _ingesproken.value = tekst
             } catch (e: Exception) {
                 if (e !is kotlinx.coroutines.CancellationException) _fout.value = e.message ?: e.javaClass.simpleName
             } finally {
@@ -277,11 +319,7 @@ class ChatViewModel(
     companion object {
         /** Breder heeft geen zin: het model verkleint elke afbeelding zelf (896 en 1600 pixels maakten geen verschil). */
         private const val BEELD_BREEDTE = 1024
-        const val NIETS_GEHOORD = "ik hoorde niets. Praat wat dichter bij de microfoon."
         private const val GESTELD = "gesteld"
-        const val GESTOPT = " …(gestopt)"
-        const val NIETS_GEVONDEN = "Ik heb hierover niets gevonden in je documenten. Probeer andere woorden, " +
-            "of begin een algemeen gesprek (zonder documenten)."
 
         /** Tekst zoals de gebruiker hem ziet: [1] → (p. 12). */
         fun zichtbaar(b: BerichtEntity): String =
@@ -289,8 +327,9 @@ class ChatViewModel(
 
         val Factory = viewModelFactory {
             initializer {
-                val c = (this[APPLICATION_KEY] as DocuMindApp).container
-                ChatViewModel(createSavedStateHandle(), c.chatRepository, c.llmEngine, c.ophaler, c.documentRepository, c.voorlezer)
+                val app = this[APPLICATION_KEY] as DocuMindApp
+                val c = app.container
+                ChatViewModel(createSavedStateHandle(), c.chatRepository, c.llmEngine, c.ophaler, c.documentRepository, c.voorlezer, c.samenvatter, app::getString)
             }
         }
     }

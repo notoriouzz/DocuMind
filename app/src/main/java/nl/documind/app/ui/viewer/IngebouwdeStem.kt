@@ -17,11 +17,12 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import nl.documind.app.ai.Taal
 import java.io.File
 import kotlin.math.abs
 
 /**
- * Ingebouwde Nederlandse stem (5.8): Piper-stem "alex" (CC0) via sherpa-onnx (Apache-2.0), helemaal in de app.
+ * Ingebouwde stemmen (5.8): Piper-stemmen "alex" (Nederlands, CC0) en "kristin" (Engels, publiek domein) via sherpa-onnx (Apache-2.0), helemaal in de app.
  * Maakt zin voor zin audio en speelt die af; terwijl een zin klinkt, wordt de volgende al gemaakt (geen gaten).
  */
 class IngebouwdeStem private constructor(private val tts: OfflineTts) : Stem {
@@ -95,7 +96,7 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) : Stem {
         private const val TAG = "DocuMindStem"
         private const val ASSETS = "stem"
         /** Ophogen bij een andere stem: dan wordt hij opnieuw uit de app gekopieerd. */
-        private const val VERSIE = "alex-medium-int8-2"
+        private const val VERSIE = "alex-kristin-medium-int8-1"
 
         /**
          * Bij welk sample elk van de [woorden] ongeveer begint. De stem geeft geen tijden per woord, dus dit is een
@@ -125,16 +126,20 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) : Stem {
             return 1f + woord.count { it.isLetter() } + cijfers * (if (cijfers > 2) 6 else 4)
         }
 
+        /** Alleen de stem zelf verschilt; de klanken (tokens.txt) en uitspraakregels (espeak-ng-data) zijn voor beide gelijk. */
+        private val STEMMEN = mapOf(Taal.NEDERLANDS to "stem.onnx", Taal.ENGELS to "stem-en.onnx")
+
         private const val STIL = 0.02f
         private const val STIL_MAX = 5
 
         /**
          * Laadt de stem, of null als hij niet in de app zit (verse kloon zonder `scripts\haal-stem.ps1`) of niet laadt;
-         * dan gebruikt de [Voorlezer] de voorleesfunctie van Android. Eerste keer: ± 20 MB uit de app naar de opslag kopiëren.
+         * dan gebruikt de [Voorlezer] de voorleesfunctie van Android. Eerste keer: ± 40 MB uit de app naar de opslag kopiëren.
          */
-        suspend fun maak(context: Context): IngebouwdeStem? = withContext(Dispatchers.IO) {
+        suspend fun maak(context: Context, taal: String = Taal.NEDERLANDS): IngebouwdeStem? = withContext(Dispatchers.IO) {
             try {
-                if (context.assets.list(ASSETS).isNullOrEmpty()) return@withContext null
+                val stem = STEMMEN[taal] ?: return@withContext null
+                if (stem !in context.assets.list(ASSETS).orEmpty()) return@withContext null
                 val map = File(context.noBackupFilesDir, ASSETS)
                 val merk = File(map, "versie")
                 if (!merk.isFile || merk.readText() != VERSIE) {
@@ -146,7 +151,7 @@ class IngebouwdeStem private constructor(private val tts: OfflineTts) : Stem {
                 val config = OfflineTtsConfig(
                     model = OfflineTtsModelConfig(
                         vits = OfflineTtsVitsModelConfig(
-                            model = File(map, "stem.onnx").path,
+                            model = File(map, stem).path,
                             tokens = File(map, "tokens.txt").path,
                             dataDir = File(map, "espeak-ng-data").path,
                         ),

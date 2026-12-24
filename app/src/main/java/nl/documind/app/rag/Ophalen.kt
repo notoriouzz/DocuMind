@@ -1,5 +1,6 @@
 package nl.documind.app.rag
 
+import nl.documind.app.ai.Taal
 import nl.documind.app.ai.ZoekModel
 import nl.documind.app.data.db.DocuMindDatabase
 import java.nio.ByteBuffer
@@ -35,6 +36,8 @@ object Ophalen {
         "nog", "al", "geen", "meer", "veel", "zo", "zou", "zal", "zullen", "wil", "willen", "gaat", "gaan", "doen",
         "doet", "iets", "alle", "staat", "staan", "leg", "uitleg", "vertel", "noem", "graag", "volgens", "bedoeld",
         "eigenlijk", "precies", "welke", "geef", "gaat", "zegt", "zeggen", "document", "tekst",
+        "the", "an", "and", "of", "for", "with", "are", "what", "who", "where", "when", "how", "which", "why", "does", "did", "must", "should",
+        "can", "could", "may", "this", "that", "these", "those", "from", "about", "have", "has", "will", "would", "there", "not", "you", "your", "say", "says", "explain", "tell",
     )
 
     /** Zoekterm: een woord (begin van een woord is genoeg) of een vaste reeks zoals een artikelnummer "4 24". */
@@ -127,6 +130,7 @@ object Ophalen {
 class Ophaler(db: DocuMindDatabase, private val zoekModel: ZoekModel? = null) {
     private val dao = db.ophaalDao()
     private val vectorDao = db.vectorDao()
+    private val structuur = db.structuurDao()
 
     /**
      * De best passende fragmenten voor [vraag], samen hoogstens [maxTekens] tekens (past in het geheugen van het model).
@@ -136,6 +140,7 @@ class Ophaler(db: DocuMindDatabase, private val zoekModel: ZoekModel? = null) {
         vraag: String, documentId: Long? = null, maxTekens: Int = MAX_TEKENS, maxAantal: Int = MAX_FRAGMENTEN, metBetekenis: Boolean = true,
     ): List<Fragment> {
         val titels = dao.titels().associate { it.id to it.titel }
+        if (documentId != null) heel(documentId, titels[documentId].orEmpty())?.let { return it }
         val woorden = woordenRang(vraag, documentId, titels)
         val betekenis = if (metBetekenis) betekenisRang(vraag, documentId) else emptyList()
         val besten: List<Pair<Long, Double>> =
@@ -156,6 +161,22 @@ class Ophaler(db: DocuMindDatabase, private val zoekModel: ZoekModel? = null) {
         uit.forEach { android.util.Log.d("DocuMindRAG", "  %.3f  doc ${it.documentId} p. ${it.paginaVan + 1}  ${it.context.take(60)}".format(java.util.Locale.ROOT, it.score)) }
         return uit
     }
+
+    /**
+     * Een kort document (een brief) gaat in zijn geheel mee: dan valt er niets te zoeken, en maakt het niet uit of de vraag
+     * in een andere taal is of alleen "wat moet ik doen?".
+     */
+    private suspend fun heel(documentId: Long, titel: String): List<Fragment>? {
+        val stukken = structuur.stukken(documentId)
+        if (stukken.isEmpty() || stukken.sumOf { it.tekst.length } > KORT) return null
+        return stukken.map { Fragment(documentId, titel, it.paginaVan, it.paginaTot, it.context, it.tekst, 1.0) }
+    }
+
+    /** De taal van een document, zie [Taal.herken]. */
+    suspend fun taal(documentId: Long): String? = Taal.herken(structuur.stukken(documentId).take(8).joinToString("\n") { it.tekst.take(500) })
+
+    /** Met het zoekmodel mag de vraag in een andere taal zijn dan het document. */
+    val zoektOpBetekenis: Boolean get() = zoekModel?.beschikbaar == true
 
     /** Woorden-ranglijst (BM25 via de FTS-index): (stuk-id, score), beste eerst. */
     private suspend fun woordenRang(vraag: String, documentId: Long?, titels: Map<Long, String>): List<Pair<Long, Double>> {
@@ -195,6 +216,8 @@ class Ophaler(db: DocuMindDatabase, private val zoekModel: ZoekModel? = null) {
         const val MAX_TEKENS = 12_000
         /** 3 fragmenten: in de kwaliteitstest (5.5) even goed als 5, maar sneller (minder tekst om te lezen). */
         const val MAX_FRAGMENTEN = 3
+        /** Zoveel tekens (± 3 bladzijden) is niet meer dan drie fragmenten, dus even snel. */
+        private const val KORT = 7_500
         /** Stukken uit een document waarvan de vraag de titel noemt, tellen dubbel. */
         private const val TITEL_BONUS = 2.0
         /** Alle treffers rangschikken (alleen id + matchinfo, dus licht), zodat het beste stuk er altijd bij is. */

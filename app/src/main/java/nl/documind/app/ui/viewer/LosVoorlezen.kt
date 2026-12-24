@@ -43,6 +43,9 @@ fun LosVoorlezenBalk(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val voorlezer = remember { (context.applicationContext as DocuMindApp).container.voorlezer }
     val status by remember { voorlezer.status.map { it.copy(zin = "", zinNr = -1, woord = -1) }.distinctUntilChanged() }.collectAsStateWithLifecycle(VoorleesStatus())
+    if (status.los != null && (status.stand == VoorleesStatus.Stand.GEEN_PROGRAMMA || status.stand == VoorleesStatus.Stand.GEEN_STEM)) {
+        GeenVoorleesprogrammaDialoog(geenStem = status.stand == VoorleesStatus.Stand.GEEN_STEM, onSluit = voorlezer::stop)
+    }
     if (status.bezig && status.los != null) VoorleesMini(
         status, onOpen = null, onAfspelen = { voorlezer.hervat(); VoorleesService.start(context) }, onPauze = voorlezer::pauzeer, onStop = voorlezer::stop, modifier = modifier,
     )

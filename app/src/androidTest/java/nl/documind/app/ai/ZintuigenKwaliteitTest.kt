@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import nl.documind.app.DocuMindApp
 import nl.documind.app.rag.Bronvraag
+import nl.documind.app.ui.viewer.IngebouwdeStem
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +36,8 @@ class ZintuigenKwaliteitTest {
         val staven = staafdiagram()
         for ((vraag, goed) in listOf("Welke kleur heeft de hoogste staaf?" to "groen", "Hoeveel staven staan er in de figuur?" to "4", "Welke maand hoort bij de rode staaf?" to "maart"))
             stap("beeld", goed) { antwoord(Bronvraag.paginaBericht(vraag, "Verkoop per maand"), Bronvraag.SYSTEEM_PAGINA, beeld = staven) }
-        for (zin in ZINNEN) stap("spraak", zin) { antwoord(Spraak.OPDRACHT, temperatuur = 0.0, geluid = gesproken(zin)) }
+        for (zin in ZINNEN) stap("spraak", zin) { antwoord(Spraak.OPDRACHT, temperatuur = 0.0, geluid = gesproken(zin, "stem.onnx")) }
+        for (zin in ENGELSE_ZINNEN) stap("spraak", zin) { antwoord(Spraak.OPDRACHT, temperatuur = 0.0, geluid = gesproken(zin, "stem-en.onnx")) }
     }
 
     private suspend fun stap(soort: String, goed: String, doe: suspend () -> String) {
@@ -62,10 +64,11 @@ class ZintuigenKwaliteitTest {
     }
 
     /** De stem uit de app spreekt de zin in; zo is geen microfoon nodig. */
-    private fun gesproken(zin: String): ByteArray {
+    private suspend fun gesproken(zin: String, stem: String): ByteArray {
+        IngebouwdeStem.maak(app)?.sluit() // zet de stembestanden klaar
         val map = File(app.noBackupFilesDir, "stem")
         val tts = OfflineTts(null, OfflineTtsConfig(model = OfflineTtsModelConfig(vits = OfflineTtsVitsModelConfig(
-            model = File(map, "stem.onnx").path, tokens = File(map, "tokens.txt").path, dataDir = File(map, "espeak-ng-data").path))))
+            model = File(map, stem).path, tokens = File(map, "tokens.txt").path, dataDir = File(map, "espeak-ng-data").path))))
         val uit = tts.generate(zin, 0, 1f)
         tts.release()
         val stap = uit.sampleRate.toDouble() / Spraak.PER_SECONDE
@@ -73,6 +76,7 @@ class ZintuigenKwaliteitTest {
     }
 
     private companion object {
+        val ENGELSE_ZINNEN = listOf("How much do I have to pay, and when?", "What are the main points of this document?", "Can I still object to the decision of the council?")
         val ZINNEN = listOf(
             "Wie geeft advies als een bedrijf afvalwater wil lozen in een rivier?",
             "Wat zijn de belangrijkste punten van dit document?",

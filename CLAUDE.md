@@ -20,7 +20,7 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Kotlin, Jetpack Compose (Material 3), MVVM, één app-module met pakketscheiding (`ui`, `navigation`, `data`, `invoer`, `pdf`, `ocr`, `ai`, `rag`, `study`, `work`), handmatige DI via `AppContainer`.
 - `minSdk 36`, `targetSdk 37`, `compileSdk 37.1`; alleen arm64. Package `nl.documind.app`.
 - Room (+FTS4), DataStore, WorkManager, Navigation Compose, kotlinx.serialization.
-- PDF: ingebouwde `PdfRenderer` (API 35+). OCR: **Tesseract4Android** (Apache-2.0, via JitPack) met Nederlands taalbestand in de app (besluit Tartaruzz 11-11-2026; ML Kit afgewezen vanwege Play-services/Firebase-hulpbibliotheken).
+- PDF: ingebouwde `PdfRenderer` (API 35+). OCR: **Tesseract4Android** (Apache-2.0, via JitPack) met taalbestanden in de app (sinds 24-12-2026 nl, en, de, fr, es) (besluit Tartaruzz 11-11-2026; ML Kit afgewezen vanwege Play-services/Firebase-hulpbibliotheken).
 - AI: LiteRT-LM + Gemma 4 E2B; model wordt door de gebruiker geïmporteerd, nooit in de APK of Git.
 - **Verboden:** Google Play-services, Firebase, betaalde API's, verplichte accounts of cloud. Elke nieuwe bibliotheek eerst voorleggen (licentie, onderhoud, geschikt voor Android 17).
 
@@ -47,7 +47,8 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Alles in één keer (bouwen, unit tests, lint, installeren, telefoontests, starttest): `.\scripts\test-alles.ps1 -Ja`
 - Telefoontests: `.\gradlew.bat connectedDebugAndroidTest "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"`. **Altijd met die vlag**, ook bij één testklasse: anders wist Gradle na afloop de app, inclusief modellen en documenten. Aanhalingstekens zijn nodig: PowerShell knipt `-Pandroid.…` anders bij de punt in tweeën.
 - AI-kwaliteitstest (± 2 min per variant, uitslag in Logcat-tag `DocuMindKwaliteit`): `.\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.ai=1" "-Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest" "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"`
-- Voorleesstem vóór de eerste bouw ophalen: `.\scripts\haal-stem.ps1` (staat niet in Git).
+- Voorleesstemmen (Nederlands en Engels) vóór de eerste bouw ophalen: `.\scripts\haal-stem.ps1` (staan niet in Git).
+- Taaltest van de AI (± 5 min op de S22+): als hierboven, met klasse `nl.documind.app.ai.TaalKwaliteitTest`.
 - Scripts komen in `scripts\` (PowerShell, idempotent, met J/N-bevestiging bij wijzigingen, compatibel met 5.1, opgeslagen als UTF-8 met BOM).
 
 ## Git en GitHub
@@ -68,6 +69,9 @@ Dit bestand wordt bij elke start automatisch gelezen. Houd het kort.
 - Code of bestanden van andere projecten alleen met een licentie die bij GPL-3.0 past (GPL-3.0, Apache-2.0, MIT, BSD, CC0; **niet** GPL-2.0-only), met bronvermelding in `docs/LICENTIES.md` én in `OnderdelenScherm.kt` (Instellingen → Open-source onderdelen, met de licentietekst in `assets/licenties/`). Nieuwe functie? Ook een onderwerp in de Handleiding (`HandleidingScherm.kt`). Onderzoek naar bruikbare projecten en voorgestelde volgorde: `docs/AANBEVELINGEN.md` (12-2026).
 
 ## Valkuilen
+- **Teksten staan in twee talen (24-12-2026):** Engels in `res/values`, Nederlands in `res/values-nl`. Altijd allebei bijwerken, met dezelfde namen en `%1$s`. Buiten Compose zonder Context: `Taal.scherm(nl, en)`. Engels testen: `adb shell cmd locale set-app-locales nl.documind.app --locales en-US`, daarna terug met `--locales ""`.
+- **Taal van de AI (besluit Tartaruzz 24-12-2026):** antwoord in de taal van de vraag, samenvatting in de taal van het document, een uitdrukkelijk verzoek gaat voor (`ai/Taal.kt`). Geen vaste antwoordtaal in opdrachten zetten.
+- **Scherm van de telefoon aanhouden bij AI-tests** (`adb shell svc power stayon usb`, daarna `false`): met het scherm uit stond de test stil. Geluid uit: `adb shell cmd audio set-volume 3 0`; `cmd media_session volume --set` deed niets.
 - **Sleutel van de app** staat in `$env:USERPROFILE\appkeys\documind\` (buiten Git, door Tartaruzz daarheen verplaatst). Nooit verwijderen, vervangen, tonen of committen. App-gegevens van de telefoon kopiëren: debug-versie installeren, dan `adb exec-out "run-as nl.documind.app tar -cf - databases files no_backup"` in Git Bash (PowerShell maakt het bestand stuk); 2,7 GB, ± 5 min.
 - **Snelheid van de AI is uitgezocht (12-12-2026):** speculative decoding (MTP) en een kleiner contextvenster leveren op deze telefoon niets bruikbaars op. Pas opnieuw meten bij een nieuwe LiteRT-LM of een ander model.
 - **Voorlezen loopt via de hele app** (`Voorlezer` in `AppContainer`), niet via het leesscherm. Geluid op de achtergrond kan op Android 17 alleen met `VoorleesService`; die starten terwijl de app in beeld is. Controle zonder geluid: `adb shell "dumpsys audio | grep 'playback muted for nl.documind'"` geeft geen nieuwe regel. `uiautomator dump` werkt niet terwijl er voorgelezen wordt: eerst pauzeren of een foto maken.

@@ -1,5 +1,6 @@
 package nl.documind.app.ui.studeren
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -283,6 +284,7 @@ private const val LANG = 10
 fun SamenvattingScherm(
     onTerug: () -> Unit,
     onPagina: (documentId: Long, pagina: Int) -> Unit,
+    onVraag: (samenvattingId: Long) -> Unit,
     viewModel: SamenvattingViewModel = viewModel(factory = SamenvattingViewModel.Factory),
 ) {
     val regel by viewModel.regel.collectAsStateWithLifecycle()
@@ -321,7 +323,12 @@ fun SamenvattingScherm(
                 },
             )
         },
-        bottomBar = { LosVoorlezenBalk(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) },
+        bottomBar = {
+            Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LosVoorlezenBalk()
+                if (r?.samenvatting?.klaar == true) Vraagveld { onVraag(r.samenvatting.id) }
+            }
+        },
     ) { binnen ->
         if (r == null) return@Scaffold
         LazyColumn(Modifier.padding(binnen).fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -364,6 +371,20 @@ fun SamenvattingScherm(
         titel = stringResource(R.string.samenvatting_wissen_titel), tekst = stringResource(R.string.samenvatting_wissen_uitleg),
         knop = stringResource(R.string.verwijderen), onBevestig = { wissen = false; viewModel.verwijder(onTerug) }, onAnnuleer = { wissen = false },
     )
+}
+
+/** Ziet eruit als het invoerveld van een gesprek; tik = verder praten met de AI over dit document. */
+@Composable
+private fun Vraagveld(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick, shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.samenvatting_vraag), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(painterResource(R.drawable.ic_onderdeel_chat), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        }
+    }
 }
 
 /** Eén regel met voortgang en Stoppen, of (gestopt) een knop om verder te gaan. */

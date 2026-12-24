@@ -49,8 +49,9 @@ import nl.documind.app.work.Studiesoort
  * Eén AI-gesprek; [gesprekId] 0 = nieuw gesprek (wordt gemaakt bij de eerste vraag).
  * [vraag] = meteen stellen (vanuit het zoekveld).
  * [documentId] ≠ 0: nieuw gesprek over dat ene document (vanuit de viewer); [pagina] ≥ 0: alleen over die pagina.
+ * [samenvattingId] ≠ 0: verder praten over het document van die samenvatting, met de samenvatting erbij.
  */
-@Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0, val pagina: Int = -1, val vraag: String = "")
+@Serializable data class Chat(val gesprekId: Long = 0, val documentId: Long = 0, val pagina: Int = -1, val vraag: String = "", val samenvattingId: Long = 0)
 
 /** De AI-bestanden downloaden en in de app zetten. */
 @Serializable

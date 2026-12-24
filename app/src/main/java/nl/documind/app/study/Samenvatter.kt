@@ -4,6 +4,7 @@ import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.takeWhile
 import nl.documind.app.ai.LlmEngine
+import nl.documind.app.ai.Taal
 import nl.documind.app.data.db.DocuMindDatabase
 import nl.documind.app.data.db.SamenvattingDeel
 import nl.documind.app.data.db.SamenvattingEntity
@@ -69,7 +70,7 @@ object Samenvatplan {
     private fun splits(titel: String, stukken: List<StukEntity>): List<Pair<String, List<StukEntity>>> {
         if (delen(stukken).size <= GROOT) return listOf(titel to stukken)
         return opeenvolgend(stukken) { s ->
-            val h = s.context.split(PIJL).firstOrNull { it.startsWith("Hoofdstuk ") }
+            val h = s.context.split(PIJL).firstOrNull { it.startsWith("Hoofdstuk ") || it.startsWith("Chapter ") }
             if (h == null || h == titel) titel else titel + PIJL + h
         }
     }
@@ -116,23 +117,23 @@ object Samenvatplan {
         return tekst.lines().takeWhile { !isPunt(it) || ++n <= max }.joinToString("\n").trim()
     }
 
-    private val GENUMMERD = Regex("""^(.*\bHoofdstuk) (\d+[a-z]?)\b.*$""")
+    private val GENUMMERD = Regex("""^(.*\b(?:Hoofdstuk|Chapter)) (\d+[a-z]?)\b.*$""")
 
     /** Voorstel voor de naam: "Hoofdstuk 4 Bevoegd gezag", "Hoofdstuk 4, 5 en 8", "Hoofdstuk 4–10" of "Pagina 3–10". */
     fun naam(keuze: Keuze, hoofdstukken: List<Hoofdstuk>): String = when (keuze) {
-        is Keuze.Paginas -> if (keuze.van == keuze.tot) "Pagina ${keuze.van + 1}" else "Pagina ${keuze.van + 1}–${keuze.tot + 1}"
+        is Keuze.Paginas -> Taal.scherm("Pagina", "Page") + " ${keuze.van + 1}" + if (keuze.van == keuze.tot) "" else "–${keuze.tot + 1}"
         is Keuze.Hoofdstukken -> {
             val titels = keuze.nummers.mapNotNull { hoofdstukken.getOrNull(it)?.titel }.map { it.ifEmpty { BEGIN } }
             val nummers = titels.mapNotNull { GENUMMERD.matchEntire(it)?.destructured }
             when {
                 titels.isEmpty() -> ""
                 titels.size == 1 -> omgekeerd(titels[0])
-                titels.size == hoofdstukken.size -> "Hele document"
+                titels.size == hoofdstukken.size -> Taal.scherm("Hele document", "Whole document")
                 nummers.size == titels.size && nummers.distinctBy { it.component1() }.size == 1 -> {
                     val n = nummers.map { it.component2() }
-                    omgekeerd(nummers[0].component1() + " " + if (n.size <= 4) n.dropLast(1).joinToString(", ") + " en " + n.last() else "${n.first()}–${n.last()}")
+                    omgekeerd(nummers[0].component1() + " " + if (n.size <= 4) n.dropLast(1).joinToString(", ") + Taal.scherm(" en ", " and ") + n.last() else "${n.first()}–${n.last()}")
                 }
-                else -> omgekeerd(titels[0]) + " en ${titels.size - 1} meer"
+                else -> omgekeerd(titels[0]) + Taal.scherm(" en ${titels.size - 1} meer", " and ${titels.size - 1} more")
             }
         }
     }
@@ -144,7 +145,7 @@ object Samenvatplan {
     }
 
     /** Tekst vóór de eerste kop. */
-    const val BEGIN = "Begin"
+    val BEGIN: String get() = Taal.scherm("Begin", "Beginning")
 
     private fun opeenvolgend(stukken: List<StukEntity>, sleutel: (StukEntity) -> String): List<Pair<String, List<StukEntity>>> {
         val uit = mutableListOf<Pair<String, MutableList<StukEntity>>>()
@@ -188,7 +189,7 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
 
     suspend fun maakAan(documentId: Long, keuze: Keuze, naam: String): Long {
         val plan = plan(documentId, keuze)
-        check(plan.isNotEmpty()) { "Er staat geen tekst op deze pagina's." }
+        check(plan.isNotEmpty()) { Taal.scherm("Er staat geen tekst op deze pagina's.", "There is no text on these pages.") }
         return dao.voegToe(
             SamenvattingEntity(
                 documentId = documentId, naam = naam.trim(), keuze = keuze.alsTekst(),
@@ -201,8 +202,10 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
         val samenvatting = dao.haal(id) ?: return
         val titel = db.documentDao().haal(samenvatting.documentId)?.titel ?: return
         val plan = plan(samenvatting.documentId, Keuze.lees(samenvatting.keuze))
-        check(plan.isNotEmpty()) { "Er is geen tekst om samen te vatten." }
+        check(plan.isNotEmpty()) { Taal.scherm("Er is geen tekst om samen te vatten.", "There is no text to summarise.") }
         val totaal = Samenvatplan.stappen(plan)
+        // Eén taal voor het hele document, ook als er ergens een alinea in een andere taal staat
+        val o = opdrachten(Taal.herken(plan.joinToString("\n") { h -> h.delen.joinToString("\n") { it.tekst.take(1000) } }))
         // Is het document sinds de vorige keer anders ingedeeld? Dan klopt het oude niet meer en begint het opnieuw.
         var bestaand = dao.delen(id).associateBy { it.laag to it.volgorde }
         if (!past(plan, bestaand)) { dao.wisDelen(id); bestaand = emptyMap() }
@@ -224,18 +227,18 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
             val naam = kop.ifEmpty { Bronvraag.paginaLabel(hoofdstuk.paginaVan, hoofdstuk.paginaTot) }
             val enig = hoofdstuk.delen.singleOrNull()
             val tekst = if (enig != null) {
-                neem(HOOFDSTUK, h, h, kop, enig.paginaVan, enig.paginaTot) { vraag(DEEL, "$titel, $naam", enig.tekst) }
+                neem(HOOFDSTUK, h, h, kop, enig.paginaVan, enig.paginaTot) { vraag(o, o.deel, "$titel, $naam", enig.tekst) }
             } else {
                 val delen = hoofdstuk.delen.map { d ->
-                    neem(DEEL_LAAG, deelNr++, h, "", d.paginaVan, d.paginaTot) { vraag(DEEL, "$titel, $naam", d.tekst) }
+                    neem(DEEL_LAAG, deelNr++, h, "", d.paginaVan, d.paginaTot) { vraag(o, o.deel, "$titel, $naam", d.tekst) }
                 }
-                neem(HOOFDSTUK, h, h, kop, hoofdstuk.paginaVan, hoofdstuk.paginaTot) { voegSamen(HOOFDSTUK_OPDRACHT, "$titel, $naam", delen) }
+                neem(HOOFDSTUK, h, h, kop, hoofdstuk.paginaVan, hoofdstuk.paginaTot) { voegSamen(o, o.hoofdstuk, "$titel, $naam", delen) }
             }
             naam to tekst
         }
         // Bij meer hoofdstukken ook het geheel; anders ís de samenvatting van dat ene hoofdstuk het geheel
         if (plan.size > 1) neem(GEHEEL, 0, 0, "", plan.first().paginaVan, plan.maxOf { it.paginaTot }) {
-            voegSamen(GEHEEL_OPDRACHT, titel, perHoofdstuk.map { (naam, tekst) -> "$naam:\n$tekst" })
+            voegSamen(o, o.geheel, titel, perHoofdstuk.map { (naam, tekst) -> "$naam:\n$tekst" })
         }
         dao.isKlaar(id)
     }
@@ -253,25 +256,39 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
     }
 
     /** Samenvattingen samenvatten; te veel voor één keer? Dan eerst in porties. */
-    private suspend fun voegSamen(opdracht: String, naam: String, teksten: List<String>): String {
+    private suspend fun voegSamen(o: Opdrachten, opdracht: String, naam: String, teksten: List<String>): String {
         var huidig = teksten
         while (true) {
             val porties = Samenvatplan.inPorties(huidig) { it.length + 2 }
-            if (porties.size == 1) return vraag(opdracht, naam, huidig.joinToString("\n\n"))
-            huidig = porties.map { vraag(HOOFDSTUK_OPDRACHT, naam, it.joinToString("\n\n")) }
+            if (porties.size == 1) return vraag(o, opdracht, naam, huidig.joinToString("\n\n"))
+            huidig = porties.map { vraag(o, o.hoofdstuk, naam, it.joinToString("\n\n")) }
         }
     }
 
-    private suspend fun vraag(opdracht: String, naam: String, tekst: String): String {
+    private suspend fun vraag(o: Opdrachten, opdracht: String, naam: String, tekst: String): String {
         val start = System.currentTimeMillis()
         val uit = StringBuilder()
-        llm.antwoord(bericht(opdracht, naam, tekst), systeem = SYSTEEM, temperatuur = TEMPERATUUR)
+        llm.antwoord(o.bericht(opdracht, naam, tekst), systeem = o.systeem, temperatuur = TEMPERATUUR)
             .takeWhile { uit.append(it); Samenvatplan.punten(uit.lines()) <= MAX_PUNTEN } // genoeg punten: het model stopt meteen
             .collect { }
         val antwoord = Samenvatplan.kap(uit.toString(), MAX_PUNTEN)
-        check(antwoord.isNotEmpty()) { "Het model gaf geen samenvatting terug." }
+        check(antwoord.isNotEmpty()) { Taal.scherm("Het model gaf geen samenvatting terug.", "The model did not return a summary.") }
         Log.i(TAG, "${tekst.length} → ${antwoord.length} tekens in ${System.currentTimeMillis() - start} ms")
         return antwoord
+    }
+
+    /** De tekst boven aan de samenvatting ("In het kort"); null zolang hij niet klaar is. */
+    suspend fun kort(id: Long): String? {
+        if (dao.haal(id)?.klaar != true) return null
+        val delen = dao.delen(id)
+        return (delen.firstOrNull { it.laag == GEHEEL } ?: delen.singleOrNull { it.laag == HOOFDSTUK })?.tekst
+    }
+
+    suspend fun haal(id: Long): SamenvattingEntity? = dao.haal(id)
+
+    /** Wat het model te horen krijgt, in de taal van het document. */
+    class Opdrachten(val systeem: String, val deel: String, val hoofdstuk: String, val geheel: String, private val onderwerp: String, private val tekst: String) {
+        fun bericht(opdracht: String, naam: String, tekst: String) = "$opdracht\n\n$onderwerp: $naam\n\n${this.tekst}:\n$tekst"
     }
 
     companion object {
@@ -282,16 +299,35 @@ class Samenvatter(private val db: DocuMindDatabase, private val llm: LlmEngine) 
 
         const val TEMPERATUUR = 0.1
         const val MAX_PUNTEN = 6
-        const val SYSTEEM = "Je vat teksten samen voor iemand die ze moet leren. Gebruik alleen de gegeven tekst, geen eigen kennis. " +
-            "Neem begrippen, namen, getallen en termijnen precies over. Schrijf in gewoon, duidelijk Nederlands, in volledige en goed lopende zinnen. " +
-            "Begin meteen met de samenvatting, zonder inleiding of afsluiting, en herhaal jezelf niet."
-        const val DEEL = "Vat deze tekst samen in 3 tot 5 punten. Noem alleen het belangrijkste. " +
-            "Schrijf elk punt als één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \"."
-        private const val HOOFDSTUK_OPDRACHT = "Hieronder staan samenvattingen van opeenvolgende delen. Maak er één samenvatting van die het begin, het midden én het einde dekt: " +
-            "eerst één zin die zegt waar het over gaat, daarna de 4 tot 6 belangrijkste punten. Elk punt is één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \"."
-        private const val GEHEEL_OPDRACHT = "Hieronder staan samenvattingen per hoofdstuk uit één document. Schrijf een korte samenvatting van het geheel: " +
-            "eerst 2 of 3 zinnen die zeggen waar het over gaat, daarna de 5 belangrijkste punten. Elk punt is één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \"."
+        /** [taal] = de taal van het document; de samenvatting komt in dezelfde taal. */
+        fun opdrachten(taal: String?): Opdrachten {
+            if (taal == Taal.NEDERLANDS) return NEDERLANDS
+            val in_ = if (taal == null) "the same language as the text" else Taal.naam(taal)
+            return Opdrachten(
+                systeem = "You summarize texts for someone who has to learn them. Use only the given text, not your own knowledge. " +
+                    "Copy terms, names, numbers and deadlines exactly. Write in plain, clear $in_, in complete sentences that read well. " +
+                    "Start with the summary right away, without an introduction or closing, and do not repeat yourself.",
+                deel = "Summarize this text in 3 to 5 points, in $in_. Only mention what matters most. " +
+                    "Write each point as one complete sentence of at most 30 words, on its own line starting with \"- \".",
+                hoofdstuk = "Below are summaries of consecutive parts. Turn them into one summary, in $in_, that covers the beginning, the middle and the end: " +
+                    "first one sentence that says what it is about, then the 4 to 6 most important points. Each point is one complete sentence of at most 30 words, on its own line starting with \"- \".",
+                geheel = "Below are summaries per chapter of one document. Write a short summary of the whole, in $in_: " +
+                    "first 2 or 3 sentences that say what it is about, then the 5 most important points. Each point is one complete sentence of at most 30 words, on its own line starting with \"- \".",
+                onderwerp = "Subject", tekst = "Text",
+            )
+        }
 
-        fun bericht(opdracht: String, naam: String, tekst: String) = "$opdracht\n\nOnderwerp: $naam\n\nTekst:\n$tekst"
+        private val NEDERLANDS = Opdrachten(
+            systeem = "Je vat teksten samen voor iemand die ze moet leren. Gebruik alleen de gegeven tekst, geen eigen kennis. " +
+                "Neem begrippen, namen, getallen en termijnen precies over. Schrijf in gewoon, duidelijk Nederlands, in volledige en goed lopende zinnen. " +
+                "Begin meteen met de samenvatting, zonder inleiding of afsluiting, en herhaal jezelf niet.",
+            deel = "Vat deze tekst samen in 3 tot 5 punten. Noem alleen het belangrijkste. " +
+                "Schrijf elk punt als één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \".",
+            hoofdstuk = "Hieronder staan samenvattingen van opeenvolgende delen. Maak er één samenvatting van die het begin, het midden én het einde dekt: " +
+                "eerst één zin die zegt waar het over gaat, daarna de 4 tot 6 belangrijkste punten. Elk punt is één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \".",
+            geheel = "Hieronder staan samenvattingen per hoofdstuk uit één document. Schrijf een korte samenvatting van het geheel: " +
+                "eerst 2 of 3 zinnen die zeggen waar het over gaat, daarna de 5 belangrijkste punten. Elk punt is één volledige zin van hoogstens 30 woorden, op een eigen regel die begint met \"- \".",
+            onderwerp = "Onderwerp", tekst = "Tekst",
+        )
     }
 }

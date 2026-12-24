@@ -6,6 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GesprekregelsTest {
+    init { java.util.Locale.setDefault(java.util.Locale.forLanguageTag("nl-NL")) } // namen in de taal van de knoppen
+
     @Test
     fun inkortenHoudtLaatsteBerichtenEnBegintMetVraag() {
         val berichten = listOf(

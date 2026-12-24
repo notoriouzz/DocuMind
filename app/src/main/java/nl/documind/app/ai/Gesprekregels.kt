@@ -8,9 +8,16 @@ import androidx.compose.ui.text.font.FontWeight
 
 object Gesprekregels {
 
-    /** Vaste instructie voor de AI-chat. */
-    const val SYSTEEM = "Je bent DocuMind, een behulpzame assistent op de telefoon van de gebruiker. " +
-        "Antwoord altijd in het Nederlands, duidelijk en niet langer dan nodig. Weet je iets niet zeker, zeg dat dan."
+    /** Vaste instructie voor de AI-chat; [taal] = de taal van het antwoord, zie [Taal.vanAntwoord]. */
+    fun systeem(taal: String?): String =
+        if (taal == Taal.NEDERLANDS) "Je bent DocuMind, een behulpzame assistent op de telefoon van de gebruiker. " +
+            "Antwoord altijd in het Nederlands, duidelijk en niet langer dan nodig. Weet je iets niet zeker, zeg dat dan."
+        else "You are DocuMind, a helpful assistant on the user's phone. " +
+            "Answer clearly and no longer than needed. If you are not sure about something, say so. " + antwoordIn(taal)
+
+    /** Laatste zin van een Engelse instructie: in welke taal het antwoord moet. */
+    fun antwoordIn(taal: String?): String =
+        if (taal == null) "Write your answer in the same language as the user's question." else "Write your answer in ${Taal.naam(taal)}."
 
     /**
      * Het model kan maar een beperkte hoeveelheid tekst overzien (± 8192 tokens, inclusief antwoord).

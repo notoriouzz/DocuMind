@@ -261,6 +261,10 @@ interface ChatDao {
     @Query("SELECT * FROM berichten WHERE gesprekId = :gesprekId ORDER BY id")
     suspend fun berichten(gesprekId: Long): List<BerichtEntity>
 
+    /** Het laatste gesprek dat met deze samenvatting begon. */
+    @Query("SELECT g.id FROM gesprekken g JOIN berichten b ON b.gesprekId = g.id WHERE g.documentId = :documentId AND b.vanGebruiker = 0 AND b.tekst = :samenvatting ORDER BY g.gewijzigdOp DESC LIMIT 1")
+    suspend fun gesprekOver(documentId: Long, samenvatting: String): Long?
+
     @Insert
     suspend fun voegGesprekToe(gesprek: GesprekEntity): Long
 

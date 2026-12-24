@@ -1,6 +1,6 @@
 # PROJECT_STATUS – DocuMind
 
-Laatst bijgewerkt: 23-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
+Laatst bijgewerkt: 24-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Claude Code**
 
 ## Kernbeslissingen
 - Kotlin + Jetpack Compose (Material 3), MVVM, één app-module, handmatige DI (`AppContainer`)
@@ -235,10 +235,21 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - Door Tartaruzz getest (23-12-2026): echte brief fotograferen en er vragen over stellen, afbeelding delen met DocuMind, antwoord laten voorlezen.
 - Niet getest: uitspraak op gehoor, echte koptelefoon.
 
-## Volgende taak
-*Bijgewerkt 23-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
+## Fase 11 – talen en doorpraten na een samenvatting
+*Akkoord Tartaruzz 24-12-2026: antwoord in de taal van de vraag, en de app ook in het Engels.*
+- [x] 11.1 **Taal van het antwoord** (`ai/Taal.kt`, zonder model of internet): de taal van de vraag, ook als het document in een andere taal is. Wisselt de vraag van taal, dan wisselt het antwoord mee. Een verzoek ("geef het antwoord in het Engels", "vertaal naar het Arabisch") gaat voor; met "voortaan" blijft dat zo. Zegt een vraag te weinig ("ok?"), dan telt de vorige vraag.
+- [x] 11.2 **Samenvatten in de taal van het document.**
+- [x] 11.3 **Doorpraten na een samenvatting:** onder de samenvatting staat een vraagveld. Het gesprek begint met de samenvatting en krijgt die ook mee, naast de tekst van het document. Nog een keer vragen vanaf dezelfde samenvatting gaat verder in hetzelfde gesprek.
+- [x] 11.4 **Voorlezen in de taal van de tekst:** Nederlands (alex) en Engels (kristin) zitten in de app; andere talen met een stem van de telefoon die zonder internet werkt, anders een melding. Tekstherkenning: Nederlands, Engels, Duits, Frans, Spaans, met automatische keuze.
+- [x] 11.5 **App in het Engels:** Engels is de standaard, Nederlands staat ernaast. De app volgt de telefoon; kiezen kan via Instellingen → Taal. Inhoudsopgave en vragen met antwoord herkent de app ook in Engelse documenten (`StructuurBouwer.VERSIE` 9: documenten worden één keer opnieuw ingedeeld).
+- Metingen op de S22+ (24-12-2026, `TaalKwaliteitTest` en `ZintuigenKwaliteitTest`, samen 8 min AI-werk): 17 opdrachten met verzonnen brieven van één pagina. Alle 17 in de juiste taal (16 automatisch gemeten, 1 nagelezen omdat het antwoord te kort was). Het Pools en Turks zijn te volgen maar slordig. Spraak: 3 van 3 Engelse zinnen goed, 2 van 4 Nederlandse zinnen foutloos.
+- Met de hand getest op de S22+: Duitse en Engelse brief als afbeelding → tekst → samenvatting in de taal van de brief (13 en 16 s) → doorvragen in het Nederlands, Engels en "in simple German".
+- Niet getest: Engelse stem op gehoor, een stem van de telefoon in een andere taal, een echte camerafoto van een brief in een andere taal.
 
-**Waar we zijn:** versie 1.2.1 is uitgebracht (23-12-2026), met heel fase 10 en de nieuwere AI. De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
+## Volgende taak
+*Bijgewerkt 24-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
+
+**Waar we zijn:** fase 11 (talen, doorpraten, Engels) is klaar en staat op `main`, maar is nog niet uitgebracht. De nieuwste uitgebrachte versie is 1.2.1 (23-12-2026). De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -257,7 +268,8 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
      - Taal: oud schreef kapotte woorden ("afvalwaterwater", "samenvatische") en een zin zonder onderwerp; nieuw in deze proef niet. Eén vraag: oud gaf een antwoord dat er niet bij hoorde, nieuw zei eerlijk dat het er niet staat.
      - Samenvatting lange invoer: 22–24 s (oud), 18 s (nieuw). Geheugen: 2,7–2,8 GB (oud), 2,9 GB (nieuw).
    - [x] Overgestapt op die versie in 1.2.1 (10.12).
-6. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
+6. [ ] Versie 1.3.0 uitbrengen (eerst akkoord van Tartaruzz). Dan ook: beide README's (staan nog op "app is in het Nederlands", omdat Download nog 1.2.1 geeft), Engelse schermafbeeldingen in `README.md`, en de Reddit-teksten van Tartaruzz (buiten de repo).
+7. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.

@@ -38,4 +38,14 @@ class UitspraakTest {
         // Ook als de zin op de volgende pagina doorloopt
         assertEquals("5 van de wet.".length, Voorleestekst.vervolg("dit staat uitgebreid in de toelichting bij art.", "5 van de wet. Daarna"))
     }
+
+    @Test
+    fun engelseTekstKrijgtGeenNederlandseWoorden() {
+        fun en(tekst: String) = Uitspraak.van(tekst.split(' '), mapOf("gemma" to "djemma"), "en").joinToString(" ")
+        assertEquals("doctor Smith bought 5 kilometres of rope, for example number 7.", en("Dr. Smith bought 5 km of rope, e.g. No. 7."))
+        assertEquals("She said no. The art of max is djemma", en("She said no. The art of max is Gemma"))
+        assertEquals("nr. 5 max.", Uitspraak.van(listOf("nr.", "5", "max."), taal = "de").joinToString(" "))
+        assertEquals(listOf("Mrs. Jones has answered question No. 5 on page 2.", "She said no. Then she left the building."),
+            Voorleestekst.zinnen("Mrs. Jones has answered question No. 5 on page 2. She said no. Then she left the building.", 400))
+    }
 }

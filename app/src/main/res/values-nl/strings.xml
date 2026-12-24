@@ -1,0 +1,571 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Nederlands. Engels staat in values (de basis). -->
+
+    <!-- Startscherm -->
+    <string name="instellingen">Instellingen</string>
+    <string name="terug">Terug</string>
+
+    <!-- Onderdelen -->
+    <string name="documenten">Documenten</string>
+    <string name="quiz">Quiz</string>
+    <string name="samenvattingen">Samenvattingen</string>
+
+    <!-- Documenten / importeren -->
+    <string name="pdf_importeren">Document toevoegen</string>
+    <string name="bestand_kiezen">Bestand kiezen</string>
+    <string name="bestand_kiezen_uitleg">PDF, Word, e-boek of foto\'s</string>
+    <string name="papier_fotograferen">Papier fotograferen</string>
+    <string name="papier_fotograferen_uitleg">Een brief of bladzijde lezen en laten voorlezen</string>
+    <plurals name="papier_paginas">
+        <item quantity="one">%d pagina gefotografeerd</item>
+        <item quantity="other">%d pagina\'s gefotografeerd</item>
+    </plurals>
+    <string name="papier_uitleg">Heeft de brief nog een bladzijde? Leg het papier plat, in goed licht en recht in beeld.</string>
+    <string name="papier_nog_een">Nog een pagina</string>
+    <string name="bijknippen">Bijknippen</string>
+    <string name="bijknippen_uitleg">Versleep de hoeken of de randen. Alleen wat in het kader staat, komt in het document.</string>
+    <string name="bijknippen_foto">Gemaakte foto</string>
+    <string name="foto_opnieuw">Opnieuw</string>
+    <string name="foto_titel">Foto %1$s</string>
+    <string name="geen_camera">Er staat geen camera-app op deze telefoon.</string>
+    <string name="alleen_link">DocuMind heeft geen internet en kan een link niet openen. Deel de tekst zelf, of bewaar de pagina als PDF.</string>
+    <string name="openen">Openen</string>
+    <string name="ai_antwoord">Antwoord van de AI</string>
+    <string name="samenvatting">Samenvatting</string>
+    <string name="uitspraak">Uitspraak van woorden</string>
+    <string name="uitspraak_rij_uitleg">Zegt de stem een woord verkeerd? Leer hem hoe het klinkt.</string>
+    <string name="uitspraak_uitleg">Schrijf het woord op zoals de stem het moet zeggen, bijvoorbeeld “Bbl” → “bee bee el”. Dit geldt voor alle documenten.</string>
+    <string name="uitspraak_woord">Woord</string>
+    <string name="uitspraak_klinkt">Klinkt als</string>
+    <string name="uitspraak_een_woord">Eén woord, zonder spaties</string>
+    <string name="wachtwoord">Wachtwoord</string>
+    <string name="wachtwoord_titel">PDF met wachtwoord</string>
+    <string name="wachtwoord_uitleg">“%1$s” is beveiligd. De app bewaart een kopie zonder wachtwoord op je telefoon, en die kopie gaat ook mee als je het document deelt. Het bestand zelf verandert niet.</string>
+    <string name="wachtwoord_fout">Dit wachtwoord klopt niet</string>
+    <string name="documenten_leeg">Nog geen documenten.\nTik op + onderin om een PDF of Word-bestand te kiezen, of een brief te fotograferen.</string>
+    <string name="importeren_voortgang" tools:ignore="PluralsCandidate">Importeren… %1$d van %2$d</string>
+    <plurals name="aantal_paginas">
+        <item quantity="one">%d pagina</item>
+        <item quantity="other">%d pagina\'s</item>
+    </plurals>
+    <plurals name="import_gelukt">
+        <item quantity="one">%d document geïmporteerd</item>
+        <item quantity="other">%d documenten geïmporteerd</item>
+    </plurals>
+    <string name="import_al_aanwezig">“%1$s” staat er al</string>
+    <string name="import_mislukt">“%1$s” niet geïmporteerd: %2$s</string>
+    <string name="import_reden_beveiligd">beveiligd met een wachtwoord</string>
+    <string name="import_reden_onleesbaar">geen leesbaar document, of het bestand is beschadigd</string>
+    <string name="import_reden_geen_ruimte">te weinig opslagruimte</string>
+    <string name="import_reden_niet_te_openen">bestand kon niet worden gelezen</string>
+
+    <!-- Documentenlijst -->
+    <string name="sorteren_nieuwste">Nieuwste eerst</string>
+    <string name="sorteren_titel">Titel (A–Z)</string>
+    <string name="sorteren_laatst_geopend">Laatst geopend</string>
+    <string name="meer_opties">Meer opties voor %1$s</string>
+    <string name="hernoemen">Hernoemen</string>
+    <string name="titel">Titel</string>
+    <string name="opslaan">Opslaan</string>
+    <string name="annuleren">Annuleren</string>
+    <string name="verwijderen">Verwijderen</string>
+    <string name="verwijderen_titel">Document verwijderen?</string>
+
+    <!-- Favorieten, mappen, tags -->
+    <string name="favoriet">Favoriet</string>
+    <string name="favoriet_aan">Favoriet maken</string>
+    <string name="favoriet_uit">Geen favoriet meer</string>
+    <string name="naar_map">Naar map</string>
+    <string name="geen_map">Geen map</string>
+    <string name="nieuwe_map">Nieuwe map</string>
+    <string name="maken_en_verplaatsen">Maken en verplaatsen</string>
+    <string name="tags">Tags</string>
+    <string name="nieuwe_tag">Nieuwe tag</string>
+    <string name="tag_toevoegen">Tag toevoegen</string>
+    <string name="nog_geen_tags">Nog geen tags.</string>
+    <string name="nog_geen_mappen">Nog geen mappen.</string>
+    <string name="klaar">Klaar</string>
+    <string name="naam">Naam</string>
+    <string name="naam_bestaat_al">Deze naam bestaat al.</string>
+
+    <!-- Bibliotheek -->
+    <string name="zoeken_op_titel">Zoeken op titel</string>
+    <string name="zoekterm_wissen">Zoekterm wissen</string>
+    <string name="favorieten">Favorieten</string>
+    <string name="niets_gevonden">Geen documenten gevonden.</string>
+    <string name="mappen_en_tags_beheren">Mappen en tags beheren</string>
+    <string name="mappen">Mappen</string>
+    <string name="map_hernoemen">Map hernoemen</string>
+    <string name="hernoemen_van">%1$s hernoemen</string>
+    <string name="verwijderen_van">%1$s verwijderen</string>
+    <string name="map_verwijderen_titel">Map verwijderen?</string>
+    <string name="map_verwijderen_uitleg">De map “%1$s” wordt verwijderd. De documenten erin blijven bestaan, zonder map.</string>
+    <string name="tag_verwijderen_titel">Tag verwijderen?</string>
+    <string name="tag_verwijderen_uitleg">De tag “#%1$s” wordt bij alle documenten weggehaald. De documenten zelf blijven bestaan.</string>
+
+    <!-- Instellingen -->
+    <string name="weergave">Weergave</string>
+    <string name="thema">Thema</string>
+    <string name="thema_systeem">Zoals het systeem</string>
+    <string name="thema_licht">Licht</string>
+    <string name="thema_donker">Donker</string>
+    <string name="taal">Taal</string>
+    <string name="taal_app">Taal van de app</string>
+    <string name="taal_app_uitleg">Nederlands of Engels. De AI en de stem volgen vanzelf je vraag en je tekst.</string>
+    <string name="opslag">Opslag</string>
+    <plurals name="aantal_documenten">
+        <item quantity="one">%d document</item>
+        <item quantity="other">%d documenten</item>
+    </plurals>
+    <string name="ai_model">AI-model</string>
+    <string name="over">Over</string>
+    <string name="versie">Versie %1$s</string>
+    <string name="maker">Gemaakt door</string>
+    <string name="broncode">Broncode</string>
+    <string name="broncode_uitleg">Open source onder de GPL-3.0 · GitHub</string>
+    <string name="onderdelen">Open-source onderdelen</string>
+    <string name="onderdelen_rij_uitleg">Licenties van de gebruikte bibliotheken</string>
+    <string name="onderdelen_uitleg">DocuMind gebruikt deze gratis onderdelen. Tik op een onderdeel om de volledige licentie te lezen.</string>
+    <string name="naar_website">Naar de website</string>
+    <string name="geen_browser">Geen browser gevonden om deze pagina te openen.</string>
+    <string name="uitgeklapt">Uitgeklapt</string>
+    <string name="ingeklapt">Ingeklapt</string>
+    <string name="steun">Steun</string>
+    <string name="koffie">Trakteer op een koffie</string>
+    <string name="koffie_uitleg">Via Ko-fi · opent je browser</string>
+
+    <!-- Waarvoor elk onderdeel dient -->
+    <string name="onderdeel_androidx">De basis van de app: schermen, database en achtergrondtaken.</string>
+    <string name="onderdeel_kotlin">De programmeertaal.</string>
+    <string name="onderdeel_pictogrammen">De pictogrammen in de app.</string>
+    <string name="onderdeel_tesseract">Herkent de tekst op gescande pagina\'s, met de Nederlandse, Engelse, Duitse, Franse en Spaanse taalbestanden van tessdata_fast.</string>
+    <string name="onderdeel_leptonica">Beeldbewerking voor de tekstherkenning.</string>
+    <string name="onderdeel_libjpeg">Leest JPEG-afbeeldingen voor de tekstherkenning. This software is based in part on the work of the Independent JPEG Group.</string>
+    <string name="onderdeel_libpng">Leest PNG-afbeeldingen voor de tekstherkenning.</string>
+    <string name="onderdeel_litert">Laat het AI-model en het zoekmodel op je telefoon draaien.</string>
+    <string name="onderdeel_gemma">De AI-modellen. Ze zitten niet in de app; je importeert ze zelf.</string>
+    <string name="onderdeel_sherpa">Laat de voorleesstem praten.</string>
+    <string name="onderdeel_onnx">Rekenwerk voor de voorleesstem.</string>
+    <string name="onderdeel_espeak">Zet tekst om in klanken voor de voorleesstem.</string>
+    <string name="onderdeel_alex">De Nederlandse stem.</string>
+    <string name="onderdeel_kristin">De Engelse stem, gemaakt van opnames van LibriVox (publiek domein).</string>
+
+    <!-- Handleiding -->
+    <string name="hulp">Hulp</string>
+    <string name="handleiding">Handleiding</string>
+    <string name="handleiding_uitleg">Korte uitleg per onderdeel</string>
+    <string name="handleiding_intro">Tik op een onderwerp om de uitleg te lezen.</string>
+    <string name="hulp_documenten">Documenten toevoegen en ordenen</string>
+    <string name="hulp_documenten_tekst">Tik onderin op + en daarna op Bestand kiezen. Je kunt meer bestanden tegelijk kiezen: PDF, Word (docx en doc), OpenDocument (odt), RTF, tekst (txt), Markdown, HTML of een e-boek (epub). DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nVan alles wat geen PDF is, maakt de app zelf een PDF, op je telefoon. Zo werken ook daar de paginanummers, zoeken, voorlezen en studeren. De opmaak is eenvoudiger dan in Word en de paginanummers kunnen anders zijn. Bij het oude doc-formaat gaan afbeeldingen, voetnoten en automatische nummers niet mee.\n\nHeeft een PDF een wachtwoord? Dan vraagt de app erom. De kopie in DocuMind heeft daarna geen wachtwoord meer. Deel je het document vanuit de app, dan gaat die kopie mee.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMappen staan boven je documenten. Met Nieuwe map maak je er een; tik op een map om hem te openen. Met ⋮ bij een document zet je het in een map, of kun je het hernoemen, tags geven, delen of verwijderen. Met ⋮ bovenaan kies je de volgorde en beheer je je mappen en tags. Houd een document lang ingedrukt om er meerdere te kiezen.</string>
+    <string name="hulp_delen">Openen vanuit mail of browser</string>
+    <string name="hulp_delen_tekst">Tik in je mail, browser of bestanden op Openen met of op Delen en kies DocuMind. Het document komt in je lijst en gaat meteen open.\n\nJe kunt ook geselecteerde tekst delen; daar maakt de app een document van. Deel je alleen een link, dan kan DocuMind de pagina niet ophalen, want de app heeft geen internetrecht. Bewaar of print de pagina dan eerst als PDF.</string>
+    <string name="hulp_papier">Papier fotograferen</string>
+    <string name="hulp_papier_tekst">Tik onderin op + en kies Papier fotograferen. Maak een foto van de brief of bladzijde. Versleep daarna de hoeken of randen, zodat alleen het deel overblijft dat je wilt houden. Kies dan Nog een pagina of Klaar. Alle foto\'s samen worden één document, dat je kunt laten voorlezen en doorzoeken.\n\nLeg het papier vlak neer bij goed licht, houd je telefoon er recht boven en vul het beeld met de bladzijde. Is de foto te donker of onscherp, dan vindt de app geen leesbare tekst. De app leest gedrukte tekst in het Nederlands, Engels, Duits, Frans en Spaans en zoekt zelf uit welke taal het is. Handschrift herkent de app niet.</string>
+    <string name="hulp_lezen">Lezen</string>
+    <string name="hulp_lezen_tekst">Tik op een document om het te openen. Je komt terug op de pagina waar je gebleven was.\n\nKnijp met twee vingers om in te zoomen, of tik twee keer. Tik op de paginateller om naar een andere pagina te gaan. Via Inhoud spring je naar een hoofdstuk of artikel.\n\nIn het menu ⋮ kies je een paginakleur (wit, beige of nacht) of “Alleen tekst” met je eigen lettergrootte. In “Alleen tekst” kun je ook tekst kopiëren: houd een woord lang ingedrukt en versleep de bolletjes.</string>
+    <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
+    <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\nBij Woorden markeren typ je een woord, kies je een kleur en tik je op Toevoegen. Zo geef je bijvoorbeeld begrippen geel en namen blauw.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
+    <string name="hulp_voorlezen">Voorlezen</string>
+    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. De stem begint bij de pagina die je ziet. Nog sneller: tik op Documenten op de ronde knop bij Verder lezen. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nDe app kiest de stem die bij de taal van de tekst past. Een Nederlandse en een Engelse stem zitten in de app. Voor andere talen gebruikt de app een stem op je telefoon die zonder internet werkt, als die er is.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.\n\nEen samenvatting of een antwoord van de AI laat je voorlezen met de luidsprekerknop.\n\nSpreekt de stem een naam of afkorting verkeerd uit? Ga naar Instellingen → Uitspraak van woorden. Schrijf daar hoe het woord klinkt en luister of het klopt.</string>
+    <string name="hulp_zoeken">Zoeken en vragen</string>
+    <string name="hulp_zoeken_tekst">Tik onderin op het vergrootglas en typ een woord, een paar woorden of een vraag. De app zoekt in al je documenten.\n\nBovenaan staan de stukken die het best bij je zoekopdracht passen, ook als er andere woorden staan dan jij typte. Daarvoor is het zoekmodel nodig, zie AI toevoegen. Daaronder staan de pagina\'s waar al je woorden letterlijk op staan; het begin van een woord is genoeg. Zoek je één woord dat letterlijk voorkomt, dan zie je alleen die pagina\'s.\n\nTik op een resultaat om de pagina te openen. Letterlijke treffers zijn geel; met de pijltjes ga je naar de vorige of volgende.\n\nWil je een antwoord in plaats van een lijst? Tik op Vraag het de AI.</string>
+    <string name="hulp_model">AI toevoegen</string>
+    <string name="hulp_model_tekst">De AI werkt pas als je hem toevoegt. Dat is gratis, zonder account, en hoeft maar één keer.\n\n1. Ga naar Instellingen en tik op AI toevoegen.\n2. Tik op Downloaden. Je browser haalt het bestand op (2,5 GB, gebruik wifi).\n3. Is het downloaden klaar? Ga terug naar DocuMind, tik op Bestand kiezen en kies in je downloads het bestand van 2,5 GB. De naam kan uit losse letters en cijfers bestaan.\n4. Tik op Download verwijderen; de app heeft nu zelf een kopie.\n\nMet Slimmer zoeken (165 MB) vindt de app ook tekst met andere woorden dan jij gebruikt. Je voegt het op dezelfde manier toe.</string>
+    <string name="hulp_vragen">Vragen stellen aan de AI</string>
+    <string name="hulp_vragen_tekst">Tik onderin op het vergrootglas, typ je vraag en tik op Vraag het de AI. Of kies Nieuw gesprek; daar staan ook je eerdere gesprekken. Kies in het gesprek of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”. Met “Vraag over deze pagina” bekijkt de AI de pagina zelf, ook de tabellen, figuren en foto\'s.\n\nLiever praten? Laat het veld leeg en tik op de microfoon. Je kunt hoogstens 29 seconden praten. De app schrijft je vraag uit; kijk hem na en verbeter hem als dat nodig is, en verstuur hem dan.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
+    <string name="hulp_talen">Talen</string>
+    <string name="hulp_talen_tekst">Je hoeft niets in te stellen. De AI antwoordt in de taal van je vraag, ook als het document in een andere taal is. Wissel je tijdens een gesprek van taal, dan wisselt de AI mee. Wil je een andere taal? Vraag er gewoon om, bijvoorbeeld: “Geef het antwoord in het Engels”. Zet je er “voortaan” bij, dan geldt het voor de rest van het gesprek.\n\nEen samenvatting is in de taal van het document zelf.\n\nDe AI kent veel talen, maar is niet in elke taal even goed. Controleer belangrijke dingen in de tekst zelf.\n\nDe taal van de knoppen en menu\'s kies je bij Instellingen → Taal van de app.</string>
+    <string name="hulp_samenvatten">Samenvatten</string>
+    <string name="hulp_samenvatten_tekst">Het snelst: open een document en kies ⋮ → Samenvatten. Is het document kort (tot ongeveer 3 minuten werk), dan begint de AI meteen met het hele document. Is er al een samenvatting van, dan gaat die open. Bij een langer document kies je eerst een deel.\n\nIs de samenvatting klaar? Dan kun je er meteen onder verder vragen, in elke taal. De AI kent het document en de samenvatting; je hoeft niets opnieuw toe te voegen of te fotograferen. Je vindt het gesprek terug bij Nieuw gesprek, en het gaat verder als je vanuit dezelfde samenvatting weer iets vraagt.\n\nWil je altijd zelf kiezen? Ga naar Studeren → Samenvattingen en tik op +. Vink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
+    <string name="hulp_flashcards">Oefenen met kaartjes</string>
+    <string name="hulp_flashcards_tekst">Ga naar Studeren → Oefenen en tik op +. In een geopend document kan het ook via ⋮ → Oefenen. Je hebt drie keuzes:\n\n• Uit een document: de app maakt kaartjes van genummerde vragen met \"Antwoord:\" eronder die al in je document staan. Vraag en antwoord worden letterlijk overgenomen; er komt geen AI aan te pas.\n• Zelf schrijven: geef de stapel een naam en tik daarna op + om kaartjes te maken. Dat kan ook in een stapel die je al hebt.\n• Uit Quizlet: zie het onderwerp Quizlet.\n\nKies een stapel en daarna Kaartjes of Quiz.\n\nKomt een kaartje uit een document? Tik onder het antwoord op het paginanummer om het na te lezen in het document. Klopt een kaartje niet? Tik erop in de stapel om het te verbeteren of te verwijderen.\n\nBij Kaartjes bedenk je eerst zelf het antwoord. Daarna kies je hoe goed je het wist: Opnieuw (niet geweten), Moeilijk, Goed of Makkelijk. Onder elke knop staat wanneer het kaartje terugkomt. Hoe beter je het weet, hoe langer dat duurt. Zo herhaal je vooral wat je nog niet kent.</string>
+    <string name="hulp_quiz">Quiz</string>
+    <string name="hulp_quiz_tekst">Ga naar Studeren → Oefenen, kies een stapel en tik op Quiz. Daarvoor zijn minstens drie kaartjes nodig. Je krijgt hoogstens tien meerkeuzevragen per ronde. Na elk antwoord zie je meteen of het goed is, met de pagina erbij als het kaartje uit een document komt.\n\nDe foute keuzes zijn antwoorden van andere kaartjes uit dezelfde stapel. Een grotere stapel geeft daarom een betere quiz. Klopt een vraag niet, verbeter dan het kaartje in de stapel.\n\nAan het eind zie je de score en kun je de foute vragen opnieuw doen. De quiz verandert niets aan wanneer je kaartjes terugkomen.</string>
+    <string name="hulp_quizlet">Quizlet</string>
+    <string name="hulp_quizlet_tekst">Quizlet laat andere apps niet rechtstreeks verbinden. Overnemen gaat daarom met kopiëren en plakken, op de website quizlet.com.\n\nVan Quizlet naar DocuMind: open op quizlet.com een set die je zelf hebt gemaakt, kies Export in het menu en tik op Copy text. Ga in DocuMind naar Studeren → Oefenen → + → Uit Quizlet en tik op Plakken.\n\nVan DocuMind naar Quizlet: open een stapel, kies ⋮ → Naar Quizlet en tik op Kopiëren. Maak op quizlet.com een nieuwe set, kies Import en plak de tekst.\n\nAfbeeldingen en je voortgang gaan niet mee. Wat je in Quizlet plakt, staat op internet bij Quizlet.</string>
+    <string name="hulp_privacy">Privacy</string>
+    <string name="hulp_privacy_tekst">DocuMind heeft geen account, geen internetrecht, geen advertenties en geen tracking. Ook de AI rekent op je telefoon. De app verstuurt zelf niets; delen gebeurt alleen als jij op delen tikt.\n\nDe microfoon gaat alleen aan als jij op de microfoonknop tikt. De opname wordt niet bewaard.\n\nDocuMind doet niet mee met de back-up van Android. Op een nieuwe telefoon begin je dus leeg.</string>
+
+    <!-- PDF-viewer -->
+    <string name="pagina_nummer">Pagina %1$d</string>
+    <string name="pagina_kort">%1$d / %2$d</string>
+    <string name="ga_naar_pagina">Ga naar pagina</string>
+    <string name="paginanummer">Paginanummer (1–%1$d)</string>
+    <string name="ga">Ga</string>
+    <string name="viewer_fout_niet_gevonden">Dit document bestaat niet meer.</string>
+    <string name="viewer_fout_bestand_weg">Het PDF-bestand van dit document ontbreekt. Verwijder het document en importeer het opnieuw.</string>
+    <string name="verwijderen_uitleg">“%1$s” wordt uit DocuMind verwijderd. Het originele bestand op je telefoon blijft bestaan.</string>
+
+    <!-- Lijstweergave en selecteren -->
+    <string name="kolom_naam">Naam</string>
+    <string name="kolom_paginas">Pagina\'s</string>
+    <string name="kolom_grootte">Grootte</string>
+    <string name="kolom_toegevoegd">Toegevoegd op</string>
+    <string name="geselecteerd">Geselecteerd</string>
+    <string name="niet_geselecteerd">Niet geselecteerd</string>
+    <string name="selecteren_stoppen">Selecteren stoppen</string>
+    <string name="geselecteerde_verwijderen">Geselecteerde documenten verwijderen</string>
+    <plurals name="aantal_geselecteerd">
+        <item quantity="one">%d geselecteerd</item>
+        <item quantity="other">%d geselecteerd</item>
+    </plurals>
+    <plurals name="documenten_verwijderen_titel">
+        <item quantity="one">%d document verwijderen?</item>
+        <item quantity="other">%d documenten verwijderen?</item>
+    </plurals>
+    <string name="documenten_verwijderen_uitleg">De geselecteerde documenten worden uit DocuMind verwijderd. De originele bestanden op je telefoon blijven bestaan.</string>
+
+    <!-- Tekst lezen (achtergrond) -->
+    <string name="melding_kanaal">Documenten verwerken</string>
+    <string name="melding_kanaal_uitleg">Voortgang tijdens het lezen van de tekst van documenten.</string>
+    <string name="melding_titel">DocuMind leest documenten</string>
+    <string name="melding_starten">Bezig met starten…</string>
+    <string name="melding_voortgang" tools:ignore="PluralsCandidate">%1$s: %2$d van %3$d pagina\'s</string>
+    <string name="verwerking_wacht">Wacht op tekst lezen</string>
+    <string name="verwerking_bezig">Tekst lezen… %1$d/%2$d</string>
+    <string name="verwerking_fout">Tekst lezen mislukt</string>
+    <string name="verwerking_ocr">Tekst herkennen (OCR)…</string>
+    <string name="melding_ocr">%1$s (tekst herkennen)</string>
+    <string name="melding_structuur">%1$s (inhoud indelen)</string>
+    <string name="melding_vectoren">Zoeken op betekenis voorbereiden</string>
+    <string name="verwerking_structuur">Inhoud indelen…</string>
+    <string name="opnieuw_proberen">Opnieuw proberen</string>
+
+    <!-- Zoeken in de inhoud -->
+    <string name="zoeken_en_vragen">Zoeken en vragen</string>
+    <string name="zoeken_in_tekst_hint">Zoek of stel een vraag</string>
+    <string name="vraag_de_ai">Vraag het de AI</string>
+    <string name="past_het_best">Past het best bij je zoekopdracht</string>
+    <string name="zoekt_verder">De woorden staan nergens samen op één pagina. Nu zoeken op betekenis…</string>
+    <string name="geen_letterlijke_treffers">De woorden “%1$s” staan nergens samen op één pagina.</string>
+    <string name="gesprekken">Gesprekken</string>
+    <string name="nieuw_gesprek_uitleg">Typ of spreek je vraag in</string>
+    <string name="niets_gevonden_tekst">Niets gevonden voor “%1$s”.</string>
+    <plurals name="aantal_treffers">
+        <item quantity="one">%d pagina gevonden</item>
+        <item quantity="other">%d pagina\'s gevonden</item>
+    </plurals>
+    <string name="meer_dan_treffers" tools:ignore="PluralsCandidate">Meer dan %1$d pagina\'s gevonden. Maak je zoekopdracht specifieker.</string>
+    <string name="zoeken_in_document">Zoeken in dit document</string>
+    <string name="zoeken_stoppen">Zoeken stoppen</string>
+    <string name="vorige_treffer">Vorige pagina met treffer</string>
+    <string name="volgende_treffer">Volgende pagina met treffer</string>
+
+    <!-- Inhoudsopgave -->
+    <string name="inhoud">Inhoud</string>
+    <string name="artikelen_tonen">Artikelen</string>
+    <string name="geen_inhoud">Geen inhoudsopgave gevonden in dit document. Spring naar een deel van de pagina\'s:</string>
+    <string name="paginas_van_tot">Pagina %1$d – %2$d</string>
+
+    <!-- Voorlezen -->
+    <string name="voorlezen">Voorlezen</string>
+    <string name="afspelen">Afspelen</string>
+    <string name="pauzeren">Pauzeren</string>
+    <string name="voorlezen_stoppen">Voorlezen stoppen</string>
+    <string name="voorlezen_starten">Voorlezen starten…</string>
+    <string name="voorlezen_pagina">Voorlezen · pagina %1$d</string>
+    <string name="vorige_zin">Vorige zin</string>
+    <string name="volgende_zin">Volgende zin</string>
+    <string name="slaaptimer">Slaaptimer</string>
+    <string name="slaaptimer_aan">Slaaptimer staat op %1$d minuten</string>
+    <string name="slaaptimer_uit">Geen slaaptimer</string>
+    <string name="slaaptimer_na">Pauzeer na %1$d minuten</string>
+    <string name="voorlezen_klaar">Einde van het document</string>
+    <string name="snelheid_x">%1$s×</string>
+    <string name="sluiten">Sluiten</string>
+    <string name="tts_geen_titel">Geen voorleesprogramma</string>
+    <string name="tts_geen_uitleg">Om deze taal voor te lezen heeft Android een voorleesprogramma nodig, en op deze telefoon staat er nog geen.\n\nInstalleer er één, bijvoorbeeld:\n• “Spraakservices van Google” (via Aurora Store)\n• “SherpaTTS” (F-Droid, open source, natuurlijke stemmen)\n\nKies het daarna in de Android-instellingen bij Tekst-naar-spraak, met de taal van je tekst.</string>
+    <string name="tts_naar_instellingen">Naar instellingen</string>
+    <string name="tts_geen_nl_titel">Geen stem voor deze taal</string>
+    <string name="tts_geen_nl_uitleg">Je telefoon heeft geen stem voor de taal van deze tekst die zonder internet werkt. Installeer er een in je voorleesprogramma en probeer het opnieuw. Voor Nederlands en Engels zit de stem in DocuMind zelf.</string>
+    <string name="tts_stem_installeren">Stem installeren</string>
+
+    <!-- Leesmodus -->
+    <string name="leesmodus">Leesmodus</string>
+    <string name="paginakleur">Paginakleur</string>
+    <string name="kleur_normaal">Normaal (wit)</string>
+    <string name="kleur_beige">Beige (rustig voor de ogen)</string>
+    <string name="kleur_nacht">Nacht (donker)</string>
+    <string name="alleen_tekst">Alleen tekst</string>
+    <string name="lettergrootte">%1$d pt</string>
+    <string name="geen_tekst_op_pagina">(Geen tekst op deze pagina)</string>
+
+    <!-- Bladwijzers, notities, markeren -->
+    <string name="bladwijzer">Bladwijzer</string>
+    <string name="bladwijzer_zetten">Bladwijzer op deze pagina</string>
+    <string name="bladwijzer_weg">Bladwijzer weghalen</string>
+    <string name="delen">Delen</string>
+    <string name="delen_via">Delen via</string>
+    <string name="pdf_delen">PDF delen</string>
+    <string name="notities_delen">Notities delen</string>
+    <string name="geselecteerde_delen">Geselecteerde documenten delen</string>
+    <string name="notities_van">Notities – %1$s</string>
+    <string name="notitie">Notitie</string>
+    <string name="notitie_toevoegen">Notitie bij deze pagina</string>
+    <string name="notitie_pagina">Notitie · pagina %1$d</string>
+    <string name="notitie_hint">Schrijf je notitie…</string>
+    <string name="notitie_bewerken">Notitie bewerken</string>
+    <string name="bladwijzers_en_notities">Bladwijzers en notities</string>
+    <string name="nog_geen_notities">Nog geen bladwijzers of notities in dit document.</string>
+    <string name="woorden_markeren">Woorden markeren</string>
+    <string name="woorden_markeren_uitleg">Deze woorden krijgen overal in dit document een kleur. Hoofdletters maken niet uit.</string>
+    <string name="nieuw_woord">Nieuw woord</string>
+    <string name="toevoegen">Toevoegen</string>
+    <!-- AI toevoegen: downloaden via de browser en in de app zetten -->
+    <string name="ai_toevoegen">AI toevoegen</string>
+    <string name="ai_toevoegen_uitleg">Gratis en zonder account. Eén keer doen; daarna werkt de AI op je telefoon, zonder internet.</string>
+    <string name="ai_stap_downloaden">1. Downloaden</string>
+    <string name="ai_stap_downloaden_uitleg">Je browser gaat open en haalt het bestand op. Vraagt hij of je wilt downloaden, zeg dan ja. Gebruik wifi en houd ongeveer 6 GB vrij; nu is er %1$s vrij.</string>
+    <string name="ai_bestand_ai">De AI</string>
+    <string name="ai_bestand_ai_uitleg">Vragen en samenvatten · 2,5 GB</string>
+    <string name="ai_bestand_zoek">Slimmer zoeken</string>
+    <string name="ai_bestand_zoek_uitleg">Mag ook later · 165 MB</string>
+    <string name="ai_downloaden">Downloaden</string>
+    <string name="ai_downloaden_van">%1$s downloaden</string>
+    <string name="ai_toegevoegd">Toegevoegd</string>
+    <string name="ai_stap_kiezen">2. In de app zetten</string>
+    <string name="ai_stap_kiezen_uitleg">Is het downloaden klaar? Kom hier terug, tik op Bestand kiezen en kies in je downloads het bestand van 2,5 GB. Doe daarna hetzelfde met dat van 165 MB. De naam maakt niet uit: die kan uit losse letters en cijfers bestaan.</string>
+    <string name="ai_bestand_kiezen">Bestand kiezen</string>
+    <string name="ai_onbekend_bestand">Dit is niet het goede bestand, of het downloaden is nog niet klaar.</string>
+    <string name="ai_klaar">Klaar! Ga terug en stel je eerste vraag.</string>
+    <string name="ai_opruimen">Download verwijderen</string>
+    <string name="ai_opruimen_uitleg">Toegevoegd. De app heeft nu zelf een kopie; wat je hebt gedownload mag weg.</string>
+    <string name="ai_opgeruimd">Download verwijderd.</string>
+    <string name="ai_opruimen_mislukt">Verwijderen lukt hier niet. Doe het in de app Bestanden, in de map Downloads.</string>
+
+    <!-- AI-model (fase 5) -->
+    <string name="model_status_geen">Nog geen AI toegevoegd. Lezen, zoeken en voorlezen werken ook zonder.</string>
+    <string name="model_status_niet_geladen">Model aanwezig (%1$s). Het wordt geladen zodra je de AI gebruikt.</string>
+    <string name="model_status_laden">Model laden… (kan een halve minuut duren)</string>
+    <string name="model_status_klaar">Model geladen op de %1$s (%2$.1f s).</string>
+    <string name="model_status_fout">Laden mislukt: %1$s</string>
+    <string name="model_vervangen">Ander model importeren</string>
+    <string name="model_importeren_bezig">Model kopiëren… %1$d%%</string>
+    <string name="model_import_gelukt">Model geïmporteerd.</string>
+    <string name="model_geen_model">Dit is geen AI-model. Kies een bestand dat eindigt op .litertlm.</string>
+    <string name="model_te_weinig_ruimte">Te weinig ruimte: nodig %1$s, vrij %2$s.</string>
+    <string name="model_fout">Importeren mislukt: %1$s</string>
+    <string name="model_testen">Testen</string>
+    <string name="model_uit_geheugen">Uit geheugen halen</string>
+    <string name="model_testvraag">Leg in twee zinnen uit wat een omgevingsvergunning is.</string>
+    <string name="model_test_vraag">Testvraag: %1$s</string>
+    <string name="model_test_snelheid">Eerste woord na %1$.1f s · %2$.1f woorden per seconde</string>
+    <string name="model_uitleg">Geschikt is Gemma 4 E2B. Het model draait helemaal op deze telefoon; er gaat niets naar internet.</string>
+    <string name="model_reden_geen">Er is nog geen AI-model geïmporteerd. Importeer een model via Instellingen.</string>
+    <string name="model_reden_uitgeladen">Het model is tussendoor uit het geheugen gehaald.</string>
+    <string name="model_reden_geheugen">Te weinig werkgeheugen vrij (%1$d MB). Sluit andere apps en probeer het opnieuw. (%2$s)</string>
+    <string name="model_reden_laden">Het model kon niet geladen worden. Probeer het opnieuw of importeer het model opnieuw. (%1$s)</string>
+    <string name="model_reden_openen">het bestand kan niet geopend worden</string>
+    <string name="model_reden_opslaan">opslaan is mislukt</string>
+    <string name="zoekmodel">Zoeken op betekenis</string>
+    <string name="zoekmodel_status_geen">Nog geen zoekmodel. De AI zoekt nu op woorden.</string>
+    <string name="zoekmodel_status">Zoekmodel aanwezig (%1$s). Betekenis berekend voor %2$d van %3$d tekststukken.</string>
+    <string name="zoekmodel_toevoegen">Zoekmodel toevoegen</string>
+    <string name="zoekmodel_uitleg">Hiermee vindt de AI ook tekst die met andere woorden hetzelfde zegt. Het rekenen gebeurt op de achtergrond, op deze telefoon.</string>
+    <string name="model_verwijderen_titel">Model verwijderen?</string>
+    <string name="model_verwijderen_uitleg">Het model (%1$s) wordt van de telefoon verwijderd. Je kunt het later opnieuw importeren.</string>
+    <!-- AI-chat (fase 5.2) -->
+    <string name="nieuw_gesprek">Nieuw gesprek</string>
+    <string name="gesprek_verwijderen">Gesprek verwijderen?</string>
+    <string name="gesprek_verwijderen_uitleg">„%1$s” en alle berichten worden verwijderd. Dit kan niet ongedaan worden.</string>
+    <string name="chat_geen_model_titel">Nog geen AI</string>
+    <string name="chat_geen_model_uitleg">Voeg één keer de gratis AI toe. Daarna werkt hij helemaal op je telefoon, zonder internet.</string>
+    <string name="naar_instellingen">Naar Instellingen</string>
+    <string name="chat_uitleg">Stel een vraag. De AI draait op je telefoon; er gaat niets naar internet. Antwoorden kunnen fouten bevatten: controleer belangrijke dingen.</string>
+    <string name="chat_pagina_dicht">deze pagina kan niet geopend worden.</string>
+    <string name="chat_niets_gehoord">ik hoorde niets. Praat wat dichter bij de microfoon.</string>
+    <string name="chat_microfoon">de microfoon is niet beschikbaar.</string>
+    <string name="chat_gestopt">" …(gestopt)"</string>
+    <string name="chat_niets_gevonden">Ik heb hierover niets gevonden in je documenten. Probeer andere woorden, of begin een algemeen gesprek (zonder documenten).</string>
+    <string name="samenvatting_vraag">Stel een vraag over dit document…</string>
+    <string name="chat_denkt_na">Denkt na…</string>
+    <string name="chat_fout">Er ging iets mis: %1$s</string>
+    <string name="chat_typ_vraag">Typ je vraag…</string>
+    <string name="chat_versturen">Versturen</string>
+    <string name="chat_stop">Stoppen</string>
+    <!-- Vragen over documenten (fase 5.3) -->
+    <string name="chat_waarover">Waarover gaat je vraag?</string>
+    <string name="chat_mijn_documenten">Mijn documenten</string>
+    <string name="chat_algemeen">Algemeen</string>
+    <string name="chat_uitleg_documenten">De AI zoekt eerst de best passende stukken in je documenten en antwoordt alleen daarmee, met paginaverwijzingen. Tik op een bron om de pagina te openen. Controleer belangrijke dingen altijd in de tekst zelf.</string>
+    <string name="chat_label_documenten">Antwoorden uit je documenten</string>
+    <string name="chat_zoekt">Zoeken in je documenten…</string>
+    <string name="chat_leest">Fragmenten lezen…</string>
+    <string name="chat_vraag_documenten">Vraag iets over je documenten…</string>
+    <string name="chat_dit_document">Alleen „%1$s”</string>
+    <string name="chat_alle_documenten">Alle documenten</string>
+    <string name="chat_label_document">Antwoorden uit „%1$s”</string>
+    <string name="vraag_over_document">Vraag de AI over dit document</string>
+    <string name="vraag_over_pagina">Vraag over deze pagina</string>
+    <string name="chat_pagina">Pagina %1$d</string>
+    <string name="chat_uitleg_pagina">De AI bekijkt de pagina zelf, met de tabellen, figuren en foto\'s erop, en leest de tekst. Bij een grote tabel mist hij soms iets of haalt hij kolommen door elkaar, en kleine letters in een afbeelding leest hij soms verkeerd: controleer belangrijke dingen op de pagina.</string>
+    <string name="chat_label_pagina">Antwoorden uit pagina %1$d van „%2$s”</string>
+    <string name="chat_bekijkt_pagina">Pagina bekijken…</string>
+    <string name="chat_vraag_pagina">Vraag iets over deze pagina…</string>
+    <string name="chat_inspreken">Vraag inspreken</string>
+    <string name="chat_luistert">Luistert… %1$d van %2$d s</string>
+    <string name="chat_klaar_met_praten">Klaar met praten</string>
+    <string name="chat_schrijft_uit">Je vraag uitschrijven…</string>
+    <string name="microfoon_uit">Microfoon staat uit</string>
+    <string name="microfoon_uit_uitleg">Geef DocuMind toegang tot de microfoon om je vraag in te spreken. De opname blijft op je telefoon en wordt niet bewaard.</string>
+
+    <!-- Navigatie onderin (ontwerp optie C, 12-2026) -->
+    <string name="studeren">Studeren</string>
+    <string name="verder_lezen">Verder lezen</string>
+    <string name="pagina_van">Pagina %1$d van %2$d</string>
+    <string name="weergave_regels">Regels</string>
+    <string name="weergave_kolommen">Kolommen</string>
+    <string name="alle_documenten">Alle documenten</string>
+    <string name="menu">Menu</string>
+    <string name="map_leeg">Deze map is nog leeg.\nTik bij een document op ⋮ en kies “Naar map”.</string>
+    <plurals name="studeren_te_doen">
+        <item quantity="one">%d kaartje te doen</item>
+        <item quantity="other">%d kaartjes te doen</item>
+    </plurals>
+    <plurals name="studeren_uit_stapels">
+        <item quantity="one">Uit %d stapel</item>
+        <item quantity="other">Uit %d stapels</item>
+    </plurals>
+    <plurals name="aantal_samenvattingen">
+        <item quantity="one">%d samenvatting</item>
+        <item quantity="other">%d samenvattingen</item>
+    </plurals>
+    <plurals name="aantal_stapels">
+        <item quantity="one">%d stapel</item>
+        <item quantity="other">%d stapels</item>
+    </plurals>
+    <string name="studeren_onderdelen">Onderdelen</string>
+    <string name="oefenen_beginnen">Oefenen beginnen</string>
+    <string name="studeren_uitleg">Oefenmateriaal van je eigen documenten, gemaakt op deze telefoon.</string>
+
+    <!-- Samenvatten (6.1) -->
+    <string name="samenvattingen_eerder">Eerdere samenvattingen</string>
+    <string name="samenvattingen_leeg">Nog geen samenvattingen. Tik op + en kies zelf welke hoofdstukken of pagina\'s je wilt samenvatten.</string>
+    <string name="samenvattingen_geen_documenten">Nog geen documenten. Importeer eerst een document.</string>
+    <string name="samenvatting_nieuw">Nieuwe samenvatting</string>
+    <string name="samenvatting_document">Document</string>
+    <string name="samenvatting_hoofdstukken">Hoofdstukken</string>
+    <string name="samenvatting_paginas_kiezen">Pagina\'s</string>
+    <string name="samenvatting_alles">Alles</string>
+    <string name="samenvatting_geen_hoofdstukken">De app herkent geen hoofdstukken in dit document. Kies daarom welke pagina\'s je wilt gebruiken.</string>
+    <string name="samenvatting_van">Van pagina</string>
+    <string name="samenvatting_tot">Tot en met</string>
+    <string name="samenvatting_bereik">Het document heeft pagina 1 tot en met %1$d.</string>
+    <string name="samenvatting_wacht_op_tekst">De tekst van dit document wordt nog gelezen. Daarna kun je het samenvatten.</string>
+    <string name="samenvatting_zonder_tekst">De app vindt geen leesbare tekst in dit document. Heb je het gefotografeerd? Maak dan een nieuwe foto met meer licht, recht van boven.</string>
+    <string name="samenvatting_begint">Zodra de tekst gelezen is, begint het samenvatten.</string>
+    <string name="samenvatting_maken">Samenvatten</string>
+    <string name="samenvatting_verder">Verdergaan</string>
+    <string name="samenvatting_lang">Duurt lang: je telefoon wordt warm. Kies liever minder, of leg hem aan de oplader.</string>
+    <plurals name="samenvatting_paginas">
+        <item quantity="one">%d pagina</item>
+        <item quantity="other">%d pagina\'s</item>
+    </plurals>
+    <plurals name="samenvatting_minuten">
+        <item quantity="one">± %d minuut</item>
+        <item quantity="other">± %d minuten</item>
+    </plurals>
+    <string name="samenvatting_bezig">Bezig…</string>
+    <string name="samenvatting_voortgang">Stap %1$d van %2$d</string>
+    <string name="samenvatting_niet_af">Nog niet af</string>
+    <string name="samenvatting_mislukt">Gestopt: %1$s</string>
+    <string name="samenvatting_kort">In het kort</string>
+    <string name="samenvatting_uitgebreid">Uitgebreider</string>
+    <string name="samenvatting_controleer">Gemaakt door AI. Controleer belangrijke dingen in de tekst zelf.</string>
+    <string name="samenvatting_naam_wijzigen">Naam wijzigen</string>
+    <string name="samenvatting_wissen_titel">Samenvatting verwijderen?</string>
+    <string name="samenvatting_wissen_uitleg">Het document zelf blijft staan.</string>
+    <string name="flashcards_leeg">Nog geen kaartjes. Tik op + om ze uit een document te halen, zelf te schrijven of over te nemen uit Quizlet.</string>
+    <string name="flashcards_nieuw">Nieuwe kaartjes</string>
+    <string name="stapel_uit_document">Uit een document</string>
+    <string name="stapel_zelf">Zelf schrijven</string>
+    <string name="stapel_quizlet">Uit Quizlet</string>
+    <string name="stapel_leeg">Deze stapel is nog leeg. Tik op + om een kaartje te schrijven.</string>
+    <string name="kaartje_toevoegen">Nieuw kaartje</string>
+    <string name="plakken">Plakken</string>
+    <string name="kopieren">Kopiëren</string>
+    <string name="uit_quizlet_uitleg">1. Open quizlet.com in je browser en open een set die je zelf hebt gemaakt.\n2. Kies Export in het menu van de set. Laat Tab en New line staan.\n3. Tik op Copy text.\n4. Kom hier terug en tik op Plakken.</string>
+    <string name="uit_quizlet_niets">Geen kaartjes gevonden. Kopieer eerst de tekst uit Export van Quizlet, met een tab tussen vraag en antwoord.</string>
+    <plurals name="uit_quizlet_gevonden">
+        <item quantity="one">%d kaartje gevonden. Geef de stapel een naam.</item>
+        <item quantity="other">%d kaartjes gevonden. Geef de stapel een naam.</item>
+    </plurals>
+    <string name="naar_quizlet">Naar Quizlet</string>
+    <string name="naar_quizlet_uitleg">1. Tik op Kopiëren.\n2. Open quizlet.com in je browser en maak een nieuwe set.\n3. Kies Import en plak de tekst.\n\nDoe je het op een computer? Stuur de tekst dan met Delen naar jezelf.\n\nWat je in Quizlet plakt, staat op internet bij Quizlet.</string>
+    <plurals name="flashcards_eigen">
+        <item quantity="one">%d vraag met antwoord gevonden</item>
+        <item quantity="other">%d vragen met antwoord gevonden</item>
+    </plurals>
+    <string name="flashcards_maken">Kaartjes maken</string>
+    <string name="flashcards_geen">Hier staan geen genummerde vragen met \"Antwoord:\" eronder.</string>
+    <string name="flashcards_wissen_titel">Stapel verwijderen?</string>
+    <string name="flashcards_wissen_uitleg">Alle kaartjes in deze stapel gaan weg, met je voortgang.</string>
+    <plurals name="kaartjes">
+        <item quantity="one">%d kaartje</item>
+        <item quantity="other">%d kaartjes</item>
+    </plurals>
+    <plurals name="kaartjes_nog">
+        <item quantity="one">Nog %d kaartje</item>
+        <item quantity="other">Nog %d kaartjes</item>
+    </plurals>
+    <string name="kaartjes_te_doen">%1$d te doen</string>
+    <string name="kaartje_wijzigen">Kaartje</string>
+    <string name="kaartje_vraag">Vraag</string>
+    <string name="kaartje_antwoord">Antwoord</string>
+    <string name="oefenen">Oefenen</string>
+    <string name="oefenen_aantal">Kaartjes (%1$d)</string>
+    <string name="oefenen_alles">Alles oefenen (%1$d)</string>
+    <string name="oefenen_volgende_keer">Alles gedaan. Het volgende kaartje komt over %1$s.</string>
+    <string name="oefenen_toon">Toon antwoord</string>
+    <string name="oefenen_hoe_goed">Hoe goed wist je het?</string>
+    <string name="oefenen_opnieuw">Opnieuw</string>
+    <string name="oefenen_moeilijk">Moeilijk</string>
+    <string name="oefenen_goed">Goed</string>
+    <string name="oefenen_makkelijk">Makkelijk</string>
+    <string name="oefenen_klaar">Klaar voor nu</string>
+    <string name="oefenen_klaar_uitleg">Je kaartjes komen vanzelf terug op het moment dat je ze bijna vergeet.</string>
+    <string name="tijd_min">%1$d min</string>
+    <string name="tijd_uur">%1$d uur</string>
+    <plurals name="tijd_dagen">
+        <item quantity="one">%d dag</item>
+        <item quantity="other">%d dagen</item>
+    </plurals>
+    <string name="tijd_mnd">%1$d mnd</string>
+    <string name="tijd_jaar">%1$d jaar</string>
+    <string name="quiz_te_klein">Deze stapel heeft te weinig verschillende antwoorden voor een quiz. Voeg meer kaartjes toe.</string>
+    <string name="quiz_laatst">laatst %1$d%% goed</string>
+    <string name="quiz_vraag">Vraag %1$d van %2$d</string>
+    <string name="quiz_goed">Goed</string>
+    <string name="quiz_fout">Fout</string>
+    <string name="quiz_volgende">Volgende</string>
+    <string name="quiz_uitslag_knop">Naar de uitslag</string>
+    <string name="quiz_uitslag">%1$d van %2$d goed</string>
+    <string name="quiz_alles_goed">Alles goed. Knap gedaan!</string>
+    <string name="quiz_nalezen">Deze had je fout:</string>
+    <string name="quiz_fouten_opnieuw">Fouten opnieuw</string>
+    <string name="quiz_nieuwe_ronde">Nieuwe ronde</string>
+    <string name="melding_samenvatten">DocuMind vat samen</string>
+    <string name="melding_studie_stap">%1$s: stap %2$d van %3$d</string>
+    <string name="studeren_samenvatten_uitleg">Hoofdstukken of pagina\'s naar keuze samenvatten.</string>
+    <string name="studeren_oefenen_uitleg">Kaartjes en een quiz: uit je documenten, zelf geschreven of uit Quizlet.</string>
+    <string name="chat_voorbeelden">Voorbeeldvragen</string>
+    <string-array name="chat_voorbeelden_documenten">
+        <item>Wat zijn de belangrijkste punten?</item>
+        <item>Welke begrippen worden uitgelegd?</item>
+        <item>Vat hoofdstuk 1 samen</item>
+    </string-array>
+    <string-array name="chat_voorbeelden_samenvatting">
+        <item>Wat moet ik doen, en voor wanneer?</item>
+        <item>Leg het uit in makkelijke taal</item>
+        <item>Welke bedragen en datums staan erin?</item>
+    </string-array>
+    <string-array name="chat_voorbeelden_pagina">
+        <item>Leg deze pagina eenvoudig uit</item>
+        <item>Wat staat er in de tabel of figuur?</item>
+        <item>Wat moet ik hiervan onthouden?</item>
+    </string-array>
+    <string-array name="chat_voorbeelden_algemeen">
+        <item>Hoe leer ik een tekst het best?</item>
+        <item>Leg uit wat een samenvatting goed maakt</item>
+    </string-array>
+</resources>

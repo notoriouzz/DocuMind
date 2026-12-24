@@ -21,8 +21,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import nl.documind.app.ai.Taal
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.pdf.woorden
+import java.util.Locale
 
 /** Tekst die geen document is: [route] = het scherm waar hij staat, [nr] = welke tekst op dat scherm, [soort] = de naam ervan. */
 data class LosseTekst(val route: Any, @StringRes val soort: Int, val nr: Long = 0)
@@ -54,8 +56,8 @@ data class VoorleesStatus(
         GEPAUZEERD,
         /** Er staat geen voorleesprogramma op de telefoon. */
         GEEN_PROGRAMMA,
-        /** Wel een programma, maar zonder Nederlandse stem. */
-        GEEN_NEDERLANDS,
+        /** Wel een programma, maar zonder stem (zonder internet) voor de taal van de tekst. */
+        GEEN_STEM,
         /** Einde van het document bereikt. */
         KLAAR,
     }
@@ -79,6 +81,7 @@ interface Stem {
 /**
  * Leest een document voor. Eén voor de hele app, zodat het doorgaat als je het document verlaat; [VoorleesService] houdt
  * het geluid op de achtergrond in leven. Alle functies aanroepen vanaf het hoofdthread.
+ * De taal van de tekst bepaalt de stem. shortcut: gekozen bij het begin van het voorlezen, dus een bijlage in een andere taal houdt dezelfde stem.
  * Eerst met de ingebouwde stem ([IngebouwdeStem], 5.8); zit die niet in de app of geeft hij geen geluid,
  * dan met de voorleesfunctie van Android ([SysteemStem]).
  */
@@ -98,6 +101,8 @@ class Voorlezer(
     /** Zinnen die nog overgeslagen moeten worden: snel achter elkaar tikken telt op. */
     private var sprong = 0
     private var stem: Stem? = null
+    /** Taal waarvoor [stem] gekozen is. */
+    private var stemTaal = ""
     private val stemSlot = Mutex()
     private var ingebouwdWerkt = true
     private var taak: Job? = null
@@ -199,9 +204,13 @@ class Voorlezer(
             oud?.cancelAndJoin()
             val t = tekst ?: return@launch
             plek = vanaf() ?: return@launch einde()
+            val taal = t.taal(plek?.pagina ?: 0) ?: if (Locale.getDefault().language == Taal.NEDERLANDS) Taal.NEDERLANDS else Taal.ENGELS
             while (true) {
                 // Laden niet halverwege afbreken: dan blijft het geheugen van de stem bezet
-                val s = stemSlot.withLock { stem ?: withContext(NonCancellable) { maakStem().also { stem = it } } } ?: return@launch
+                val s = stemSlot.withLock {
+                    stem?.takeIf { stemTaal != taal }?.let { oude -> stem = null; withContext(NonCancellable + Dispatchers.IO) { oude.sluit() } }
+                    stem ?: withContext(NonCancellable) { maakStem(taal).also { stem = it; stemTaal = taal } }
+                } ?: return@launch
                 ensureActive()
                 plek?.let { meld(it, -1) }
                 _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN) }
@@ -209,7 +218,7 @@ class Voorlezer(
                 val zinnen = flow {
                     var z = plek
                     while (z != null) {
-                        emit(if (eigen.isEmpty()) z else z.copy(gesproken = Uitspraak.van(z.tekst.woorden(), eigen)))
+                        emit(z.copy(gesproken = Uitspraak.van(z.tekst.woorden(), eigen, taal)))
                         z = t.volgende(z)
                     }
                 }
@@ -227,9 +236,9 @@ class Voorlezer(
         _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "", zinNr = -1, woord = -1, timer = 0) }
     }
 
-    private suspend fun maakStem(): Stem? {
-        if (ingebouwdWerkt) IngebouwdeStem.maak(appContext)?.let { return it }
-        val (systeem, probleem) = SysteemStem.maak(appContext)
+    private suspend fun maakStem(taal: String): Stem? {
+        if (ingebouwdWerkt) IngebouwdeStem.maak(appContext, taal)?.let { return it }
+        val (systeem, probleem) = SysteemStem.maak(appContext, taal)
         if (probleem != null) _status.update { it.copy(stand = probleem) }
         return systeem
     }

@@ -2,6 +2,7 @@ package nl.documind.app.data
 
 import kotlinx.coroutines.flow.Flow
 import nl.documind.app.ai.ChatBericht
+import nl.documind.app.ai.Taal
 import nl.documind.app.data.db.BerichtEntity
 import nl.documind.app.data.db.DocuMindDatabase
 import nl.documind.app.data.db.GesprekEntity
@@ -32,6 +33,7 @@ class ChatRepository(db: DocuMindDatabase) {
     suspend fun berichten(gesprekId: Long): List<BerichtEntity> = dao.berichten(gesprekId)
 
     suspend fun gesprek(id: Long): GesprekEntity? = dao.gesprek(id)
+    suspend fun gesprekOver(documentId: Long, samenvatting: String): Long? = dao.gesprekOver(documentId, samenvatting)
 
     /** Het gesprek tot nu toe, als invoer voor het model. */
     suspend fun geschiedenis(gesprekId: Long): List<ChatBericht> =
@@ -45,7 +47,7 @@ class ChatRepository(db: DocuMindDatabase) {
         /** Eerste regel van de vraag, hoogstens 50 tekens, afgebroken op een woord. */
         fun titelVan(vraag: String): String {
             val regel = vraag.trim().lineSequence().firstOrNull().orEmpty().replace(Regex("\\s+"), " ")
-            if (regel.length <= 50) return regel.ifEmpty { "Gesprek" }
+            if (regel.length <= 50) return regel.ifEmpty { Taal.scherm("Gesprek", "Chat") }
             val kort = regel.take(50)
             val spatie = kort.lastIndexOf(' ').takeIf { it > 20 } ?: 50
             return kort.take(spatie).trimEnd() + "…"

@@ -7,7 +7,7 @@ data class Kop(val niveau: Int, val titel: String, val paginaNr: Int)
 data class Stuk(val paginaVan: Int, val paginaTot: Int, val context: String, val tekst: String)
 
 /**
- * Herkent koppen in Nederlandse (wet)teksten op basis van het begin van een regel.
+ * Herkent koppen in Nederlandse en Engelse (wet)teksten op basis van het begin van een regel.
  * Bewust voorzichtig: liever een kop missen dan lopende tekst als kop zien.
  */
 object KopHerkenner {
@@ -16,6 +16,7 @@ object KopHerkenner {
     // Na het nummer: niets, of een naam met een hoofdletter, eventueel na een punt of streepje ("Titel 1. Naam", "Hoofdstuk 1 – Naam").
     // Dus niet ", tweede lid", ".15," of "van deze toelichting…" (lopende tekst gaat verder met een kleine letter).
     private val NA = """(?:\.?\s+(?:[–—-]\s+)?\p{Lu}.*|\.)?"""
+    private val NAAM = """(?:[.:]?\s+(?:[–—-]\s+)?\p{Lu}[^.]*|\.)?"""
     private val patronen: List<Pair<Int, Regex>> = listOf(
         // Toelichting en bijlagen staan ná de artikelen: ze sluiten het laatste hoofdstuk af
         1 to Regex("""^(?:(?:Nota|Memorie) van toelichting|(?:NOTA|MEMORIE) VAN TOELICHTING|TOELICHTING)$"""),
@@ -29,6 +30,12 @@ object KopHerkenner {
         4 to Regex("""^(?:Titel|TITEL)\s+$NUMMER$NA$"""),
         5 to Regex("""^(?:Afdeling|AFDELING)\s+$NUMMER$NA$"""),
         6 to Regex("""^(?:Paragraaf\s+|PARAGRAAF\s+|§\s*)$NUMMER$NA$"""),
+        // Engels; zonder punt in de naam, want "Section 4 The council shall decide." is lopende tekst
+        1 to Regex("""^(?:Book|BOOK)\s+$NUMMER$NAAM$"""),
+        2 to Regex("""^(?:Part|PART|Appendix|APPENDIX|Annex|ANNEX)\s+(?:$NUMMER|[A-Z])$NAAM$"""),
+        3 to Regex("""^(?:Chapter|CHAPTER)\s+$NUMMER$NAAM$"""),
+        6 to Regex("""^(?:Section|SECTION)\s+$NUMMER$NAAM$"""),
+        7 to Regex("""^(?:Article|ARTICLE)\s+$NUMMER$NAAM$"""),
         7 to Regex("""^(?:Artikel|ARTIKEL)\s+$NUMMER(?:\s*\(.*)?$NA$"""),
     )
 
@@ -47,7 +54,7 @@ object KopHerkenner {
     }
 
     /** Loopt deze kop door op de volgende regel? (afbreekstreepje of voegwoord aan het eind, of een haakje dat nog open staat) */
-    fun looptDoor(kop: String): Boolean = kop.endsWith("-") || kop.endsWith(" en") || kop.endsWith(" of") || kop.count { it == '(' } > kop.count { it == ')' }
+    fun looptDoor(kop: String): Boolean = kop.endsWith("-") || kop.endsWith(" en") || kop.endsWith(" of") || kop.endsWith(" and") || kop.count { it == '(' } > kop.count { it == ')' }
 
     /** Alleen een label en nummer ("HOOFDSTUK 1")? Dan staat de naam meestal op de volgende regel. */
     fun isKaal(titel: String): Boolean = titel.split(' ').size <= 2 && titel != "Toelichting"
@@ -56,7 +63,7 @@ object KopHerkenner {
     fun alleenHoofdletters(tekst: String): Boolean =
         tekst.filter { it.isLetter() }.let { it.isNotEmpty() && it.none { c -> c.isLowerCase() } }
 
-    private val LABELS = setOf("boek", "deel", "bijlage", "hoofdstuk", "titel", "afdeling", "paragraaf", "artikel")
+    private val LABELS = setOf("boek", "deel", "bijlage", "hoofdstuk", "titel", "afdeling", "paragraaf", "artikel", "book", "part", "appendix", "annex", "chapter", "section", "article")
 
     /**
      * Alleen bij tekst in hoofdletters: gewone zinsopbouw.
@@ -214,7 +221,7 @@ class StructuurBouwer(bekend: List<Kop> = emptyList()) {
 
     companion object {
         /** Ophogen als de herkenning verbetert: dan deelt de app alle documenten opnieuw in. */
-        const val VERSIE = 8
+        const val VERSIE = 9
 
         const val DOEL_WOORDEN = 400
         const val MAX_WOORDEN = 550

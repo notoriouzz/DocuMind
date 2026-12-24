@@ -6,6 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SamenvatplanTest {
+    init { java.util.Locale.setDefault(java.util.Locale.forLanguageTag("nl-NL")) } // namen in de taal van de knoppen
+
 
     private fun stuk(nr: Int, context: String, tekens: Int = 3000) =
         StukEntity(documentId = 1, volgorde = nr, paginaVan = nr, paginaTot = nr, context = context, tekst = "x".repeat(tekens))

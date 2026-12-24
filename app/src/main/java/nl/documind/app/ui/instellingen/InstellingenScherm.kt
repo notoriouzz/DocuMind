@@ -3,6 +3,7 @@ package nl.documind.app.ui.instellingen
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.annotation.DrawableRes
@@ -119,6 +120,12 @@ fun InstellingenScherm(
 
             Sectie(stringResource(R.string.voorlezen), rijen = true) {
                 TikRij(stringResource(R.string.uitspraak), stringResource(R.string.uitspraak_rij_uitleg), R.drawable.ic_luisteren, onUitspraak)
+            }
+
+            Sectie(stringResource(R.string.taal), rijen = true) {
+                TikRij(stringResource(R.string.taal_app), stringResource(R.string.taal_app_uitleg)) {
+                    context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
+                }
             }
 
             // ---------- Opslag ----------

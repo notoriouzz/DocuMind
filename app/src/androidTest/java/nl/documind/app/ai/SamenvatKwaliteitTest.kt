@@ -24,12 +24,13 @@ class SamenvatKwaliteitTest {
         assumeTrue("Omgevingsbesluit (document 2) staat er niet op", h != null)
         val lang = h!!.delen.joinToString("\n\n") { it.tekst }.take(14_000)
         val kort = h.delen[0].tekst
+        val o = Samenvatter.opdrachten(Taal.NEDERLANDS)
         for ((naam, opdracht, tekst) in listOf(
-            Triple("nu", Samenvatter.DEEL, kort), Triple("lange invoer", Samenvatter.DEEL, lang),
+            Triple("nu", o.deel, kort), Triple("lange invoer", o.deel, lang),
         )) {
             val start = System.currentTimeMillis()
             val uit = Samenvatplan.kap(
-                c.llmEngine.antwoord(Samenvatter.bericht(opdracht, "Omgevingsbesluit, ${h.titel}", tekst), systeem = Samenvatter.SYSTEEM, temperatuur = Samenvatter.TEMPERATUUR)
+                c.llmEngine.antwoord(o.bericht(opdracht, "Omgevingsbesluit, ${h.titel}", tekst), systeem = o.systeem, temperatuur = Samenvatter.TEMPERATUUR)
                     .toList().joinToString(""), 6
             )
             val bron = woorden(tekst).toSet()

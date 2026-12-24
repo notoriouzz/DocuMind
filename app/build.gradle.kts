@@ -63,6 +63,8 @@ android {
         jniLibs.excludes += setOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
     }
     androidResources {
+        // Maakt de lijst met talen (Engels, Nederlands) voor "Taal van de app" in de Android-instellingen
+        generateLocaleConfig = true
         // Uitspraakwoordenboeken van ± 100 andere talen weglaten (16 MB uitgepakt). Engels blijft voor Engelse woorden in de tekst.
         // Iets gewijzigd? Dan IngebouwdeStem.VERSIE ophogen.
         ignoreAssetsPatterns += file("src/main/assets/stem/espeak-ng-data").list().orEmpty()

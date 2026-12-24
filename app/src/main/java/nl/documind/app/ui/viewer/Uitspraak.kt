@@ -1,8 +1,10 @@
 package nl.documind.app.ui.viewer
 
+import nl.documind.app.ai.Taal
+
 /**
  * Maakt van geschreven tekst wat de stem moet zeggen: "art. 5" → "artikel 5", "20 m2" → "20 vierkante meter".
- * De stem kent zelf maar een paar Nederlandse afkortingen (bijv., blz., enz.).
+ * De stem kent zelf maar een paar Nederlandse afkortingen (bijv., blz., enz.). Andere talen dan Nederlands en Engels blijven zoals ze zijn.
  */
 object Uitspraak {
     /** Hierna komt altijd nog iets ("art. 5", "dhr. Jansen"): de punt is nooit het einde van een zin. */
@@ -27,6 +29,17 @@ object Uitspraak {
     private val MATEN = mapOf("mm" to "millimeter", "cm" to "centimeter", "m" to "meter", "km" to "kilometer", "ha" to "hectare", "kg" to "kilogram", "g" to "gram", "km/h" to "kilometer per uur", "km/u" to "kilometer per uur", "kw" to "kilowatt", "db" to "decibel")
     private val AFKORTINGEN = NOOIT_EINDE + SOMS_EINDE
 
+    private val ENGELS_NOOIT_EINDE = mapOf(
+        "mr." to "mister", "mrs." to "missus", "dr." to "doctor", "prof." to "professor", "e.g." to "for example", "i.e." to "that is",
+        "vs." to "versus", "approx." to "approximately", "fig." to "figure", "figs." to "figures", "sec." to "section", "art." to "article", "pp." to "pages",
+        "incl." to "including", "excl." to "excluding", "max." to "maximum",
+    )
+    private val ENGELS = ENGELS_NOOIT_EINDE + mapOf(
+        "etc." to "et cetera", "a.m." to "a m", "p.m." to "p m", "m2" to "square metres", "m²" to "square metres", "m3" to "cubic metres", "m³" to "cubic metres",
+        "km2" to "square kilometres", "km²" to "square kilometres", "and/or" to "and or",
+    )
+    private val ENGELSE_MATEN = mapOf("mm" to "millimetres", "cm" to "centimetres", "m" to "metres", "km" to "kilometres", "kg" to "kilograms", "g" to "grams", "km/h" to "kilometres per hour", "kw" to "kilowatts")
+
     /** Haakjes en aanhalingstekens om een woord heen, en leestekens erachter. */
     private val WOORD = Regex("^([(\\[\"'“‘„]*)(.*?)([)\\]\"'”’,;:?!]*)$")
     private val ARTIKEL = Regex("(sub)?(artikel(en)?|artt?\\.|afdeling(en)?|paragra(af|fen))", RegexOption.IGNORE_CASE)
@@ -41,12 +54,13 @@ object Uitspraak {
         val kern = WOORD.find(woord)!!.groupValues[2]
         if (!woord.endsWith(kern)) return false // "enz.;" en "(art. 5.)": het leesteken erachter telt
         val klein = kern.lowercase()
-        return klein in NOOIT_EINDE || VOORLETTERS.matches(kern) && volgend.firstOrNull()?.isUpperCase() == true ||
+        return klein in NOOIT_EINDE || klein in ENGELS_NOOIT_EINDE || klein == "no." && volgend.firstOrNull()?.isDigit() == true || VOORLETTERS.matches(kern) && volgend.firstOrNull()?.isUpperCase() == true ||
             klein in SOMS_EINDE && volgend.firstOrNull()?.isUpperCase() == false
     }
 
     /** Wat de stem zegt, voor elk woord van [woorden] één stuk tekst, zodat het markeren blijft kloppen. */
-    fun van(woorden: List<String>, eigen: Map<String, String> = emptyMap()): List<String> {
+    fun van(woorden: List<String>, eigen: Map<String, String> = emptyMap(), taal: String = Taal.NEDERLANDS): List<String> {
+        if (taal != Taal.NEDERLANDS) return inAndereTaal(woorden, eigen, taal == Taal.ENGELS)
         var artikel = false
         return woorden.mapIndexed { i, woord ->
             val (voor, kern, na) = WOORD.find(woord)!!.destructured
@@ -64,5 +78,18 @@ object Uitspraak {
                 ?: nummer?.takeIf { artikel }?.let { "${it.groupValues[1]} punt ${it.groupValues[2]}" }
             if (uit == null) woord else voor + uit + na
         }
+    }
+
+    /** Alleen de eigen uitspraak van de gebruiker, en voor Engels een korte lijst afkortingen. */
+    private fun inAndereTaal(woorden: List<String>, eigen: Map<String, String>, engels: Boolean) = woorden.mapIndexed { i, woord ->
+        val (voor, kern, na) = WOORD.find(woord)!!.destructured
+        val klein = kern.lowercase()
+        val punt = if (i == woorden.lastIndex && kern.endsWith('.')) "." else ""
+        val uit = eigen[klein] ?: eigen[klein.removeSuffix(".")]?.plus(punt) ?: if (!engels) null else
+            ENGELS[klein]?.plus(punt)
+                ?: ENGELS[klein.removeSuffix(".")]?.plus(punt)
+                ?: "number".takeIf { klein == "no." && woorden.getOrNull(i + 1)?.first()?.isDigit() == true }
+                ?: ENGELSE_MATEN[klein.removeSuffix(".")]?.takeIf { i > 0 && woorden[i - 1].last().isDigit() }?.plus(punt)
+        if (uit == null) woord else voor + uit + na
     }
 }

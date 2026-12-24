@@ -73,18 +73,26 @@ class SysteemStem private constructor(private val tts: TextToSpeech) : Stem {
 
     companion object {
         /** De stem, of waarom het niet kan. */
-        suspend fun maak(context: Context): Pair<SysteemStem?, VoorleesStatus.Stand?> {
+        suspend fun maak(context: Context, taal: String): Pair<SysteemStem?, VoorleesStatus.Stand?> {
             // Geen enkel voorleesprogramma? Dan antwoordt Android nooit; vooraf controleren.
             val programma = voorkeursProgramma(context) ?: return null to VoorleesStatus.Stand.GEEN_PROGRAMMA
             val opgestart = CompletableDeferred<Int>()
             val tts = TextToSpeech(context, { opgestart.complete(it) }, programma)
             val probleem = when {
                 withTimeoutOrNull(5_000) { opgestart.await() } != TextToSpeech.SUCCESS || tts.engines.isEmpty() -> VoorleesStatus.Stand.GEEN_PROGRAMMA
-                tts.setLanguage(Locale.forLanguageTag("nl-NL")) < TextToSpeech.LANG_AVAILABLE -> VoorleesStatus.Stand.GEEN_NEDERLANDS
+                tts.setLanguage(Locale.forLanguageTag(if (taal == "nl") "nl-NL" else taal)) < TextToSpeech.LANG_AVAILABLE -> VoorleesStatus.Stand.GEEN_STEM
+                !zonderInternet(tts, taal) -> VoorleesStatus.Stand.GEEN_STEM
                 else -> return SysteemStem(tts) to null
             }
             tts.shutdown()
             return null to probleem
+        }
+
+        /** Sommige stemmen sturen de tekst naar internet: niet met iemands documenten. Kiest dan een andere stem in dezelfde taal. */
+        private fun zonderInternet(tts: TextToSpeech, taal: String): Boolean {
+            if (tts.voice?.isNetworkConnectionRequired != true) return true
+            val stem = tts.voices.orEmpty().firstOrNull { it.locale.language == taal && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features }
+            return stem != null && tts.setVoice(stem) == TextToSpeech.SUCCESS
         }
 
         /**

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import nl.documind.app.R
 import java.io.File
 import kotlin.coroutines.coroutineContext
 
@@ -65,9 +66,9 @@ class ModelOpslag(private val context: Context, private val naam: String = NAAM)
                         voortgang(klaar, totaal)
                     }
                 }
-            } ?: return@withContext Resultaat.Fout("Bestand kan niet geopend worden")
+            } ?: return@withContext Resultaat.Fout(context.getString(R.string.model_reden_openen))
             File(map, naam).delete()
-            if (!tijdelijk.renameTo(File(map, naam))) return@withContext Resultaat.Fout("Opslaan mislukt")
+            if (!tijdelijk.renameTo(File(map, naam))) return@withContext Resultaat.Fout(context.getString(R.string.model_reden_opslaan))
             _grootte.value = bestand?.length() ?: 0L
             Resultaat.Gelukt
         } catch (e: Exception) {
