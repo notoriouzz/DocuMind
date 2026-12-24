@@ -22,7 +22,7 @@
 ## Features
 
 **Reading**
-- **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub). Open or share them to DocuMind from your mail or browser. PDFs with a password work too.
+- **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub). Open or share them to DocuMind from your mail or browser. PDFs with a password work too: DocuMind asks for it and then keeps its own copy **without a password** on your phone. If you share the document from the app, that copy is sent. Your original file does not change.
 - **Paper and scans.** Photograph a letter, crop it and have it read to you. The app also recognises the text on scanned pages (OCR, Dutch).
 - **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear. It keeps going with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there, or carry on with one tap from the start screen. It also reads summaries and AI answers, and you can correct how a word is pronounced.
 - **Search.** Search all your documents at once, by word and by meaning. Exact matches are highlighted in yellow on the page.

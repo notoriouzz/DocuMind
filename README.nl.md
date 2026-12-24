@@ -20,7 +20,7 @@
 ## Functies
 
 **Lezen**
-- **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Open of deel ze naar DocuMind vanuit je mail of browser. PDF's met een wachtwoord werken ook.
+- **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Open of deel ze naar DocuMind vanuit je mail of browser. PDF's met een wachtwoord werken ook: DocuMind vraagt erom en bewaart daarna een eigen kopie **zonder wachtwoord** op je telefoon. Deel je het document vanuit de app, dan gaat die kopie mee. Je originele bestand verandert niet.
 - **Papier en scans.** Fotografeer een brief, knip hem bij en laat hem voorlezen. De app herkent ook de tekst op gescande pagina's (OCR).
 - **Voorlezen.** Een ingebouwde Nederlandse stem leest voor en markeert het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan, of ga met één tik verder vanaf het beginscherm. Ook samenvattingen en antwoorden van de AI worden voorgelezen, en je kunt de uitspraak van een woord verbeteren.
 - **Zoeken.** Zoek in al je documenten tegelijk, op woord en op betekenis. Letterlijke treffers zijn geel op de pagina.
