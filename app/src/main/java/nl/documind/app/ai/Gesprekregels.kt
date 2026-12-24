@@ -38,10 +38,10 @@ object Gesprekregels {
 
     /**
      * Eenvoudige opmaak van het antwoord (het model schrijft "markdown"):
-     * **vet**, *schuin*, opsommingen met * of - worden •, koppen (# …) worden vet. De rest blijft gewone tekst.
+     * **vet**, *schuin*, opsommingen met * of - worden •, koppen (# …) worden vet, formules leesbaar ([formules]). De rest blijft gewone tekst.
      */
     fun opmaak(tekst: String): AnnotatedString = buildAnnotatedString {
-        tekst.lines().forEachIndexed { i, ruw ->
+        formules(tekst).lines().forEachIndexed { i, ruw ->
             if (i > 0) append('\n')
             var regel = ruw
             val kop = Regex("^\\s*#{1,6}\\s+").find(regel)
@@ -57,6 +57,22 @@ object Gesprekregels {
             }
             inline(regel)
         }
+    }
+
+    // Tussen dollartekens zonder spatie aan de binnenkant en zonder cijfer erachter: "$5 en $10" is geld, geen formule
+    private val FORMULE = Regex("""\$\$?(?=\S)([^$\n]{1,120}?)(?<=\S)\$\$?(?!\d)""")
+    private val TEKENS = mapOf(
+        "times" to "×", "cdot" to "·", "div" to "÷", "pm" to "±", "int" to "∫", "sum" to "∑", "sqrt" to "√", "infty" to "∞", "pi" to "π",
+        "le" to "≤", "leq" to "≤", "ge" to "≥", "geq" to "≥", "ne" to "≠", "neq" to "≠", "approx" to "≈", "to" to "→", "rightarrow" to "→",
+        "Delta" to "Δ", "alpha" to "α", "beta" to "β", "theta" to "θ",
+    )
+
+    /** Wiskunde in LaTeX, zoals `$dx \times dx$`, als gewone tekst: "dx × dx". Een onbekend teken houdt zijn naam. */
+    private fun formules(tekst: String): String = FORMULE.replace(tekst) { m ->
+        m.groupValues[1]
+            .replace(Regex("""\\frac\{([^{}]*)\}\{([^{}]*)\}"""), "$1/$2")
+            .replace(Regex("""\\([A-Za-z]+)""")) { TEKENS[it.groupValues[1]] ?: it.groupValues[1] }
+            .replace("^2", "²").replace("^3", "³").replace(Regex("""[{}\\]"""), "")
     }
 
     private val VERWIJZING = Regex("\\s*\\[\\d+(?:\\s*[,;]\\s*\\d+)*]")

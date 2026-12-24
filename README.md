@@ -17,14 +17,12 @@
 
 ---
 
-> **Good to know:** the app itself is in Dutch and works best with Dutch documents. The menu names below are the ones you see in the app.
-
 ## Features
 
 **Reading**
 - **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub). Open or share them to DocuMind from your mail or browser. PDFs with a password work too: DocuMind asks for it and then keeps its own copy **without a password** on your phone. If you share the document from the app, that copy is sent. Your original file does not change.
-- **Paper and scans.** Photograph a letter, crop it and have it read to you. The app also recognises the text on scanned pages (OCR, Dutch).
-- **Read aloud.** A built-in Dutch voice reads to you and highlights the word you hear. It keeps going with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there, or carry on with one tap from the start screen. It also reads summaries and AI answers, and you can correct how a word is pronounced.
+- **Paper and scans.** Photograph a letter, crop it and have it read to you. The app also recognises the text on scanned pages (OCR) in English, Dutch, German, French and Spanish.
+- **Read aloud.** Built-in English and Dutch voices read to you and highlight the word you hear. Reading continues with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there, or carry on with one tap from the start screen. It also reads summaries and AI answers, and you can correct how a word is pronounced.
 - **Search.** Search all your documents at once, by word and by meaning. Exact matches are highlighted in yellow on the page.
 - **Table of contents.** Jump straight to a chapter, section or article.
 - **Comfortable reading.** White, beige or night pages, or just the text in your own font size, which you can also select and copy. The app has a light and a dark theme.
@@ -33,21 +31,26 @@
 **Asking the AI**
 - **About your documents.** You get an answer with the page number. Tap the source to open that page.
 - **About one page.** The AI also looks at tables, figures and photos. It sometimes misses things in large tables.
+- **In your language.** You get the answer in the language of your question, even if the document is in another language. For longer documents this needs Smarter search (see below).
 - **With your voice.** Speak your question and check it before you send it.
 
 **Studying**
-- **Summaries** of a short document with one tap, or of the chapters or pages you choose.
+- **Summaries** of a short document with one tap, or of the chapters or pages you choose, in the language of the document. Ask your follow-up questions right below the summary.
 - **Flashcards** you write yourself, or taken from questions and answers already in your document. The app decides when you see a card again.
 - **Quiz** with multiple-choice questions about your flashcards.
 - **Quizlet.** Copy flashcards to and from Quizlet as text.
 
-An AI can make mistakes. Check important answers in the document itself.
+An AI can make mistakes, and it is better in some languages than in others. Check important answers in the document itself.
+
+**Languages.** The app is in English and Dutch and follows your phone; you can also choose under Settings → Language. For reading aloud in other languages, DocuMind uses a voice on your phone that works offline, if there is one.
 
 ## Screenshots
 
 | Documents | Read aloud | Ask | Summary |
 |---|---|---|---|
-| <img src="screenshots/documenten.png" width="170" alt="Documents"> | <img src="screenshots/lezen.png" width="170" alt="Read aloud"> | <img src="screenshots/vraag.png" width="170" alt="Ask"> | <img src="screenshots/samenvatting.png" width="170" alt="Summary"> |
+| <img src="screenshots/documents-en.png" width="170" alt="Documents"> | <img src="screenshots/read-aloud-en.png" width="170" alt="Read aloud"> | <img src="screenshots/ask-en.png" width="170" alt="Ask"> | <img src="screenshots/summary-en.png" width="170" alt="Summary"> |
+
+The book in the screenshots is *Calculus Made Easy* by Silvanus P. Thompson, from [Project Gutenberg](https://www.gutenberg.org/ebooks/33283).
 
 ## Install
 
@@ -77,18 +80,18 @@ powershell -ExecutionPolicy Bypass -File scripts\haal-stem.ps1
 .\gradlew.bat installRelease
 ```
 
-The first script downloads the Dutch voice (21 MB). An app you build yourself has a different signature from the download, so you can't install one over the other.
+The first script downloads the Dutch and English voices (21 MB each). An app you build yourself has a different signature from the download, so you can't install one over the other.
 
 ### Add the AI (optional)
 
 Reading, searching and read aloud work right away. You add the free AI once, without an account:
 
-1. In DocuMind, open **Instellingen** (Settings) and tap **AI toevoegen** (Add AI).
-2. Tap **Downloaden**. Your browser downloads the right file (2.5 GB, so use Wi-Fi).
-3. Go back to DocuMind, tap **Bestand kiezen** (Choose file) and pick the download. The name may be a string of letters and numbers.
-4. Tap **Download verwijderen** (Delete download) to free up the space again.
+1. In DocuMind, open **Settings** and tap **Add the AI**.
+2. Tap **Download**. Your browser downloads the right file (2.5 GB, so use Wi-Fi).
+3. Go back to DocuMind, tap **Choose a file** and pick the download. The name may be a string of letters and numbers.
+4. Tap **Delete download** to free up the space again.
 
-Do the same with **Slimmer zoeken** (165 MB) to also find text that says the same in other words. Keep about 6 GB free while adding the AI.
+Do the same with **Smarter search** (165 MB) to also find text that says the same in other words or another language. Keep about 6 GB free while adding the AI.
 
 The files are [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) and [EmbeddingGemma 2 Text 270M](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm), both Apache-2.0. The app links to the exact versions it was tested with.
 
@@ -109,4 +112,4 @@ Enjoying the app? You can buy me a coffee on [Ko-fi](https://ko-fi.com/tartaruzz
 
 ## License
 
-© 2026 Tartaruzz. DocuMind is open source under the [GNU General Public License v3.0](LICENSE). You may use, change and share the app. If you share a changed version, it must also be under the GPL-3.0, with its source code. The components used are listed in [docs/LICENTIES.md](docs/LICENTIES.md) and in the app under **Instellingen → Open-source onderdelen**.
+© 2026 Tartaruzz. DocuMind is open source under the [GNU General Public License v3.0](LICENSE). You may use, change and share the app. If you share a changed version, it must also be under the GPL-3.0, with its source code. The components used are listed in [docs/LICENTIES.md](docs/LICENTIES.md) and in the app under **Settings → Open-source components**.

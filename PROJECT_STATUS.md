@@ -244,6 +244,8 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - [x] 11.5 **App in het Engels:** Engels is de standaard, Nederlands staat ernaast. De app volgt de telefoon; kiezen kan via Instellingen → Taal. Inhoudsopgave en vragen met antwoord herkent de app ook in Engelse documenten (`StructuurBouwer.VERSIE` 9: documenten worden één keer opnieuw ingedeeld).
 - [x] 11.6 Fout opgelost (gemeld door Tartaruzz): ingezoomd kon je boven aan het document niet omhoog, en onder aan niet omlaag. Wat de lijst niet meer kan schuiven, verschuift nu de uitsnede (`restSchuiven` in `ViewerScherm.kt`). Nagedaan en getest op de S22+, 2× ingezoomd; knijpen met twee vingers niet.
 - [x] 11.7 "Openen met" en "Delen" bieden DocuMind nu ook aan als een app een pdf als onbekend bestand doorgeeft (`application/octet-stream`, `application/x-pdf`). Daardoor staat DocuMind ook bij andere onbekende bestanden in de lijst; wat geen document is, weigert de app met een melding. Getest op de S22+: pdf als onbekend bestand, onzinbestand, en via de app Bestanden.
+- [x] 11.8 Engelse boeken: hoofdstukken waarvan de kop op een punt eindigt ("CHAPTER I." met de naam op de volgende regels) krijgen hun volledige naam (`StructuurBouwer.VERSIE` 10). Formules die de AI als LaTeX schrijft (`$dx \times dx$`) komen leesbaar in beeld en in de voorleestekst ("dx × dx", `Gesprekregels.formules`). Getest met *Calculus Made Easy* (Project Gutenberg, 292 pagina's): 21 van de 21 hoofdstukken herkend, samenvatting van 6 pagina's in 35 s, een Duitse vraag kreeg een Duits antwoord met bron. Let op: zolang "zoeken op betekenis" een nieuw boek nog inleest (± 1,5 minuut voor dit boek), geeft een vraag in een andere taal dan het boek "niets gevonden". Een integraalteken kan in de tekst van een pdf als losse letter staan; de AI neemt dat over.
+- [x] 11.9 **Versie 1.3.0** (versionCode 13), tag `v1.3.0` (24-12-2026, akkoord Tartaruzz). Beide README's bijgewerkt, Engelse schermafbeeldingen in `README.md` (`screenshots/*-en.png`, boek uit het publieke domein), Reddit-teksten en overzichtsafbeelding vernieuwd (buiten de repo).
 - Metingen op de S22+ (24-12-2026, `TaalKwaliteitTest` en `ZintuigenKwaliteitTest`, samen 8 min AI-werk): 17 opdrachten met verzonnen brieven van één pagina. Alle 17 in de juiste taal (16 automatisch gemeten, 1 nagelezen omdat het antwoord te kort was). Het Pools en Turks zijn te volgen maar slordig. Spraak: 3 van 3 Engelse zinnen goed, 2 van 4 Nederlandse zinnen foutloos.
 - Met de hand getest op de S22+: Duitse en Engelse brief als afbeelding → tekst → samenvatting in de taal van de brief (13 en 16 s) → doorvragen in het Nederlands, Engels en "in simple German".
 - Niet getest: Engelse stem op gehoor, een stem van de telefoon in een andere taal, een echte camerafoto van een brief in een andere taal.
@@ -251,7 +253,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 ## Volgende taak
 *Bijgewerkt 24-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** fase 11 (talen, doorpraten, Engels) is klaar en staat op `main`, maar is nog niet uitgebracht. De nieuwste uitgebrachte versie is 1.2.1 (23-12-2026). De repo is openbaar sinds 13-12-2026. Download-knop en links getest zonder in te loggen.
+**Waar we zijn:** versie 1.3.0 is uitgebracht (24-12-2026): app in het Engels en Nederlands, AI in de taal van de vraag, doorpraten na een samenvatting. De repo is openbaar sinds 13-12-2026.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -270,7 +272,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
      - Taal: oud schreef kapotte woorden ("afvalwaterwater", "samenvatische") en een zin zonder onderwerp; nieuw in deze proef niet. Eén vraag: oud gaf een antwoord dat er niet bij hoorde, nieuw zei eerlijk dat het er niet staat.
      - Samenvatting lange invoer: 22–24 s (oud), 18 s (nieuw). Geheugen: 2,7–2,8 GB (oud), 2,9 GB (nieuw).
    - [x] Overgestapt op die versie in 1.2.1 (10.12).
-6. [ ] Versie 1.3.0 uitbrengen (eerst akkoord van Tartaruzz). Dan ook: beide README's (staan nog op "app is in het Nederlands", omdat Download nog 1.2.1 geeft), Engelse schermafbeeldingen in `README.md`, en de Reddit-teksten van Tartaruzz (buiten de repo).
+6. [x] Versie 1.3.0 uitgebracht (11.9).
 7. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**

@@ -29,6 +29,15 @@ class GesprekregelsTest {
     }
 
     @Test
+    fun formulesWordenLeesbaar() {
+        fun t(s: String) = Gesprekregels.opmaak(s).text
+        assertEquals("Like dx and dx × dx.", t("Like \$dx\$ and \$dx \\times dx\$."))
+        assertEquals("dy/dx = 2x en x²", t("\$\$\\frac{dy}{dx} = 2x\$\$ en \$x^2\$"))
+        assertEquals("Het kost $5 of $10, soms $5/$10.", t("Het kost \$5 of \$10, soms \$5/\$10."))
+        assertEquals("dx × dx.", Gesprekregels.voorTeLezen("\$dx \\times dx\$"))
+    }
+
+    @Test
     fun titelVanEersteVraag() {
         assertEquals("Wat is een omgevingsvergunning?", ChatRepository.titelVan("  Wat is een omgevingsvergunning?\nNog meer"))
         val lang = ChatRepository.titelVan("Kun je mij uitleggen hoe de procedure voor een omgevingsvergunning precies werkt in Nederland")

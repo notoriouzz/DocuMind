@@ -30,8 +30,8 @@ android {
         minSdk = 36
         targetSdk = 37
         // versionCode: geheel getal, moet bij elke uitgave omhoog. versionName: wat de gebruiker ziet (= Git-tag zonder "v").
-        versionCode = 12
-        versionName = "1.2.1"
+        versionCode = 13
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

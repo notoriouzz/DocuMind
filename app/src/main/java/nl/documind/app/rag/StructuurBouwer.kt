@@ -72,12 +72,13 @@ object KopHerkenner {
     fun netjes(titel: String): String {
         val kort = titel.take(120)
         if (!alleenHoofdletters(kort)) return kort
-        val w = kort.lowercase().split(' ').toMutableList()
+        val w = kort.removeSuffix(".").lowercase().split(' ').toMutableList()
         val label = w[0] in LABELS
         for (i in w.indices) {
-            val romeins = w[i].isNotEmpty() && w[i].all { it in "ivxlc" } && w[i] != "ill"
+            val cijfer = w[i].removeSuffix(".") // "CHAPTER I. NAME"
+            val romeins = cijfer.isNotEmpty() && cijfer.all { it in "ivxlc" } && cijfer != "ill" && cijfer != "civil"
             // Romeinse cijfers: altijd direct na een label ("Artikel I"), elders vanaf 2 letters
-            if (romeins && (w[i].length > 1 || (label && i == 1))) w[i] = w[i].uppercase()
+            if (romeins && (cijfer.length > 1 || (label && i == 1))) w[i] = w[i].uppercase()
         }
         w[0] = w[0].replaceFirstChar { it.uppercase() }
         // Na "Afdeling 3.1" begint de naam ook met een hoofdletter
@@ -126,7 +127,7 @@ class StructuurBouwer(bekend: List<Kop> = emptyList()) {
                 wachtOpVervolg = null
                 val (kopVorige, ruw) = vorige
                 val afgebroken = ruw.endsWith("-")
-                val past = KopHerkenner.herken(regel) == null && regel.length <= 80 && !regel.endsWith(".") &&
+                val past = KopHerkenner.herken(regel) == null && regel.length <= 80 && (!regel.endsWith(".") || KopHerkenner.alleenHoofdletters(regel)) &&
                     (KopHerkenner.isKaal(kopVorige.titel) || KopHerkenner.looptDoor(ruw) ||
                         (KopHerkenner.alleenHoofdletters(ruw) && KopHerkenner.alleenHoofdletters(regel)))
                 if (past) {
@@ -135,7 +136,9 @@ class StructuurBouwer(bekend: List<Kop> = emptyList()) {
                     koppen[koppen.lastIndex] = samen
                     pad[samen.niveau] = kort(samen.titel)
                     if (woorden.size < MIN_WOORDEN) stukContext = pad.values.joinToString(" › ")
-                    if (KopHerkenner.looptDoor(samenRuw) && samenRuw.length < 200) wachtOpVervolg = samen to samenRuw
+                    // Eindigen de koppen op een punt ("CHAPTER I." + "NAAM" + "VERVOLG."), dan loopt de naam door tot die punt
+                    val totPunt = samenRuw.split(' ')[1].endsWith(".") && !samenRuw.endsWith(".") && KopHerkenner.alleenHoofdletters(samenRuw)
+                    if ((KopHerkenner.looptDoor(samenRuw) || totPunt) && samenRuw.length < 200) wachtOpVervolg = samen to samenRuw
                     voegWoordenToe(regel, paginaNr)
                     continue
                 }
@@ -221,7 +224,7 @@ class StructuurBouwer(bekend: List<Kop> = emptyList()) {
 
     companion object {
         /** Ophogen als de herkenning verbetert: dan deelt de app alle documenten opnieuw in. */
-        const val VERSIE = 9
+        const val VERSIE = 10
 
         const val DOEL_WOORDEN = 400
         const val MAX_WOORDEN = 550

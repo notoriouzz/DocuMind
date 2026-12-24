@@ -170,4 +170,12 @@ class StructuurBouwerTest {
         assertNull(KopHerkenner.herken("Section 4 The council shall decide within eight weeks."))
         assertNull(KopHerkenner.herken("Part of the agreement"))
     }
+
+    @Test
+    fun koppenMetEenPuntErachter() { // zoals in oude Engelse boeken
+        val b = StructuurBouwer()
+        b.voegPaginaToe(0, "CHAPTER I.\nTO DELIVER YOU FROM THE PRELIMINARY\nTERRORS.\nThe preliminary terror can be abolished once for all.")
+        b.voegPaginaToe(1, "CHAPTER II.\nON CIVIL LAW.\nWe shall find that this is text.")
+        assertEquals(listOf("Chapter I. To deliver you from the preliminary terrors", "Chapter II. On civil law"), b.resultaat().first.map { it.titel })
+    }
 }
