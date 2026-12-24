@@ -80,6 +80,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -428,6 +431,17 @@ private fun Paginas(
             o.y.coerceIn(-(z - 1f) * hoogte, 0f),
         )
 
+        // Is de lijst boven of onder aan, dan schuift de rest van de veeg de uitsnede; anders blijft bij inzoomen een deel onbereikbaar
+        val restSchuiven = remember(breedte, hoogte) {
+            object : NestedScrollConnection {
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    val oud = verschuiving
+                    verschuiving = begrens(oud.copy(y = oud.y + available.y * zoom), zoom)
+                    return Offset(0f, (verschuiving.y - oud.y) / zoom)
+                }
+            }
+        }
+
         val padding = with(LocalDensity.current) { 8.dp.toPx() }
         // Scherper tekenen bij inzoomen (stappen 1× en 2×), anders wordt de tekst wazig
         val kwaliteit = if (zoom > 1.5f) 2f else 1f
@@ -478,6 +492,7 @@ private fun Paginas(
                         } while (gebeurtenis.changes.any { it.pressed })
                     }
                 }
+                .nestedScroll(restSchuiven)
                 .graphicsLayer {
                     scaleX = zoom; scaleY = zoom
                     translationX = verschuiving.x; translationY = verschuiving.y
