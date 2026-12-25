@@ -52,11 +52,11 @@ An AI can make mistakes, and it is better in some languages than in others. Chec
 
 ## Screenshots
 
-| Documents | Read aloud | Ask | Summary |
-|---|---|---|---|
-| <img src="screenshots/documents-en.png" width="170" alt="Documents"> | <img src="screenshots/read-aloud-en.png" width="170" alt="Read aloud"> | <img src="screenshots/ask-en.png" width="170" alt="Ask"> | <img src="screenshots/summary-en.png" width="170" alt="Summary"> |
+| Documents | Search | Read aloud | Ask | Summary |
+|---|---|---|---|---|
+| <img src="screenshots/documents-en.png" width="140" alt="Documents"> | <img src="screenshots/search-en.png" width="140" alt="Search"> | <img src="screenshots/read-aloud-en.png" width="140" alt="Read aloud"> | <img src="screenshots/ask-en.png" width="140" alt="Ask"> | <img src="screenshots/summary-en.png" width="140" alt="Summary"> |
 
-The book in the screenshots is *Calculus Made Easy* by Silvanus P. Thompson, from [Project Gutenberg](https://www.gutenberg.org/ebooks/33283).
+The books in the screenshots are *Calculus Made Easy* by Silvanus P. Thompson, from [Project Gutenberg](https://www.gutenberg.org/ebooks/33283), and *Alice in Wonderland* by Lewis Carroll.
 
 ## Install
 

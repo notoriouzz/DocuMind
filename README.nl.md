@@ -52,9 +52,9 @@ Een AI kan zich vergissen en is in de ene taal beter dan in de andere. Controlee
 
 ## Schermafbeeldingen
 
-| Documenten | Voorlezen | Vragen | Samenvatting |
-|---|---|---|---|
-| <img src="screenshots/documenten.png" width="170" alt="Documenten"> | <img src="screenshots/lezen.png" width="170" alt="Voorlezen"> | <img src="screenshots/vraag.png" width="170" alt="Vragen"> | <img src="screenshots/samenvatting.png" width="170" alt="Samenvatting"> |
+| Documenten | Zoeken | Voorlezen | Vragen | Samenvatting |
+|---|---|---|---|---|
+| <img src="screenshots/documenten.png" width="140" alt="Documenten"> | <img src="screenshots/zoeken.png" width="140" alt="Zoeken"> | <img src="screenshots/lezen.png" width="140" alt="Voorlezen"> | <img src="screenshots/vraag.png" width="140" alt="Vragen"> | <img src="screenshots/samenvatting.png" width="140" alt="Samenvatting"> |
 
 ## Installeren
 

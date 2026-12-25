@@ -253,7 +253,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - Niet getest: Engelse stem op gehoor, een stem van de telefoon in een andere taal, een echte camerafoto van een brief in een andere taal.
 
 ## Fase 12 – updates, telefoonstemmen, zoeken en grote documenten
-*Verzoek Tartaruzz 25-12-2026 (12 punten). Alles is gebouwd zonder telefoon of emulator; die was in gebruik. De code staat op branch `fase12`; `main` = versie 1.3.0 + documentatie. Ontwerp: `docs/designs/fase12.md`.*
+*Verzoek Tartaruzz 25-12-2026 (12 punten). Alles is gebouwd zonder telefoon of emulator; die was in gebruik. Ontwerp: `docs/designs/fase12.md`.*
 - [x] 12.1 **Versienummer in de bestandsnaam:** `scripts\uitbrengen.ps1` bouwt, test, controleert en brengt `DocuMind-v<versie>.apk` uit, en zet daarna de Download-knop om. `-Proef` gelukt op de laptop; het deel dat naar GitHub schrijft is nog nooit gebruikt.
 - [x] 12.2 **Controleren op updates** (Instellingen, boven Gemaakt door): toont de eigen versie en opent de nieuwste release in de browser.
 - [x] 12.3 **Stemmen van de telefoon** (Instellingen → Voorlezen → Stemmen): per taal een stem kiezen en beluisteren, alleen stemmen zonder internet.
@@ -264,7 +264,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - [x] 12.8 **README's, CONTRIBUTING, Handleiding:** zoeken in alle documenten staat voorop; fouten uit de Elephant-Goldfish-controle verbeterd.
 - [ ] 12.9 **Vreemd geluid bij een boek van 814 pagina's: niet bewezen.** Gemeten: het komt niet uit de app als geluid (hieronder). Wacht op antwoord van Tartaruzz.
 - [x] 12.10 Getest op de telefoon (hieronder).
-- [ ] 12.11 Nieuwe schermafbeeldingen (de balk is veranderd), samenvoegen met `main` en versie 1.4.0 uitbrengen (na akkoord).
+- [x] 12.11 Versie 1.4.0 (akkoord Tartaruzz 25-12-2026): nieuwe schermafbeeldingen van Documenten en Zoeken (Engels en Nederlands), automatische telefoontests 59, 0 fout, samengevoegd met `main`.
 
 **Telefoontest (25-12-2026, S22+, ± 17 min, akkoord Tartaruzz).** Automatische tests: 59, 0 fout, 4 overgeslagen (AI). Met de hand nagelopen, alles goed:
 - Balk, tegel, Stemmen en Instellingen: donker + Nederlands, en licht + Engels + grote letters. Zoeken alleen in donker + Nederlands.
