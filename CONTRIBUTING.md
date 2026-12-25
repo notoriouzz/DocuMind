@@ -11,13 +11,19 @@ Thanks for wanting to help! DocuMind is an offline Android app in English and Du
 - **No large files or personal data:** no models (`*.litertlm`, `*.tflite`, `*.gguf`), APKs, keys, your own PDFs, names, paths or serial numbers. Test data must be public (see `testdata/BRONNEN.md`).
 - **Language:** texts on screen are in English (`res/values`) and Dutch (`res/values-nl`); add every new text to both. The code and the notes in `docs/` are in Dutch, like the existing code. The README and this page exist in English and Dutch; change both. Issues and pull requests are welcome in English or Dutch.
 
+## Finding your way
+One app module in `app/src/main/java/nl/documind/app`: `invoer` turns files into PDF, `pdf` and `ocr` read the text, `data` stores and searches it, `rag` picks passages for the AI, `ai` runs the models, `study` holds the flashcards, `work` does the background work and `ui` the screens. `PROJECT_STATUS.md` (Dutch) lists what was done and why.
+
 ## Building
-You need Android Studio (with its own JDK) and the Android SDK (API 37.1). Get the voice first, then build and test:
+You need Windows, Android Studio (with its own JDK) and the Android SDK (API 37.1). Get the voices first, then build and test:
 ```powershell
-.\scripts\haal-stem.ps1
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+powershell -ExecutionPolicy Bypass -File scripts\haal-stem.ps1
 .\gradlew.bat assembleDebug testDebugUnitTest lintDebug
 ```
 `.\gradlew.bat installRelease` puts the fast version for daily use on a connected phone.
+
+**Do you already use the downloaded app?** Your own build has a different signature, so Android refuses to install it over the download. Removing the app first deletes all documents in DocuMind. Use another phone for testing.
 
 Tests on the phone (the app stays installed):
 ```powershell
@@ -25,7 +31,7 @@ Tests on the phone (the app stays installed):
 ```
 Keep that flag and the quotes. Without the flag, Gradle removes the app afterwards, with all documents and models.
 
-AI quality test (only by hand, takes minutes, needs the model and the Omgevingsbesluit on the phone; results in Logcat under `DocuMindKwaliteit`):
+AI quality test (only by hand, takes minutes, needs the AI model and the Omgevingsbesluit on the phone, a Dutch law from `testdata/`; results in Logcat under `DocuMindKwaliteit`):
 ```powershell
 .\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.ai=1" "-Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest" "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"
 ```
@@ -46,4 +52,4 @@ Setting up a test phone step by step is described in the [Dutch version](CONTRIB
 ## Pull requests
 - One subject per pull request, with a short explanation and how you tested it (device and Android version).
 - `main` must always build; unit tests and lint must pass.
-- Commit messages: a short description, in Dutch or English.
+- Commit messages: a short description, in Dutch or English. (`faseN:` in the history is the maintainer's own numbering; you don't need it.)

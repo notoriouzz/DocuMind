@@ -2,6 +2,8 @@
 
 Versie 1.0 · 10-11-2026
 
+> **Historisch document.** Dit is de analyse van vóór de bouw. Daarna is veel anders besloten: tekstherkenning met Tesseract in plaats van ML Kit, geen mindmap, geen flashcards door de AI, geen reservekopie-functie, FSRS in plaats van SM-2, SDK 37.1. Wat nu geldt staat in `CLAUDE.md` en `PROJECT_STATUS.md`.
+
 ## 1. Technische haalbaarheid
 
 | Onderdeel | Offline + gratis? | Aanpak |

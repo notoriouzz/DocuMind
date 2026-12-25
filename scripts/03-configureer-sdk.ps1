@@ -4,7 +4,7 @@
 
     Wat dit script doet (elke wijziging vraagt eerst om bevestiging):
       1. SDK-licenties accepteren (zelfde als "Accept" klikken in Android Studio)
-      2. Installeren: platform-tools, Android 16 SDK (platforms;android-36), nieuwste Build-Tools
+      2. Installeren: platform-tools, Android 17 SDK (platforms;android-37.1), nieuwste Build-Tools
       3. Op GEBRUIKERSNIVEAU instellen: ANDROID_HOME, JAVA_HOME en PATH-aanvulling
          (voor PATH wordt eerst een back-up gemaakt in de map van dit script)
     Niets wordt verwijderd. Opnieuw uitvoeren is veilig: wat al klopt wordt overgeslagen.
@@ -87,7 +87,7 @@ $btLatest = $btVersions | Select-Object -Last 1
 
 $wanted = @(
     @{ Pakket = 'platform-tools';       Map = 'platform-tools' },
-    @{ Pakket = 'platforms;android-36'; Map = 'platforms\android-36' }
+    @{ Pakket = 'platforms;android-37.1'; Map = 'platforms\android-37.1' }
 )
 if ($btLatest) { $wanted += @{ Pakket = "build-tools;$btLatest"; Map = "build-tools\$btLatest" } }
 else { Add-Result 'Build-Tools' 'FOUT' 'kon de lijst met versies niet lezen' }

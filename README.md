@@ -4,7 +4,7 @@
 
 <h1 align="center">DocuMind</h1>
 
-<p align="center"><b>Read, search and listen to your documents, and ask an AI on your phone about them. Fully offline.</b></p>
+<p align="center"><b>Search all your documents at once, have them read to you, and ask an AI on your phone about them. Fully offline.</b></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License: GPL-3.0"></a>
@@ -17,25 +17,31 @@
 
 ---
 
+You know you read it somewhere, but in which document? DocuMind reads the full text of everything you add, including scans and photographed letters, and searches all of it at once. This happens on your phone: the app has no internet permission.
+
 ## Features
 
+**Finding**
+- **Search all your documents.** Type one or more words and see which documents contain them, on which page and in which sentence. The beginning of a word is enough, and capitals and accents don't matter. Tap a result to open the page, with your words in yellow.
+- **Search by meaning** (optional, 165 MB). [Smarter search](#add-the-ai-optional) also finds passages that say the same in other words or in another language.
+- **Ask a question** (optional, 2.5 GB). The AI on your phone answers from your documents and gives the page number. Tap the source to open that page.
+
 **Reading**
-- **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML and e-books (epub). Open or share them to DocuMind from your mail or browser. PDFs with a password work too: DocuMind asks for it and then keeps its own copy **without a password** on your phone. If you share the document from the app, that copy is sent. Your original file does not change.
+- **Many file types.** PDF, Word, OpenDocument, RTF, plain text, Markdown, HTML, e-books (epub) and photos. Open or share them to DocuMind from your mail or browser. PDFs with a password work too: DocuMind asks for it and then keeps its own copy **without a password** on your phone. If you share the document from the app, that copy is sent. Your original file does not change.
 - **Paper and scans.** Photograph a letter, crop it and have it read to you. The app also recognises the text on scanned pages (OCR) in English, Dutch, German, French and Spanish.
 - **Read aloud.** Built-in English and Dutch voices read to you and highlight the word you hear. Reading continues with the screen off, skips page headers and footers, and has a sleep timer. Tap a sentence to continue from there, or carry on with one tap from the start screen. It also reads summaries and AI answers, and you can correct how a word is pronounced.
-- **Search.** Search all your documents at once, by word and by meaning. Exact matches are highlighted in yellow on the page.
 - **Table of contents.** Jump straight to a chapter, section or article.
 - **Comfortable reading.** White, beige or night pages, or just the text in your own font size, which you can also select and copy. The app has a light and a dark theme.
 - **Notes and organising.** Bookmarks, notes, coloured words, folders, tags and favourites.
 
-**Asking the AI**
-- **About your documents.** You get an answer with the page number. Tap the source to open that page.
+**Asking the AI** (needs the AI download)
+- **About one document or all of them.** The AI answers from the few passages that fit your question best. Want to see everything about a subject? Then use search.
 - **About one page.** The AI also looks at tables, figures and photos. It sometimes misses things in large tables.
-- **In your language.** You get the answer in the language of your question, even if the document is in another language. For longer documents this needs Smarter search (see below).
+- **In your language.** You get the answer in the language of your question, even if the document is in another language. If you ask about all your documents at once, this needs Smarter search.
 - **With your voice.** Speak your question and check it before you send it.
 
 **Studying**
-- **Summaries** of a short document with one tap, or of the chapters or pages you choose, in the language of the document. Ask your follow-up questions right below the summary.
+- **Summaries** (needs the AI download) of a short document with one tap, or of the chapters or pages you choose, in the language of the document. Ask your follow-up questions right below the summary.
 - **Flashcards** you write yourself, or taken from questions and answers already in your document. The app decides when you see a card again.
 - **Quiz** with multiple-choice questions about your flashcards.
 - **Quizlet.** Copy flashcards to and from Quizlet as text.
@@ -54,7 +60,7 @@ The book in the screenshots is *Calculus Made Easy* by Silvanus P. Thompson, fro
 
 ## Install
 
-**You need:** a phone with Android 16 or newer and a 64-bit ARM processor. For the AI, 8 GB of memory is recommended. DocuMind is tested on a Galaxy S22+.
+**You need:** a phone with Android 16 or newer and a 64-bit ARM processor. For the AI, 8 GB of RAM is recommended. DocuMind is tested on a Galaxy S22+ with Android 17 (LineageOS).
 
 ### Option 1: directly on your phone (recommended)
 
@@ -91,13 +97,13 @@ Reading, searching and read aloud work right away. You add the free AI once, wit
 3. Go back to DocuMind, tap **Choose a file** and pick the download. The name may be a string of letters and numbers.
 4. Tap **Delete download** to free up the space again.
 
-Do the same with **Smarter search** (165 MB) to also find text that says the same in other words or another language. Keep about 6 GB free while adding the AI.
+Do the same with **Smarter search** (165 MB) to also find text that says the same in other words or another language. Keep about 6 GB of storage free while adding the AI.
 
 The files are [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) and [EmbeddingGemma 2 Text 270M](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm), both Apache-2.0. The app links to the exact versions it was tested with.
 
 ### Updating
 
-Download the new version and install it over the old one. Your data stays.
+DocuMind can't check for updates itself, because it has no internet access. Look at the [latest release](https://github.com/notoriouzz/DocuMind/releases/latest) now and then, download the new version and install it over the old one. Your data stays. Don't remove the old app first: that deletes your documents in DocuMind.
 
 ## Privacy
 

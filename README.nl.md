@@ -4,7 +4,7 @@
 
 <h1 align="center">DocuMind</h1>
 
-<p align="center"><b>Lees, doorzoek en beluister je documenten, en stel er vragen over aan een AI op je telefoon. Volledig offline.</b></p>
+<p align="center"><b>Doorzoek al je documenten tegelijk, laat ze voorlezen en stel er vragen over aan een AI op je telefoon. Volledig offline.</b></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licentie-GPL--3.0-blue" alt="Licentie: GPL-3.0"></a>
@@ -17,25 +17,31 @@
 
 ---
 
+Je weet dat je het ergens gelezen hebt, maar in welk document? DocuMind leest de volledige tekst van alles wat je toevoegt, ook van scans en gefotografeerde brieven, en doorzoekt alles tegelijk. Dat gebeurt op je telefoon: de app heeft geen toestemming voor internet.
+
 ## Functies
 
+**Terugvinden**
+- **Zoek in al je documenten.** Typ een of meer woorden en zie in welke documenten ze staan, op welke pagina en in welke zin. Het begin van een woord is genoeg, en hoofdletters en accenten maken niet uit. Tik op een resultaat om de pagina te openen, met je woorden in het geel.
+- **Zoeken op betekenis** (optioneel, 165 MB). [Slimmer zoeken](#ai-toevoegen-optioneel) vindt ook stukken die hetzelfde zeggen in andere woorden of in een andere taal.
+- **Stel een vraag** (optioneel, 2,5 GB). De AI op je telefoon antwoordt vanuit je documenten en noemt de pagina. Tik op de bron om die te openen.
+
 **Lezen**
-- **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML en e-boeken (epub). Open of deel ze naar DocuMind vanuit je mail of browser. PDF's met een wachtwoord werken ook: DocuMind vraagt erom en bewaart daarna een eigen kopie **zonder wachtwoord** op je telefoon. Deel je het document vanuit de app, dan gaat die kopie mee. Je originele bestand verandert niet.
+- **Veel soorten bestanden.** PDF, Word, OpenDocument, RTF, tekst, Markdown, HTML, e-boeken (epub) en foto's. Open of deel ze naar DocuMind vanuit je mail of browser. PDF's met een wachtwoord werken ook: DocuMind vraagt erom en bewaart daarna een eigen kopie **zonder wachtwoord** op je telefoon. Deel je het document vanuit de app, dan gaat die kopie mee. Je originele bestand verandert niet.
 - **Papier en scans.** Fotografeer een brief, knip hem bij en laat hem voorlezen. De app herkent ook de tekst op gescande pagina's (OCR), in het Nederlands, Engels, Duits, Frans en Spaans.
 - **Voorlezen.** Ingebouwde stemmen voor Nederlands en Engels lezen voor en markeren het woord dat je hoort. Het gaat door met het scherm uit, slaat kop- en voetteksten over en heeft een slaaptimer. Tik op een zin om daar verder te gaan, of ga met één tik verder vanaf het beginscherm. Ook samenvattingen en antwoorden van de AI worden voorgelezen, en je kunt de uitspraak van een woord verbeteren.
-- **Zoeken.** Zoek in al je documenten tegelijk, op woord en op betekenis. Letterlijke treffers zijn geel op de pagina.
 - **Inhoudsopgave.** Spring direct naar een hoofdstuk, paragraaf of artikel.
 - **Prettig lezen.** Wit, beige of nacht als paginakleur, of alleen de tekst in je eigen lettergrootte, die je ook kunt selecteren en kopiëren. De app heeft een licht en een donker thema.
 - **Aantekeningen en ordenen.** Bladwijzers, notities, gekleurde woorden, mappen, tags en favorieten.
 
-**Vragen aan de AI**
-- **Over je documenten.** Je krijgt een antwoord met de pagina erbij. Tik op de bron om die te openen.
+**Vragen aan de AI** (hiervoor is de AI-download nodig)
+- **Over één document of allemaal.** De AI antwoordt met de paar stukken die het best bij je vraag passen. Wil je alles over een onderwerp zien, gebruik dan zoeken.
 - **Over één pagina.** De AI bekijkt ook tabellen, figuren en foto's. Bij grote tabellen mist hij soms iets.
-- **In jouw taal.** Je krijgt antwoord in de taal van je vraag, ook als het document in een andere taal is. Bij langere documenten is daar Slimmer zoeken voor nodig (zie hieronder).
+- **In jouw taal.** Je krijgt antwoord in de taal van je vraag, ook als het document in een andere taal is. Vraag je over al je documenten tegelijk, dan is daar Slimmer zoeken voor nodig.
 - **Met je stem.** Spreek je vraag in en kijk hem na voordat je hem verstuurt.
 
 **Studeren**
-- **Samenvattingen** van een kort document met één tik, of van de hoofdstukken of pagina's die je kiest, in de taal van het document. Direct onder de samenvatting kun je verder vragen.
+- **Samenvattingen** (hiervoor is de AI-download nodig) van een kort document met één tik, of van de hoofdstukken of pagina's die je kiest, in de taal van het document. Direct onder de samenvatting kun je verder vragen.
 - **Flashcards** die je zelf schrijft, of uit vragen en antwoorden die al in je document staan. De app bepaalt wanneer je een kaartje weer ziet.
 - **Quiz** met meerkeuzevragen over je flashcards.
 - **Quizlet.** Neem flashcards als tekst over van en naar Quizlet.
@@ -52,7 +58,7 @@ Een AI kan zich vergissen en is in de ene taal beter dan in de andere. Controlee
 
 ## Installeren
 
-**Nodig:** een telefoon met Android 16 of nieuwer en een 64-bits ARM-processor. Voor de AI is 8 GB werkgeheugen aan te raden. DocuMind is getest op een Galaxy S22+.
+**Nodig:** een telefoon met Android 16 of nieuwer en een 64-bits ARM-processor. Voor de AI is 8 GB werkgeheugen aan te raden. DocuMind is getest op een Galaxy S22+ met Android 17 (LineageOS).
 
 ### Optie 1: direct op je telefoon (aanbevolen)
 
@@ -89,13 +95,13 @@ Lezen, zoeken en voorlezen werken meteen. De gratis AI voeg je één keer toe, z
 3. Ga terug naar DocuMind, tik op **Bestand kiezen** en kies de download. De naam kan uit losse letters en cijfers bestaan.
 4. Tik op **Download verwijderen** om de ruimte weer vrij te maken.
 
-Doe hetzelfde met **Slimmer zoeken** (165 MB) om ook tekst te vinden die hetzelfde zegt in andere woorden of een andere taal. Houd tijdens het toevoegen ± 6 GB vrij.
+Doe hetzelfde met **Slimmer zoeken** (165 MB) om ook tekst te vinden die hetzelfde zegt in andere woorden of een andere taal. Houd tijdens het toevoegen ± 6 GB opslagruimte vrij.
 
 Het gaat om [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) en [EmbeddingGemma 2 Text 270M](https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm), allebei Apache-2.0. De app linkt naar precies de versies waarmee hij getest is.
 
 ### Bijwerken
 
-Download de nieuwe versie en installeer hem over de oude heen. Je gegevens blijven staan.
+DocuMind kan zelf niet kijken of er een update is, want de app heeft geen internet. Kijk af en toe bij de [nieuwste versie](https://github.com/notoriouzz/DocuMind/releases/latest), download die en installeer hem over de oude heen. Je gegevens blijven staan. Verwijder de oude app niet eerst: dan ben je je documenten in DocuMind kwijt.
 
 ## Privacy
 

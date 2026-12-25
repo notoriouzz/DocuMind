@@ -5,7 +5,7 @@ DocuMind zelf valt onder de **GPL-3.0** (zie `LICENSE`). Alle onderdelen hierond
 | Onderdeel | Waarvoor | Licentie | Bron |
 |---|---|---|---|
 | AndroidX (Compose, Room, DataStore, WorkManager, Navigation, Lifecycle, Core) | App-basis, database, achtergrondtaken | Apache-2.0 | https://developer.android.com/jetpack/androidx |
-| Kotlin, kotlinx.serialization | Programmeertaal, routes | Apache-2.0 | https://kotlinlang.org |
+| Kotlin, kotlinx.serialization, coroutines | Programmeertaal, routes | Apache-2.0 | https://kotlinlang.org |
 | Tesseract4Android 4.8.0 (met Tesseract) | Tekstherkenning (OCR) | Apache-2.0 | https://github.com/adaptech-cz/Tesseract4Android |
 | Leptonica (in Tesseract4Android) | Beeldbewerking voor OCR | BSD-2 | https://github.com/DanBloomberg/leptonica |
 | libjpeg (in Tesseract4Android) | JPEG lezen voor OCR | IJG ("this software is based in part on the work of the Independent JPEG Group") | https://ijg.org |

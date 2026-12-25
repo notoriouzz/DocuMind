@@ -11,13 +11,19 @@ Leuk dat je wilt helpen! DocuMind is een offline Android-app in het Nederlands e
 - **Geen grote bestanden of persoonsgegevens:** geen modellen (`*.litertlm`, `*.tflite`, `*.gguf`), APK's, sleutels, eigen PDF's, namen, paden of serienummers. Testdata alleen openbaar (zie `testdata/BRONNEN.md`).
 - **Taal:** de teksten op het scherm staan in het Engels (`res/values`) en het Nederlands (`res/values-nl`); zet elke nieuwe tekst in allebei. De code en de documentatie in `docs/` zijn Nederlands, zoals de bestaande code. De README en deze pagina bestaan in het Engels en het Nederlands; pas ze allebei aan. Issues en pull requests mogen in het Engels of Nederlands.
 
+## De weg vinden
+Eén app-module in `app/src/main/java/nl/documind/app`: `invoer` maakt van bestanden een PDF, `pdf` en `ocr` lezen de tekst, `data` bewaart en doorzoekt die, `rag` kiest stukken voor de AI, `ai` draait de modellen, `study` regelt de flashcards, `work` het werk op de achtergrond en `ui` de schermen. In `PROJECT_STATUS.md` staat wat er gedaan is en waarom.
+
 ## Bouwen
-Android Studio (met JDK uit Studio) en de Android SDK (API 37.1). Haal eerst de voorleesstem op, dan bouwen en testen:
+Je hebt Windows, Android Studio (met de JDK die erin zit) en de Android SDK (API 37.1) nodig. Haal eerst de voorleesstemmen op, dan bouwen en testen:
 ```powershell
-.\scripts\haal-stem.ps1
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+powershell -ExecutionPolicy Bypass -File scripts\haal-stem.ps1
 .\gradlew.bat assembleDebug testDebugUnitTest lintDebug
 ```
 `.\gradlew.bat installRelease` zet de snelle versie voor dagelijks gebruik op een aangesloten telefoon.
+
+**Gebruik je de gedownloade app al?** Je eigen versie heeft een andere handtekening; Android installeert hem daarom niet over de download heen. Verwijder je de app eerst, dan ben je alle documenten in DocuMind kwijt. Gebruik een andere telefoon om te testen.
 
 Telefoontests (de app blijft geïnstalleerd):
 ```powershell
@@ -25,7 +31,7 @@ Telefoontests (de app blijft geïnstalleerd):
 ```
 Laat die vlag en de aanhalingstekens staan: zonder de vlag verwijdert Gradle na afloop de app met alle documenten en modellen.
 
-AI-kwaliteitstest (alleen handmatig, duurt minuten, met het model en het Omgevingsbesluit op de telefoon; uitslag in Logcat onder `DocuMindKwaliteit`):
+AI-kwaliteitstest (alleen handmatig, duurt minuten, met het AI-model en het Omgevingsbesluit (uit `testdata/`) op de telefoon; uitslag in Logcat onder `DocuMindKwaliteit`):
 ```powershell
 .\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.ai=1" "-Pandroid.testInstrumentationRunnerArguments.class=nl.documind.app.ai.AiKwaliteitTest" "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"
 ```
@@ -59,4 +65,4 @@ Zijn er meer toestellen verbonden (bijv. een emulator)? Zet dan eerst `$env:ANDR
 ## Pull requests
 - Eén onderwerp per pull request, met een korte uitleg en hoe je het getest hebt (welk toestel/Android-versie).
 - `main` moet altijd bouwen; unit tests en lint moeten slagen.
-- Commitberichten: `faseN: korte omschrijving` of gewoon een korte omschrijving in het Nederlands.
+- Commitberichten: een korte omschrijving, in het Nederlands of Engels. (`faseN:` in de geschiedenis is de eigen nummering van de maker; die hoef je niet te gebruiken.)
