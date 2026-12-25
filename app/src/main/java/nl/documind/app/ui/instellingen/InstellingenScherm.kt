@@ -66,6 +66,7 @@ import nl.documind.app.ui.RuimteVoorPil
 fun InstellingenScherm(
     onHandleiding: () -> Unit,
     onOnderdelen: () -> Unit,
+    onStemmen: () -> Unit,
     onUitspraak: () -> Unit,
     onAiToevoegen: () -> Unit,
     viewModel: InstellingenViewModel = viewModel(factory = InstellingenViewModel.Factory),
@@ -119,6 +120,8 @@ fun InstellingenScherm(
             }
 
             Sectie(stringResource(R.string.voorlezen), rijen = true) {
+                TikRij(stringResource(R.string.stemmen), stringResource(R.string.stemmen_rij_uitleg), R.drawable.ic_luisteren, onStemmen)
+                HorizontalDivider()
                 TikRij(stringResource(R.string.uitspraak), stringResource(R.string.uitspraak_rij_uitleg), R.drawable.ic_luisteren, onUitspraak)
             }
 
@@ -154,6 +157,8 @@ fun InstellingenScherm(
                 Rij(stringResource(R.string.app_name), stringResource(R.string.versie, versie)) {
                     Image(painterResource(R.drawable.logo_documind), contentDescription = null, Modifier.size(40.dp))
                 }
+                HorizontalDivider()
+                TikRij(stringResource(R.string.updates), stringResource(R.string.updates_uitleg, versie)) { openLink(context, "$BRONCODE/releases/latest") }
                 HorizontalDivider()
                 Rij(stringResource(R.string.maker), uitleg = null) { Text(stringResource(R.string.maker_naam), style = MaterialTheme.typography.titleMedium) }
                 HorizontalDivider()

@@ -48,7 +48,7 @@ You know you read it somewhere, but in which document? DocuMind reads the full t
 
 An AI can make mistakes, and it is better in some languages than in others. Check important answers in the document itself.
 
-**Languages.** The app is in English and Dutch and follows your phone; you can also choose under Settings → Language. For reading aloud in other languages, DocuMind uses a voice on your phone that works offline, if there is one.
+**Languages.** The app is in English and Dutch and follows your phone; you can also choose under Settings → Language. For reading aloud in other languages, DocuMind uses a voice on your phone that works offline, if there is one. Under Settings → Voices you can listen to the offline voices on your phone and choose one for each language, also for English and Dutch.
 
 ## Screenshots
 
@@ -103,7 +103,7 @@ The files are [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-
 
 ### Updating
 
-DocuMind can't check for updates itself, because it has no internet access. Look at the [latest release](https://github.com/notoriouzz/DocuMind/releases/latest) now and then, download the new version and install it over the old one. Your data stays. Don't remove the old app first: that deletes your documents in DocuMind.
+DocuMind can't check for updates itself, because it has no internet access. Tap **Settings → Check for updates** to open the [latest release](https://github.com/notoriouzz/DocuMind/releases/latest) in your browser and compare it with your version. Then download the new version and install it over the old one. Your data stays. Don't remove the old app first: that deletes your documents in DocuMind.
 
 ## Privacy
 

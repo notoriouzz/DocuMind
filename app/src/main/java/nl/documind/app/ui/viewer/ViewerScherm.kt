@@ -103,6 +103,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import nl.documind.app.R
+import nl.documind.app.data.ZoekVraag
 import androidx.compose.ui.text.style.TextOverflow
 import nl.documind.app.pdf.PdfLezer
 
@@ -306,6 +307,7 @@ fun ViewerScherm(
                     voorleesZin = voorlezen.zin,
                     voorleesWoord = voorlezen.woord,
                     markeerwoorden = markeerwoorden,
+                    zoekwoorden = if (zoekbalk) ZoekVraag.woorden(zoekterm) else emptyList(),
                     onTik = if (voorlezen.bezig) ({ p, woord -> getiktePagina = p; viewModel.startVoorlezen(p, woord) }) else null,
                 ) else Paginas(
                     s.maten, pdfLijst, laad = viewModel::pagina,

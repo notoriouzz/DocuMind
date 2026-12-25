@@ -23,11 +23,15 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import nl.documind.app.ai.Taal
 import nl.documind.app.data.DocumentRepository
+import nl.documind.app.data.StemKeuze
 import nl.documind.app.pdf.woorden
 import java.util.Locale
 
-/** Tekst die geen document is: [route] = het scherm waar hij staat, [nr] = welke tekst op dat scherm, [soort] = de naam ervan. */
-data class LosseTekst(val route: Any, @StringRes val soort: Int, val nr: Long = 0)
+/**
+ * Tekst die geen document is: [route] = het scherm waar hij staat, [nr] = welke tekst op dat scherm, [soort] = de naam ervan.
+ * [proef] = precies deze stem laten horen, in plaats van de stem die bij de taal van de tekst hoort.
+ */
+data class LosseTekst(val route: Any, @StringRes val soort: Int, val nr: Long = 0, val proef: StemKeuze? = null)
 
 /** Wat de voorleesbalk en de melding moeten tonen. */
 data class VoorleesStatus(
@@ -82,13 +86,15 @@ interface Stem {
  * Leest een document voor. Eén voor de hele app, zodat het doorgaat als je het document verlaat; [VoorleesService] houdt
  * het geluid op de achtergrond in leven. Alle functies aanroepen vanaf het hoofdthread.
  * De taal van de tekst bepaalt de stem. shortcut: gekozen bij het begin van het voorlezen, dus een bijlage in een andere taal houdt dezelfde stem.
- * Eerst met de ingebouwde stem ([IngebouwdeStem], 5.8); zit die niet in de app of geeft hij geen geluid,
- * dan met de voorleesfunctie van Android ([SysteemStem]).
+ * Eerst met de stem die de gebruiker voor die taal koos, dan de ingebouwde stem ([IngebouwdeStem], 5.8) en als laatste
+ * de voorleesfunctie van Android ([SysteemStem]); de volgende is aan de beurt als een stem ontbreekt of geen geluid geeft.
  */
 class Voorlezer(
     context: Context, private val repository: DocumentRepository,
     /** Woorden die de gebruiker zelf een uitspraak gaf (zie [Uitspraak.van]). */
     private val eigenUitspraak: suspend () -> Map<String, String> = { emptyMap() },
+    /** De stem die de gebruiker voor een taal koos. */
+    private val gekozenStem: suspend (String) -> StemKeuze = { StemKeuze(it) },
 ) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -101,8 +107,10 @@ class Voorlezer(
     /** Zinnen die nog overgeslagen moeten worden: snel achter elkaar tikken telt op. */
     private var sprong = 0
     private var stem: Stem? = null
-    /** Taal waarvoor [stem] gekozen is. */
-    private var stemTaal = ""
+    /** De keuze waarvoor [stem] geladen is. */
+    private var stemKeuze: StemKeuze? = null
+    /** Een gekozen stem die ontbreekt of zwijgt: tot de app opnieuw start niet meer proberen. */
+    private val werktNiet = mutableSetOf<StemKeuze>()
     private val stemSlot = Mutex()
     private var ingebouwdWerkt = true
     private var taak: Job? = null
@@ -204,14 +212,23 @@ class Voorlezer(
             oud?.cancelAndJoin()
             val t = tekst ?: return@launch
             plek = vanaf() ?: return@launch einde()
-            val taal = t.taal(plek?.pagina ?: 0) ?: if (Locale.getDefault().language == Taal.NEDERLANDS) Taal.NEDERLANDS else Taal.ENGELS
+            val proef = _status.value.los?.proef
+            val taal = proef?.taal ?: t.taal(plek?.pagina ?: 0) ?: if (Locale.getDefault().language == Taal.NEDERLANDS) Taal.NEDERLANDS else Taal.ENGELS
+            var keuze = proef ?: gekozenStem(taal).takeIf { it !in werktNiet } ?: StemKeuze(taal)
             while (true) {
                 // Laden niet halverwege afbreken: dan blijft het geheugen van de stem bezet
                 val s = stemSlot.withLock {
-                    stem?.takeIf { stemTaal != taal }?.let { oude -> stem = null; withContext(NonCancellable + Dispatchers.IO) { oude.sluit() } }
-                    stem ?: withContext(NonCancellable) { maakStem(taal).also { stem = it; stemTaal = taal } }
-                } ?: return@launch
+                    stem?.takeIf { stemKeuze != keuze }?.let { oude -> stem = null; withContext(NonCancellable + Dispatchers.IO) { oude.sluit() } }
+                    stem ?: withContext(NonCancellable) { maakStem(keuze).also { stem = it; stemKeuze = keuze } }
+                }
                 ensureActive()
+                if (s == null) {
+                    if (keuze.programma.isEmpty()) return@launch // maakStem heeft gemeld wat er ontbreekt
+                    if (proef != null) return@launch _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_STEM) }
+                    werktNiet += keuze
+                    keuze = StemKeuze(taal)
+                    continue
+                }
                 plek?.let { meld(it, -1) }
                 _status.update { it.copy(stand = VoorleesStatus.Stand.LEZEN) }
                 val eigen = eigenUitspraak()
@@ -222,9 +239,14 @@ class Voorlezer(
                         z = t.volgende(z)
                     }
                 }
-                if (s.spreek(zinnen, _status.value.snelheid, ::meld) || s !is IngebouwdeStem) break
-                Log.w("DocuMindStem", "Geen geluid: verder met de Android-voorleesfunctie")
-                ingebouwdWerkt = false
+                if (s.spreek(zinnen, _status.value.snelheid, ::meld)) { werktNiet -= keuze; break }
+                when {
+                    proef != null -> return@launch _status.update { it.copy(stand = VoorleesStatus.Stand.GEEN_STEM) }
+                    keuze.programma.isNotEmpty() -> { werktNiet += keuze; keuze = StemKeuze(taal) }
+                    s is IngebouwdeStem -> ingebouwdWerkt = false
+                    else -> break
+                }
+                Log.w("DocuMindStem", "Geen geluid: verder met de volgende stem")
                 stemSlot.withLock { stem = null; withContext(Dispatchers.IO) { s.sluit() } }
             }
             einde()
@@ -236,7 +258,9 @@ class Voorlezer(
         _status.update { it.copy(stand = VoorleesStatus.Stand.KLAAR, pagina = -1, zin = "", zinNr = -1, woord = -1, timer = 0) }
     }
 
-    private suspend fun maakStem(taal: String): Stem? {
+    private suspend fun maakStem(keuze: StemKeuze): Stem? {
+        if (keuze.programma.isNotEmpty()) return SysteemStem.maak(appContext, keuze)
+        val taal = keuze.taal
         if (ingebouwdWerkt) IngebouwdeStem.maak(appContext, taal)?.let { return it }
         val (systeem, probleem) = SysteemStem.maak(appContext, taal)
         if (probleem != null) _status.update { it.copy(stand = probleem) }
@@ -259,7 +283,7 @@ class Voorlezer(
             it.copy(pagina = pagina, zin = deel.joinToString(" "), zinNr = if (verder) -1 else z.nr, woord = if (verder && woord >= 0) woord - z.vervolg else woord)
         }
         // Leespositie loopt mee, ook als het document niet open staat
-        if (pagina != vorige) _status.value.documentId.takeIf { it != 0L }?.let { id -> scope.launch { repository.bewaarLeespositie(id, pagina) } }
+        if (pagina != vorige) _status.value.documentId.takeIf { it != 0L }?.let { id -> scope.launch { repository.bewaarLeespositie(id, pagina, geopend = false) } }
     }
 
     companion object {

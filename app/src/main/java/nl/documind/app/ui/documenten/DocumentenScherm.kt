@@ -35,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -283,7 +285,15 @@ fun DocumentenScherm(
                         Column {
                             if (!zoektOfFiltert && !selecteerModus) {
                                 verderLezen?.document?.let { d ->
-                                    VerderLezen(d, speelt = leestVoor == d.id, onOpen = { onOpen(d.id) }, onVoorlezen = { viewModel.wisselVoorlezen(d) })
+                                    VerderLezen(d, speelt = leestVoor == d.id, onOpen = { onOpen(d.id) }, onVoorlezen = { viewModel.wisselVoorlezen(d) }, onWeg = {
+                                        viewModel.verbergVerderLezen()
+                                        scope.launch {
+                                            val keuze = snackbar.showSnackbar(
+                                                resources.getString(R.string.verder_lezen_weg), resources.getString(R.string.ongedaan_maken), duration = SnackbarDuration.Long,
+                                            )
+                                            if (keuze == SnackbarResult.ActionPerformed) viewModel.toonVerderLezen()
+                                        }
+                                    })
                                 }
                                 Kopje(stringResource(R.string.mappen), knop = stringResource(R.string.nieuwe_map)) { nieuweMap = true }
                                 val favorieten = lijst.count { it.document.favoriet }
@@ -420,10 +430,13 @@ private fun MapRegel(icoon: Int, naam: String, aantal: Int, onOpen: () -> Unit) 
 
 /** Bovenaan: het laatst geopende document, op de laatst gelezen pagina; met de ronde knop leest de stem daar verder. */
 @Composable
-private fun VerderLezen(document: DocumentEntity, speelt: Boolean, onOpen: () -> Unit, onVoorlezen: () -> Unit) {
+private fun VerderLezen(document: DocumentEntity, speelt: Boolean, onOpen: () -> Unit, onVoorlezen: () -> Unit, onWeg: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
     val pagina = (document.laatstePagina + 1).coerceIn(1, document.aantalPaginas.coerceAtLeast(1))
-    Uitgelicht(
+    Box { Uitgelicht(
         onClick = onOpen,
+        onLang = { menu = true },
+        langNaam = stringResource(R.string.verder_lezen_verbergen),
         knopIcoon = if (speelt) R.drawable.ic_pauze else R.drawable.ic_luisteren,
         knopNaam = stringResource(if (speelt) R.string.pauzeren else R.string.voorlezen),
         onKnop = onVoorlezen,
@@ -441,6 +454,14 @@ private fun VerderLezen(document: DocumentEntity, speelt: Boolean, onOpen: () ->
             gapSize = 0.dp, drawStopIndicator = {},
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
         )
+    }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, offset = DpOffset(24.dp, 0.dp)) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.verder_lezen_verbergen)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_sluiten), contentDescription = null) },
+                onClick = { menu = false; onWeg() },
+            )
+        }
     }
 }
 

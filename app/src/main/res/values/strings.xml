@@ -36,6 +36,20 @@
     <string name="uitspraak_woord">Word</string>
     <string name="uitspraak_klinkt">Sounds like</string>
     <string name="uitspraak_een_woord">One word, without spaces</string>
+    <string name="stemmen">Voices</string>
+    <string name="stemmen_rij_uitleg">Choose the voice that reads aloud, for each language.</string>
+    <string name="stemmen_uitleg">Choose a voice for each language. Besides the DocuMind voices you can use the voices on your phone. Only voices that work without internet are listed. A phone voice belongs to another app, which receives the text it has to read.</string>
+    <string name="stem_documind">DocuMind</string>
+    <string name="stem_documind_uitleg">Built in, always available</string>
+    <string name="stem_automatisch">Automatic</string>
+    <string name="stem_automatisch_uitleg">The voice your phone uses for this language</string>
+    <string name="stem_nummer">Voice %1$d</string>
+    <string name="stem_weg">The voice you chose is no longer on your phone. The first voice in this list now reads aloud.</string>
+    <string name="stemmen_toevoegen">Add voices to your phone</string>
+    <string name="kwaliteit_zeer_goed">very good</string>
+    <string name="kwaliteit_goed">good</string>
+    <string name="kwaliteit_gewoon">normal</string>
+    <string name="kwaliteit_laag">basic</string>
     <string name="wachtwoord">Password</string>
     <string name="wachtwoord_titel">PDF with a password</string>
     <string name="wachtwoord_uitleg">“%1$s” is protected. The app keeps a copy without a password on your phone, and that copy is also what you share. The file itself does not change.</string>
@@ -118,6 +132,8 @@
     <string name="ai_model">AI model</string>
     <string name="over">About</string>
     <string name="versie">Version %1$s</string>
+    <string name="updates">Check for updates</string>
+    <string name="updates_uitleg">You have version %1$s. See the newest version on GitHub.</string>
     <string name="maker">Made by</string>
     <string name="maker_naam" translatable="false">Tartaruzz</string>
     <string name="broncode">Source code</string>
@@ -156,7 +172,7 @@
     <string name="handleiding_uitleg">A short explanation of each part</string>
     <string name="handleiding_intro">Tap a topic to read the explanation.</string>
     <string name="hulp_documenten">Adding and organising documents</string>
-    <string name="hulp_documenten_tekst">Tap + at the bottom and then Choose a file. You can choose several files at once: PDF, Word (docx and doc), OpenDocument (odt), RTF, text (txt), Markdown, HTML or an e-book (epub). DocuMind makes its own copy; your original file stays where it was.\n\nThe app turns everything that is not a PDF into a PDF, on your phone. That way page numbers, searching, reading aloud and studying work there too. The layout is simpler than in Word and the page numbers can differ. With the old doc format, images, footnotes and automatic numbers are not included.\n\nDoes a PDF have a password? Then the app asks for it. After that, the copy in DocuMind no longer has a password. If you share the document from the app, you share that copy.\n\nThe app then reads the text in the background. A notification shows the progress. Scanned pages are read with text recognition.\n\nFolders are above your documents. Create one with New folder; tap a folder to open it. With ⋮ next to a document you put it in a folder, rename it, give it tags, share it or delete it. With ⋮ at the top you choose the order and manage your folders and tags. Press and hold a document to select several.</string>
+    <string name="hulp_documenten_tekst">Tap + at the bottom and then Choose a file. You can choose several files at once: PDF, Word (docx and doc), OpenDocument (odt), RTF, text (txt), Markdown, HTML an e-book (epub) or a photo. DocuMind makes its own copy; your original file stays where it was.\n\nThe app turns everything that is not a PDF into a PDF, on your phone. That way page numbers, searching, reading aloud and studying work there too. The layout is simpler than in Word and the page numbers can differ. With the old doc format, images, footnotes and automatic numbers are not included.\n\nDoes a PDF have a password? Then the app asks for it. After that, the copy in DocuMind no longer has a password. If you share the document from the app, you share that copy.\n\nThe app then reads the text in the background. A notification shows the progress. Scanned pages are read with text recognition.\n\nFolders are above your documents. Create one with New folder; tap a folder to open it. With ⋮ next to a document you put it in a folder, rename it, give it tags, share it or delete it. With ⋮ at the top you choose the order, lines or columns, and manage your folders and tags. Press and hold a document to select several; in columns that is how you reach these options.\n\nPress and hold Continue reading to hide it. It comes back when you open a document; your place in the document is kept.</string>
     <string name="hulp_delen">Opening from mail or browser</string>
     <string name="hulp_delen_tekst">In your mail, browser or files app, tap Open with or Share and choose DocuMind. The document is added to your list and opens right away.\n\nYou can also share selected text; the app turns it into a document. If you only share a link, DocuMind cannot fetch the page, because the app has no internet permission. Save or print the page as a PDF first.</string>
     <string name="hulp_papier">Photographing paper</string>
@@ -166,15 +182,15 @@
     <string name="hulp_aantekeningen">Bookmarks, notes and highlighting</string>
     <string name="hulp_aantekeningen_tekst">Open a document and tap ⋮. There you add a bookmark, write a note with the page or choose words that get a colour throughout the document.\n\nWith Highlight words you type a word, choose a colour and tap Add. For example, make terms yellow and names blue.\n\n“Bookmarks and notes” gives an overview. Tap a line to go to that page. You can also share the overview as text.</string>
     <string name="hulp_voorlezen">Reading aloud</string>
-    <string name="hulp_voorlezen_tekst">Open a document and tap Read aloud. The voice starts at the page you see. Even faster: in Documents, tap the round button next to Continue reading. The word you hear gets a colour, so you can read along. The app estimates where the voice is for each word, so it can be slightly ahead or behind.\n\nThe app chooses the voice that fits the language of the text. A Dutch and an English voice are included. For other languages it uses a voice on your phone that works without internet, if there is one.\n\nAt the bottom you can pause, go one sentence back or forward, choose the speed and stop. With the moon, reading pauses by itself after 15, 30 or 60 minutes. While reading aloud, tap a sentence to continue there.\n\nReading continues when you open another screen or app, or turn off the screen. You then control it in the notifications, on the lock screen or with your headphones. It pauses by itself when you get a phone call.\n\nThe voice skips headers, footers and page numbers that return on every page.\n\nYou can have a summary or an answer from the AI read aloud with the speaker button.\n\nDoes the voice pronounce a name or abbreviation wrong? Go to Settings → Pronunciation of words. Write how the word sounds and listen whether it is right.</string>
+    <string name="hulp_voorlezen_tekst">Open a document and tap Read aloud. The voice starts at the page you see. Even faster: in Documents, tap the round button next to Continue reading. The word you hear gets a colour, so you can read along. The app estimates where the voice is for each word, so it can be slightly ahead or behind.\n\nThe app chooses the voice that fits the language of the text. A Dutch and an English voice are included. For other languages it uses a voice on your phone that works without internet, if there is one. Prefer another voice? Go to Settings → Voices, listen, and choose one for each language.\n\nAt the bottom you can pause, go one sentence back or forward, choose the speed and stop. With the moon, reading pauses by itself after 15, 30 or 60 minutes. While reading aloud, tap a sentence to continue there.\n\nReading continues when you open another screen or app, or turn off the screen. You then control it in the notifications, on the lock screen or with your headphones. It pauses by itself when you get a phone call.\n\nThe voice skips headers, footers and page numbers that return on every page.\n\nYou can have a summary or an answer from the AI read aloud with the speaker button.\n\nDoes the voice pronounce a name or abbreviation wrong? Go to Settings → Pronunciation of words. Write how the word sounds and listen whether it is right.</string>
     <string name="hulp_zoeken">Search and ask</string>
-    <string name="hulp_zoeken_tekst">Tap the magnifying glass at the bottom and type a word, a few words or a question. The app searches all your documents.\n\nAt the top are the passages that fit your search best, even if they use other words than you typed. This needs the search model, see Adding the AI. Below that are the pages that literally contain all your words; the beginning of a word is enough. If you search for one word that literally occurs, you only see those pages.\n\nTap a result to open the page. Literal matches are yellow; use the arrows to go to the previous or next one.\n\nWant an answer instead of a list? Tap Ask the AI.</string>
+    <string name="hulp_zoeken_tekst">Tap the magnifying glass at the bottom and type a word, a few words or a question. The app searches the full text of all your documents at once. Handy if you know you read something, but not where.\n\nAt the top are the passages that fit your search best, even if they use other words than you typed. This needs the search model, see Adding the AI. Below that are the pages that literally contain all your words; the beginning of a word is enough. For each document you see the first pages and how many there are in total. If a document has not been read yet, the app says so. If you search for one word that literally occurs, you only see those pages.\n\nTap a result to open the page. Literal matches are yellow; use the arrows to go to the previous or next one.\n\nWant an answer instead of a list? Tap Ask the AI. It uses the few passages that fit your question best, so to find everything about a subject, search is better.</string>
     <string name="hulp_model">Adding the AI</string>
     <string name="hulp_model_tekst">The AI only works once you add it. That is free, without an account, and you only do it once.\n\n1. Go to Settings and tap Add the AI.\n2. Tap Download. Your browser downloads the file (2.5 GB, use Wi-Fi).\n3. Has the download finished? Go back to DocuMind, tap Choose a file and choose the 2.5 GB file in your downloads. The name can be random letters and numbers.\n4. Tap Delete download; the app now has its own copy.\n\nWith Smarter search (165 MB) the app also finds text that uses other words than you do. You add it in the same way.</string>
     <string name="hulp_vragen">Asking the AI questions</string>
     <string name="hulp_vragen_tekst">Tap the magnifying glass at the bottom, type your question and tap Ask the AI. Or choose New chat; your earlier chats are there too. In the chat, choose whether your question is about your documents or general. About one document? Open it and choose ⋮ → “Ask the AI about this document”. With “Ask about this page” the AI looks at the page itself, including the tables, figures and photos.\n\nPrefer to talk? Leave the field empty and tap the microphone. You can talk for at most 29 seconds. The app writes out your question; check it, correct it if needed, and then send it.\n\nThe sources are below an answer about your documents. Tap one to open the page. The AI can make mistakes: always check important things in the text itself.</string>
     <string name="hulp_talen">Languages</string>
-    <string name="hulp_talen_tekst">You do not have to set anything. The AI answers in the language of your question, even if the document is in another language. If you switch language during a chat, the AI switches too. Want another language? Just ask, for example: “Answer in French”. If you add “from now on”, it applies to the rest of the chat.\n\nA summary is in the language of the document itself.\n\nThe AI knows many languages, but it is not equally good in all of them. Check important things in the text itself.\n\nYou choose the language of the buttons and menus in Settings → Language of the app.</string>
+    <string name="hulp_talen_tekst">The AI answers in the language of your question, even if the document is in another language. If you ask about all your documents at once, that needs the search model, see Adding the AI. If you switch language during a chat, the AI switches too. Want another language? Just ask, for example: “Answer in French”. If you add “from now on”, it applies to the rest of the chat.\n\nA summary is in the language of the document itself.\n\nThe AI knows many languages, but it is not equally good in all of them. Check important things in the text itself.\n\nYou choose the language of the buttons and menus in Settings → Language of the app.</string>
     <string name="hulp_samenvatten">Summarising</string>
     <string name="hulp_samenvatten_tekst">The quickest way: open a document and choose ⋮ → Summarise. If the document is short (up to about 3 minutes of work), the AI starts with the whole document right away. If there already is a summary, that one opens. For a longer document you first choose a part.\n\nIs the summary finished? Then you can go on asking questions below it, in any language. The AI knows the document and the summary; you do not have to add or photograph anything again. You find the chat under New chat, and it continues if you ask from the same summary again.\n\nAlways want to choose yourself? Go to Study → Summaries and tap +. Tick which chapters you want to summarise, or choose Pages and fill in from which to which page. If the app recognises no chapters, you always choose pages.\n\nThe app suggests a name. You can change it right away, or later with ⋮ → Change name.\n\nAt the bottom you see in advance how many pages it is and roughly how long it takes. With many pages your phone gets warm and uses battery. You can always stop; what is finished is kept.</string>
     <string name="hulp_flashcards">Practising with cards</string>
@@ -245,7 +261,18 @@
         <item quantity="one">%d page found</item>
         <item quantity="other">%d pages found</item>
     </plurals>
-    <string name="meer_dan_treffers" tools:ignore="PluralsCandidate">More than %1$d pages found. Make your search more specific.</string>
+    <plurals name="nog_meer_paginas">
+        <item quantity="one">%d more page in this document</item>
+        <item quantity="other">%d more pages in this document</item>
+    </plurals>
+    <plurals name="nog_niet_doorzoekbaar">
+        <item quantity="one">%d document has not been read (completely) yet, so there may be more.</item>
+        <item quantity="other">%d documents have not been read (completely) yet, so there may be more.</item>
+    </plurals>
+    <plurals name="betekenis_nog_bezig">
+        <item quantity="one">Search by meaning is still being prepared (%d piece of text to go).</item>
+        <item quantity="other">Search by meaning is still being prepared (%d pieces of text to go).</item>
+    </plurals>
     <string name="zoeken_in_document">Search in this document</string>
     <string name="zoeken_stoppen">Stop searching</string>
     <string name="vorige_treffer">Previous page with a match</string>
@@ -412,6 +439,9 @@
     <!-- Navigatie onderin -->
     <string name="studeren">Study</string>
     <string name="verder_lezen">Continue reading</string>
+    <string name="verder_lezen_verbergen">Don\'t show again</string>
+    <string name="verder_lezen_weg">Hidden. It comes back when you open a document.</string>
+    <string name="ongedaan_maken">Undo</string>
     <string name="pagina_van">Page %1$d of %2$d</string>
     <string name="weergave_regels">Lines</string>
     <string name="weergave_kolommen">Columns</string>

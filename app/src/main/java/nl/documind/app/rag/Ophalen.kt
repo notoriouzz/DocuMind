@@ -197,18 +197,20 @@ class Ophaler(db: DocuMindDatabase, private val zoekModel: ZoekModel? = null) {
 
     /**
      * Betekenis-ranglijst: stuk-id's op gelijkenis met de vraag, beste eerst; leeg zonder zoekmodel of vectoren.
-     * shortcut: leest alle vectoren per vraag (± 3 MB bij 3000 stukken, tientallen ms); bij veel meer documenten in het geheugen houden.
+     * shortcut: leest per vraag alle vectoren van de schijf (tientallen ms bij 3000 stukken), in porties zodat het geheugen niet volloopt.
+     * Wordt dat merkbaar traag (vanaf ± 100 boeken), dan een echte vectorindex.
      */
     private suspend fun betekenisRang(vraag: String, documentId: Long?): List<Long> {
         val model = zoekModel?.takeIf { it.beschikbaar } ?: return emptyList()
-        val vectoren = if (documentId == null) vectorDao.alle() else vectorDao.van(documentId)
-        if (vectoren.isEmpty()) return emptyList()
+        var portie = if (documentId == null) vectorDao.portie(-1, PORTIE) else vectorDao.van(documentId)
+        if (portie.isEmpty()) return emptyList()
         val v = model.vraagVector(vraag) ?: return emptyList()
-        return vectoren
-            .map { it.stukId to Vectoren.gelijkenis(v, Vectoren.naarFloats(it.vector)) }
-            .sortedByDescending { it.second }
-            .take(MAX_RANG)
-            .map { it.first }
+        var besten = emptyList<Pair<Long, Double>>()
+        while (portie.isNotEmpty()) {
+            besten = (besten + portie.map { it.stukId to Vectoren.gelijkenis(v, Vectoren.naarFloats(it.vector)) }).sortedByDescending { it.second }.take(MAX_RANG)
+            portie = if (documentId == null) vectorDao.portie(portie.last().stukId, PORTIE) else emptyList()
+        }
+        return besten.map { it.first }
     }
 
     companion object {
@@ -224,5 +226,6 @@ class Ophaler(db: DocuMindDatabase, private val zoekModel: ZoekModel? = null) {
         private const val MAX_KANDIDATEN = 20_000
         /** Zoveel plaatsen per ranglijst tellen mee bij het samenvoegen. */
         private const val MAX_RANG = 50
+        private const val PORTIE = 2_000
     }
 }

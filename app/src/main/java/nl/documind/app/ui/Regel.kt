@@ -3,6 +3,7 @@ package nl.documind.app.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -22,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -68,22 +70,23 @@ fun Kopje(tekst: String, knop: String? = null, onKnop: () -> Unit = {}) {
     }
 }
 
-/** Vlakke kaart met een dunne rand; zonder [onClick] niet tikbaar. */
+/** Vlakke kaart met een dunne rand; zonder [onClick] niet tikbaar. [onLang] = lang drukken, [langNaam] is wat een schermlezer daarbij zegt. */
 @Composable
-fun Kaart(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, inhoud: @Composable ColumnScope.() -> Unit) {
+fun Kaart(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, onLang: (() -> Unit)? = null, langNaam: String? = null, inhoud: @Composable ColumnScope.() -> Unit) {
     val kleuren = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     val rand = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    if (onClick == null) OutlinedCard(modifier.fillMaxWidth(), colors = kleuren, border = rand, content = inhoud)
-    else OutlinedCard(onClick, modifier.fillMaxWidth(), colors = kleuren, border = rand, content = inhoud)
+    val tik = if (onClick == null) Modifier else Modifier.clip(CardDefaults.outlinedShape)
+        .combinedClickable(role = Role.Button, onLongClickLabel = langNaam, onLongClick = onLang, onClick = onClick)
+    OutlinedCard(modifier.fillMaxWidth().then(tik), colors = kleuren, border = rand, content = inhoud)
 }
 
 /** Kaart bovenaan een hoofdscherm met één ronde knop voor wat je het vaakst doet. */
 @Composable
 fun Uitgelicht(
     onClick: () -> Unit, @DrawableRes knopIcoon: Int, knopNaam: String, onKnop: () -> Unit, metKnop: Boolean = true,
-    inhoud: @Composable ColumnScope.() -> Unit,
+    onLang: (() -> Unit)? = null, langNaam: String? = null, inhoud: @Composable ColumnScope.() -> Unit,
 ) {
-    Kaart(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), onClick) {
+    Kaart(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), onClick, onLang, langNaam) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp), content = inhoud)
             if (metKnop) FilledIconButton(onClick = onKnop, modifier = Modifier.size(52.dp)) {

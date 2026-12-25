@@ -17,16 +17,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.stateIn
 import nl.documind.app.DocuMindApp
+import nl.documind.app.data.NogTeLezen
+import nl.documind.app.data.ZoekGroep
 import nl.documind.app.data.ZoekRepository
 import nl.documind.app.data.ZoekVraag
 import nl.documind.app.rag.Fragment
 import nl.documind.app.rag.Ophaler
-import nl.documind.app.data.db.Zoektreffer
 
 /** Uitkomst van een zoekopdracht, gegroepeerd per document. */
 data class ZoekUitkomst(
     val term: String,
-    val groepen: List<Pair<String, List<Zoektreffer>>>,
+    val groepen: List<ZoekGroep>,
+    /** Op hoeveel pagina's samen. */
     val aantal: Int,
     /** Stukken die er qua betekenis het best bij passen; leeg = niet gezocht of niets gevonden. */
     val passend: List<Fragment> = emptyList(),
@@ -50,12 +52,16 @@ class ZoekViewModel(private val zoeken: ZoekRepository, private val ophaler: Oph
             val treffers = zoeken.zoek(t)
             // Eén woord dat gewoon ergens staat: dan zijn die plekken het antwoord. Anders ook zoeken op betekenis.
             val opBetekenis = treffers.isEmpty() || ZoekVraag.woorden(t).size > 1
-            val woorden = ZoekUitkomst(t, treffers.groupBy { it.titel }.toList(), treffers.size, bezig = opBetekenis)
+            val woorden = ZoekUitkomst(t, treffers, treffers.sumOf { it.aantal }, bezig = opBetekenis)
             emit(woorden)
             // Het zoekmodel is zwaarder: pas als je echt klaar bent met typen
             if (opBetekenis) { delay(500); emit(woorden.copy(passend = ophaler.fragmenten(t, maxAantal = MAX_PASSEND), bezig = false)) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Zonder zoekmodel hoeven er geen stukken op betekenis klaargezet te worden. */
+    val nogTeLezen: StateFlow<NogTeLezen> = zoeken.nogTeLezen.map { if (ophaler.zoektOpBetekenis) it else it.copy(stukken = 0) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NogTeLezen())
 
     fun zoek(nieuw: String) { _term.value = nieuw }
 

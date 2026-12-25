@@ -52,20 +52,35 @@ class ZoekTest {
 
     @Test
     fun zoektMetBeginVanWoordEnZonderHoofdletters() = runBlocking {
-        val treffers = zoeken.zoek("omgev")
+        val treffers = zoeken.zoek("omgev").flatMap { it.treffers }
         assertEquals(listOf(0, 1), treffers.map { it.paginaNr })
         assertTrue(treffers.first().fragment.contains(Zoektreffer.BEGIN))
     }
 
     @Test
     fun alleWoordenMoetenVoorkomen() = runBlocking {
-        assertEquals(listOf(0), zoeken.zoek("artikel motiveringsplicht").map { it.paginaNr })
+        assertEquals(listOf(0), zoeken.zoek("artikel motiveringsplicht").flatMap { it.treffers }.map { it.paginaNr })
         assertTrue(zoeken.zoek("artikel vergunning").isEmpty())
     }
 
     @Test
     fun accentenMakenNietUit() = runBlocking {
-        assertEquals(listOf(1), zoeken.zoek("cafe").map { it.paginaNr })
+        assertEquals(listOf(1), zoeken.zoek("cafe").flatMap { it.treffers }.map { it.paginaNr })
+    }
+
+    /** Een dik boek mag een brief niet uit de lijst drukken: vroeger stopte zoeken na 300 pagina's op volgorde van titel. */
+    @Test
+    fun elkDocumentKomtInDeLijst() = runBlocking {
+        suspend fun document(titel: String, paginas: Int) = db.documentDao().voegToe(
+            DocumentEntity(titel = titel, oorspronkelijkeNaam = "", bestandspad = titel, hash = titel, grootteBytes = 1, aantalPaginas = paginas, toegevoegdOp = 1)
+        ).also { id -> db.paginaDao().bewaar(List(paginas) { PaginaEntity(id, it, "De gemeente beslist.", TekstBron.PDF.name) }) }
+        val boek = document("Boek", 400)
+        val brief = document("Zorgbrief", 1)
+        val groepen = zoeken.zoek("gemeente")
+        assertEquals(listOf(boek to 400, brief to 1), groepen.map { it.documentId to it.aantal })
+        assertEquals(List(ZoekRepository.PER_DOCUMENT) { it }, groepen.first().treffers.map { it.paginaNr })
+        // Het kortste document wordt ook het eerst gelezen
+        assertEquals(listOf(brief, docId, boek), db.documentDao().nogTeVerwerken())
     }
 
     @Test

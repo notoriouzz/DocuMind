@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,9 @@ enum class Lijstvorm { REGELS, LIJST }
 /** Kleur van de pagina's in de viewer (leesmodus). */
 enum class LeesKleur { NORMAAL, BEIGE, NACHT }
 
+/** Welke stem een taal voorleest: [naam] van het voorleesprogramma (pakketnaam) [programma]. Zonder programma kiest de app zelf. */
+data class StemKeuze(val taal: String, val programma: String = "", val naam: String = "")
+
 data class Instellingen(
     val thema: ThemaKeuze = ThemaKeuze.SYSTEEM,
     val sortering: Sortering = Sortering.NIEUWSTE,
@@ -33,6 +37,8 @@ data class Instellingen(
     val tekstWeergave: Boolean = false,
     /** Lettergrootte in de tekstweergave (sp). */
     val tekstGrootte: Int = 18,
+    /** De kaart "Verder lezen" toont alleen een document dat na dit moment (ms) geopend is. */
+    val verderLezenVanaf: Long = 0,
 )
 
 // Eén DataStore-bestand per app (instellingen.preferences_pb in de app-privé map).
@@ -53,6 +59,8 @@ class InstellingenRepository(private val context: Context) {
         val TEKST_WEERGAVE = booleanPreferencesKey("tekst_weergave")
         val TEKST_GROOTTE = intPreferencesKey("tekst_grootte")
         val UITSPRAAK = stringPreferencesKey("uitspraak")
+        val STEMMEN = stringPreferencesKey("stemmen")
+        val VERDER_LEZEN_VANAF = longPreferencesKey("verder_lezen_vanaf")
     }
 
     suspend fun zetLeesKleur(kleur: LeesKleur) {
@@ -78,6 +86,20 @@ class InstellingenRepository(private val context: Context) {
             val sleutel = woord.trim().lowercase()
             val lijst = lees(p[Sleutels.UITSPRAAK]) - sleutel + if (gezegd == null) emptyMap() else mapOf(sleutel to gezegd.replace(Regex("\\s+"), " ").trim())
             p[Sleutels.UITSPRAAK] = lijst.entries.joinToString("\n") { "${it.key}\t${it.value}" }
+        }
+    }
+
+    /** Zelf gekozen stemmen per taal; een taal die er niet in staat, leest de app met de stem die hij zelf kiest. */
+    val stemmen: Flow<Map<String, StemKeuze>> = context.instellingenStore.data.map { p ->
+        lees(p[Sleutels.STEMMEN]).mapValues { (taal, stem) -> StemKeuze(taal, stem.substringBefore('\t'), stem.substringAfter('\t')) }
+    }
+
+    suspend fun stem(taal: String): StemKeuze = stemmen.first()[taal] ?: StemKeuze(taal)
+
+    suspend fun zetStem(keuze: StemKeuze) {
+        context.instellingenStore.edit { p ->
+            val lijst = lees(p[Sleutels.STEMMEN]) - keuze.taal + if (keuze.programma.isEmpty()) emptyMap() else mapOf(keuze.taal to "${keuze.programma}\t${keuze.naam}")
+            p[Sleutels.STEMMEN] = lijst.entries.joinToString("\n") { "${it.key}\t${it.value}" }
         }
     }
 
@@ -113,7 +135,12 @@ class InstellingenRepository(private val context: Context) {
             leesKleur = p[Sleutels.LEES_KLEUR]?.let { runCatching { LeesKleur.valueOf(it) }.getOrNull() } ?: LeesKleur.NORMAAL,
             tekstWeergave = p[Sleutels.TEKST_WEERGAVE] ?: false,
             tekstGrootte = p[Sleutels.TEKST_GROOTTE] ?: 18,
+            verderLezenVanaf = p[Sleutels.VERDER_LEZEN_VANAF] ?: 0,
         )
+    }
+
+    suspend fun zetVerderLezenVanaf(tijd: Long) {
+        context.instellingenStore.edit { it[Sleutels.VERDER_LEZEN_VANAF] = tijd }
     }
 
     suspend fun zetLijstvorm(vorm: Lijstvorm) {

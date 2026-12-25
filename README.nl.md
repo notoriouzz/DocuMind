@@ -48,7 +48,7 @@ Je weet dat je het ergens gelezen hebt, maar in welk document? DocuMind leest de
 
 Een AI kan zich vergissen en is in de ene taal beter dan in de andere. Controleer belangrijke antwoorden in het document zelf.
 
-**Talen.** De app is er in het Nederlands en Engels en volgt je telefoon; kiezen kan ook via Instellingen → Taal. Voor voorlezen in andere talen gebruikt DocuMind een stem op je telefoon die zonder internet werkt, als die er is.
+**Talen.** De app is er in het Nederlands en Engels en volgt je telefoon; kiezen kan ook via Instellingen → Taal. Voor voorlezen in andere talen gebruikt DocuMind een stem op je telefoon die zonder internet werkt, als die er is. Bij Instellingen → Stemmen beluister je de offline stemmen op je telefoon en kies je er een per taal, ook voor Nederlands en Engels.
 
 ## Schermafbeeldingen
 
@@ -101,7 +101,7 @@ Het gaat om [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it
 
 ### Bijwerken
 
-DocuMind kan zelf niet kijken of er een update is, want de app heeft geen internet. Kijk af en toe bij de [nieuwste versie](https://github.com/notoriouzz/DocuMind/releases/latest), download die en installeer hem over de oude heen. Je gegevens blijven staan. Verwijder de oude app niet eerst: dan ben je je documenten in DocuMind kwijt.
+DocuMind kan zelf niet kijken of er een update is, want de app heeft geen internet. Tik op **Instellingen → Controleren op updates** om de [nieuwste versie](https://github.com/notoriouzz/DocuMind/releases/latest) in je browser te openen en met die van jou te vergelijken. Download hem en installeer hem over de oude heen. Je gegevens blijven staan. Verwijder de oude app niet eerst: dan ben je je documenten in DocuMind kwijt.
 
 ## Privacy
 

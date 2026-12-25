@@ -30,6 +30,8 @@ Laatst bijgewerkt: 24-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 8 Eindproduct (`v1.0.0`, 13-12-2026); repo openbaar sinds 13-12-2026
 - [x] 9 Na versie 1: minder functies, voorlezen echt goed (`v1.1.0`, 23-12-2026)
 - [x] 10 Aanbevelingen na versie 1.1.0 (`v1.2.0`, 23-12-2026)
+- [x] 11 Talen en doorpraten na een samenvatting (`v1.3.0`, 24-12-2026)
+- [ ] 12 Updates, telefoonstemmen, zoeken en grote documenten (branch `fase12`, nog niet op een telefoon getest)
 
 ## Fase 1 – stappen
 - [x] 1.1 Inventarisatie (`01-check-omgeving.ps1`)
@@ -250,8 +252,42 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - Met de hand getest op de S22+: Duitse en Engelse brief als afbeelding → tekst → samenvatting in de taal van de brief (13 en 16 s) → doorvragen in het Nederlands, Engels en "in simple German".
 - Niet getest: Engelse stem op gehoor, een stem van de telefoon in een andere taal, een echte camerafoto van een brief in een andere taal.
 
+## Fase 12 – updates, telefoonstemmen, zoeken en grote documenten
+*Verzoek Tartaruzz 25-12-2026 (12 punten). Alles is gebouwd zonder telefoon of emulator; die was in gebruik. De code staat op branch `fase12`; `main` = versie 1.3.0 + documentatie. Ontwerp: `docs/designs/fase12.md`.*
+- [x] 12.1 **Versienummer in de bestandsnaam:** `scripts\uitbrengen.ps1` bouwt, test, controleert en brengt `DocuMind-v<versie>.apk` uit, en zet daarna de Download-knop om. `-Proef` gelukt op de laptop; het deel dat naar GitHub schrijft is nog nooit gebruikt.
+- [x] 12.2 **Controleren op updates** (Instellingen, boven Gemaakt door): toont de eigen versie en opent de nieuwste release in de browser.
+- [x] 12.3 **Stemmen van de telefoon** (Instellingen → Voorlezen → Stemmen): per taal een stem kiezen en beluisteren, alleen stemmen zonder internet.
+- [x] 12.4 **Verder lezen weghalen** met lang drukken; komt terug als je een document opent. Voorlezen telt niet meer als openen.
+- [x] 12.5 **Plusknop** is een gewoon vak in de balk, in de hoofdkleur.
+- [x] 12.6 **Grote documenten:** een nieuw document wacht niet meer tot een boek helemaal op betekenis is ingelezen; het kortste gaat voor, ook bij tekstherkenning. Zoeken wacht korter op het zoekmodel (porties van 4).
+- [x] 12.7 **Zoeken:** elk document met je woorden komt in de lijst (vroeger stopte hij na 300 pagina's, op volgorde van titel), met het totaal per document; melding als documenten nog niet gelezen zijn; gele treffers ook bij "Alleen tekst". Nagerekend met 100 nagemaakte boeken van 800 pagina's op de laptop: 0,3 s.
+- [x] 12.8 **README's, CONTRIBUTING, Handleiding:** zoeken in alle documenten staat voorop; fouten uit de Elephant-Goldfish-controle verbeterd.
+- [ ] 12.9 **Vreemd geluid bij een boek van 814 pagina's: niet verklaard.** Zie het meetplan hieronder.
+- [ ] 12.10 Testen op de telefoon (lijst hieronder), daarna samenvoegen met `main` en versie 1.4.0 uitbrengen (na akkoord).
+
+**Telefoontest, ± 25 min, waarvan ± 12 min wachten op het boek (akkoord Tartaruzz nodig, telefoon was in gebruik):**
+1. `connectedDebugAndroidTest` (met de vlag), daarna de release-versie.
+2. Balk, tegel, Stemmen, Instellingen en Zoeken: licht, donker, Nederlands, Engels, grote letters.
+3. Stemmen: beluisteren, kiezen, document voorlezen, programma uitzetten in Android → de standaardstem leest. Ook op een gewone Samsung proberen; de S22+ heeft LineageOS.
+4. Tegel weghalen terwijl er voorgelezen wordt: hij blijft weg.
+5. Boek van 814 pagina's toevoegen, en tijdens "zoeken op betekenis" een brief: hoe lang tot de brief klaar is? Zoeken tijdens het rekenen: hoe lang?
+6. Android stopt een verwerkingstaak (dataSync) na 6 uur per dag: nakijken of een heel lange scan daarna verdergaat.
+
+**Meetplan voor het geluid.** Wat de code zegt: bij het toevoegen speelt niets geluid af en beide meldingskanalen zijn stil. Mogelijke oorzaken, geen ervan bewezen: spoelgeluid van de telefoon zelf bij zwaar rekenen (± 1000 stukken, ± 10 min GPU), haperend voorlezen als dat tegelijk liep, een geluid van het systeem of een andere app.
+1. Zelfgemaakte PDF van 814 pagina's; tijden van elke stap uit Logcat (`DocuMindRAG`).
+2. Mediavolume 0 en dan nog een keer met normaal volume. Hoorbaar bij volume 0 = niet uit de luidspreker, dus de telefoon zelf.
+3. Met en zonder zoekmodel. Alleen met zoekmodel = het rekenen op de GPU.
+4. Ondertussen `dumpsys audio` (wie speelt er af), `dumpsys thermalservice` (warmte), `dumpsys meminfo` en het meldingenlogboek.
+5. Is het het rekenen: pauzes tussen porties of rekenen op de processor proberen en opnieuw meten.
+
+**Elephant-Goldfish-controle (25-12-2026):** vier lezers zonder voorkennis keken naar het ontwerp, de README's, de code en de documentatie. Verwerkt: volgorde van het uitbrengscript, terugval bij stemmen, tegel die terugkwam, zoeken na 300 pagina's, melding bij ongelezen documenten, verouderde `docs/ANALYSE.md`, SDK-script, onduidelijke README. Nog open, om over te beslissen:
+- Tweede kopie van de sleutel: is die kwijt, dan kan niemand de app ooit nog bijwerken.
+- Google controleert vanaf 2027 wereldwijd de maker van apps buiten de Play Store; voor Nederland is nog geen datum bekend.
+- Een hogere `StructuurBouwer.VERSIE` gooit alle betekenis-vectoren weg (± 10 min rekenen per groot boek). Beter: vectoren van ongewijzigde stukken bewaren. Doen vóór de eerstvolgende ophoging.
+- F-Droid: eerst uitzoeken of de meegeleverde kant-en-klare onderdelen (sherpa-onnx, LiteRT-LM) daar mogen.
+
 ## Volgende taak
-*Bijgewerkt 24-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
+*Bijgewerkt 25-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
 **Waar we zijn:** versie 1.3.0 is uitgebracht (24-12-2026): app in het Engels en Nederlands, AI in de taal van de vraag, doorpraten na een samenvatting. De repo is openbaar sinds 13-12-2026.
 
@@ -273,7 +309,8 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
      - Samenvatting lange invoer: 22–24 s (oud), 18 s (nieuw). Geheugen: 2,7–2,8 GB (oud), 2,9 GB (nieuw).
    - [x] Overgestapt op die versie in 1.2.1 (10.12).
 6. [x] Versie 1.3.0 uitgebracht (11.9).
-7. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
+7. [ ] **Fase 12 testen op de telefoon** (12.9 en 12.10 hierboven). Pas beginnen als Tartaruzz zegt dat de telefoon vrij is.
+8. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.

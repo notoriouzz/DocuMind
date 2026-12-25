@@ -47,6 +47,7 @@ import nl.documind.app.R
 import nl.documind.app.data.Instellingen
 import nl.documind.app.data.InstellingenRepository
 import nl.documind.app.data.LeesKleur
+import nl.documind.app.data.Markeerkleur
 import nl.documind.app.data.db.MarkeerwoordEntity
 import nl.documind.app.rag.KopHerkenner
 
@@ -168,6 +169,8 @@ fun TekstWeergave(
     voorleesZin: String = "",
     voorleesWoord: Int = -1,
     markeerwoorden: List<MarkeerwoordEntity> = emptyList(),
+    /** Waar nu op gezocht wordt: geel, net als op de PDF-pagina. */
+    zoekwoorden: List<String> = emptyList(),
     /** Getikt op het hoeveelste woord van een pagina; null = tikken doet niets. */
     onTik: ((pagina: Int, woord: Int) -> Unit)? = null,
 ) {
@@ -214,6 +217,12 @@ fun TekstWeergave(
                                 markeerwoorden.forEach { m ->
                                     Regex(Regex.escape(m.woord), RegexOption.IGNORE_CASE).findAll(zichtbaar).forEach {
                                         addStyle(SpanStyle(background = Color(m.kleur)), it.range.first, it.range.last + 1)
+                                    }
+                                }
+                                // shortcut: "cafe" kleurt "café" hier niet, terwijl zoeken het wel vindt; oplossen als iemand erover valt
+                                zoekwoorden.forEach { w ->
+                                    Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(w), RegexOption.IGNORE_CASE).findAll(zichtbaar).forEach {
+                                        addStyle(SpanStyle(background = Color(Markeerkleur.GEEL.argb)), it.range.first, it.range.last + 1)
                                     }
                                 }
                                 bereik?.let { addStyle(SpanStyle(background = Color(VOORLEES_KLEUR)), it.first, it.last + 1) }

@@ -14,10 +14,11 @@ import nl.documind.app.work.Studiesoort
 
 @Serializable object Instellingen
 
-/** Vanuit Instellingen: uitleg per onderdeel, de gebruikte bibliotheken met hun licentie, en eigen uitspraak voor het voorlezen. */
+/** Vanuit Instellingen: uitleg per onderdeel, de gebruikte bibliotheken met hun licentie, eigen uitspraak en de stemmen voor het voorlezen. */
 @Serializable object Handleiding
 @Serializable object Onderdelen
 @Serializable data object Uitspraaklijst
+@Serializable data object Stemmen
 
 /**
  * PDF-viewer voor één document.

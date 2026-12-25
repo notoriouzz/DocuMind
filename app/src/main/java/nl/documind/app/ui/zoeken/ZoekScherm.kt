@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.documind.app.R
-import nl.documind.app.data.ZoekRepository
+import nl.documind.app.data.NogTeLezen
 import nl.documind.app.data.db.Zoektreffer
 import nl.documind.app.rag.Bronvraag
 import nl.documind.app.ui.Kopje
@@ -58,6 +59,7 @@ fun ZoekScherm(
 ) {
     val term by viewModel.term.collectAsStateWithLifecycle()
     val uitkomst by viewModel.uitkomst.collectAsStateWithLifecycle()
+    val nogTeLezen by viewModel.nogTeLezen.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -93,6 +95,13 @@ fun ZoekScherm(
                             Treffer("${f.titel} · ${Bronvraag.paginaLabel(f.paginaVan, f.paginaTot)}", AnnotatedString(f.tekst.replace(witruimte, " ").trim()), maxRegels = 3) { onOpen(f.documentId, f.paginaVan, "") }
                         }
                     }
+                    if (nogTeLezen != NogTeLezen()) item {
+                        val (documenten, stukken) = nogTeLezen
+                        Text(
+                            if (documenten > 0) pluralStringResource(R.plurals.nog_niet_doorzoekbaar, documenten, documenten) else pluralStringResource(R.plurals.betekenis_nog_bezig, stukken, stukken),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
                     if (u.aantal == 0) item {
                         Text(
                             stringResource(if (u.bezig) R.string.zoekt_verder else if (u.passend.isEmpty()) R.string.niets_gevonden_tekst else R.string.geen_letterlijke_treffers, u.term),
@@ -101,15 +110,14 @@ fun ZoekScherm(
                     }
                     else item {
                         Text(
-                            if (u.aantal >= ZoekRepository.MAX_TREFFERS) stringResource(R.string.meer_dan_treffers, ZoekRepository.MAX_TREFFERS)
-                            else pluralStringResource(R.plurals.aantal_treffers, u.aantal, u.aantal),
+                            pluralStringResource(R.plurals.aantal_treffers, u.aantal, u.aantal) + " · " + pluralStringResource(R.plurals.aantal_documenten, u.groepen.size, u.groepen.size),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                     }
-                    u.groepen.forEach { (titel, treffers) ->
-                        item(key = "kop-$titel") {
+                    u.groepen.forEach { (id, titel, treffers, aantal) ->
+                        item(key = "kop-$id") {
                             Text(
                                 titel,
                                 style = MaterialTheme.typography.titleMedium,
@@ -119,6 +127,12 @@ fun ZoekScherm(
                         }
                         items(treffers, key = { "${it.documentId}-${it.paginaNr}" }) { t ->
                             Treffer(stringResource(R.string.pagina_nummer, t.paginaNr + 1), fragmentMetMarkering(t.fragment, MaterialTheme.colorScheme.tertiary)) { onOpen(t.documentId, t.paginaNr, u.term) }
+                        }
+                        // De rest bekijk je in het document zelf, met de pijltjes naar de volgende treffer
+                        if (aantal > treffers.size) item(key = "meer-$id") {
+                            TextButton(onClick = { onOpen(id, treffers.last().paginaNr, u.term) }, Modifier.padding(horizontal = 4.dp)) {
+                                Text(pluralStringResource(R.plurals.nog_meer_paginas, aantal - treffers.size, aantal - treffers.size))
+                            }
                         }
                     }
                 }

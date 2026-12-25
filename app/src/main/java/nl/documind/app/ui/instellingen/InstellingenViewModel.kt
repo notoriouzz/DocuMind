@@ -14,6 +14,7 @@ import nl.documind.app.DocuMindApp
 import nl.documind.app.data.DocumentRepository
 import nl.documind.app.data.Instellingen
 import nl.documind.app.data.InstellingenRepository
+import nl.documind.app.data.StemKeuze
 import nl.documind.app.data.ThemaKeuze
 
 data class Opslaggebruik(val aantalDocumenten: Int, val documentenBytes: Long)
@@ -35,6 +36,11 @@ class InstellingenViewModel(
     }
 
     val uitspraak: StateFlow<Map<String, String>> = instellingen.uitspraak.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** De gekozen stem per taal; een taal zonder keuze staat er niet in. */
+    val stemmen: StateFlow<Map<String, StemKeuze>> = instellingen.stemmen.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    fun zetStem(keuze: StemKeuze) { viewModelScope.launch { instellingen.zetStem(keuze) } }
 
     /** [gezegd] null = het woord uit de lijst halen. */
     fun zetUitspraak(woord: String, gezegd: String?) {

@@ -46,8 +46,9 @@ interface DocumentDao {
     @Query("UPDATE documenten SET mapId = :mapId WHERE id = :id")
     suspend fun zetMap(id: Long, mapId: Long?)
 
-    @Query("UPDATE documenten SET laatstePagina = :pagina, laatstGeopendOp = :tijd WHERE id = :id")
-    suspend fun zetLeespositie(id: Long, pagina: Int, tijd: Long)
+    /** [geopendOp] null = het document is niet geopend, alleen de plek verandert (voorlezen). */
+    @Query("UPDATE documenten SET laatstePagina = :pagina, laatstGeopendOp = COALESCE(:geopendOp, laatstGeopendOp) WHERE id = :id")
+    suspend fun zetLeespositie(id: Long, pagina: Int, geopendOp: Long?)
 
     @Query("SELECT COALESCE(SUM(grootteBytes), 0) FROM documenten")
     fun volgTotaleGrootte(): Flow<Long>
@@ -59,9 +60,13 @@ interface DocumentDao {
     @Query("UPDATE documenten SET verwerkStatus = :status, verwerktePaginas = :aantal WHERE id = :id")
     suspend fun zetVerwerking(id: Long, status: String, aantal: Int)
 
-    /** Documenten die nog (verder) gelezen moeten worden. Mislukte (FOUT) niet automatisch opnieuw. */
-    @Query("SELECT id FROM documenten WHERE verwerkStatus IN ('WACHT', 'BEZIG', 'OCR', 'STRUCTUUR') ORDER BY toegevoegdOp")
+    /** Documenten die nog (verder) gelezen moeten worden, het kortste eerst: een brief wacht niet op een boek. Mislukte (FOUT) niet automatisch opnieuw. */
+    @Query("SELECT id FROM documenten WHERE verwerkStatus IN ('WACHT', 'BEZIG', 'OCR', 'STRUCTUUR') ORDER BY aantalPaginas, toegevoegdOp")
     suspend fun nogTeVerwerken(): List<Long>
+
+    /** Hoeveel documenten nog niet (helemaal) gelezen zijn, dus ook nog niet helemaal te doorzoeken. */
+    @Query("SELECT COUNT(*) FROM documenten WHERE verwerkStatus != 'KLAAR'")
+    fun volgNietGelezen(): Flow<Int>
 }
 
 @Dao
@@ -122,20 +127,36 @@ data class Zoektreffer(
     }
 }
 
+data class DocumentAantal(val documentId: Long, val aantal: Int)
+
 @Dao
 interface ZoekDao {
-    /** Zoeken in alle documenten. [vraag] is een FTS-vraag, zie [nl.documind.app.data.ZoekVraag]. */
+    /**
+     * Zoeken in alle documenten: van elk document de eerste [perDocument] pagina's, zodat één dik boek de rest niet verdringt.
+     * [vraag] is een FTS-vraag, zie [nl.documind.app.data.ZoekVraag].
+     */
     @Query(
         """SELECT p.documentId AS documentId, p.paginaNr AS paginaNr, d.titel AS titel,
                   snippet(paginas_fts, char(2), char(3), '…', -1, 16) AS fragment
            FROM paginas_fts
            JOIN paginas p ON p.rowid = paginas_fts.docid
            JOIN documenten d ON d.id = p.documentId
-           WHERE paginas_fts MATCH :vraag
-           ORDER BY d.titel COLLATE NOCASE, p.paginaNr
-           LIMIT :max"""
+           WHERE paginas_fts MATCH :vraag AND paginas_fts.docid IN (
+               SELECT rij FROM (
+                   SELECT q.rowid AS rij, ROW_NUMBER() OVER (PARTITION BY q.documentId ORDER BY q.paginaNr) AS nr
+                   FROM paginas_fts JOIN paginas q ON q.rowid = paginas_fts.docid WHERE paginas_fts MATCH :vraag
+               ) WHERE nr <= :perDocument)
+           ORDER BY d.titel COLLATE NOCASE, p.documentId, p.paginaNr"""
     )
-    suspend fun zoek(vraag: String, max: Int = 300): List<Zoektreffer>
+    suspend fun zoek(vraag: String, perDocument: Int): List<Zoektreffer>
+
+    /** Op hoeveel pagina's van elk document alle zoekwoorden voorkomen. */
+    @Query(
+        """SELECT p.documentId AS documentId, COUNT(*) AS aantal FROM paginas_fts
+           JOIN paginas p ON p.rowid = paginas_fts.docid
+           WHERE paginas_fts MATCH :vraag GROUP BY p.documentId"""
+    )
+    suspend fun tel(vraag: String): List<DocumentAantal>
 
     /** Paginanummers (0-based) binnen één document waarop alle zoekwoorden voorkomen. */
     @Query(
@@ -420,8 +441,9 @@ interface VectorDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun voegToe(vectoren: List<StukVectorEntity>)
 
-    @Query("SELECT * FROM stukvectoren")
-    suspend fun alle(): List<StukVectorEntity>
+    /** Alle vectoren, in porties: [na] = het laatste stukId van de vorige portie. */
+    @Query("SELECT * FROM stukvectoren WHERE stukId > :na ORDER BY stukId LIMIT :max")
+    suspend fun portie(na: Long, max: Int): List<StukVectorEntity>
 
     @Query("SELECT v.* FROM stukvectoren v JOIN stukken s ON s.id = v.stukId WHERE s.documentId = :documentId")
     suspend fun van(documentId: Long): List<StukVectorEntity>

@@ -83,11 +83,14 @@ class DocumentVerwerker(
      * Hervat vanzelf: alleen pagina's met bron LEEG worden gedaan. Vindt OCR niets, dan wordt de pagina
      * als OCR met lege tekst bewaard, zodat hij niet steeds opnieuw geprobeerd wordt.
      *
+     * Stopt na een pagina als [ietsAnders] voorgaat; de status blijft dan OCR.
+     *
      * @param herken de OCR-motor (in de app [nl.documind.app.ocr.TesseractOcr]); in tests te vervangen.
      */
     suspend fun herkenLegePaginas(
         documentId: Long,
         herken: (Bitmap) -> String,
+        ietsAnders: suspend () -> Boolean = { false },
         voortgang: suspend (klaar: Int, totaal: Int) -> Unit = { _, _ -> },
     ): Boolean = withContext(Dispatchers.IO) {
         val document = documenten.haal(documentId) ?: return@withContext false
@@ -102,6 +105,7 @@ class DocumentVerwerker(
                             val tekst = try { herken(afbeelding) } finally { afbeelding.recycle() }
                             paginas.bewaar(listOf(PaginaEntity(documentId, nr, tekst, TekstBron.OCR.name)))
                             voortgang(n + 1, leeg.size)
+                            if (n + 1 < leeg.size && ietsAnders()) return@withContext false
                         }
                     }
                 }
@@ -155,14 +159,19 @@ class DocumentVerwerker(
     /**
      * Zoeken op betekenis (5.7): vectoren maken voor alle stukken die er nog geen hebben, in porties van [VECTOR_BLOK].
      * Stopt als het zoekmodel niet werkt; afgebroken = later verder waar het was (alleen stukken zonder vector).
+     * Stopt ook na een portie als [ietsAnders] voorgaat.
+     * @return true = gestopt voor [ietsAnders].
      */
-    suspend fun maakVectoren(zoekModel: ZoekModel, voortgang: suspend (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
+    suspend fun maakVectoren(zoekModel: ZoekModel, ietsAnders: suspend () -> Boolean = { false }, voortgang: suspend (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
         val dao = db.vectorDao()
         val totaal = dao.aantalZonderVector()
         var klaar = 0
         val start = System.currentTimeMillis()
+        var onderbroken = false
         while (true) {
             currentCoroutineContext().ensureActive()
+            onderbroken = ietsAnders()
+            if (onderbroken) break
             val stukken = dao.zonderVector(VECTOR_BLOK)
             if (stukken.isEmpty()) break
             val vectoren = zoekModel.vectoren(stukken.map { ZoekModel.stukTekst(it.context, it.tekst) }) ?: break
@@ -172,12 +181,13 @@ class DocumentVerwerker(
             klaar += stukken.size
             voortgang(klaar.coerceAtMost(totaal), totaal)
         }
-        android.util.Log.i("DocuMindRAG", "Vectoren: $klaar stukken in ${System.currentTimeMillis() - start} ms")
+        android.util.Log.i("DocuMindRAG", "Vectoren: $klaar stukken in ${System.currentTimeMillis() - start} ms" + if (onderbroken) ", eerst een nieuw document" else "")
+        onderbroken
     }
 
     companion object {
-        /** Stukken per keer door het zoekmodel. */
-        const val VECTOR_BLOK = 16
+        /** Stukken per keer door het zoekmodel. Klein, want een zoekopdracht wacht tot de portie klaar is (± 0,6 s per stuk). */
+        const val VECTOR_BLOK = 4
         const val BLOK = 25
 
         /** Resolutie voor OCR: 300 dpi is de gangbare maat voor Tesseract; hoogstens 3000 px breed. */

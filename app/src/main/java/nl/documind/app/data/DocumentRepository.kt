@@ -60,8 +60,9 @@ class DocumentRepository(private val db: DocuMindDatabase, private val opslag: D
     suspend fun hernoem(id: Long, titel: String) = documenten.zetTitel(id, titel.trim())
     suspend fun zetFavoriet(id: Long, favoriet: Boolean) = documenten.zetFavoriet(id, favoriet)
     suspend fun verplaatsNaarMap(id: Long, mapId: Long?) = documenten.zetMap(id, mapId)
-    suspend fun bewaarLeespositie(id: Long, pagina: Int) =
-        documenten.zetLeespositie(id, pagina, System.currentTimeMillis())
+    /** [geopend] false = alleen de plek (voorlezen); het document telt dan niet als net geopend. */
+    suspend fun bewaarLeespositie(id: Long, pagina: Int, geopend: Boolean = true) =
+        documenten.zetLeespositie(id, pagina, if (geopend) System.currentTimeMillis() else null)
 
     /** Het PDF-bestand van een document (in de app-privé map). */
     fun bestandVan(document: DocumentEntity): java.io.File = opslag.bestand(document.bestandspad)

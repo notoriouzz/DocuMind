@@ -85,9 +85,13 @@ class DocumentenViewModel(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Het laatst geopende document, voor de kaart "Verder lezen". */
-    val verderLezen: StateFlow<DocumentWeergave?> = repository.volgWeergaven()
-        .map { lijst -> lijst.filter { it.document.laatstGeopendOp != null }.maxByOrNull { it.document.laatstGeopendOp!! } }
+    val verderLezen: StateFlow<DocumentWeergave?> = combine(repository.volgWeergaven(), instellingen.instellingen) { lijst, inst -> verderLezen(lijst, inst.verderLezenVanaf) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** De kaart "Verder lezen" weghalen tot er weer een document geopend wordt. Het document en de leespositie blijven. */
+    fun verbergVerderLezen() { viewModelScope.launch { instellingen.zetVerderLezenVanaf(System.currentTimeMillis()) } }
+
+    fun toonVerderLezen() { viewModelScope.launch { instellingen.zetVerderLezenVanaf(0) } }
 
     /** Document dat nu voorgelezen wordt; null = stil. */
     val leestVoor: StateFlow<Long?> = voorlezer.status.map { s -> s.documentId.takeIf { s.speelt } }
@@ -201,6 +205,10 @@ class DocumentenViewModel(
                 compareByDescending<DocumentEntity> { it.laatstGeopendOp ?: 0L }.thenByDescending { it.toegevoegdOp }
             )
         }
+
+        /** Het document dat het laatst geopend is, als dat na [vanaf] was. */
+        fun verderLezen(lijst: List<DocumentWeergave>, vanaf: Long): DocumentWeergave? =
+            lijst.maxByOrNull { it.document.laatstGeopendOp ?: 0 }?.takeIf { (it.document.laatstGeopendOp ?: 0) > vanaf }
 
         /** Filtert en zoekt op titel; de volgorde van [alle] blijft behouden. */
         fun filterLijst(alle: List<DocumentWeergave>, zoekterm: String, filter: Filter): List<DocumentWeergave> =

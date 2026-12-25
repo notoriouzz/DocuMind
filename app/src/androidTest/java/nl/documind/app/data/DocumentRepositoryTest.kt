@@ -51,6 +51,9 @@ class DocumentRepositoryTest {
         assertEquals("Burgerlijk Wetboek", doc.titel)
         assertEquals(7, doc.laatstePagina)
         assertTrue(doc.laatstGeopendOp != null)
+        // Voorlezen bewaart de plek, maar telt niet als openen
+        repo.bewaarLeespositie(id, 8, geopend = false)
+        assertEquals(8 to doc.laatstGeopendOp, repo.haalDocument(id)!!.let { it.laatstePagina to it.laatstGeopendOp })
         assertEquals(1, repo.volgDocumenten().first().size)
         assertEquals(1000L, repo.volgTotaleGrootte().first())
     }

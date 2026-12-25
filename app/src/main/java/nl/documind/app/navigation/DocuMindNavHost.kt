@@ -53,6 +53,7 @@ import nl.documind.app.ui.studeren.QuizScherm
 import nl.documind.app.ui.studeren.StapelScherm
 import nl.documind.app.ui.studeren.StuderenScherm
 import nl.documind.app.ui.viewer.ViewerScherm
+import nl.documind.app.ui.instellingen.StemmenScherm
 import nl.documind.app.ui.instellingen.UitspraakScherm
 import nl.documind.app.ui.viewer.VoorleesMini
 import nl.documind.app.ui.viewer.VoorleesMiniHoogte
@@ -190,12 +191,14 @@ fun DocuMindNavHost(
                 InstellingenScherm(
                     onHandleiding = { navController.navigate(Handleiding) { launchSingleTop = true } },
                     onOnderdelen = { navController.navigate(Onderdelen) { launchSingleTop = true } },
+                    onStemmen = { navController.navigate(Stemmen) { launchSingleTop = true } },
                     onUitspraak = { navController.navigate(Uitspraaklijst) { launchSingleTop = true } },
                     onAiToevoegen = naarAiToevoegen,
                 )
             }
             composable<AiToevoegen> { AiToevoegenScherm(onTerug = terug) }
             composable<Handleiding> { HandleidingScherm(onTerug = terug) }
+            composable<Stemmen> { StemmenScherm(onTerug = terug) }
             composable<Uitspraaklijst> { UitspraakScherm(onTerug = terug) }
             composable<Onderdelen> { OnderdelenScherm(onTerug = terug) }
             composable<Chat> {
@@ -207,7 +210,7 @@ fun DocuMindNavHost(
             voorlezen,
             onOpen = { voorlezen.los?.let { navController.navigate(it.route) { launchSingleTop = true } } ?: naarDocument(voorlezen.documentId) },
             onAfspelen = { voorlezer.hervat(); VoorleesService.start(context) }, onPauze = voorlezer::pauzeer, onStop = voorlezer::stop,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 98.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 84.dp),
         )
         if (opTab) PilBalk(
             items = tabs.map { t ->

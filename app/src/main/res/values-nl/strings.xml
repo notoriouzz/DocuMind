@@ -38,6 +38,20 @@
     <string name="uitspraak_woord">Woord</string>
     <string name="uitspraak_klinkt">Klinkt als</string>
     <string name="uitspraak_een_woord">Eén woord, zonder spaties</string>
+    <string name="stemmen">Stemmen</string>
+    <string name="stemmen_rij_uitleg">Kies per taal de stem die voorleest.</string>
+    <string name="stemmen_uitleg">Kies per taal een stem. Naast de stemmen van DocuMind kun je de stemmen van je telefoon gebruiken. Je ziet alleen stemmen die zonder internet werken. Een telefoonstem hoort bij een andere app; die krijgt de tekst die hij moet voorlezen.</string>
+    <string name="stem_documind">DocuMind</string>
+    <string name="stem_documind_uitleg">Ingebouwd, altijd beschikbaar</string>
+    <string name="stem_automatisch">Automatisch</string>
+    <string name="stem_automatisch_uitleg">De stem die je telefoon voor deze taal gebruikt</string>
+    <string name="stem_nummer">Stem %1$d</string>
+    <string name="stem_weg">De stem die je koos staat niet meer op je telefoon. Nu leest de eerste stem uit deze lijst voor.</string>
+    <string name="stemmen_toevoegen">Stemmen toevoegen aan je telefoon</string>
+    <string name="kwaliteit_zeer_goed">zeer goed</string>
+    <string name="kwaliteit_goed">goed</string>
+    <string name="kwaliteit_gewoon">gewoon</string>
+    <string name="kwaliteit_laag">eenvoudig</string>
     <string name="wachtwoord">Wachtwoord</string>
     <string name="wachtwoord_titel">PDF met wachtwoord</string>
     <string name="wachtwoord_uitleg">“%1$s” is beveiligd. De app bewaart een kopie zonder wachtwoord op je telefoon, en die kopie gaat ook mee als je het document deelt. Het bestand zelf verandert niet.</string>
@@ -120,6 +134,8 @@
     <string name="ai_model">AI-model</string>
     <string name="over">Over</string>
     <string name="versie">Versie %1$s</string>
+    <string name="updates">Controleren op updates</string>
+    <string name="updates_uitleg">Je hebt versie %1$s. Bekijk de nieuwste versie op GitHub.</string>
     <string name="maker">Gemaakt door</string>
     <string name="broncode">Broncode</string>
     <string name="broncode_uitleg">Open source onder de GPL-3.0 · GitHub</string>
@@ -156,7 +172,7 @@
     <string name="handleiding_uitleg">Korte uitleg per onderdeel</string>
     <string name="handleiding_intro">Tik op een onderwerp om de uitleg te lezen.</string>
     <string name="hulp_documenten">Documenten toevoegen en ordenen</string>
-    <string name="hulp_documenten_tekst">Tik onderin op + en daarna op Bestand kiezen. Je kunt meer bestanden tegelijk kiezen: PDF, Word (docx en doc), OpenDocument (odt), RTF, tekst (txt), Markdown, HTML of een e-boek (epub). DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nVan alles wat geen PDF is, maakt de app zelf een PDF, op je telefoon. Zo werken ook daar de paginanummers, zoeken, voorlezen en studeren. De opmaak is eenvoudiger dan in Word en de paginanummers kunnen anders zijn. Bij het oude doc-formaat gaan afbeeldingen, voetnoten en automatische nummers niet mee.\n\nHeeft een PDF een wachtwoord? Dan vraagt de app erom. De kopie in DocuMind heeft daarna geen wachtwoord meer. Deel je het document vanuit de app, dan gaat die kopie mee.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMappen staan boven je documenten. Met Nieuwe map maak je er een; tik op een map om hem te openen. Met ⋮ bij een document zet je het in een map, of kun je het hernoemen, tags geven, delen of verwijderen. Met ⋮ bovenaan kies je de volgorde en beheer je je mappen en tags. Houd een document lang ingedrukt om er meerdere te kiezen.</string>
+    <string name="hulp_documenten_tekst">Tik onderin op + en daarna op Bestand kiezen. Je kunt meer bestanden tegelijk kiezen: PDF, Word (docx en doc), OpenDocument (odt), RTF, tekst (txt), Markdown, HTML, een e-boek (epub) of een foto. DocuMind maakt een eigen kopie; je originele bestand blijft staan waar het was.\n\nVan alles wat geen PDF is, maakt de app zelf een PDF, op je telefoon. Zo werken ook daar de paginanummers, zoeken, voorlezen en studeren. De opmaak is eenvoudiger dan in Word en de paginanummers kunnen anders zijn. Bij het oude doc-formaat gaan afbeeldingen, voetnoten en automatische nummers niet mee.\n\nHeeft een PDF een wachtwoord? Dan vraagt de app erom. De kopie in DocuMind heeft daarna geen wachtwoord meer. Deel je het document vanuit de app, dan gaat die kopie mee.\n\nDaarna leest de app de tekst op de achtergrond. Je ziet de voortgang in een melding. Gescande pagina\'s worden met tekstherkenning gelezen.\n\nMappen staan boven je documenten. Met Nieuwe map maak je er een; tik op een map om hem te openen. Met ⋮ bij een document zet je het in een map, of kun je het hernoemen, tags geven, delen of verwijderen. Met ⋮ bovenaan kies je de volgorde, regels of kolommen, en beheer je je mappen en tags. Houd een document lang ingedrukt om er meerdere te kiezen; bij kolommen kom je zo ook bij deze opties.\n\nHoud Verder lezen lang ingedrukt om hem weg te halen. Hij komt terug als je een document opent; je plek in het document blijft bewaard.</string>
     <string name="hulp_delen">Openen vanuit mail of browser</string>
     <string name="hulp_delen_tekst">Tik in je mail, browser of bestanden op Openen met of op Delen en kies DocuMind. Het document komt in je lijst en gaat meteen open.\n\nJe kunt ook geselecteerde tekst delen; daar maakt de app een document van. Deel je alleen een link, dan kan DocuMind de pagina niet ophalen, want de app heeft geen internetrecht. Bewaar of print de pagina dan eerst als PDF.</string>
     <string name="hulp_papier">Papier fotograferen</string>
@@ -166,15 +182,15 @@
     <string name="hulp_aantekeningen">Bladwijzers, notities en markeren</string>
     <string name="hulp_aantekeningen_tekst">Open een document en tik op ⋮. Daar zet je een bladwijzer, schrijf je een notitie bij de pagina of kies je woorden die overal in het document een kleur krijgen.\n\nBij Woorden markeren typ je een woord, kies je een kleur en tik je op Toevoegen. Zo geef je bijvoorbeeld begrippen geel en namen blauw.\n\n“Bladwijzers en notities” geeft een overzicht. Tik op een regel om naar die pagina te gaan. Je kunt het overzicht ook delen als tekst.</string>
     <string name="hulp_voorlezen">Voorlezen</string>
-    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. De stem begint bij de pagina die je ziet. Nog sneller: tik op Documenten op de ronde knop bij Verder lezen. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nDe app kiest de stem die bij de taal van de tekst past. Een Nederlandse en een Engelse stem zitten in de app. Voor andere talen gebruikt de app een stem op je telefoon die zonder internet werkt, als die er is.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.\n\nEen samenvatting of een antwoord van de AI laat je voorlezen met de luidsprekerknop.\n\nSpreekt de stem een naam of afkorting verkeerd uit? Ga naar Instellingen → Uitspraak van woorden. Schrijf daar hoe het woord klinkt en luister of het klopt.</string>
+    <string name="hulp_voorlezen_tekst">Open een document en tik op Voorlezen. De stem begint bij de pagina die je ziet. Nog sneller: tik op Documenten op de ronde knop bij Verder lezen. Het woord dat je hoort krijgt een kleur, zodat je kunt meelezen. De app schat per woord waar de stem is; het kan dus iets voor- of achterlopen.\n\nDe app kiest de stem die bij de taal van de tekst past. Een Nederlandse en een Engelse stem zitten in de app. Voor andere talen gebruikt de app een stem op je telefoon die zonder internet werkt, als die er is. Liever een andere stem? Ga naar Instellingen → Stemmen, luister, en kies er een per taal.\n\nOnderin kun je pauzeren, een zin terug of vooruit, de snelheid kiezen en stoppen. Met het maantje pauzeert het voorlezen vanzelf na 15, 30 of 60 minuten. Tik tijdens het voorlezen op een zin om daar verder te gaan.\n\nHet voorlezen gaat door als je een ander scherm of een andere app opent, of het scherm uitzet. Je bedient het dan in de meldingen, op het vergrendelscherm of met je koptelefoon. Bij een telefoontje pauzeert het vanzelf.\n\nKopteksten, voetteksten en paginanummers die op elke pagina terugkomen, slaat de stem over.\n\nEen samenvatting of een antwoord van de AI laat je voorlezen met de luidsprekerknop.\n\nSpreekt de stem een naam of afkorting verkeerd uit? Ga naar Instellingen → Uitspraak van woorden. Schrijf daar hoe het woord klinkt en luister of het klopt.</string>
     <string name="hulp_zoeken">Zoeken en vragen</string>
-    <string name="hulp_zoeken_tekst">Tik onderin op het vergrootglas en typ een woord, een paar woorden of een vraag. De app zoekt in al je documenten.\n\nBovenaan staan de stukken die het best bij je zoekopdracht passen, ook als er andere woorden staan dan jij typte. Daarvoor is het zoekmodel nodig, zie AI toevoegen. Daaronder staan de pagina\'s waar al je woorden letterlijk op staan; het begin van een woord is genoeg. Zoek je één woord dat letterlijk voorkomt, dan zie je alleen die pagina\'s.\n\nTik op een resultaat om de pagina te openen. Letterlijke treffers zijn geel; met de pijltjes ga je naar de vorige of volgende.\n\nWil je een antwoord in plaats van een lijst? Tik op Vraag het de AI.</string>
+    <string name="hulp_zoeken_tekst">Tik onderin op het vergrootglas en typ een woord, een paar woorden of een vraag. De app zoekt in de volledige tekst van al je documenten tegelijk. Handig als je weet dat je iets gelezen hebt, maar niet waar.\n\nBovenaan staan de stukken die het best bij je zoekopdracht passen, ook als er andere woorden staan dan jij typte. Daarvoor is het zoekmodel nodig, zie AI toevoegen. Daaronder staan de pagina\'s waar al je woorden letterlijk op staan; het begin van een woord is genoeg. Per document zie je de eerste pagina\'s en hoeveel het er samen zijn. Is een document nog niet gelezen, dan staat dat erbij. Zoek je één woord dat letterlijk voorkomt, dan zie je alleen die pagina\'s.\n\nTik op een resultaat om de pagina te openen. Letterlijke treffers zijn geel; met de pijltjes ga je naar de vorige of volgende.\n\nWil je een antwoord in plaats van een lijst? Tik op Vraag het de AI. Die gebruikt de paar stukken die het best bij je vraag passen; wil je alles over een onderwerp vinden, dan is zoeken beter.</string>
     <string name="hulp_model">AI toevoegen</string>
     <string name="hulp_model_tekst">De AI werkt pas als je hem toevoegt. Dat is gratis, zonder account, en hoeft maar één keer.\n\n1. Ga naar Instellingen en tik op AI toevoegen.\n2. Tik op Downloaden. Je browser haalt het bestand op (2,5 GB, gebruik wifi).\n3. Is het downloaden klaar? Ga terug naar DocuMind, tik op Bestand kiezen en kies in je downloads het bestand van 2,5 GB. De naam kan uit losse letters en cijfers bestaan.\n4. Tik op Download verwijderen; de app heeft nu zelf een kopie.\n\nMet Slimmer zoeken (165 MB) vindt de app ook tekst met andere woorden dan jij gebruikt. Je voegt het op dezelfde manier toe.</string>
     <string name="hulp_vragen">Vragen stellen aan de AI</string>
     <string name="hulp_vragen_tekst">Tik onderin op het vergrootglas, typ je vraag en tik op Vraag het de AI. Of kies Nieuw gesprek; daar staan ook je eerdere gesprekken. Kies in het gesprek of je vraag over je documenten gaat of algemeen is. Over één document? Open het en kies ⋮ → “Vraag de AI over dit document”. Met “Vraag over deze pagina” bekijkt de AI de pagina zelf, ook de tabellen, figuren en foto\'s.\n\nLiever praten? Laat het veld leeg en tik op de microfoon. Je kunt hoogstens 29 seconden praten. De app schrijft je vraag uit; kijk hem na en verbeter hem als dat nodig is, en verstuur hem dan.\n\nOnder een antwoord over je documenten staan de bronnen. Tik erop om de pagina te openen. De AI kan zich vergissen: controleer belangrijke dingen altijd in de tekst zelf.</string>
     <string name="hulp_talen">Talen</string>
-    <string name="hulp_talen_tekst">Je hoeft niets in te stellen. De AI antwoordt in de taal van je vraag, ook als het document in een andere taal is. Wissel je tijdens een gesprek van taal, dan wisselt de AI mee. Wil je een andere taal? Vraag er gewoon om, bijvoorbeeld: “Geef het antwoord in het Engels”. Zet je er “voortaan” bij, dan geldt het voor de rest van het gesprek.\n\nEen samenvatting is in de taal van het document zelf.\n\nDe AI kent veel talen, maar is niet in elke taal even goed. Controleer belangrijke dingen in de tekst zelf.\n\nDe taal van de knoppen en menu\'s kies je bij Instellingen → Taal van de app.</string>
+    <string name="hulp_talen_tekst">De AI antwoordt in de taal van je vraag, ook als het document in een andere taal is. Vraag je over al je documenten tegelijk, dan is daar het zoekmodel voor nodig, zie AI toevoegen. Wissel je tijdens een gesprek van taal, dan wisselt de AI mee. Wil je een andere taal? Vraag er gewoon om, bijvoorbeeld: “Geef het antwoord in het Engels”. Zet je er “voortaan” bij, dan geldt het voor de rest van het gesprek.\n\nEen samenvatting is in de taal van het document zelf.\n\nDe AI kent veel talen, maar is niet in elke taal even goed. Controleer belangrijke dingen in de tekst zelf.\n\nDe taal van de knoppen en menu\'s kies je bij Instellingen → Taal van de app.</string>
     <string name="hulp_samenvatten">Samenvatten</string>
     <string name="hulp_samenvatten_tekst">Het snelst: open een document en kies ⋮ → Samenvatten. Is het document kort (tot ongeveer 3 minuten werk), dan begint de AI meteen met het hele document. Is er al een samenvatting van, dan gaat die open. Bij een langer document kies je eerst een deel.\n\nIs de samenvatting klaar? Dan kun je er meteen onder verder vragen, in elke taal. De AI kent het document en de samenvatting; je hoeft niets opnieuw toe te voegen of te fotograferen. Je vindt het gesprek terug bij Nieuw gesprek, en het gaat verder als je vanuit dezelfde samenvatting weer iets vraagt.\n\nWil je altijd zelf kiezen? Ga naar Studeren → Samenvattingen en tik op +. Vink aan welke hoofdstukken je wilt samenvatten, of kies Pagina\'s en vul in van welke tot welke pagina. Herkent de app geen hoofdstukken, dan kies je altijd pagina\'s.\n\nDe app stelt een naam voor. Die kun je meteen aanpassen, of later via ⋮ → Naam wijzigen.\n\nOnderin zie je vooraf hoeveel pagina\'s het zijn en hoe lang het ongeveer duurt. Bij veel pagina\'s wordt je telefoon warm en kost het accu. Je kunt altijd stoppen; wat klaar is, blijft bewaard.</string>
     <string name="hulp_flashcards">Oefenen met kaartjes</string>
@@ -245,7 +261,18 @@
         <item quantity="one">%d pagina gevonden</item>
         <item quantity="other">%d pagina\'s gevonden</item>
     </plurals>
-    <string name="meer_dan_treffers" tools:ignore="PluralsCandidate">Meer dan %1$d pagina\'s gevonden. Maak je zoekopdracht specifieker.</string>
+    <plurals name="nog_meer_paginas">
+        <item quantity="one">Nog %d pagina in dit document</item>
+        <item quantity="other">Nog %d pagina\'s in dit document</item>
+    </plurals>
+    <plurals name="nog_niet_doorzoekbaar">
+        <item quantity="one">%d document is nog niet (helemaal) gelezen. Er kan dus meer zijn.</item>
+        <item quantity="other">%d documenten zijn nog niet (helemaal) gelezen. Er kan dus meer zijn.</item>
+    </plurals>
+    <plurals name="betekenis_nog_bezig">
+        <item quantity="one">Zoeken op betekenis wordt nog klaargezet (nog %d tekststuk).</item>
+        <item quantity="other">Zoeken op betekenis wordt nog klaargezet (nog %d tekststukken).</item>
+    </plurals>
     <string name="zoeken_in_document">Zoeken in dit document</string>
     <string name="zoeken_stoppen">Zoeken stoppen</string>
     <string name="vorige_treffer">Vorige pagina met treffer</string>
@@ -412,6 +439,9 @@
     <!-- Navigatie onderin (ontwerp optie C, 12-2026) -->
     <string name="studeren">Studeren</string>
     <string name="verder_lezen">Verder lezen</string>
+    <string name="verder_lezen_verbergen">Niet meer tonen</string>
+    <string name="verder_lezen_weg">Weggehaald. Hij komt terug als je een document opent.</string>
+    <string name="ongedaan_maken">Ongedaan maken</string>
     <string name="pagina_van">Pagina %1$d van %2$d</string>
     <string name="weergave_regels">Regels</string>
     <string name="weergave_kolommen">Kolommen</string>

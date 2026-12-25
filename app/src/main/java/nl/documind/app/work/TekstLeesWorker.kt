@@ -15,6 +15,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import nl.documind.app.DocuMindApp
 import nl.documind.app.R
+import nl.documind.app.data.DocumentRepository
+import nl.documind.app.data.DocumentVerwerker
 import nl.documind.app.data.db.VerwerkStatus
 import nl.documind.app.ocr.TesseractOcr
 
@@ -30,8 +32,6 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
         val container = (applicationContext as DocuMindApp).container
         val verwerker = container.documentVerwerker
         val repository = container.documentRepository
-        val geprobeerd = mutableSetOf<Long>()
-
         val zoekModel = container.zoekModel
         suspend fun vectorenNodig() = zoekModel.beschikbaar && verwerker.aantalZonderVector() > 0
 
@@ -39,6 +39,21 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
         if (repository.nogTeVerwerken().isEmpty() && !vectorenNodig()) return Result.success()
 
         setForeground(foregroundInfo(applicationContext.getString(R.string.melding_starten), 0, 0))
+        do {
+            // Wat na het lezen nog in de rij staat, lukt nu niet: daar niet op wachten
+            val blijftLiggen = leesDocumenten(verwerker, repository).intersect(repository.nogTeVerwerken().toSet())
+            // 4. Zoeken op betekenis: vectoren voor nieuwe stukken (alleen als het zoekmodel er is).
+            // Bij een dik boek duurt dat minuten; een document dat intussen toegevoegd wordt, gaat voor.
+            val titel = applicationContext.getString(R.string.melding_vectoren)
+            val opnieuw = vectorenNodig() &&
+                verwerker.maakVectoren(zoekModel, ietsAnders = { repository.nogTeVerwerken().any { it !in blijftLiggen } }) { klaar, totaal -> setForeground(foregroundInfo(titel, klaar, totaal)) }
+        } while (opnieuw)
+        return Result.success()
+    }
+
+    /** Tekst, OCR en indeling van alles wat wacht, elk document één keer; geeft terug welke het waren. */
+    private suspend fun leesDocumenten(verwerker: DocumentVerwerker, repository: DocumentRepository): Set<Long> {
+        val geprobeerd = mutableSetOf<Long>()
         // OCR-motor pas starten als hij nodig is, en na afloop altijd weer opruimen (geheugen)
         val ocr = lazy { TesseractOcr(applicationContext) }
         try {
@@ -55,9 +70,12 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 // 2. Pagina's zonder tekst met OCR herkennen
                 if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.OCR.name) {
                     val ocrTitel = applicationContext.getString(R.string.melding_ocr, titel)
-                    verwerker.herkenLegePaginas(volgende, herken = { ocr.value.herken(it) }) { klaar, totaal ->
+                    // Een scan van een dik boek duurt lang: een korter document dat erbij komt, gaat voor
+                    val korter: suspend () -> Boolean = { repository.nogTeVerwerken().takeWhile { it != volgende }.any { it !in geprobeerd } }
+                    verwerker.herkenLegePaginas(volgende, herken = { ocr.value.herken(it) }, ietsAnders = korter) { klaar, totaal ->
                         setForeground(foregroundInfo(ocrTitel, klaar, totaal))
                     }
+                    if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.OCR.name) geprobeerd -= volgende // straks verder
                 }
                 // 3. Inhoudsopgave en tekststukken
                 if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.STRUCTUUR.name) {
@@ -68,12 +86,7 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
         } finally {
             if (ocr.isInitialized()) ocr.value.close()
         }
-        // 4. Zoeken op betekenis: vectoren voor nieuwe stukken (alleen als het zoekmodel er is)
-        if (vectorenNodig()) {
-            val titel = applicationContext.getString(R.string.melding_vectoren)
-            verwerker.maakVectoren(zoekModel) { klaar, totaal -> setForeground(foregroundInfo(titel, klaar, totaal)) }
-        }
-        return Result.success()
+        return geprobeerd
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo =
