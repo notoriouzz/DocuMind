@@ -31,6 +31,7 @@ Laatst bijgewerkt: 24-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 9 Na versie 1: minder functies, voorlezen echt goed (`v1.1.0`, 23-12-2026)
 - [x] 10 Aanbevelingen na versie 1.1.0 (`v1.2.0`, 23-12-2026)
 - [x] 11 Talen en doorpraten na een samenvatting (`v1.3.0`, 24-12-2026)
+- [x] 12 Updates, telefoonstemmen, zoeken en grote documenten (`v1.4.0`, 25-12-2026)
 - [ ] 12 Updates, telefoonstemmen, zoeken en grote documenten (branch `fase12`, getest op de S22+ op 25-12-2026)
 
 ## Fase 1 – stappen
@@ -194,7 +195,7 @@ Onderzoek 11-11-2026: ML Kit text-recognition 16.0.1 (gebundeld) trekt `play-ser
 - [x] 8.4 Schermafbeeldingen in `screenshots/` en in beide README's (13-12-2026): vraag met bron, voorlezen, samenvatting, mindmap. Alleen openbare wettekst in beeld.
 - [x] 8.5 GitHub-pagina in het Engels met Nederlandse versie ernaast, logo, korte functies en drie manieren om te installeren (13-12-2026, wens Tartaruzz). **De Download-knop werkt pas na de eerste release:** het bestand moet daar precies `DocuMind.apk` heten.
 - [x] 8.6 **Versie 1.0.0** (versionCode 9), tag `v1.0.0`, GitHub-release met `DocuMind.apk` (13-12-2026, akkoord Tartaruzz). 102 unit + 51 telefoontests, lint 0 fouten. "Zelf bouwen" getest vanaf een verse kopie: zelfde app. Opgelost: `haal-stem.ps1` gebruikte het tar-programma van Git als dat vooraan in het pad stond.
-  - **Nieuwe versie uitbrengen:** versie ophogen in `app/build.gradle.kts`, testen, committen, taggen, `assembleRelease`, APK kopiëren als `DocuMind.apk` en `gh release create vX.Y.Z DocuMind.apk`. De bestandsnaam moet precies zo blijven, anders werkt de Download-knop niet.
+  - **Nieuwe versie uitbrengen:** sinds 1.4.0 met `scripts\uitbrengen.ps1` (zie `CLAUDE.md`).
 
 ## Fase 9 – minder functies, voorlezen echt goed
 Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wordt de belangrijkste functie, en wat weinig oplevert gaat eruit.
@@ -254,7 +255,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 
 ## Fase 12 – updates, telefoonstemmen, zoeken en grote documenten
 *Verzoek Tartaruzz 25-12-2026 (12 punten). Alles is gebouwd zonder telefoon of emulator; die was in gebruik. Ontwerp: `docs/designs/fase12.md`.*
-- [x] 12.1 **Versienummer in de bestandsnaam:** `scripts\uitbrengen.ps1` bouwt, test, controleert en brengt `DocuMind-v<versie>.apk` uit, en zet daarna de Download-knop om. `-Proef` gelukt op de laptop; het deel dat naar GitHub schrijft is nog nooit gebruikt.
+- [x] 12.1 **Versienummer in de bestandsnaam:** `scripts\uitbrengen.ps1` bouwt, test, controleert en brengt `DocuMind-v<versie>.apk` uit, en zet daarna de Download-knop om. Gebruikt voor 1.4.0: in één keer goed.
 - [x] 12.2 **Controleren op updates** (Instellingen, boven Gemaakt door): toont de eigen versie en opent de nieuwste release in de browser.
 - [x] 12.3 **Stemmen van de telefoon** (Instellingen → Voorlezen → Stemmen): per taal een stem kiezen en beluisteren, alleen stemmen zonder internet.
 - [x] 12.4 **Verder lezen weghalen** met lang drukken; komt terug als je een document opent. Voorlezen telt niet meer als openen.
@@ -264,7 +265,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - [x] 12.8 **README's, CONTRIBUTING, Handleiding:** zoeken in alle documenten staat voorop; fouten uit de Elephant-Goldfish-controle verbeterd.
 - [ ] 12.9 **Vreemd geluid bij een boek van 814 pagina's: niet bewezen.** Gemeten: het komt niet uit de app als geluid (hieronder). Wacht op antwoord van Tartaruzz.
 - [x] 12.10 Getest op de telefoon (hieronder).
-- [x] 12.11 Versie 1.4.0 (akkoord Tartaruzz 25-12-2026): nieuwe schermafbeeldingen van Documenten en Zoeken (Engels en Nederlands), automatische telefoontests 59, 0 fout, samengevoegd met `main`.
+- [x] 12.11 **Versie 1.4.0** (versionCode 14), tag `v1.4.0` (akkoord Tartaruzz 25-12-2026): nieuwe schermafbeeldingen van Documenten en Zoeken (Engels en Nederlands), automatische telefoontests 59, 0 fout, samengevoegd met `main`. Download zonder inloggen getest (sha256 gelijk) en op de S22+ gezet; "Controleren op updates" opent de juiste pagina. Oude links naar `releases/latest/download/DocuMind.apk` werken niet meer, want het bestand heet nu anders.
 
 **Telefoontest (25-12-2026, S22+, ± 17 min, akkoord Tartaruzz).** Automatische tests: 59, 0 fout, 4 overgeslagen (AI). Met de hand nagelopen, alles goed:
 - Balk, tegel, Stemmen en Instellingen: donker + Nederlands, en licht + Engels + grote letters. Zoeken alleen in donker + Nederlands.
@@ -285,7 +286,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 ## Volgende taak
 *Bijgewerkt 25-12-2026. Bij "ga door": begin bij de eerste open taak hieronder (regel in `CLAUDE.md`).*
 
-**Waar we zijn:** versie 1.3.0 is uitgebracht (24-12-2026): app in het Engels en Nederlands, AI in de taal van de vraag, doorpraten na een samenvatting. De repo is openbaar sinds 13-12-2026.
+**Waar we zijn:** versie 1.4.0 is uitgebracht (25-12-2026): zoeken door alle documenten zonder grens, stemmen van de telefoon, controleren op updates, plusknop in de balk. De repo is openbaar sinds 13-12-2026.
 
 **Wat er vandaag (11-12-2026) gedaan is:** ontwerpreview + opties; optie C gebouwd (zwevende pil, Bibliotheek in Documenten, verder lezen, Studeren-tab, fixes); inhoudsopgave-fout opgelost; eindtest 5.6 (bibliotheken bijgewerkt, temperatuur 0,1, voorlezen-fout opgelost); Kotlin 2.5.0; 5.7 zoeken op betekenis; 5.8 ingebouwde stem. Details bij 5.5b–5.8 hierboven. Telefoon is ingericht: app, AI-model, 3 testdocumenten (verwerkt, structuur v4), meldingen aan, zoekmodel erop (513 vectoren), ingebouwde stem werkt (SherpaTTS staat er nog als reserve). phone-harness 0.3.3 werkt (doctor groen).
 
@@ -305,8 +306,11 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
      - Samenvatting lange invoer: 22–24 s (oud), 18 s (nieuw). Geheugen: 2,7–2,8 GB (oud), 2,9 GB (nieuw).
    - [x] Overgestapt op die versie in 1.2.1 (10.12).
 6. [x] Versie 1.3.0 uitgebracht (11.9).
-7. [ ] **Versie 1.4.0 uitbrengen** (12.11 hierboven), na akkoord van Tartaruzz.
-8. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
+7. [x] Versie 1.4.0 uitgebracht (12.11).
+8. [ ] Vectoren van ongewijzigde stukken bewaren bij een hogere `StructuurBouwer.VERSIE` (nu ± 10 min opnieuw rekenen per groot boek). Doen vóór de eerstvolgende ophoging.
+9. [ ] Uitzoeken of F-Droid kan (mogen sherpa-onnx en LiteRT-LM daar kant-en-klaar in?).
+10. [ ] Vreemd geluid (12.9): wacht op antwoord van Tartaruzz.
+11. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**
 - [x] Nieuwe, schone repo (12-12-2026): `DocuMind` is opnieuw gemaakt met alleen de opgeschoonde geschiedenis (main + 5 tags). Gecontroleerd: geen van de 53 oude commits is erin te vinden. De oude repo is op 12-12-2026 verwijderd, met toestemming van Tartaruzz.

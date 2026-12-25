@@ -1,6 +1,6 @@
 # Fase 12: updates, telefoonstemmen, balk en grote documenten
 
-25-12-2026 · Status: ontwerp, gebouwd op branch `fase12`, getest op de S22+ (uitslag in `PROJECT_STATUS.md`).
+25-12-2026 · Status: uitgebracht in versie 1.4.0, getest op de S22+ (uitslag in `PROJECT_STATUS.md`).
 
 DocuMind is een Android-app (Android 16+, Kotlin, Jetpack Compose) die documenten leest, doorzoekt, voorleest en er vragen over beantwoordt met een AI op de telefoon. De app heeft **geen internettoestemming**; dat blijft zo. Verspreiding gaat via GitHub Releases, niet via de Play Store.
 
