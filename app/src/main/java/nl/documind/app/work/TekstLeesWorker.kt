@@ -1,10 +1,12 @@
 package nl.documind.app.work
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.ServiceInfo
+import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
@@ -38,7 +40,7 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
         // Niets te doen? Dan meteen klaar, zonder melding.
         if (repository.nogTeVerwerken().isEmpty() && !vectorenNodig()) return Result.success()
 
-        setForeground(foregroundInfo(applicationContext.getString(R.string.melding_starten), 0, 0))
+        toonMelding(foregroundInfo(applicationContext.getString(R.string.melding_starten), 0, 0))
         do {
             // Wat na het lezen nog in de rij staat, lukt nu niet: daar niet op wachten
             val blijftLiggen = leesDocumenten(verwerker, repository).intersect(repository.nogTeVerwerken().toSet())
@@ -46,7 +48,7 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
             // Bij een dik boek duurt dat minuten; een document dat intussen toegevoegd wordt, gaat voor.
             val titel = applicationContext.getString(R.string.melding_vectoren)
             val opnieuw = vectorenNodig() &&
-                verwerker.maakVectoren(zoekModel, ietsAnders = { repository.nogTeVerwerken().any { it !in blijftLiggen } }) { klaar, totaal -> setForeground(foregroundInfo(titel, klaar, totaal)) }
+                verwerker.maakVectoren(zoekModel, ietsAnders = { repository.nogTeVerwerken().any { it !in blijftLiggen } }) { klaar, totaal -> toonMelding(foregroundInfo(titel, klaar, totaal)) }
         } while (opnieuw)
         return Result.success()
     }
@@ -65,7 +67,7 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
                 // 1. Echte PDF-tekst lezen
                 if (document.verwerkStatus in listOf(VerwerkStatus.WACHT.name, VerwerkStatus.BEZIG.name)) {
-                    verwerker.leesTekst(volgende) { klaar, totaal -> setForeground(foregroundInfo(titel, klaar, totaal)) }
+                    verwerker.leesTekst(volgende) { klaar, totaal -> toonMelding(foregroundInfo(titel, klaar, totaal)) }
                 }
                 // 2. Pagina's zonder tekst met OCR herkennen
                 if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.OCR.name) {
@@ -73,13 +75,13 @@ class TekstLeesWorker(context: Context, params: WorkerParameters) : CoroutineWor
                     // Een scan van een dik boek duurt lang: een korter document dat erbij komt, gaat voor
                     val korter: suspend () -> Boolean = { repository.nogTeVerwerken().takeWhile { it != volgende }.any { it !in geprobeerd } }
                     verwerker.herkenLegePaginas(volgende, herken = { ocr.value.herken(it) }, ietsAnders = korter) { klaar, totaal ->
-                        setForeground(foregroundInfo(ocrTitel, klaar, totaal))
+                        toonMelding(foregroundInfo(ocrTitel, klaar, totaal))
                     }
                     if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.OCR.name) geprobeerd -= volgende // straks verder
                 }
                 // 3. Inhoudsopgave en tekststukken
                 if (repository.haalDocument(volgende)?.verwerkStatus == VerwerkStatus.STRUCTUUR.name) {
-                    setForeground(foregroundInfo(applicationContext.getString(R.string.melding_structuur, titel), 0, 0))
+                    toonMelding(foregroundInfo(applicationContext.getString(R.string.melding_structuur, titel), 0, 0))
                     verwerker.bouwStructuur(volgende)
                 }
             }
@@ -137,4 +139,17 @@ internal fun werkMelding(ctx: Context, id: Int, @DrawableRes icoon: Int, titel: 
         .setSilent(true)
         .build()
     return ForegroundInfo(id, melding, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+}
+
+/**
+ * Als [CoroutineWorker.setForeground], maar werkt door als Android de melding weigert. Dat gebeurt na 6 uur
+ * achter elkaar, of als het werk herstart terwijl de app dicht is. Zonder melding krijgt het werk ± 10 minuten
+ * per keer; daarna plant WorkManager het opnieuw en gaat het verder waar het was.
+ */
+internal suspend fun CoroutineWorker.toonMelding(melding: ForegroundInfo) {
+    try {
+        setForeground(melding)
+    } catch (e: ForegroundServiceStartNotAllowedException) {
+        Log.i("DocuMindWerk", "Verder zonder melding: ${e.message}")
+    }
 }

@@ -31,7 +31,7 @@ Laatst bijgewerkt: 24-12-2026 · Modus: BUILD · Werkomgeving vanaf fase 2: **Cl
 - [x] 9 Na versie 1: minder functies, voorlezen echt goed (`v1.1.0`, 23-12-2026)
 - [x] 10 Aanbevelingen na versie 1.1.0 (`v1.2.0`, 23-12-2026)
 - [x] 11 Talen en doorpraten na een samenvatting (`v1.3.0`, 24-12-2026)
-- [ ] 12 Updates, telefoonstemmen, zoeken en grote documenten (branch `fase12`, nog niet op een telefoon getest)
+- [ ] 12 Updates, telefoonstemmen, zoeken en grote documenten (branch `fase12`, getest op de S22+ op 25-12-2026)
 
 ## Fase 1 – stappen
 - [x] 1.1 Inventarisatie (`01-check-omgeving.ps1`)
@@ -262,23 +262,19 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
 - [x] 12.6 **Grote documenten:** een nieuw document wacht niet meer tot een boek helemaal op betekenis is ingelezen; het kortste gaat voor, ook bij tekstherkenning. Zoeken wacht korter op het zoekmodel (porties van 4).
 - [x] 12.7 **Zoeken:** elk document met je woorden komt in de lijst (vroeger stopte hij na 300 pagina's, op volgorde van titel), met het totaal per document; melding als documenten nog niet gelezen zijn; gele treffers ook bij "Alleen tekst". Nagerekend met 100 nagemaakte boeken van 800 pagina's op de laptop: 0,3 s.
 - [x] 12.8 **README's, CONTRIBUTING, Handleiding:** zoeken in alle documenten staat voorop; fouten uit de Elephant-Goldfish-controle verbeterd.
-- [ ] 12.9 **Vreemd geluid bij een boek van 814 pagina's: niet verklaard.** Zie het meetplan hieronder.
-- [ ] 12.10 Testen op de telefoon (lijst hieronder), daarna samenvoegen met `main` en versie 1.4.0 uitbrengen (na akkoord).
+- [ ] 12.9 **Vreemd geluid bij een boek van 814 pagina's: niet bewezen.** Gemeten: het komt niet uit de app als geluid (hieronder). Wacht op antwoord van Tartaruzz.
+- [x] 12.10 Getest op de telefoon (hieronder).
+- [ ] 12.11 Nieuwe schermafbeeldingen (de balk is veranderd), samenvoegen met `main` en versie 1.4.0 uitbrengen (na akkoord).
 
-**Telefoontest, ± 25 min, waarvan ± 12 min wachten op het boek (akkoord Tartaruzz nodig, telefoon was in gebruik):**
-1. `connectedDebugAndroidTest` (met de vlag), daarna de release-versie.
-2. Balk, tegel, Stemmen, Instellingen en Zoeken: licht, donker, Nederlands, Engels, grote letters.
-3. Stemmen: beluisteren, kiezen, document voorlezen, programma uitzetten in Android → de standaardstem leest. Ook op een gewone Samsung proberen; de S22+ heeft LineageOS.
-4. Tegel weghalen terwijl er voorgelezen wordt: hij blijft weg.
-5. Boek van 814 pagina's toevoegen, en tijdens "zoeken op betekenis" een brief: hoe lang tot de brief klaar is? Zoeken tijdens het rekenen: hoe lang?
-6. Android stopt een verwerkingstaak (dataSync) na 6 uur per dag: nakijken of een heel lange scan daarna verdergaat.
+**Telefoontest (25-12-2026, S22+, ± 17 min, akkoord Tartaruzz).** Automatische tests: 59, 0 fout, 4 overgeslagen (AI). Met de hand nagelopen, alles goed:
+- Balk, tegel, Stemmen en Instellingen: donker + Nederlands, en licht + Engels + grote letters. Zoeken alleen in donker + Nederlands.
+- Stemmen: beluisteren, kiezen en voorlezen met SherpaTTS. Programma uitgezet: de stem van DocuMind neemt het na ± 3 s over en het scherm meldt het; weer aangezet: de keuze is terug.
+- Tegel weggehaald tijdens voorlezen: blijft weg na een nieuwe pagina, de leesplek is bewaard.
+- Zelfgemaakt boek van 814 pagina's: tekst en indeling klaar in ± 7 s, zoeken op betekenis (784 stukken) in ruim 8 min. Een brief van 1 pagina was intussen in ± 2 s klaar. Zoeken tijdens het rekenen: woorden binnen ± 1,5 s, op betekenis binnen ± 3 s.
+- **Gevonden en opgelost:** na de Android-limiet van 6 uur (nagebootst met 20 s) stopte het werk met een fout in plaats van verder te gaan (`ForegroundServiceStartNotAllowedException`). Zelfde gevaar als WorkManager herstart terwijl de app dicht is. Nu werkt het zonder melding door (`toonMelding`, ook bij samenvatten). Nabootsen: `adb shell device_config put activity_manager data_sync_fgs_timeout_duration 20000`, app naar de achtergrond, daarna `device_config delete …`.
+- Niet getest: een gewone Samsung (de S22+ heeft LineageOS), en wat er gebeurt als het werk zonder melding na ± 10 min opnieuw ingepland wordt.
 
-**Meetplan voor het geluid.** Wat de code zegt: bij het toevoegen speelt niets geluid af en beide meldingskanalen zijn stil. Mogelijke oorzaken, geen ervan bewezen: spoelgeluid van de telefoon zelf bij zwaar rekenen (± 1000 stukken, ± 10 min GPU), haperend voorlezen als dat tegelijk liep, een geluid van het systeem of een andere app.
-1. Zelfgemaakte PDF van 814 pagina's; tijden van elke stap uit Logcat (`DocuMindRAG`).
-2. Mediavolume 0 en dan nog een keer met normaal volume. Hoorbaar bij volume 0 = niet uit de luidspreker, dus de telefoon zelf.
-3. Met en zonder zoekmodel. Alleen met zoekmodel = het rekenen op de GPU.
-4. Ondertussen `dumpsys audio` (wie speelt er af), `dumpsys thermalservice` (warmte), `dumpsys meminfo` en het meldingenlogboek.
-5. Is het het rekenen: pauzes tussen porties of rekenen op de processor proberen en opnieuw meten.
+**Geluid, gemeten tijdens het boek van 814 pagina's:** DocuMind startte zelf geen geluid en geen trilling, en de melding is stil (IMPORTANCE_LOW). De accu ging van 19 naar 32 °C, Android gaf geen warmtewaarschuwing. Voorlezen tijdens het rekenen: 0 haperingen in het afspelen. Het rekenen draait in korte stoten op de grafische chip; dat kan een zacht zoemen of tikken van de telefoon zelf geven, maar dat is **niet bewezen**, want horen kan alleen Tartaruzz. Nog te vragen: hoe klonk het, en werd er iets voorgelezen? Pas daarna eventueel pauzes tussen porties proberen.
 
 **Elephant-Goldfish-controle (25-12-2026):** vier lezers zonder voorkennis keken naar het ontwerp, de README's, de code en de documentatie. Verwerkt: volgorde van het uitbrengscript, terugval bij stemmen, tegel die terugkwam, zoeken na 300 pagina's, melding bij ongelezen documenten, verouderde `docs/ANALYSE.md`, SDK-script, onduidelijke README. Nog open, om over te beslissen:
 - Tweede kopie van de sleutel: is die kwijt, dan kan niemand de app ooit nog bijwerken.
@@ -309,7 +305,7 @@ Tartaruzz vroeg wat ik met de app zou doen (23-12-2026). Uitkomst: voorlezen wor
      - Samenvatting lange invoer: 22–24 s (oud), 18 s (nieuw). Geheugen: 2,7–2,8 GB (oud), 2,9 GB (nieuw).
    - [x] Overgestapt op die versie in 1.2.1 (10.12).
 6. [x] Versie 1.3.0 uitgebracht (11.9).
-7. [ ] **Fase 12 testen op de telefoon** (12.9 en 12.10 hierboven). Pas beginnen als Tartaruzz zegt dat de telefoon vrij is.
+7. [ ] **Versie 1.4.0 uitbrengen** (12.11 hierboven), na akkoord van Tartaruzz.
 8. [ ] Tekst selecteren op de PDF-pagina zelf: pas als `androidx.pdf` 1.0 stabiel is.
 
 **Vóór openbaar zetten:**

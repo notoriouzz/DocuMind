@@ -31,11 +31,11 @@ class StudieWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         // Oude taak uit versie 1.0: de app maakt geen kaartjes meer met AI
         if (inputData.getInt(SOORT, 0) != Studiesoort.SAMENVATTING.ordinal) return Result.success()
         val titel = container.samenvatter.naam(id) ?: return Result.success() // intussen verwijderd
-        setForeground(melding(titel, 0, 0))
+        toonMelding(melding(titel, 0, 0))
         return try {
             container.samenvatter.maak(id) { klaar, totaal ->
                 setProgress(workDataOf(KLAAR to klaar, TOTAAL to totaal))
-                setForeground(melding(titel, klaar, totaal))
+                toonMelding(melding(titel, klaar, totaal))
             }
             Result.success()
         } catch (e: CancellationException) {
