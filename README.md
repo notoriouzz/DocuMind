@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Platform-Android%2016%2B-3DDC84" alt="Platform: Android 16 or newer"></a>
   <a href="app/src/main/java/nl/documind/app"><img src="https://img.shields.io/badge/Language-Kotlin-7F52FF" alt="Language: Kotlin"></a>
-  <a href="https://github.com/notoriouzz/DocuMind/releases/latest/download/DocuMind.apk"><img src="https://img.shields.io/badge/Download-APK-2EE6C8" alt="Download the APK"></a>
+  <a href="https://github.com/notoriouzz/DocuMind/releases/download/v1.4.0/DocuMind-v1.4.0.apk"><img src="https://img.shields.io/badge/Download-APK-2EE6C8" alt="Download the APK"></a>
 </p>
 
 <p align="center"><b>English</b> · <a href="README.nl.md">Nederlands</a></p>
@@ -64,7 +64,7 @@ The books in the screenshots are *Calculus Made Easy* by Silvanus P. Thompson, f
 
 ### Option 1: directly on your phone (recommended)
 
-1. On your phone, tap **Download** at the top of this page. You can also open the [latest release](https://github.com/notoriouzz/DocuMind/releases/latest) and choose **DocuMind.apk**.
+1. On your phone, tap **Download** at the top of this page. You can also open the [latest release](https://github.com/notoriouzz/DocuMind/releases/latest) and choose **DocuMind-v1.4.0.apk**.
 2. Open the file. If Android asks whether to allow apps from this source, allow it once. If Google Play Protect warns about an unknown app, tap **More details → Install anyway**. You see this because the app doesn't come from the Play Store.
 3. Open **DocuMind** and tap **+** to add your first document.
 
@@ -73,7 +73,7 @@ The books in the screenshots are *Calculus Made Easy* by Silvanus P. Thompson, f
 Turn on USB debugging on your phone, connect it and install the downloaded APK with [adb](https://developer.android.com/tools/adb):
 
 ```powershell
-adb install -r DocuMind.apk
+adb install -r DocuMind-v1.4.0.apk
 ```
 
 ### Option 3: build it yourself

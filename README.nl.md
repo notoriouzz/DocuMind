@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licentie-GPL--3.0-blue" alt="Licentie: GPL-3.0"></a>
   <a href="#installeren"><img src="https://img.shields.io/badge/Platform-Android%2016%2B-3DDC84" alt="Platform: Android 16 of nieuwer"></a>
   <a href="app/src/main/java/nl/documind/app"><img src="https://img.shields.io/badge/Taal-Kotlin-7F52FF" alt="Taal: Kotlin"></a>
-  <a href="https://github.com/notoriouzz/DocuMind/releases/latest/download/DocuMind.apk"><img src="https://img.shields.io/badge/Download-APK-2EE6C8" alt="Download de APK"></a>
+  <a href="https://github.com/notoriouzz/DocuMind/releases/download/v1.4.0/DocuMind-v1.4.0.apk"><img src="https://img.shields.io/badge/Download-APK-2EE6C8" alt="Download de APK"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>Nederlands</b></p>
@@ -62,7 +62,7 @@ Een AI kan zich vergissen en is in de ene taal beter dan in de andere. Controlee
 
 ### Optie 1: direct op je telefoon (aanbevolen)
 
-1. Tik op je telefoon bovenaan op **Download**. Je kunt ook de [nieuwste versie](https://github.com/notoriouzz/DocuMind/releases/latest) openen en daar **DocuMind.apk** kiezen.
+1. Tik op je telefoon bovenaan op **Download**. Je kunt ook de [nieuwste versie](https://github.com/notoriouzz/DocuMind/releases/latest) openen en daar **DocuMind-v1.4.0.apk** kiezen.
 2. Open het bestand. Vraagt Android of je apps uit deze bron wilt toestaan, sta dat dan eenmalig toe. Waarschuwt Google Play Protect voor een onbekende app, tik dan op **Meer details → Toch installeren**. Dat komt doordat de app niet uit de Play Store komt.
 3. Open **DocuMind** en tik op **+** om je eerste document toe te voegen.
 
@@ -71,7 +71,7 @@ Een AI kan zich vergissen en is in de ene taal beter dan in de andere. Controlee
 Zet USB-foutopsporing aan op je telefoon, sluit hem aan en installeer de gedownloade APK met [adb](https://developer.android.com/tools/adb):
 
 ```powershell
-adb install -r DocuMind.apk
+adb install -r DocuMind-v1.4.0.apk
 ```
 
 ### Optie 3: zelf bouwen
